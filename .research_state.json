@@ -35,7 +35,8 @@
   "wind-fidelity-ablation-2026",
   "gustpilot-drl-indi-2026",
   "wind-aware-ppo-2026",
-  "harl-maritime-2026"
+  "harl-maritime-2026",
+  "learning-on-the-fly-2025"
  ],
- "last_run": "2026-11-28"
+ "last_run": "2026-11-29"
 }
