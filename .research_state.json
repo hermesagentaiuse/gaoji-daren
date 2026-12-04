@@ -39,7 +39,8 @@
   "learning-on-the-fly-2025",
   "scale-aware-drl-2025",
   "hinton-kd",
-  "deep-compression"
+  "deep-compression",
+  "mobilenetv1"
  ],
- "last_run": "2026-12-03"
+ "last_run": "2026-12-04"
 }
