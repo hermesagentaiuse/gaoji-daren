@@ -40,7 +40,8 @@
   "scale-aware-drl-2025",
   "hinton-kd",
   "deep-compression",
-  "mobilenetv1"
+  "mobilenetv1",
+  "filter-pruning"
  ],
- "last_run": "2026-12-04"
+ "last_run": "2026-12-05"
 }
