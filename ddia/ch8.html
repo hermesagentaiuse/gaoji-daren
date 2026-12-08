@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 8 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 8 章的讀書伴讀頁，主題是分散式系統的麻煩：部分失效、不可靠的網路與逾時、不可靠的時鐘、程序暫停、由多數決定的真相與防護令牌、拜占庭故障、系統模型與安全性和活性。頁面上方可以調整兩台機器的時鐘偏差，看「最後寫入勝出」何時會默默丟掉較新的寫入；另有防護令牌的時間線。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA a node cannot trust its own clock or its own sense of being alive; PICTURE timestamps vs true order, a stale token rejected */
+.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+@media(max-width:600px){.sl{grid-template-columns:minmax(0,1fr)}}
+.ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ev .panel{margin:0}
+.ev code{font-size:15px}
+.tl{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.tl th,.tl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tl td:first-child{width:2.5em;color:var(--soft);font-family:ui-monospace,Consolas,monospace}
+.tl td.x{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.tl td.y{background:color-mix(in srgb,var(--green) 14%,transparent)}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 8 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 8 章：分散式系統的麻煩</h1>
+  <p class="lede">單機程式要嘛正常、要嘛整台當掉。分散式系統卻常常<b>壞一部分</b>，而且你不確定是哪裡壞、有沒有壞。這章是一份悲觀清單：網路會掉封包、時鐘會不準、程序會無預警暫停。理解這些，才看得懂第 9 章的共識演算法在解決什麼。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">時鐘差幾毫秒，就能讓「最後寫入勝出」丟掉新資料</h3>
+   <p class="note" style="margin:0">客戶端 A 透過節點 1 寫入 <code>x = 1</code>；之後客戶端 B 讀到它，透過節點 3 把 x 加 1 寫入 <code>x = 2</code>。B 的寫入明明比較晚，但時間戳是各節點自己的時鐘蓋的。</p>
+   <div class="sl">
+    <div><div class="row"><label for="sk" style="margin:0">節點 3 的時鐘比節點 1 慢</label><output id="skOut"></output></div><input type="range" id="sk" min="0" max="10" step="0.5" value="3"></div>
+    <div><div class="row"><label for="gap" style="margin:0">B 比 A 晚多久寫入</label><output id="gapOut"></output></div><input type="range" id="gap" min="0.5" max="10" step="0.5" value="2"></div>
+   </div>
+   <div class="ev">
+    <div class="panel"><b>A 的寫入</b><br><code id="ta"></code></div>
+    <div class="panel"><b>B 的寫入</b><br><code id="tb"></code></div>
+   </div>
+   <div class="verdict" id="lww" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#partial">部分失效</a><a href="#net">不可靠的網路</a><a href="#timeout">逾時</a><a href="#clock">不可靠的時鐘</a><a href="#pause">程序暫停</a><a href="#fence">防護令牌</a><a href="#byz">拜占庭故障</a><a href="#model">系統模型</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="partial"><div class="wrap grid2">
+ <div>
+  <h2>壞一部分，而且不確定</h2>
+  <p>單機電腦出了嚴重的硬體問題通常直接當機，而不是給錯誤答案，這是刻意的設計。分散式系統則會遇到<b>部分失效</b>：有些節點正常，有些不正常，而且你甚至不知道某個操作到底成功了沒有。</p>
+  <p>超級電腦的做法是：任何一個節點壞了，整個工作停下來，修好後從檢查點重算。線上服務不能這樣，它要一直回應使用者，所以必須<b>容錯</b>：用不可靠的零件組出可靠的系統，就像 TCP 建在不可靠的 IP 之上。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">超級電腦 vs 雲端服務</h3>
+  <div class="tbl"><table>
+   <thead><tr><th></th><th>超級電腦</th><th>雲端服務</th></tr></thead>
+   <tbody>
+    <tr><td>工作</td><td>離線科學運算</td><td>隨時在線、低延遲</td></tr>
+    <tr><td>硬體</td><td>專用、高可靠</td><td>一般商用機器</td></tr>
+    <tr><td>節點壞了</td><td>全部停下，從檢查點重來</td><td>繼續服務，換掉壞的</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="net"><div class="wrap grid2">
+ <div>
+  <h2>不可靠的網路</h2>
+  <p>大部分網路服務是<b>無共享</b>架構：節點之間只能靠網路傳訊息，而網路不保證訊息何時到、會不會到。你送出請求、沒收到回應，原因可能是：</p>
+  <ul>
+   <li>請求在路上掉了，或還在排隊。</li>
+   <li>對方當機了，或暫停了（例如在做垃圾回收）。</li>
+   <li>對方處理完了，但回應掉了或還在路上。</li>
+  </ul>
+  <p>從你這邊看，這些情況<b>完全一樣</b>：就是沒有回應。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">真實世界的網路故障</h3>
+  <ul style="margin:0">
+   <li>一個中型資料中心的研究：平均每月約 12 次網路故障，一半是單台機器斷線，一半是整個機櫃。</li>
+   <li>交換器軟體升級時拓撲重整，封包延遲超過一分鐘。</li>
+   <li>鯊魚咬壞海底電纜。</li>
+   <li>網卡驅動程式的 bug：只丟掉進來的封包，送出去的照常。</li>
+  </ul>
+  <p class="note" style="margin:10px 0 0">很多故障來自人為設定錯誤，所以「我們有備援線路」不代表可以不處理網路故障。Netflix 的 Chaos Monkey 就是刻意製造故障來測試系統。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="timeout"><div class="wrap grid2">
+ <div>
+  <h2>逾時要設多長？</h2>
+  <p>判斷節點死掉的唯一通用方法是逾時。但設太短，只是暫時變慢的節點會被誤判為死亡，它的工作轉給別人，別人也變慢，可能引發<b>連鎖故障</b>；設太長，使用者要等很久才知道出錯了。</p>
+  <p>如果網路延遲有上限 d、處理時間有上限 r，那 2d + r 就是合理的逾時。問題是現實中的網路<b>沒有上限</b>。</p>
+  <p>延遲忽大忽小，主要是因為到處都在<b>排隊</b>：交換器的緩衝區、接收端 CPU 忙不過來、虛擬機被暫停、TCP 的流量控制讓發送端先等。實務做法是量測延遲的分布再決定，或用會依實際抖動自動調整的偵測器（例如 Phi Accrual）。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">為什麼網路不保證延遲？</h3>
+  <p>傳統電話網路（例如 ISDN）是<b>電路交換</b>：每通電話預留固定頻寬，每 250 微秒保證送出一次取樣，沒有排隊，延遲有上限。</p>
+  <p>乙太網路和 IP 是<b>分組交換</b>：大家共用頻寬，誰有資料誰傳。這適合網頁、檔案傳輸這種忽多忽少的流量，線路利用率高、成本低，代價是排隊和延遲不穩。</p>
+  <p style="margin:0">所以延遲不可預測不是物理定律，是<b>成本的取捨</b>。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="clock"><div class="wrap grid2">
+ <div>
+  <h2>不可靠的時鐘</h2>
+  <p>電腦至少有兩種時鐘，用途完全不同：</p>
+  <div class="tbl"><table>
+   <thead><tr><th></th><th>牆上時鐘</th><th>單調時鐘</th></tr></thead>
+   <tbody>
+    <tr><td>例子</td><td><code>CLOCK_REALTIME</code>、Java 的 <code>currentTimeMillis()</code></td><td><code>CLOCK_MONOTONIC</code>、Java 的 <code>nanoTime()</code></td></tr>
+    <tr><td>代表什麼</td><td>現在是幾月幾日幾點</td><td>從某個任意起點算起的時間</td></tr>
+    <tr><td>會倒退嗎</td><td>會，NTP 校時或閏秒時可能跳回去</td><td>不會，只會往前</td></tr>
+    <tr><td>跨機器比較</td><td>大致可以，但有誤差</td><td>沒有意義</td></tr>
+    <tr><td>適合</td><td>記錄事件發生時間</td><td>量測經過多久、算逾時</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">時鐘有多不準</h3>
+  <ul>
+   <li>石英晶體的頻率會隨溫度飄移。Google 假設最多 200 ppm：每 30 秒校時一次，誤差可達 6 毫秒；每天校一次，可達 17 秒。</li>
+   <li>透過公開網路做 NTP 校時，最好也有約 35 毫秒的誤差，網路延遲突增時可能到 1 秒。</li>
+   <li>NTP 伺服器本身設錯、虛擬機暫停、閏秒，都會讓時間跳動。</li>
+  </ul>
+  <p style="margin:0">最麻煩的是：時鐘壞了不會讓程式當掉，而是<b>默默地</b>造成錯誤。所以如果系統依賴時鐘同步，要監控各節點的時鐘偏差，偏太多就把那台移出叢集。</p>
+ </div>
+</div></section>
+
+<section class="band sec"><div class="wrap grid2">
+ <div>
+  <h2>別用時鐘決定先後</h2>
+  <p>上方的實驗台就是書中的例子：兩台機器的時鐘只差不到 3 毫秒，較晚的寫入卻拿到較小的時間戳，「最後寫入勝出」就把它丟了，而且沒有任何錯誤訊息。</p>
+  <p>另外，時間戳也分不出「B 是在讀到 A 之後才寫的」和「A、B 真的同時發生」這兩種情況。<b>邏輯時鐘</b>（例如版本向量、遞增計數器）只記錄先後順序，不依賴實際時間，比較安全。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">時鐘讀數其實是一個範圍</h3>
+  <p>任何時鐘讀數都有誤差，應該理解成「真實時間在某個區間內」，但一般的系統 API 不會告訴你區間多寬。</p>
+  <p style="margin:0">Google Spanner 的 <b>TrueTime</b> 會直接回傳 [最早, 最晚] 這個區間。它在每個資料中心放 GPS 接收器和原子鐘，把誤差壓在約 7 毫秒內；提交交易前<b>刻意等待一個區間寬度</b>，確保有因果關係的交易，時間區間不會重疊。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="pause"><div class="wrap grid2">
+ <div>
+  <h2>程序隨時可能暫停</h2>
+  <p>假設某個節點持有租約（例如「我是領導者，到 10 秒後為止」）。它檢查「租約還剩 10 秒」，然後去寫入。問題是：在檢查和寫入之間，程序可能被暫停很久，醒來時租約早就給別人了，它自己卻完全不知道。</p>
+  <p>暫停的原因很多：</p>
+  <ul>
+   <li>垃圾回收把所有執行緒停下來（stop-the-world）。</li>
+   <li>虛擬機被暫停或遷移到別台主機。</li>
+   <li>作業系統切換到別的程序，或筆電闔上蓋子。</li>
+   <li>同步的磁碟 I/O、記憶體不夠時的分頁交換。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">能保證不暫停嗎？</h3>
+  <p>飛機控制、安全氣囊這類<b>硬即時</b>系統可以，靠專用的即時作業系統、限制動態記憶體配置，成本很高，吞吐量也會下降。</p>
+  <p style="margin:0">一般伺服器的折衷：把垃圾回收當成預告的短暫停機，先把流量轉給其他節點；或只用短命的物件，在記憶體滿之前就重啟程序。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="fence"><div class="wrap grid2">
+ <div>
+  <h2>真相由多數決定</h2>
+  <p>節點對自己的判斷不可信：它可能以為自己還是領導者，其實已經因為暫停太久被大家換掉了。所以很多分散式演算法靠<b>法定人數</b>投票：超過半數的節點說它死了，它就是死了。同一時間不可能有兩個多數派，因此不會選出兩個領導者。</p>
+  <h3>防護令牌</h3>
+  <p>鎖服務每次發出鎖或租約，都附上一個<b>遞增的編號</b>。寫入儲存服務時要帶著這個編號，儲存服務記住看過的最大編號，比它小的寫入一律拒絕。ZooKeeper 的 zxid 就有這個遞增特性。</p>
+  <p class="note" style="margin:0">重點是檢查放在<b>儲存服務這一邊</b>，不靠客戶端自己判斷租約是否有效。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">書中的例子：令牌 33 和 34</h3>
+  <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="fc" checked> 儲存服務檢查防護令牌</label>
+  <div class="tbl"><table class="tl"><thead><tr><th></th><th>客戶端 1</th><th>客戶端 2</th></tr></thead><tbody id="ftl"></tbody></table></div>
+  <div class="verdict" id="fv" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="byz"><div class="wrap grid2">
+ <div>
+  <h2>拜占庭故障：節點會說謊</h2>
+  <p>前面都假設節點「不可靠但誠實」：可能慢、可能當機，但不會故意騙人。如果節點可能偽造或竄改訊息，就是<b>拜占庭故障</b>。</p>
+  <p>能容忍拜占庭故障的演算法，通常需要超過三分之二的節點正常，例如 4 個節點最多只能有 1 個作惡。這在航太（輻射可能讓記憶體出錯）或互不信任的多方系統（例如區塊鏈）才值得；在自己控制的資料中心，成本太高。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">便宜的防護</h3>
+  <ul style="margin:0">
+   <li>應用層加校驗碼，抓出 TCP/UDP 漏掉的封包損壞。</li>
+   <li>嚴格檢查使用者輸入。</li>
+   <li>NTP 同時問好幾台時間伺服器，丟掉偏差太大的。</li>
+  </ul>
+  <p class="note" style="margin:10px 0 0">另外，如果每個節點跑的是同一份有 bug 的程式，拜占庭容錯也救不了：所有節點會同時犯同一個錯。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="model"><div class="wrap grid2">
+ <div>
+  <h2>系統模型：把假設寫清楚</h2>
+  <p>設計演算法時，要先說明假設什麼會壞、怎麼壞：</p>
+  <div class="tbl"><table>
+   <thead><tr><th>面向</th><th>模型</th><th>假設</th></tr></thead>
+   <tbody>
+    <tr><td rowspan="3">時間</td><td>同步</td><td>延遲、暫停、時鐘誤差都有上限（不切實際）</td></tr>
+    <tr><td><b>部分同步</b></td><td>大部分時間有上限，偶爾超過（最貼近現實）</td></tr>
+    <tr><td>非同步</td><td>不做任何時間假設，連時鐘都沒有（限制很多）</td></tr>
+    <tr><td rowspan="3">節點</td><td>當機即停止</td><td>壞了就永遠不回來</td></tr>
+    <tr><td><b>當機可恢復</b></td><td>記憶體會遺失，磁碟資料保留，可以重啟（最貼近現實）</td></tr>
+    <tr><td>拜占庭</td><td>什麼都可能做，包括說謊</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">安全性與活性</h3>
+  <div class="def" style="--c:var(--red)"><b>安全性</b>壞事絕不發生，例如不會有兩個人拿到同一個鎖。一旦違反，可以指出是哪一刻，而且無法挽回。</div>
+  <div class="def" style="--c:var(--green)"><b>活性</b>好事最終會發生，例如請求最終會得到回應。通常帶著「最終」兩個字。</div>
+  <p style="margin:10px 0 0">一般要求安全性在任何情況下都成立；活性只要求在多數節點存活、網路最終恢復時成立。模型終究是簡化，像磁碟資料默默損壞這種模型外的事，實作上仍要提防。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「用單調時鐘檢查租約就安全了」</s></p><p>檢查完到寫入之間仍可能暫停，要靠儲存端檢查防護令牌。</p></div>
+  <div class="panel"><p><s>「開了 NTP，時間戳就能排先後」</s></p><p>NTP 仍有毫秒級以上的誤差，足以讓較新的寫入被丟掉。</p></div>
+  <div class="panel"><p><s>「有備援線路就不用管網路故障」</s></p><p>很多故障來自設定錯誤和軟體升級，備援擋不住。</p></div>
+  <div class="panel"><p><s>「收到 TCP 確認，代表對方處理完了」</s></p><p>只代表封包到了對方的作業系統；應用程式可能還沒處理就當掉了。</p></div>
+  <div class="panel"><p><s>「逾時越短，故障偵測越好」</s></p><p>太短會把暫時變慢的節點判死，可能引發連鎖故障。</p></div>
+  <div class="panel"><p><s>「拜占庭容錯可以防 bug 和駭客」</s></p><p>所有節點跑同一份程式時，同一個漏洞會讓它們一起出錯。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch8.md">第八章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：交易 · 下一章：一致性與共識。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['送出請求沒收到回應，可能是哪些原因？為什麼分辨不出來？','請求遺失或在排隊、對方當機或暫停、回應遺失或延遲。從發送端看全都只是「沒有回應」。'],
+  ['逾時設太短和太長各有什麼問題？','太短會把暫時變慢的節點誤判為死亡，轉移負載可能引發連鎖故障；太長則使用者要等很久才知道出錯。'],
+  ['為什麼網際網路不像電話網路一樣保證延遲？','電路交換要預留固定頻寬，對忽多忽少的資料流量很浪費；分組交換共用頻寬，利用率高、成本低，代價是排隊和延遲不穩。'],
+  ['量測請求花了多久，要用哪種時鐘？為什麼？','單調時鐘。它只會往前，不會因 NTP 校時或閏秒倒退。'],
+  ['Spanner 怎麼處理時鐘的不確定性？','TrueTime 回傳時間區間；用 GPS 和原子鐘把誤差壓到約 7 毫秒；提交前等待一個區間寬度，讓有因果關係的交易時間區間不重疊。'],
+  ['防護令牌怎麼運作？為什麼不能只靠租約？','每次發鎖附上遞增編號，儲存服務拒絕比看過的最大編號還小的寫入。只靠租約的話，暫停後醒來的舊持有者不知道租約已過期，仍會寫入。'],
+  ['安全性和活性的差別是什麼？','安全性是壞事絕不發生，違反時可指出時間點且無法挽回；活性是好事最終會發生。一般要求安全性永遠成立，活性在條件允許時成立。']
+ ],
+ cards:[
+  ['部分失效','系統中有些部分壞了、有些正常，而且不確定是哪些。'],
+  ['無共享架構','節點之間沒有共用記憶體或磁碟，只能靠網路溝通。'],
+  ['連鎖故障','節點被誤判死亡，負載轉移後讓其他節點也撐不住。'],
+  ['單調時鐘','只會往前的時鐘，用來量測經過的時間。'],
+  ['時鐘漂移','石英晶體走得比真實時間快或慢。'],
+  ['TrueTime','Spanner 的時間 API，回傳帶誤差範圍的時間區間。'],
+  ['程序暫停','執行緒被垃圾回收、虛擬機暫停等原因停住，自己察覺不到。'],
+  ['法定人數','超過半數同意才算數，避免同時有兩個領導者。'],
+  ['防護令牌','每次發鎖遞增的編號，讓儲存端拒絕過期的寫入。'],
+  ['拜占庭故障','節點不只會壞，還可能說謊或偽造訊息。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const drawLww=()=>{
+ const sk=+$('sk').value,gap=+$('gap').value;
+ $('skOut').textContent=sk+' 毫秒';$('gapOut').textContent=gap+' 毫秒';
+ const tA=42.004,tB=tA+gap/1000-sk/1000;
+ $('ta').textContent=`x = 1，時間戳 ${tA.toFixed(4)} 秒（節點 1）`;
+ $('tb').textContent=`x = 2，時間戳 ${tB.toFixed(4)} 秒（節點 3）`;
+ const lost=tB<=tA;
+ $('lww').innerHTML=`<div><b>節點 2 收到兩筆後保留 · <span class="${lost?'bad':'good'}">x = ${lost?1:2}</span></b>${lost?`B 晚了 ${gap} 毫秒才寫，但節點 3 的時鐘慢了 ${sk} 毫秒，時間戳反而比較小。B 的加 1 被默默丟掉，沒有任何錯誤。`:`時鐘偏差（${sk} 毫秒）小於兩次寫入的間隔（${gap} 毫秒），這次運氣好。但偏差一旦超過間隔，新資料就會被丟掉。`}</div>`;
+};
+['sk','gap'].forEach(k=>$(k).addEventListener('input',drawLww));drawLww();
+const steps=[['取得租約，令牌 33',''],['程序暫停（垃圾回收）…',''],['','租約過期，取得新租約，令牌 34'],['','寫入，帶令牌 34'],['醒來，以為自己還有租約',''],['寫入，帶令牌 33','']];
+const drawFence=()=>{
+ const on=$('fc').checked;
+ $('ftl').innerHTML=steps.map(([a,b],i)=>`<tr><td>${i+1}</td><td class="${i===5?(on?'y':'x'):''}">${a}${i===5?(on?' → 被拒絕（已看過 34）':' → 成功，覆蓋了客戶端 2 的資料'):''}</td><td>${b}${i===3?' → 成功':''}</td></tr>`).join('');
+ $('fv').innerHTML=`<div><b>結果 · <span class="${on?'good':'bad'}">${on?'資料安全':'資料被破壞'}</span></b>${on?'儲存服務看過 34，比它小的 33 一律拒絕。':'客戶端 1 不知道自己的租約已過期，舊的寫入蓋掉了新的。'}</div>`;
+};
+$('fc').addEventListener('change',drawFence);drawFence();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>
