@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 9 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 9 章的讀書伴讀頁，主題是一致性與共識：線性一致性、CAP、因果順序、蘭伯特時間戳、全序廣播、兩階段提交、XA 交易、容錯共識（Paxos、Raft、Zab）與 ZooKeeper。頁面上方的兩階段提交實驗台可以選兩個資料庫的投票與協調者當機的時間點，看每個參與者最後是提交、中止還是卡在存疑狀態。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA once a participant says yes it cannot decide alone; PICTURE coordinator and two databases with crash points */
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.dbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.dbs{grid-template-columns:minmax(0,1fr)}}
+.dbs .panel{margin:0;text-align:center}
+.dbs .st{font-size:20px;font-weight:800;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 9 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 9 章：一致性與共識</h1>
+  <p class="lede">第 8 章列出了所有會壞的東西，這章談怎麼在上面蓋出可靠的抽象。三條主線：<b>線性一致性</b>（讓系統看起來只有一份資料）、<b>順序</b>（誰先誰後）、<b>共識</b>（讓一群節點對一件事達成不可反悔的決定）。最後會發現，這些問題其實是同一個問題。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">兩階段提交實驗台：協調者當機時會怎樣？</h3>
+   <div class="ctl">
+    <div><label for="v1">資料庫 1 的投票</label><select id="v1" style="width:100%"><option value="y">可以提交</option><option value="n">不行，要中止</option></select></div>
+    <div><label for="v2">資料庫 2 的投票</label><select id="v2" style="width:100%"><option value="y">可以提交</option><option value="n">不行，要中止</option></select></div>
+    <div><label for="cr">協調者當機的時間點</label><select id="cr" style="width:100%">
+     <option value="none">不當機</option>
+     <option value="pre">送出「準備」之前</option>
+     <option value="votes">收到投票後、寫下決定前</option>
+     <option value="half">寫下決定後，只通知了資料庫 2</option>
+    </select></div>
+   </div>
+   <div class="dbs">
+    <div class="panel"><b>協調者</b><div class="st" id="sc"></div><div class="note" id="scn"></div></div>
+    <div class="panel"><b>資料庫 1</b><div class="st" id="s1"></div><div class="note" id="s1n"></div></div>
+    <div class="panel"><b>資料庫 2</b><div class="st" id="s2"></div><div class="note" id="s2n"></div></div>
+   </div>
+   <div class="verdict" id="tv" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#lin">線性一致性</a><a href="#use">什麼時候需要</a><a href="#cap">CAP 與代價</a><a href="#order">因果與順序</a><a href="#lamport">蘭伯特時間戳</a><a href="#tob">全序廣播</a><a href="#2pc">兩階段提交</a><a href="#xa">實務上的分散式交易</a><a href="#consensus">容錯共識</a><a href="#zk">ZooKeeper</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="lin"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">第一部分</span>
+  <h2>線性一致性：看起來只有一份資料</h2>
+  <p>多數複製系統只提供<b>最終一致性</b>：停止寫入、等一段不確定的時間後，副本會變得一樣。書中說它更像「收斂」，因為它完全沒說什麼時候。</p>
+  <p><b>線性一致性</b>（又叫強一致性、原子一致性）是最強的保證之一：讓系統看起來只有一份資料，每個操作都在某個瞬間一次生效。具體來說，一旦有任何一個讀取看到了新值，之後開始的所有讀取（不管是誰）都不能再讀到舊值。</p>
+  <p>書中的例子：2014 年世界盃決賽，Alice 和 Bob 在同一個房間看手機。Alice 看到比賽結束、喊了出來，Bob 重新整理卻還顯示比賽進行中，因為他連到了落後的副本。這就違反了線性一致性。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">和「可序列化」不一樣</h3>
+  <div class="def" style="--c:var(--blue)"><b>可序列化</b>交易的隔離等級，牽涉多個物件。保證結果等同於某種依序執行的順序，但這個順序不必符合實際時間。</div>
+  <div class="def" style="--c:var(--green)"><b>線性一致性</b>針對單一物件的讀寫，保證讀到最新的值，順序要符合實際時間。它不會把多個操作綁成交易，所以擋不住寫入偏差。</div>
+  <p style="margin:10px 0 0">兩者都有叫<b>嚴格可序列化</b>，用 2PL 或真正序列執行的系統通常是。SSI 不是：它故意從舊快照讀取，看不到快照之後的寫入。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="use"><div class="wrap grid2">
+ <div>
+  <h2>什麼時候真的需要它</h2>
+  <ul>
+   <li><b>鎖和選領導者</b>：所有節點必須同意誰拿到鎖。ZooKeeper、etcd 常用來做這件事；但注意它們預設的讀取可能讀到舊值，要用 etcd 的法定人數讀取或 ZooKeeper 的 <code>sync()</code>。</li>
+   <li><b>唯一性約束</b>：使用者名稱不能重複、帳戶餘額不能變負、座位不能超賣。這等於對那個值搶一把鎖。</li>
+   <li><b>兩條溝通管道</b>：書中的例子是上傳照片：網頁伺服器先把照片存進檔案儲存，再透過訊息佇列叫縮圖服務去處理。如果檔案儲存不是線性一致的，訊息可能比照片的複製還快到，縮圖服務就讀到舊照片。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">哪些複製方式做得到</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>方式</th><th>線性一致？</th></tr></thead>
+   <tbody>
+    <tr><td>單領導者</td><td class="ok">有可能：要從主庫讀，而且不能有腦裂或非同步切換遺失資料</td></tr>
+    <tr><td>共識演算法</td><td class="good">可以：內建防腦裂和排除舊副本的機制</td></tr>
+    <tr><td>多領導者</td><td class="bad">不行</td></tr>
+    <tr><td>無領導者（Dynamo 式）</td><td class="bad">通常不行：即使 w + r &gt; n，網路延遲不同時，先讀的人拿到新值、後讀的人仍可能拿到舊值</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="cap"><div class="wrap grid2">
+ <div>
+  <h2>CAP 的真正意思</h2>
+  <p>常聽到的說法是「一致性、可用性、分割容錯，三選二」。書中說這很誤導：網路分割不是你可以選擇不要的東西，它就是會發生。</p>
+  <p>比較正確的說法：<b>網路正常時，兩者都能有；網路一旦分割，只能二選一</b>：要嘛停止服務來守住線性一致性，要嘛繼續服務但放棄它。</p>
+  <p class="note" style="margin:0">CAP 只考慮一種一致性模型和一種故障（網路分割），沒提延遲、節點當機等現實問題，作者認為它對設計幫助有限。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">放棄線性一致性，通常是為了速度</h3>
+  <p>很多系統不用線性一致性，主要原因不是容錯，而是<b>效能</b>。連多核 CPU 的記憶體都不是線性一致的：每顆核心有自己的快取，要加記憶體屏障指令才能保證順序。</p>
+  <p style="margin:0">而且理論上已經證明：線性一致的讀寫，回應時間至少和網路延遲的<b>不確定程度</b>成正比，換再聰明的演算法也沒用。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="order"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--amber)">第二部分</span>
+  <h2>因果：只排有關係的</h2>
+  <p>如果 B 是在知道 A 之後才發生的（例如先有問題、才有回答），那 A 和 B 有<b>因果關係</b>，順序不能顛倒。互相不知道的兩件事就是<b>併發</b>的，誰先都可以。</p>
+  <ul>
+   <li><b>全序</b>：任何兩件事都能比先後，例如自然數 5 和 13。線性一致性就是全序。</li>
+   <li><b>偏序</b>：有些能比，有些不能，例如集合 {a, b} 和 {b, c}。因果關係是偏序，很像 Git 的分支和合併。</li>
+  </ul>
+  <p>線性一致性一定保持因果順序，但代價很高。<b>因果一致性</b>只要求有因果關係的操作保持順序，不必等待全域同步，網路分割時也還能用。書中說它是在不犧牲可用性的前提下，能做到的最強一致性。</p>
+ </div>
+ <div class="panel" id="lamport">
+  <h3 style="margin-top:0">蘭伯特時間戳</h3>
+  <p>追蹤每個操作依賴了哪些先前的讀取，成本太高。蘭伯特在 1978 年提出一個簡單的辦法：</p>
+  <ul>
+   <li>每個節點有一個計數器，時間戳是（計數器, 節點 ID）。</li>
+   <li>每次溝通都附上自己看過的最大計數器。</li>
+   <li>收到比自己大的值，就把計數器跳到那個值，下一個操作再加 1。</li>
+  </ul>
+  <p>書中的例子：客戶端從節點 2 拿到計數器 5，再去找節點 1（計數器原本是 1），節點 1 就跳到 5，下一個操作是 6。這樣有因果關係的操作，時間戳一定比較大。</p>
+  <p style="margin:0"><b>但還不夠</b>：兩個人同時註冊同一個使用者名稱，節點必須<b>當下</b>決定誰成功，可是它不知道別的節點是不是正拿著更小的時間戳在註冊。時間戳的順序要等收集完所有操作才確定。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="tob"><div class="wrap grid2">
+ <div>
+  <h2>全序廣播：順序一送出就定案</h2>
+  <p><b>全序廣播</b>（也叫原子廣播）保證兩件事：</p>
+  <ul>
+   <li><b>可靠送達</b>：一個節點收到，所有節點都會收到。</li>
+   <li><b>順序一致</b>：每個節點收到訊息的順序完全一樣。</li>
+  </ul>
+  <p>關鍵是順序在送達時就固定了，之後不能有訊息插到前面去。這正是蘭伯特時間戳缺少的。</p>
+  <p>用途：資料庫複製（每個副本照同樣順序執行同樣的寫入，叫<b>狀態機複製</b>）、發放防護令牌（ZooKeeper 的 zxid）。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">它和線性一致性、共識是同一件事</h3>
+  <p><b>用全序廣播做出唯一的使用者名稱</b>：把「我要註冊 alice」附加到日誌，等它送回來，看所有關於 alice 的訊息裡自己是不是第一個。是就成功，不是就放棄。</p>
+  <p><b>反過來也行</b>：有一個線性一致的「加一並回傳」計數器，就能替每則訊息編上連續的號碼。收到 4 和 6 時，就知道要等 5。</p>
+  <p style="margin:0">書中的結論：<b>線性一致的比較並設定、全序廣播、共識</b>，三者可以互相轉換，難度相同。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="2pc"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--green)">第三部分</span>
+  <h2>兩階段提交（2PC）</h2>
+  <p>單機資料庫的提交，靠的是「提交紀錄寫進磁碟」那一刻。跨多個節點時，如果只是各自通知提交，有的成功、有的失敗，資料就對不上了；而已經提交的又不能收回。</p>
+  <p>2PC 加了一個<b>協調者</b>：</p>
+  <ol>
+   <li><b>準備</b>：問每個參與者「你能提交嗎？」</li>
+   <li><b>提交或中止</b>：全部說可以才提交，否則中止。</li>
+  </ol>
+  <p>它靠兩個<b>不能反悔的承諾</b>：參與者說「可以」，就放棄了自己中止的權利；協調者把決定寫進日誌（提交點），就必須一直重試到所有人都執行完。</p>
+  <p>書中用婚禮比喻：牧師分別問新郎新娘「你願意嗎？」，說了「我願意」就不能反悔；就算說完昏倒沒聽到宣布，醒來問一下就知道結果。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">協調者壞掉的問題</h3>
+  <p>參與者投了「可以」之後，協調者當機了。這時參與者處於<b>存疑</b>狀態：不能自己提交（別人可能中止了），也不能自己中止（別人可能已經提交了）。只能等協調者恢復，讀日誌看決定是什麼。用上方的實驗台試試「收到投票後當機」。</p>
+  <p><b>三階段提交（3PC）</b>想解決這個阻塞問題，但它假設網路延遲有上限、而且能準確偵測故障，現實中做不到。</p>
+  <p class="note" style="margin:0">2PC（兩階段提交）和第 7 章的 2PL（兩階段鎖定）完全無關，只是名字像。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="xa"><div class="wrap grid2">
+ <div>
+  <h2>實務上的分散式交易</h2>
+  <p>分兩種：同一套資料庫內部的分散式交易（例如 VoltDB），可以自己最佳化；和<b>跨不同系統</b>的交易（例如資料庫加訊息佇列），問題最多。</p>
+  <p>跨系統的好處是可以做到「恰好一次」：處理訊息和寫資料庫包在同一個交易裡，失敗就一起中止，訊息再送一次。前提是所有有副作用的系統都支援。寄電子郵件就不行，重試會寄兩次。</p>
+  <p><b>XA</b> 是 1991 年制定的跨系統 2PC 標準，PostgreSQL、MySQL、Oracle、SQL Server 和許多訊息佇列都支援。協調者通常是嵌在應用程式裡的函式庫，日誌寫在應用伺服器的磁碟上。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">為什麼名聲不好</h3>
+  <ul style="margin:0">
+   <li><b>慢</b>：MySQL 的分散式交易比單機交易慢 10 倍以上，因為要多次寫磁碟和網路往返。</li>
+   <li><b>存疑時一直鎖著</b>：協調者當機 20 分鐘，相關的資料就被鎖 20 分鐘；日誌遺失的話會一直鎖著，重啟資料庫也一樣，只能由管理員手動決定（可能破壞原子性）。</li>
+   <li><b>應用伺服器變成單點故障</b>：原本無狀態、隨時可以換掉的伺服器，現在存著不能遺失的日誌。</li>
+   <li><b>放大故障</b>：任何一個參與者不回應，整筆交易就不能提交。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="consensus"><div class="wrap grid2">
+ <div>
+  <h2>容錯共識</h2>
+  <p>共識要讓一群節點對某個值達成決定，要滿足四個條件：</p>
+  <ul>
+   <li><b>一致同意</b>：沒有兩個節點的決定不同。</li>
+   <li><b>完整性</b>：每個節點只決定一次。</li>
+   <li><b>有效性</b>：決定的值一定是某個節點提出的。</li>
+   <li><b>終止</b>：只要多數節點活著且連得到，最終一定會做出決定。</li>
+  </ul>
+  <p>前三個是安全性，最後一個是活性。2PC 就是不滿足「終止」：協調者壞了，大家只能等。容錯需要多數存活：容忍 1 個故障要 3 個節點，容忍 2 個要 5 個。</p>
+  <p class="note" style="margin:0">FLP 定理證明：在完全不能用時鐘和逾時的模型中，沒有總是能達成共識的確定性演算法。但現實中可以用逾時懷疑故障，或加入隨機性，所以共識是做得到的。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">Paxos、Raft、Zab 怎麼運作</h3>
+  <p>這些演算法實際上是決定一連串值的順序，也就是在做全序廣播。核心想法：</p>
+  <ul>
+   <li><b>時代編號</b>：每次選領導者，編號就加 1（Raft 叫 term、Paxos 叫 ballot）。每個時代只有一個領導者，編號大的優先。</li>
+   <li><b>兩輪投票</b>：領導者做任何決定前，都要得到法定人數同意；這群人和選它當領導者的那群人至少要重疊一個節點。這樣如果已經有更新時代的領導者，一定會有人知道。</li>
+  </ul>
+  <p style="margin:0">代價：每個決定都是同步複製，比較慢；網路分割時少數那邊不能動；節點數通常固定，動態增減很複雜；網路不穩時可能一直換領導者。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="zk"><div class="wrap grid2">
+ <div>
+  <h2>ZooKeeper 和 etcd：把共識外包出去</h2>
+  <p>大部分人不會自己實作共識，而是用 ZooKeeper、etcd 這類服務。它們只存<b>少量、變化慢</b>的協調資料（例如「分割區 7 在 10.1.1.23 這台」），全部放在記憶體裡，不是拿來存業務資料的。</p>
+  <p>它們提供：</p>
+  <ul>
+   <li>線性一致的原子操作，可以做鎖和租約。</li>
+   <li>操作的全序編號，可以當防護令牌（zxid）。</li>
+   <li>故障偵測：客戶端用心跳維持連線，斷線後它建立的臨時節點自動刪除。</li>
+   <li>變更通知：不必一直詢問。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">小叢集管大叢集</h3>
+  <p>ZooKeeper 自己通常只跑 3 到 5 個節點，卻能替上千個應用節點協調：誰是領導者、哪個分割區分給誰。HBase、Kafka、Hadoop YARN 都靠它。</p>
+  <h3>主庫壞了的三條路</h3>
+  <ol style="margin:0">
+   <li>等它恢復（很多 XA 協調者這樣做，可能永遠卡住）。</li>
+   <li>人工切換（很慢）。</li>
+   <li>用共識演算法自動選新的。</li>
+  </ol>
+ </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+ <h2>本章的大結論：這些都是同一個問題</h2>
+ <p>下面這些問題，理論上都可以互相轉換，全都能歸結為「讓所有節點對某件事做出不可反悔的決定」，也就是共識：</p>
+ <div class="tbl"><table>
+  <thead><tr><th>問題</th><th>要決定的是</th></tr></thead>
+  <tbody>
+   <tr><td>線性一致的比較並設定</td><td>這次寫入要不要生效</td></tr>
+   <tr><td>原子提交</td><td>這筆交易要提交還是中止</td></tr>
+   <tr><td>全序廣播</td><td>訊息的順序</td></tr>
+   <tr><td>鎖和租約</td><td>誰拿到</td></tr>
+   <tr><td>成員和協調服務</td><td>哪些節點算活著</td></tr>
+   <tr><td>唯一性約束</td><td>同時搶同一個值時誰成功</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「線性一致性就是可序列化」</s></p><p>一個管單一物件讀到最新值，一個管多物件交易的隔離。</p></div>
+  <div class="panel"><p><s>「CAP 是三選二」</s></p><p>網路分割一定會發生；真正的取捨只在分割時出現。</p></div>
+  <div class="panel"><p><s>「蘭伯特時間戳能分辨併發」</s></p><p>它強制排出全序；要分辨併發得用版本向量。</p></div>
+  <div class="panel"><p><s>「2PC 參與者等太久就自己中止」</s></p><p>投了「可以」就不能自己決定，否則可能和別人不一致。</p></div>
+  <div class="panel"><p><s>「FLP 證明共識做不到，所以 Raft 不可靠」</s></p><p>FLP 的模型不准用逾時；現實中可以，所以做得到。</p></div>
+  <div class="panel"><p><s>「ZooKeeper 是高可用的資料庫」</s></p><p>它只適合少量、變化慢的協調資料。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch9.md">第九章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：分散式系統的麻煩 · 下一章：批次處理。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['線性一致性的核心要求是什麼？','系統看起來只有一份資料；一旦某個讀取看到新值，之後開始的所有讀取都不能再讀到舊值。'],
+  ['為什麼 SSI 是可序列化的，卻不是線性一致的？','它從交易開始時的快照讀取，看不到快照之後已提交的寫入。'],
+  ['CAP 定理比較正確的說法是什麼？','網路正常時線性一致性和可用性可以兼得；網路分割時只能二選一。'],
+  ['蘭伯特時間戳為什麼不足以實作唯一的使用者名稱？','節點必須當下決定，但無法知道別的節點是否正以更小的時間戳註冊同一個名稱；順序要收集完所有操作才確定。'],
+  ['全序廣播保證哪兩件事？','可靠送達（一個收到則全部收到）和順序一致（每個節點收到的順序相同）。'],
+  ['2PC 中，參與者投了「可以」之後協調者當機，會發生什麼？','參與者進入存疑狀態，不能自己提交也不能自己中止，只能等協調者恢復，期間一直持有鎖。'],
+  ['共識演算法如何避免同時有兩個領導者？','用遞增的時代編號，每個時代只有一個領導者；領導者做決定前要取得法定人數同意，而且這群人要和選出它的那群人重疊。']
+ ],
+ cards:[
+  ['線性一致性','讓系統看起來只有一份資料，讀取一定看到最新的值。'],
+  ['嚴格可序列化','同時滿足可序列化和線性一致性。'],
+  ['因果一致性','有因果關係的操作保持順序，併發的可以不排序。'],
+  ['蘭伯特時間戳','（計數器, 節點 ID），溝通時傳遞最大計數器，得到與因果一致的全序。'],
+  ['全序廣播','訊息可靠送達，且每個節點收到的順序相同。'],
+  ['狀態機複製','每個副本照同樣順序執行同樣的寫入，保持一致。'],
+  ['兩階段提交','協調者先問能否提交，全部同意才提交的原子提交協定。'],
+  ['存疑狀態','2PC 參與者投了同意、還沒收到決定，不能自己做主。'],
+  ['時代編號','每次選領導者遞增的編號，編號大的優先。'],
+  ['FLP 定理','不能用逾時的非同步模型中，沒有總能達成共識的確定性演算法。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const C={commit:['已提交','good'],abort:['已中止','bad'],doubt:['存疑，卡住','ok'],down:['當機','bad'],idle:['未收到任何訊息','ok']};
+const set=(id,k,note)=>{const [t,c]=C[k];$(id).innerHTML=`<span class="${c}">${t}</span>`;$(id+'n').textContent=note};
+const draw=()=>{
+ const y1=$('v1').value==='y',y2=$('v2').value==='y',cr=$('cr').value,all=y1&&y2;
+ const vote=(y)=>y?'投了同意':'投了反對，自己先中止';
+ let msg;
+ if(cr==='none'){
+  set('sc',all?'commit':'abort',all?'全部同意，寫下「提交」':'有人反對，寫下「中止」');
+  set('s1',all?'commit':'abort',vote(y1));set('s2',all?'commit':'abort',vote(y2));
+  msg=['good','一致',all?'兩個資料庫都提交了。':'只要有一票反對，大家都中止。'];
+ }else if(cr==='pre'){
+  set('sc','down','還沒送出「準備」');
+  set('s1','abort','沒被問過，可以放心自己中止');set('s2','abort','沒被問過，可以放心自己中止');
+  msg=['good','一致','參與者還沒承諾任何事，逾時後自己中止是安全的。'];
+ }else if(cr==='votes'){
+  set('sc','down','收到投票，但還沒把決定寫進日誌');
+  set('s1',y1?'doubt':'abort',y1?'投了同意就不能自己決定，持有的鎖放不掉':vote(y1));
+  set('s2',y2?'doubt':'abort',y2?'投了同意就不能自己決定，持有的鎖放不掉':vote(y2));
+  const stuck=y1||y2;
+  msg=[stuck?'ok':'good',stuck?'被卡住':'一致',stuck?'投同意的資料庫只能等協調者恢復。恢復後日誌裡沒有提交紀錄，就決定中止。這段時間相關的資料一直被鎖著。':'兩個都反對，各自中止即可。'];
+ }else{
+  set('sc','down',all?'已寫下「提交」，只通知了資料庫 2':'已寫下「中止」，只通知了資料庫 2');
+  set('s2',all?'commit':'abort','收到協調者的決定');
+  set('s1',y1?'doubt':'abort',y1?'沒收到決定。不能逾時自己中止，因為資料庫 2 可能已經提交':vote(y1));
+  msg=[y1?'ok':'good',y1?'被卡住，但最後會一致':'一致',y1?`協調者恢復後讀日誌，會繼續通知資料庫 1 ${all?'提交':'中止'}。如果資料庫 1 自作主張中止，${all?'就會和已提交的資料庫 2 永遠不一致':'雖然這次剛好沒事，但它無從得知'}。`:'資料庫 1 投了反對，本來就已中止。'];
+ }
+ $('tv').innerHTML=`<div><b>結果 · <span class="${msg[0]}">${msg[1]}</span></b>${msg[2]}</div>`;
+};
+['v1','v2','cr'].forEach(k=>$(k).addEventListener('change',draw));draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>

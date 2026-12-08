@@ -254,7 +254,7 @@ window.SITE_CONFIG = {
         { id: "ch6", title: "分割槽", ready: true },
         { id: "ch7", title: "交易", ready: true },
         { id: "ch8", title: "分散式系統的麻煩", ready: true },
-        { id: "ch9", title: "一致性與共識", ready: false },
+        { id: "ch9", title: "一致性與共識", ready: true },
       ] },
       { name: "第三部分：衍生資料", chapters: [
         { id: "ch10", title: "批次處理", ready: true },
