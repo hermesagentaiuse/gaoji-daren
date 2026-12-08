@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 10 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 10 章的讀書伴讀頁，主題是批次處理：Unix 工具與管線、MapReduce 與分散式檔案系統、混洗、Reduce 端與 Map 端的連線、資料傾斜、批次輸出、Hadoop 與 MPP 資料庫的比較、Spark 等資料流引擎與 Pregel 圖處理。頁面上方可以自己輸入日誌，逐步看 Map、混洗、Reduce 的結果。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA the framework sorts and routes by key between your two small functions; PICTURE log lines flowing map → shuffle → reduce */
+textarea{width:100%;min-height:8.5em;font:14px/1.5 ui-monospace,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.mr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:700px){.mr{grid-template-columns:minmax(0,1fr)}}
+.mr .panel{margin:0}
+.mr pre{margin:6px 0 0;max-height:16em;overflow:auto}
+.part{border-left:4px solid var(--c,var(--blue));padding-left:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 10 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 10 章：批次處理</h1>
+  <p class="lede">第三部分開始談<b>衍生資料</b>：從原始資料算出搜尋索引、推薦結果、報表。批次處理拿一大批固定的輸入，跑完產生輸出，可能要幾分鐘到幾天。重點不是回應時間，而是<b>吞吐量</b>。這章從 Unix 管線講到 MapReduce，再到 Spark 這類資料流引擎。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">MapReduce 實驗台：統計每個網址被看了幾次</h3>
+   <div class="grid2" style="gap:14px">
+    <div><label for="inp">輸入：每行一筆存取紀錄（可以自己改）</label><textarea id="inp" spellcheck="false">/home alice
+/about bob
+/home carol
+/blog dave
+/home erin
+/blog alice
+/about frank
+/shop bob</textarea></div>
+    <div>
+     <div class="row"><label for="nr" style="margin:0">Reducer 數量</label><output id="nrOut"></output></div>
+     <input type="range" id="nr" min="1" max="3" value="2">
+     <p class="note">你寫的只有兩個小函數：<b>Mapper</b> 從每行取出（網址, 1），<b>Reducer</b> 把同一網址的 1 加起來。中間依鍵分配到 Reducer、排序、搬資料，都是框架自動做的，這段叫<b>混洗</b>。</p>
+    </div>
+   </div>
+   <div class="mr">
+    <div class="panel"><b>① Map</b><pre id="mo"></pre></div>
+    <div class="panel"><b>② 混洗：依網址雜湊分配、排序</b><div id="so"></div></div>
+    <div class="panel"><b>③ Reduce</b><div id="ro"></div></div>
+   </div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#unix">Unix 工具</a><a href="#mr">MapReduce</a><a href="#join">連線</a><a href="#skew">傾斜</a><a href="#output">輸出</a><a href="#mpp">vs MPP</a><a href="#dataflow">資料流引擎</a><a href="#graph">圖處理</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="unix"><div class="wrap grid2">
+ <div>
+  <h2>先從 Unix 工具說起</h2>
+  <p>想找出網站日誌裡最熱門的 5 個網址，一行指令就夠：</p>
+  <pre>cat access.log | awk '{print $7}' | sort | uniq -c | sort -r -n | head -n 5</pre>
+  <p>幾秒就能處理好幾 GB，想改成統計別的欄位，改 awk 那段就好。</p>
+  <p>也可以寫程式，用記憶體中的雜湊表計數。哪個好看<b>不同網址有多少個</b>：放得進記憶體，雜湊表快；放不下，排序比較好，因為 GNU sort 會自動把資料分批寫到磁碟再合併，而且全是循序讀寫。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">Unix 哲學為什麼好用</h3>
+  <ul>
+   <li>每個程式只做好一件事。</li>
+   <li>一個程式的輸出可以當另一個程式的輸入。</li>
+   <li><b>統一介面</b>：大家都讀寫檔案（一串位元組），所以能任意組合。</li>
+   <li>程式不管輸入從哪來、輸出到哪去，由使用者接管線決定。</li>
+   <li>輸入不會被改動，可以隨時截斷看中間結果，方便實驗。</li>
+  </ul>
+  <p style="margin:0">最大的限制：只能在<b>一台機器</b>上跑。MapReduce 可以想成把這套思路搬到幾千台機器上。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="mr"><div class="wrap grid2">
+ <div>
+  <h2>MapReduce 和分散式檔案系統</h2>
+  <p>MapReduce 的作業讀輸入、產生輸出，不改輸入。檔案放在<b>分散式檔案系統</b>上，例如 Hadoop 的 HDFS：檔案切成區塊、複製到多台機器，由 NameNode 記錄每個區塊在哪裡。最大的部署有上萬台機器、數百 PB。</p>
+  <h3>一個作業的四個步驟</h3>
+  <ol>
+   <li>讀輸入檔，切成一筆筆紀錄。</li>
+   <li><b>Mapper</b>：從每筆紀錄取出鍵和值。</li>
+   <li>框架依鍵排序。</li>
+   <li><b>Reducer</b>：處理同一個鍵的所有值。</li>
+  </ol>
+  <p>排程器會盡量把 Mapper 派到<b>本來就有那份資料</b>的機器上，搬運算而不是搬資料。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">工作流：把作業串起來</h3>
+  <p>一個 MapReduce 作業能做的有限，所以會串成工作流：前一個作業的輸出目錄，就是下一個作業的輸入目錄。作業完整成功，輸出才算數。</p>
+  <p style="margin:0">推薦系統的工作流常有 50 到 100 個作業，用 Oozie、Airflow 這類排程器管理相依關係。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="join"><div class="wrap">
+ <h2>批次處理怎麼做連線（join）</h2>
+ <p>書中的例子：一邊是使用者的點擊紀錄，一邊是使用者資料庫（有出生日期），想知道每個網頁的觀看者年齡分布。逐筆去查遠端資料庫太慢，而且資料庫內容會變，結果就不能重現。所以先把資料庫的副本也放進 HDFS，再用下面的方法之一：</p>
+ <div class="tbl"><table>
+  <thead><tr><th>方法</th><th>前提</th><th>做法</th></tr></thead>
+  <tbody>
+   <tr><td><b>排序合併連線</b>（Reduce 端）</td><td>不需要任何前提</td><td>兩邊都用使用者 ID 當鍵，混洗後同一個使用者的資料到同一個 Reducer。再排序一次，讓使用者資料排在點擊紀錄前面，Reducer 記住出生日期後逐筆處理點擊。</td></tr>
+   <tr><td><b>廣播雜湊連線</b>（Map 端）</td><td>一邊小到放得進記憶體</td><td>每個 Mapper 把小的那邊整個載入雜湊表，掃大的那邊時直接查。</td></tr>
+   <tr><td><b>分割區雜湊連線</b>（Map 端）</td><td>兩邊用同樣的鍵、同樣的方式分成同樣數量的分割區</td><td>每個 Mapper 只要載入對應分割區的雜湊表。</td></tr>
+   <tr><td><b>Map 端合併連線</b></td><td>兩邊不但分割區一致，還已經排序好</td><td>Mapper 直接把兩邊依序合併。</td></tr>
+  </tbody>
+ </table></div>
+ <p class="note">Map 端連線省掉了混洗和排序，比較快，但必須知道輸入在磁碟上是怎麼分割、排序的。</p>
+</div></section>
+
+<section class="band sec" id="skew"><div class="wrap grid2">
+ <div>
+  <h2>傾斜：一個名人拖慢整個作業</h2>
+  <p>多數使用者只有幾百個朋友，名人卻可能有幾百萬追蹤者。用使用者 ID 當鍵時，名人的所有資料都到同一個 Reducer，其他 Reducer 早就做完了，整個作業還在等它。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">對策</h3>
+  <ul style="margin:0">
+   <li>Pig 的 skewed join：先抽樣找出熱門的鍵，把它的資料隨機分到好幾個 Reducer，另一邊對應的資料複製到這些 Reducer。</li>
+   <li>Crunch 的 sharded join：由使用者直接指定熱門的鍵。</li>
+   <li>Hive：熱門的鍵另外存放，改用 Map 端連線。</li>
+   <li>分組統計可以分兩階段：先隨機分散做部分統計，再合併。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="output"><div class="wrap grid2">
+ <div>
+  <h2>批次處理的輸出是什麼？</h2>
+  <p>通常不是報表，而是另一份可以拿去用的資料：</p>
+  <ul>
+   <li><b>搜尋索引</b>：Google 最早用 5 到 10 個 MapReduce 作業建立搜尋索引。索引檔建好就不改，要更新就重建或合併。</li>
+   <li><b>鍵值資料庫</b>：例如推薦結果、分類器。</li>
+  </ul>
+  <p>不要在作業裡直接寫入正式環境的資料庫：一筆一筆寫很慢，幾千個任務同時寫會把資料庫壓垮，而且作業失敗重跑時，已經寫出去的資料收不回來。比較好的做法是在 HDFS 上產生完整的資料庫檔案，再整批載入。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">人為容錯</h3>
+  <p style="margin:0">輸入不改、輸出沒有副作用，帶來一個很大的好處：程式寫錯了，修好再跑一次就好，舊的輸出還在，可以馬上切回去。書中稱這是對<b>人為錯誤</b>的容錯，它讓開發可以快速迭代，不怕改壞。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="mpp"><div class="wrap">
+ <h2>Hadoop vs MPP 資料庫</h2>
+ <p>平行處理的連線演算法，Teradata 這類 MPP 資料庫十幾年前就有了。差別不在演算法，而在定位：</p>
+ <div class="tbl"><table>
+  <thead><tr><th>面向</th><th>Hadoop</th><th>MPP 資料庫</th></tr></thead>
+  <tbody>
+   <tr><td>本質</td><td>像通用作業系統，可以跑任何程式</td><td>整合好的 SQL 分析引擎</td></tr>
+   <tr><td>儲存</td><td>任何格式都行，先存下來、讀的時候再解讀（資料湖）</td><td>匯入前要先設計好模型</td></tr>
+   <tr><td>處理</td><td>SQL（Hive）、機器學習、圖運算、任意程式都可以，共用同一份資料</td><td>主要是 SQL</td></tr>
+   <tr><td>故障</td><td>假設常常失敗：中間結果寫磁碟，只重跑失敗的任務</td><td>假設很少失敗：盡量用記憶體，節點壞了整個查詢重跑</td></tr>
+  </tbody>
+ </table></div>
+ <p style="margin-top:12px">為什麼 MapReduce 這麼怕失敗？不是硬體常壞，而是 Google 的資料中心裡，低優先的批次任務隨時會被高優先的工作搶走資源：跑一小時的任務約有 5% 機會被中止，比硬體故障高一個數量級。開源的排程器比較少搶占，這個設計的好處就沒那麼大。</p>
+</div></section>
+
+<section class="band sec" id="dataflow"><div class="wrap grid2">
+ <div>
+  <h2>MapReduce 之後：資料流引擎</h2>
+  <p>MapReduce 把每個作業的中間結果都<b>物化</b>：完整寫進分散式檔案系統，還複製好幾份。問題是：</p>
+  <ul>
+   <li>下一個作業要等前一個<b>全部</b>做完才能開始。</li>
+   <li>很多 Mapper 其實只是把資料原封不動讀進來。</li>
+   <li>暫時的資料也被複製多份，很浪費。</li>
+  </ul>
+  <p>Spark、Tez、Flink 把整個工作流當成一個作業，由一連串<b>運算子</b>組成：只在需要時排序、中間結果盡量留在記憶體或本機磁碟、下游可以邊收邊做。更像 Unix 管線。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">中間結果沒寫下來，壞了怎麼辦</h3>
+  <p>從還在的資料<b>重算</b>。Spark 記錄每份資料是怎麼算出來的（RDD 的譜系），Flink 定期替運算子的狀態存檔。</p>
+  <p style="margin:0">重算的前提是運算子要<b>有確定性</b>：同樣輸入一定得到同樣輸出。亂數、雜湊表的走訪順序、讀系統時間，都可能偷偷破壞這點。如果中間結果比原始資料小很多，或計算很貴，寫下來還是比較划算。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="graph"><div class="wrap grid2">
+ <div>
+  <h2>圖處理：Pregel 模型</h2>
+  <p>PageRank 這類演算法要「反覆計算直到收斂」。用 MapReduce 的話每一輪都要讀寫整張圖，即使只有一小部分變了。</p>
+  <p><b>Pregel</b>（批次同步平行）的做法：每一輪，每個頂點收到上一輪別的頂點送來的訊息，更新自己的狀態，再沿著邊送訊息出去。頂點的狀態會保留到下一輪。容錯靠每輪結束時替頂點狀態存檔。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">分散式不一定比較快</h3>
+  <p>圖很難切得好，通常只能依頂點 ID 隨便分，結果大量訊息要跨機器傳送。如果整張圖放得進一台機器的記憶體，單執行緒的程式常常比分散式還快；放不進記憶體但放得進磁碟，也可以用 GraphChi 這類單機框架。</p>
+  <p class="note" style="margin:0">注意：資料流引擎說的「圖」是運算子之間的流程圖，和圖處理的資料「圖」是兩回事。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「MapReduce 發明了平行連線演算法」</s></p><p>MPP 資料庫早就有了，MapReduce 的貢獻是通用性。</p></div>
+  <div class="panel"><p><s>「MapReduce 怕失敗是因為硬體不可靠」</s></p><p>主要是任務常被搶占資源而中止。</p></div>
+  <div class="panel"><p><s>「批次作業就該直接寫進資料庫」</s></p><p>又慢、會壓垮資料庫，失敗也收不回來；應產生檔案再整批載入。</p></div>
+  <div class="panel"><p><s>「資料流引擎的圖就是圖處理的圖」</s></p><p>一個是運算流程，一個是資料本身。</p></div>
+  <div class="panel"><p><s>「分散式一定比單機快」</s></p><p>圖放得進一台機器時，單機常常更快。</p></div>
+  <div class="panel"><p><s>「失敗重跑就一定正確」</s></p><p>前提是輸入不變、沒有對外的副作用。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch10.md">第十章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：一致性與共識 · 下一章：串流處理。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['批次處理和線上服務，衡量效能的指標有什麼不同？','批次處理看吞吐量（處理一批資料要多久）；線上服務看回應時間和可用性。'],
+  ['Unix 那行找熱門網址的指令，各段對應 MapReduce 的什麼？','awk 取欄位像 Mapper，sort 像框架的排序，uniq -c 像 Reducer；第二次 sort 要靠串接第二個作業。'],
+  ['為什麼批次作業不該逐筆查詢遠端資料庫？','網路往返太慢、可能壓垮資料庫，而且資料庫內容會變，結果無法重現。'],
+  ['排序合併連線裡，第二次排序的目的是什麼？','讓同一使用者的資料排在點擊紀錄前面，Reducer 先記住使用者資料，再逐筆處理點擊。'],
+  ['什麼情況可以用廣播雜湊連線？','其中一邊的資料小到能放進每個 Mapper 的記憶體。'],
+  ['為什麼 MapReduce 要把中間結果寫進磁碟？資料流引擎怎麼做容錯？','它假設任務常被中止，寫磁碟後只要重跑失敗的任務。資料流引擎把中間結果留在記憶體，壞了就依譜系或存檔重算，前提是運算子有確定性。'],
+  ['為什麼批次作業不應直接寫入正式資料庫？','逐筆寫入慢、大量任務同時寫會壓垮資料庫，作業失敗時已寫出的資料無法撤回。']
+ ],
+ cards:[
+  ['批次處理','對一批固定的輸入跑完產生輸出，追求吞吐量。'],
+  ['Mapper','從每筆輸入紀錄取出鍵和值。'],
+  ['Reducer','處理同一個鍵的所有值。'],
+  ['混洗','依鍵把 Mapper 輸出分配到 Reducer 並排序的過程。'],
+  ['排序合併連線','兩邊依鍵排序後在 Reducer 端合併，不需任何前提。'],
+  ['廣播雜湊連線','把小表載入每個 Mapper 的記憶體，邊掃大表邊查。'],
+  ['傾斜','少數熱門的鍵讓某個 Reducer 工作特別多。'],
+  ['物化','把中間結果完整寫出來。'],
+  ['資料流引擎','Spark、Tez、Flink：整個工作流當一個作業，少寫中間結果。'],
+  ['Pregel','頂點每輪收發訊息、保留狀態的圖運算模型。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const C=['var(--blue)','var(--amber)','var(--green)'];
+const h=s=>[...s].reduce((a,c)=>(Math.imul(a,31)+c.codePointAt(0))|0,7)>>>0;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+const draw=()=>{
+ const R=+$('nr').value;$('nrOut').textContent=R;
+ const pairs=$('inp').value.split('\n').map(l=>l.trim().split(/\s+/)[0]).filter(Boolean).map(k=>[k,1]);
+ $('mo').textContent=pairs.map(([k,v])=>`(${k}, ${v})`).join('\n')||'（沒有輸入）';
+ const parts=[...Array(R)].map(()=>[]);pairs.forEach(p=>parts[h(p[0])%R].push(p));
+ parts.forEach(p=>p.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
+ $('so').innerHTML=parts.map((p,i)=>`<div class="part" style="--c:${C[i]}"><span class="note">Reducer ${i+1}</span><pre>${esc(p.map(([k,v])=>`(${k}, ${v})`).join('\n')||'（沒有分到資料）')}</pre></div>`).join('');
+ $('ro').innerHTML=parts.map((p,i)=>{const m=new Map();p.forEach(([k,v])=>m.set(k,(m.get(k)||0)+v));return `<div class="part" style="--c:${C[i]}"><span class="note">Reducer ${i+1}</span><pre>${esc([...m].map(([k,v])=>`${k}  ${v}`).join('\n')||'—')}</pre></div>`}).join('');
+};
+$('nr').addEventListener('input',draw);$('inp').addEventListener('input',draw);draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>
