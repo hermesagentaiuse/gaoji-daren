@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 3 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 3 章的讀書伴讀頁，主題是儲存與檢索：雜湊索引、SSTable 與 LSM 樹、B 樹、OLTP 與 OLAP、列儲存。頁面上方是一個可以自己寫入、查詢、壓縮合併的僅追加日誌模擬器，下方有列儲存讀取量試算、重點整理、比較表、易誤解觀念、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA write by appending, read by remembering where; PICTURE a log you can write into and compact */
+.segs{display:flex;flex-direction:column;gap:8px;margin-top:12px;min-height:150px}
+.segrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.segrow>b{font:700 13px "Noto Sans TC",sans-serif;color:var(--soft);width:4.5em;flex:none}
+.rec{font:600 14px ui-monospace,Consolas,monospace;padding:6px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);transition:background .25s,border-color .25s}
+.rec.dead{opacity:.4;text-decoration:line-through}
+.rec.hit{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,var(--bg))}
+.rec.sst{border-color:var(--green)}
+.idx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.idx span{font:600 13px ui-monospace,Consolas,monospace;padding:4px 8px;border-radius:6px;background:var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ctl select,.ctl input{width:auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{border-top:3px solid var(--line);padding-top:6px;font-size:14px;color:var(--soft)}
+.stats b{display:block;font:800 24px Figtree,sans-serif;color:var(--ink)}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 3 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 3 章：儲存與檢索</h1>
+  <p class="lede">資料庫最基本的兩件事：給它資料，它存起來；之後問它，它找出來。這章打開引擎蓋，看兩大類儲存引擎怎麼做：<b>日誌結構（LSM 樹）</b>和<b>就地更新（B 樹）</b>，再看分析型資料庫為什麼改成<b>按列存放</b>。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">自己當一次儲存引擎：只追加、建索引、再壓縮</h3>
+   <p class="note" style="margin:0">每次寫入都接在日誌最後面，不改舊資料。記憶體裡的雜湊索引記住每個鍵最新的位置。每段滿 4 筆就開新段。</p>
+   <div class="ctl">
+    <label for="k" style="margin:0">鍵</label><select id="k"><option>貓</option><option>狗</option><option>魚</option><option>鳥</option></select>
+    <label for="val" style="margin:0">值</label><input type="text" id="val" value="1" size="4" maxlength="6">
+    <button class="btn" id="put" type="button">寫入</button>
+    <button class="btn" id="get" type="button">查詢這個鍵</button>
+    <button class="btn" id="rand" type="button">隨機寫 5 筆</button>
+    <button class="btn" id="compact" type="button">壓縮合併</button>
+    <button class="btn" id="reset" type="button">清空</button>
+   </div>
+   <div class="segs" id="segs" aria-live="polite"></div>
+   <p class="note" style="margin:12px 0 0"><b>記憶體中的雜湊索引</b>（鍵 → 段:位置）</p>
+   <div class="idx" id="idx"></div>
+   <div class="stats">
+    <div><b id="sDisk">0</b>磁碟上的記錄數</div>
+    <div><b id="sLive">0</b>真正有用的（最新值）</div>
+    <div><b id="sMsg">—</b>剛剛發生的事</div>
+   </div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#log">日誌與索引</a><a href="#hash">雜湊索引</a><a href="#lsm">SSTable 與 LSM</a><a href="#btree">B 樹</a><a href="#vs">B 樹 vs LSM</a><a href="#other">其他索引</a><a href="#olap">OLTP vs OLAP</a><a href="#column">列儲存</a><a href="#cube">物化檢視</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="log"><div class="wrap grid2">
+ <div>
+  <h2>最簡單的資料庫：兩行指令</h2>
+  <p>書一開場用兩個 shell 函式做出一個鍵值資料庫：寫入就是把「鍵,值」接到檔案最後；讀取就是從頭掃到尾，取這個鍵最後出現的那一筆。</p>
+  <p>寫入快得不得了，因為只是追加。可是讀取要掃整個檔案，資料量翻倍，查詢時間也翻倍（O(n)）。</p>
+  <p>真實資料庫裡也大量使用這種只追加的<b>日誌（log）</b>，但要解決的就是「怎麼讀得快」。答案是<b>索引</b>：額外存一份路標，告訴你資料在哪裡。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">索引是取捨，不是免費的</h3>
+  <ul style="margin:0">
+   <li>好的索引讓讀取變快。</li>
+   <li>但每次寫入都要同步更新所有索引，所以每多一個索引，寫入就慢一點。</li>
+   <li>所以資料庫通常不會自動幫每個欄位建索引，而是讓你依照常用的查詢自己挑。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="hash"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--amber)">雜湊索引</span>
+  <h2>記住每個鍵在檔案的哪個位置</h2>
+  <p>記憶體中放一張雜湊表：鍵 → 這筆資料在檔案中的位元組偏移量。寫入時先追加到檔案，再更新雜湊表；讀取時查表、直接跳到那個位置讀一次。Riak 的預設引擎 Bitcask 就是這樣做的。</p>
+  <p>檔案會一直長大怎麼辦？把日誌切成固定大小的<b>段（segment）</b>，在背景做<b>壓縮（compaction）</b>：同一個鍵只留最新值，丟掉被覆蓋的舊值，順便把小段合併。上方的模擬器按「壓縮合併」就是這件事。</p>
+  <p>刪除則是追加一筆特殊的「墓碑」記錄，合併時看到墓碑就把這個鍵整個丟掉。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">為什麼寧可追加，也不原地改？</h3>
+  <ul>
+   <li>依序寫入比隨機寫入快很多，硬碟和 SSD 都是。</li>
+   <li>段寫完就不再改，當機恢復和並行讀取都簡單很多。</li>
+   <li>合併時順便整理，不會越寫越碎。</li>
+  </ul>
+  <h3>限制</h3>
+  <ul style="margin:0">
+   <li>所有鍵都得放得進記憶體。</li>
+   <li>範圍查詢很差：想找某個區間內的所有鍵，只能一個一個查。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="lsm"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--green)">LSM 樹</span>
+  <h2>讓每一段都按鍵排好序</h2>
+  <p><b>SSTable</b>（Sorted String Table）就是「按鍵排序、每個鍵在一段裡只出現一次」的段檔案。排序帶來三個好處：</p>
+  <ul>
+   <li>合併多個段就像合併排序，就算檔案比記憶體大也做得到。</li>
+   <li>記憶體不必記住每個鍵，只要每隔幾 KB 記一個鍵（稀疏索引），找到範圍後再小段掃描。</li>
+   <li>可以把一塊塊記錄壓縮後再寫入，省空間也省讀取頻寬。</li>
+  </ul>
+  <h3>可是寫入是亂序來的，怎麼排序？</h3>
+  <p>先寫進記憶體裡的平衡樹（<b>memtable</b>），滿了（通常幾 MB）就整棵依序寫出成一個新的 SSTable。讀取時依序查 memtable、最新的段、較舊的段。為了防止當機時 memtable 裡的資料消失，另外在磁碟上追加一份不排序的日誌，專門用來恢復。</p>
+  <p>這套做法叫 <b>LSM 樹</b>（log-structured merge-tree），用在 LevelDB、RocksDB、Cassandra、HBase，概念來自 Google 的 Bigtable 論文。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">讓 LSM 更快的小技巧</h3>
+  <div class="def" style="--c:var(--green)"><b>Bloom filter</b>一個很省記憶體的結構，可以肯定地說「這個鍵一定不存在」，查不存在的鍵時就不必把每一段都翻一遍。</div>
+  <div class="def" style="--c:var(--blue)"><b>壓縮策略</b>大小分層（新的小段合併成大段）和分級（每一層有範圍，舊資料往下層移）。LevelDB、RocksDB 用分級，HBase 用大小分層，Cassandra 兩種都支援。</div>
+  <p class="note" style="margin:10px 0 0">模擬器裡按「壓縮合併」後，結果段會按鍵排序並標成綠色，就是一個小小的 SSTable。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="btree"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">B 樹</span>
+  <h2>固定大小的頁面，一層一層往下找</h2>
+  <p>B 樹 1970 年就出現了，到現在仍是關聯資料庫最標準的索引。它把資料切成固定大小的<b>頁面</b>（傳統是 4 KB），每次讀寫一整頁，和硬碟的區塊很接近。</p>
+  <p>根頁面記著幾個邊界鍵和子頁面的位置，一路往下直到葉頁面。一頁能指向的子頁面數叫<b>分支因子</b>，通常有好幾百，所以樹很淺：多數資料庫三到四層就夠了。分支因子 500、每頁 4 KB 的四層樹，可以存到約 256 TB。</p>
+  <p>更新時直接覆寫那一頁；插入時頁面滿了就<b>分裂</b>成兩頁，再更新父頁面。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">就地覆寫的風險</h3>
+  <p>一次插入可能要改好幾頁（例如分裂時寫兩個新頁並改父頁）。如果改到一半當機，樹就壞了。</p>
+  <div class="def" style="--c:var(--red)"><b>預寫式日誌 WAL</b>每次改頁面之前，先把要改的內容追加到一個日誌。當機後重放日誌，把樹恢復到一致的狀態。</div>
+  <div class="def" style="--c:var(--amber)"><b>鎖存器 latch</b>多個執行緒同時改樹時，用輕量的鎖保護頁面，避免看到改到一半的結構。</div>
+  <p class="note" style="margin:10px 0 0">其他最佳化：LMDB 用寫時複製（改頁面時寫一個新版本，不覆寫舊的）取代 WAL；內部頁面只存縮短的鍵以增加分支因子；葉頁面加上兄弟指標，依序掃描更快。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="vs"><div class="wrap">
+ <h2>B 樹 vs LSM 樹：經驗法則是「LSM 寫得快，B 樹讀得快」</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>面向</th><th>B 樹（就地更新）</th><th>LSM 樹（日誌結構）</th></tr></thead>
+  <tbody>
+   <tr><td>一次寫入</td><td>至少寫兩次：WAL 一次、頁面一次；只改幾個位元組也要寫整頁</td><td>寫進 memtable，之後依序整批寫出</td></tr>
+   <tr><td>寫入吞吐量</td><td>較低</td><td>較高，依序寫入、檔案緊湊</td></tr>
+   <tr><td>讀取</td><td>較快，路徑固定、可預測</td><td>要查 memtable 和好幾段</td></tr>
+   <tr><td>延遲穩定度</td><td>穩定</td><td>背景壓縮會搶磁碟，偶爾出現很慢的請求</td></tr>
+   <tr><td>磁碟空間</td><td>頁面分裂後會留空洞</td><td>壓縮後較緊湊</td></tr>
+   <tr><td>交易與鎖</td><td>每個鍵只在一個地方，鎖可以直接掛在樹上</td><td>同一個鍵可能有好幾個版本</td></tr>
+   <tr><td>代表系統</td><td>多數關聯資料庫</td><td>LevelDB、RocksDB、Cassandra、HBase</td></tr>
+  </tbody>
+ </table></div>
+ <div class="grid2" style="margin-top:16px">
+  <div>
+   <h3>寫入放大（write amplification）</h3>
+   <p>一次邏輯上的寫入，在資料庫的一生中被實際寫到磁碟好幾次（B 樹的 WAL 加頁面、LSM 的反覆壓縮）。在寫入很重的系統裡，瓶頸往往就是磁碟的寫入頻寬；SSD 的區塊能覆寫的次數也有限。</p>
+  </div>
+  <div>
+   <h3>LSM 的隱憂</h3>
+   <p>如果寫入太多、壓縮跟不上，沒合併的段會越堆越多，讀取越來越慢，直到磁碟塞滿。引擎通常不會自動幫你減速，所以要自己監控。最終還是要用自己的工作負載實測。</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band sec" id="other"><div class="wrap grid2">
+ <div>
+  <h2>其他索引</h2>
+  <h3>二級索引</h3>
+  <p>依非主鍵的欄位建索引，鍵不一定唯一。做法是讓索引的值變成「符合的列 ID 清單」，或在鍵後面接上列 ID 讓它變唯一。</p>
+  <h3>值要放哪裡</h3>
+  <ul>
+   <li><b>堆檔案</b>：索引只存指向資料的位置，多個索引共用同一份資料。</li>
+   <li><b>聚集索引</b>：整列資料直接存在索引裡（例如 MySQL InnoDB 的主鍵）。</li>
+   <li><b>覆蓋索引</b>：折衷，把常用的幾個欄位放進索引，查詢不必再回去讀整列。</li>
+  </ul>
+  <h3>多欄位與模糊查詢</h3>
+  <p>串接索引像舊電話簿依（姓, 名）排序：可以查姓、可以查姓加名，只查名就沒用。地圖上「找某個經緯度範圍內的餐廳」需要 R 樹這類多維索引。Lucene 能找出拼錯一個字的詞（編輯距離 1）。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">記憶體資料庫為什麼快？</h3>
+  <p>直覺是「因為不用讀磁碟」。但傳統資料庫靠作業系統的快取，資料夠小時其實也不太讀磁碟。</p>
+  <p>真正省下來的是<b>把記憶體裡的資料結構編碼成磁碟格式</b>的成本。記憶體資料庫還能提供磁碟上很難做的結構，例如 Redis 的優先佇列和集合。</p>
+  <p class="note" style="margin:0">例子：VoltDB、MemSQL、Oracle TimesTen；Redis 和 Couchbase 允許較弱的持久性，例如非同步寫到磁碟。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="olap"><div class="wrap">
+ <h2>交易處理和分析，是兩種完全不同的工作</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>面向</th><th>OLTP 交易處理</th><th>OLAP 分析</th></tr></thead>
+  <tbody>
+   <tr><td>主要讀取</td><td>依鍵找少數幾筆</td><td>掃描大量資料做彙總</td></tr>
+   <tr><td>主要寫入</td><td>隨機、低延遲的寫入</td><td>整批匯入（ETL）或事件串流</td></tr>
+   <tr><td>使用者</td><td>網站或 App 的終端使用者</td><td>公司內部的分析師</td></tr>
+   <tr><td>資料代表</td><td>最新狀態</td><td>一段時間的歷史事件</td></tr>
+   <tr><td>資料量</td><td>GB 到 TB</td><td>TB 到 PB</td></tr>
+  </tbody>
+ </table></div>
+ <div class="grid2" style="margin-top:16px">
+  <div>
+   <h3>資料倉庫</h3>
+   <p>分析查詢很吃資源，直接跑在線上系統上會拖慢使用者。所以企業另外建一個<b>資料倉庫</b>：用 ETL（抽取、轉換、載入）把各個線上系統的資料複製過來，整理成適合分析的形狀。小公司資料少，通常一個 SQL 資料庫甚至試算表就夠了。</p>
+  </div>
+  <div>
+   <h3>星型模式</h3>
+   <p>中間一張巨大的<b>事實表</b>，每一列是一個事件（例如一次購買）；四周是<b>維度表</b>（商品、日期、門市、顧客），事實表用外鍵指向它們。畫出來像星星。維度再拆成子表就是更正規化的<b>雪花模式</b>，但分析師通常覺得星型比較好用。事實表常有上百個欄位。</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band sec" id="column"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">列儲存</span>
+  <h2>只讀需要的那幾欄</h2>
+  <p>事實表有上百個欄位，但一個分析查詢通常只用其中幾個。如果資料<b>按行存放</b>（一列的所有欄位放在一起），就得把整列讀進來再丟掉大部分。</p>
+  <p><b>按列存放</b>則是把同一個欄位的所有值放在一起，每個欄位一個檔案。查詢只讀它用到的那幾個檔案；第 k 列的資料，就是每個檔案裡的第 k 個值。</p>
+  <h3>壓縮</h3>
+  <p>同一欄的值常常重複（例如國家欄只有約 200 種值），很好壓縮。<b>點陣圖編碼</b>對每個不同的值做一條「每列一個位元」的點陣圖，稀疏時再用遊程編碼。「商品是 A 或 B」就是把兩條點陣圖做位元 OR。</p>
+  <p>壓縮後的資料能整塊放進 CPU 快取，用緊湊的迴圈直接運算，這叫<b>向量化處理</b>。</p>
+  <p class="note">注意：Cassandra 和 HBase 的「column family」其實仍然是按行存放，不是列儲存。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">試算：一個查詢要讀多少資料</h3>
+  <div class="row"><label for="cols" style="margin:0">事實表欄位數</label><output id="colsOut">100</output></div>
+  <input type="range" id="cols" min="10" max="300" step="10" value="100">
+  <div class="row" style="margin-top:12px"><label for="used" style="margin:0">查詢用到的欄位數</label><output id="usedOut">3</output></div>
+  <input type="range" id="used" min="1" max="20" value="3">
+  <p class="note">假設每個欄位寬度相同、還沒算壓縮。</p>
+  <div class="cmp" style="grid-template-columns:minmax(0,1fr)">
+   <div><div class="row"><b>按行存放</b><output id="rowOut"></output></div><div class="bar"><i id="rowBar" style="background:var(--red)"></i></div></div>
+   <div><div class="row"><b>按列存放</b><output id="colOut"></output></div><div class="bar"><i id="colBar" style="background:var(--green)"></i></div></div>
+  </div>
+  <p id="ratio" style="margin:14px 0 0;font-weight:700"></p>
+ </div>
+</div></section>
+
+<section class="band sec" id="cube"><div class="wrap grid2">
+ <div>
+  <h2>列儲存的排序與寫入</h2>
+  <p>每個欄位檔案必須維持同樣的列順序，不能各自排序。但可以選一兩個欄位作為整張表的排序鍵，例如先依日期、再依商品排序。常見的「上個月」查詢就只需要掃一段；排序後第一個欄位會出現很長的重複，遊程編碼可以把幾十億列壓到幾 KB。</p>
+  <p>資料本來就要複製到好幾台機器，乾脆每份副本用不同的排序方式存，查詢時挑最適合的那份（C-Store 提出、Vertica 採用）。</p>
+  <p>代價是寫入：在排好序的壓縮欄位中間插一列，每個欄位檔案都要重寫。解法又是 LSM 的思路：新資料先寫進記憶體中排好序，累積夠了再和磁碟上的欄位檔案合併。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">物化檢視與資料立方體</h3>
+  <p><b>物化檢視</b>把查詢結果真的存到磁碟上（一般的檢視只是查詢的捷徑）。讀很快，但原始資料一改就要更新，所以適合讀多寫少的資料倉庫。</p>
+  <p><b>資料立方體</b>是一種特殊的物化彙總：沿著幾個維度（例如日期 × 商品）預先算好每格的總和，要看「每天的總銷售」只要把一排加起來。</p>
+  <p style="margin:0">缺點是沒那麼彈性：如果某個條件不是立方體的維度（例如「單價超過 100 元的商品」），就答不出來。所以倉庫裡仍然保留原始資料，立方體只是加速。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「索引越多越好」</s></p><p>每個索引都會拖慢寫入。只為常用的查詢建索引。</p></div>
+  <div class="panel"><p><s>「日誌結構會覆寫舊值」</s></p><p>它只追加，舊值留在檔案裡，直到壓縮時才清掉。</p></div>
+  <div class="panel"><p><s>「LSM 樹全面勝過 B 樹」</s></p><p>LSM 寫入吞吐量高，但讀取要查多段、背景壓縮會造成延遲抖動；B 樹讀取穩定、適合交易鎖。要實測。</p></div>
+  <div class="panel"><p><s>「Cassandra、HBase 是列式資料庫」</s></p><p>它們的 column family 裡一列的欄位仍然存在一起，本質上是按行存放。</p></div>
+  <div class="panel"><p><s>「記憶體資料庫快，是因為不讀磁碟」</s></p><p>磁碟資料庫靠作業系統快取也常不讀磁碟；省下的主要是資料結構的編碼成本。</p></div>
+  <div class="panel"><p><s>「資料立方體可以取代原始資料」</s></p><p>立方體只能回答它的維度範圍內的問題，原始資料仍然要保留。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch3.md">第三章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：資料模型與查詢語言 · 下一章：編碼與演化。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['雜湊索引（例如 Bitcask）為什麼不適合範圍查詢？','雜湊表不保留鍵的順序，無法找到一個區間的起點與終點，只能對區間裡每個鍵逐一查詢。'],
+  ['LSM 樹只追加、不改舊檔案，那它怎麼讓每一段都按鍵排序？','先寫進記憶體中的平衡樹（memtable），滿了再依序寫出成 SSTable；之後在背景用類似合併排序的方式合併多個段，不修改已寫好的檔案。'],
+  ['B 樹的預寫式日誌（WAL）解決什麼問題？','B 樹就地覆寫頁面，一次操作可能改好幾頁；中途當機會讓樹損壞。先把修改寫進 WAL，當機後重放就能恢復一致。'],
+  ['什麼是寫入放大？為什麼值得在意？','同一筆邏輯資料在資料庫的一生中被實際寫到磁碟多次。寫入很重時它直接吃掉磁碟頻寬，SSD 的可覆寫次數也有限。'],
+  ['星型模式中的事實表和維度表各存什麼？','事實表每一列是一個事件，含數值和指向維度表的外鍵；維度表描述事件的「誰、什麼、哪裡、何時」，例如商品、門市、日期。'],
+  ['為什麼分析型資料庫偏好按列存放？','分析查詢通常只用上百個欄位中的少數幾個。按列存放只需讀這些欄位，而且同欄的值相似、壓縮效果好。'],
+  ['列儲存要插入新資料時怎麼辦？','不能在壓縮好的欄位中間原地插入。做法類似 LSM：新資料先寫進記憶體排序好，累積後再和磁碟上的欄位檔案合併，查詢時兩邊一起看。']
+ ],
+ cards:[
+  ['SSTable','按鍵排序、每個鍵只出現一次的不可變段檔案，是 LSM 樹的基本單位。'],
+  ['memtable','記憶體中的排序寫入緩衝，滿了就寫出成 SSTable。'],
+  ['壓縮（compaction）','合併日誌段、丟掉被覆蓋的舊值，回收空間。'],
+  ['Bloom filter','能肯定判斷「鍵一定不存在」的省記憶體結構，避免無謂的磁碟讀取。'],
+  ['B 樹','固定大小頁面組成的平衡樹索引，就地更新，深度約 O(log n)。'],
+  ['預寫式日誌 WAL','修改頁面前先追加的日誌，用來在當機後恢復。'],
+  ['寫入放大','一次邏輯寫入造成多次實際的磁碟寫入。'],
+  ['覆蓋索引','把常用欄位一起放進索引，查詢不必回頭讀整列。'],
+  ['星型模式','事實表在中間、維度表圍繞的分析資料建模方式。'],
+  ['列儲存','同一欄的值存在一起，查詢只讀用到的欄位。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const CAP=4;
+let segs=[[]],msg='—',hit=null;
+const index=()=>{const m={};segs.forEach((s,si)=>s.forEach((r,ri)=>{if(r.k)m[r.k]=[si,ri]}));return m};
+const render=()=>{
+ const idx=index();
+ $('segs').innerHTML=segs.map((s,si)=>`<div class="segrow"><b>段 ${si}</b>${s.length?s.map((r,ri)=>{const live=idx[r.k]&&idx[r.k][0]===si&&idx[r.k][1]===ri;const cls=['rec',live?'':'dead',r.sst?'sst':'',hit&&hit[0]===si&&hit[1]===ri?'hit':''].join(' ');return `<span class="${cls}">${r.k}=${r.v}</span>`}).join(''):'<span class="note" style="margin:0">（空）</span>'}</div>`).join('');
+ const keys=Object.keys(idx).sort();
+ $('idx').innerHTML=keys.length?keys.map(k=>`<span>${k} → ${idx[k][0]}:${idx[k][1]}</span>`).join(''):'<span>（還沒有資料）</span>';
+ $('sDisk').textContent=segs.reduce((a,s)=>a+s.length,0);
+ $('sLive').textContent=keys.length;
+ $('sMsg').textContent=msg;
+};
+const put=(k,v)=>{let last=segs[segs.length-1];if(last.length>=CAP||last.some(r=>r.sst)){segs.push([]);last=segs[segs.length-1]}last.push({k,v});hit=null;msg=`追加 ${k}=${v}`};
+$('put').addEventListener('click',()=>{const v=$('val').value.trim()||'0';put($('k').value,v);$('val').value=String((parseInt(v,10)||0)+1);render()});
+$('get').addEventListener('click',()=>{const k=$('k').value,p=index()[k];hit=p||null;msg=p?`查表 → 段 ${p[0]} 第 ${p[1]} 筆`:`${k} 不存在`;render()});
+$('rand').addEventListener('click',()=>{const ks=['貓','狗','魚','鳥'];for(let i=0;i<5;i++)put(ks[Math.floor(Math.random()*4)],Math.floor(Math.random()*90)+10);msg='隨機追加 5 筆';render()});
+$('compact').addEventListener('click',()=>{const before=segs.reduce((a,s)=>a+s.length,0);const idx=index();const out=Object.keys(idx).sort().map(k=>{const [si,ri]=idx[k];return {k,v:segs[si][ri].v,sst:true}});segs=[out,[]];hit=null;msg=`${before} 筆 → ${out.length} 筆`;render()});
+$('reset').addEventListener('click',()=>{segs=[[]];hit=null;msg='—';render()});
+render();
+const calc=()=>{const c=+$('cols').value,u=Math.min(+$('used').value,c);$('colsOut').textContent=c;$('usedOut').textContent=u;
+ $('rowOut').textContent=`讀 ${c} 欄`;$('colOut').textContent=`讀 ${u} 欄`;$('rowBar').style.width='100%';$('colBar').style.width=(u/c*100)+'%';
+ $('ratio').textContent=`按列存放只需讀 ${(u/c*100).toFixed(u/c<0.1?1:0)}% 的資料，約少讀 ${Math.round(c/u)} 倍。`};
+$('cols').addEventListener('input',calc);$('used').addEventListener('input',calc);calc();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 4 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 4 章的讀書伴讀頁，主題是編碼與演化：向後與向前相容、JSON 與二進位格式、Thrift、Protocol Buffers、Avro，以及資料在資料庫、服務與訊息之間的流動。頁面上方比較同一筆記錄在各種格式下的大小與存了什麼，再用相容性實驗台挑一種結構變更，看 Protobuf 與 Avro 是否仍相容。下方有重點整理、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA old and new code must read each other's bytes; PICTURE byte bars plus a compatibility bench */
+.bytes{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.brow{display:grid;grid-template-columns:11em minmax(0,1fr) 4.5em;gap:10px;align-items:center;cursor:pointer;border-radius:10px;padding:4px 6px;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;text-align:left}
+.brow[aria-pressed=true]{border-color:var(--ink)}
+.brow .bar{margin:0;height:16px;border-radius:8px}
+.brow output{font:800 16px Figtree,sans-serif;text-align:right}
+.what{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;min-height:40px}
+.what span{font:600 13px ui-monospace,Consolas,monospace;padding:5px 7px;border-radius:6px;border:1.5px solid var(--line)}
+.what .n{border-color:var(--red);color:var(--red-ink)}
+.what .t{border-color:var(--amber)}
+.what .v{border-color:var(--green);color:var(--green-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid var(--c);margin-right:4px;vertical-align:-1px}
+@media(max-width:600px){.brow{grid-template-columns:7.5em minmax(0,1fr) 3.5em}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 4 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 4 章：編碼與演化</h1>
+  <p class="lede">程式一直在改，但舊資料還在、舊版程式也還在跑。這章談怎麼把資料變成位元組（編碼），以及怎麼讓<b>新程式讀得懂舊資料、舊程式讀得懂新資料</b>，系統才能一邊運作一邊升級。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">同一筆記錄，六種編碼的大小</h3>
+   <p class="note" style="margin:0">書中的範例記錄有三個欄位：使用者名稱、最喜歡的數字 1337、興趣清單。點一列看它實際存了什麼。</p>
+   <div class="bytes" id="bytes" role="group" aria-label="編碼格式"></div>
+   <div class="what" id="what" aria-live="polite"></div>
+   <div class="legend"><span><i style="--c:var(--red)"></i>欄位名稱（文字）</span><span><i style="--c:var(--amber)"></i>欄位編號＋型別</span><span><i style="--c:var(--green)"></i>值</span></div>
+   <p class="note" id="whatNote" style="margin:10px 0 0"></p>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#compat">兩種相容</a><a href="#lang">語言內建格式</a><a href="#json">JSON 與 XML</a><a href="#pb">Thrift 與 Protobuf</a><a href="#avro">Avro</a><a href="#bench">相容性實驗台</a><a href="#schema">結構描述的好處</a><a href="#flow">資料流</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="compat"><div class="wrap grid2">
+ <div>
+  <h2>新舊程式一定會同時存在</h2>
+  <p>資料在記憶體裡是物件、清單、指標；要寫進檔案或傳過網路，就得轉成一串自給自足的位元組，這叫<b>編碼</b>（也叫序列化）。讀回來的反向動作叫解碼。</p>
+  <p>大型系統不會一次全部換新：伺服器用<b>滾動升級</b>一批一批部署，手機 App 則看使用者什麼時候更新。所以新舊程式、新舊格式一定會並存一段時間。</p>
+ </div>
+ <div class="panel">
+  <div class="def" style="--c:var(--blue)"><b>向後相容 backward</b>新程式讀得懂舊資料。通常比較容易，因為寫新程式的人知道舊格式長怎樣。</div>
+  <div class="def" style="--c:var(--amber)"><b>向前相容 forward</b>舊程式讀得懂新資料。比較難，舊程式得懂得忽略它不認識的新東西。</div>
+  <p class="note" style="margin:10px 0 0">記法：方向指的是「資料比程式舊（往後看）」還是「資料比程式新（往前看）」。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="lang"><div class="wrap grid2">
+ <div>
+  <h2>語言內建的序列化：方便，但別拿來長期用</h2>
+  <p>Java 的 Serializable、Python 的 pickle、Ruby 的 Marshal 都能一行把物件存起來，但問題不少：</p>
+  <ul>
+   <li>綁死一種語言，別的語言很難讀。</li>
+   <li>解碼時要能建立任意類別的物件，攻擊者送一串精心設計的位元組，就可能在你的機器上執行任意程式碼。</li>
+   <li>版本相容和效率都是事後才補的（Java 內建序列化以慢和肥大出名）。</li>
+  </ul>
+ </div>
+ <div class="panel" id="json">
+  <h3 style="margin-top:0">JSON、XML、CSV：人看得懂，但語意含糊</h3>
+  <ul>
+   <li>XML 和 CSV 分不出數字和「剛好由數字組成的字串」。</li>
+   <li>JSON 分不出整數和浮點數。大於 2<sup>53</sup> 的整數用雙精度浮點表示會失真，所以 Twitter 的 API 會把推文 ID 同時以數字和字串各給一次。</li>
+   <li>不支援二進位資料，只能用 Base64 轉成文字，體積多出約 33%。</li>
+   <li>CSV 沒有結構描述，欄位裡出現逗號或換行時各家處理方式不一致。</li>
+  </ul>
+  <p style="margin:0">即使如此，它們作為<b>組織之間交換資料</b>的格式仍會長存：讓大家同意用同一種格式本身就很難，夠用就好。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="pb"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--amber)">Thrift 與 Protocol Buffers</span>
+  <h2>不存欄位名稱，改存欄位編號</h2>
+  <p>Thrift 出自 Facebook、Protocol Buffers（Protobuf）出自 Google。兩者都要先用結構描述語言（IDL）定義記錄，每個欄位配一個<b>編號（tag）</b>，再用工具產生各語言的程式碼。</p>
+  <p>編碼時只寫「編號＋型別＋值」，沒設定的欄位就不寫。Thrift 的 CompactProtocol 還把編號和型別擠進同一個位元組，數字用可變長度編碼（−64 到 63 只要一個位元組）。</p>
+  <h3>演化規則</h3>
+  <ul>
+   <li>欄位<b>名稱可以改</b>，因為編碼裡沒有名稱；<b>編號絕對不能改</b>。</li>
+   <li>新增欄位要用新編號，而且必須是 optional 或有預設值，否則新程式讀舊資料會失敗。</li>
+   <li>只能刪除 optional 欄位，而且那個編號永遠不能再拿來用。</li>
+   <li>把 32 位元整數改成 64 位元：新程式讀舊資料沒問題，舊程式讀新資料會被截斷。</li>
+  </ul>
+ </div>
+ <div class="panel" id="avro">
+  <span class="tag" style="background:var(--green)">Avro</span>
+  <h3>連編號都不存，只有值</h3>
+  <p>Avro 起源於 Hadoop（2009 年）。編碼結果就是一個接一個的值，沒有名稱也沒有編號，所以範例只要 32 位元組，是全章最小的。</p>
+  <p>代價是：解碼時一定要有結構描述，才知道每個位元組是哪個欄位。</p>
+  <div class="def" style="--c:var(--green)"><b>寫入者結構描述 vs 讀取者結構描述</b>寫的人用寫入時的版本，讀的人用自己期待的版本。Avro 解碼時把兩份並排比對：欄位<b>依名稱</b>配對、順序可以不同；寫入者多出來的欄位忽略，讀取者多出來的欄位填預設值。</div>
+  <ul style="margin:0">
+   <li>只能新增或刪除「有預設值」的欄位。</li>
+   <li>允許 null 要明寫成聯合型別，例如 union {null, long}。</li>
+   <li>讀取者怎麼知道寫入者的版本？大檔案在開頭存一次；資料庫每筆記錄附版本號；網路連線在建立時協商。</li>
+   <li>因為不用手動配編號，可以直接從關聯資料庫的表結構自動產生 Avro 結構描述，這是 Protobuf 很難做到的。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="bench"><div class="wrap">
+ <span class="tag" style="background:var(--blue)">相容性實驗台</span>
+ <h2>改一下結構描述，還相容嗎？</h2>
+ <label for="chg">選一種變更</label>
+ <select id="chg" style="width:100%;max-width:560px;margin-top:6px"></select>
+ <div class="verdict" id="bv" aria-live="polite"></div>
+ <p class="note" id="bnote" style="margin:12px 0 0"></p>
+</div></section>
+
+<section class="band sec" id="schema"><div class="wrap grid2">
+ <div>
+  <h2>結構描述的好處</h2>
+  <p>這個想法不新：1984 年的 ASN.1 就用編號做演化，它的 DER 編碼今天還用在 SSL 憑證（X.509）裡，只是太複雜。Thrift、Protobuf、Avro 的結構描述語言簡單得多。用結構描述的二進位格式有四個好處：</p>
+  <ul>
+   <li>不必存欄位名稱，更小。</li>
+   <li>結構描述本身就是一份永遠和程式同步的文件。</li>
+   <li>把各版本的結構描述存起來，部署前就能自動檢查相容性。</li>
+   <li>靜態型別語言可以產生程式碼，編譯時就抓到型別錯誤。</li>
+  </ul>
+  <p style="margin:0">一句話：拿到讀時結構描述（第 2 章）的彈性，同時保有更好的資料保證和工具。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">「資料比程式活得久」</h3>
+  <p>資料庫裡可能同時有五年前和五毫秒前寫的記錄。重寫全部舊資料很貴，所以多數關聯資料庫允許「新增一個有預設值的欄位」而不動舊資料（書中提到 MySQL 常會整張表重寫）。</p>
+  <p>還有一個陷阱：新版程式寫了一個新欄位，舊版程式讀出來、轉成自己的物件（沒有那個欄位）、再寫回去，<b>新欄位就默默消失了</b>。編碼格式可以保留未知欄位，但應用程式也要小心不要整個物件重建。</p>
+  <p style="margin:0">備份或匯出到資料倉庫時，通常用最新的結構描述重新編碼，很適合 Avro 的容器檔或按列存放的 Parquet。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="flow"><div class="wrap">
+ <h2>資料怎麼在程式之間流動</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>路徑</th><th>誰編碼、誰解碼</th><th>需要的相容性</th></tr></thead>
+  <tbody>
+   <tr><td>透過資料庫</td><td>寫入的程式編碼，未來某個程式（可能是新版的自己）解碼</td><td>兩種都要；還要防止舊程式寫回時弄丟新欄位</td></tr>
+   <tr><td>透過服務（REST、RPC）</td><td>客戶端編碼請求、伺服器編碼回應</td><td>通常先升級伺服器：請求要向後相容、回應要向前相容</td></tr>
+   <tr><td>透過訊息（佇列、主題）</td><td>發送者編碼，接收者稍後非同步解碼</td><td>各自部署；轉發訊息時同樣要保留未知欄位</td></tr>
+  </tbody>
+ </table></div>
+ <div class="grid2" style="margin-top:16px">
+  <div>
+   <h3>REST 與 SOAP</h3>
+   <p>REST 是一種設計理念，不是協定：用 URL 代表資源、善用 HTTP 的快取、驗證和內容協商。SOAP 是以 XML 為基礎的協定，依賴 WSDL 和一大堆 WS-* 標準，不同廠商之間常常接不起來，現在小公司已經很少用。</p>
+   <h3>RPC 的根本問題</h3>
+   <p>RPC 想讓遠端呼叫看起來像本地函式呼叫，但兩者本質不同：網路請求可能遺失或變慢；逾時了你不知道對方到底做了沒；重試可能讓同一件事做兩次（需要<b>冪等</b>）；延遲可能差好幾個數量級；所有參數都要編碼，跨語言時型別還可能對不上。</p>
+   <p>新一代框架（gRPC、Finagle、Rest.li）承認了這一點。實務上：對外公開的 API 多用 REST 加 JSON，方便除錯；組織內部、同一個資料中心裡的服務之間，可以用 gRPC 這類二進位 RPC 換效能。公開 API 常要長期同時維護好幾個版本。</p>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">訊息代理的好處</h3>
+   <ul>
+    <li>接收者忙不過來或掛了，訊息可以先暫存。</li>
+    <li>接收者當機後可以重送，不會遺失。</li>
+    <li>發送者不需要知道接收者的位址。</li>
+    <li>一則訊息可以送給多個接收者。</li>
+    <li>發送端和接收端可以分開改、分開部署。</li>
+   </ul>
+   <p>代價是通訊變成單向、非同步，發送者通常不等回覆。</p>
+   <h3>分散式 Actor</h3>
+   <p style="margin:0">Akka、Orleans、Erlang 把 actor 模型擴展到多台機器。actor 本來就假設訊息可能遺失，所以比 RPC 誠實；但滾動升級仍要相容的編碼。例如 Akka 預設用 Java 序列化，不支援相容，可以換成 Protobuf。</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「向後相容就是新舊都能讀」</s></p><p>向後相容只指新程式讀舊資料；舊程式讀新資料是向前相容，兩個要分開看。</p></div>
+  <div class="panel"><p><s>「Protobuf 的欄位名稱不能改」</s></p><p>編碼裡沒有名稱，名稱可以改；真正不能動的是欄位編號。</p></div>
+  <div class="panel"><p><s>「Avro 沒有編號，演化要自己對欄位」</s></p><p>Avro 用寫入者和讀取者兩份結構描述依名稱自動比對，反而更自動。</p></div>
+  <div class="panel"><p><s>「pickle、Java 序列化又快又安全」</s></p><p>綁死語言、相容性差，解碼任意類別還有遠端執行程式碼的風險。</p></div>
+  <div class="panel"><p><s>「RPC 只是比較慢的函式呼叫」</s></p><p>它會遺失、逾時後狀態未知、重試可能重複執行，這些本地呼叫都不會發生。</p></div>
+  <div class="panel"><p><s>「改了結構描述，舊資料也跟著變」</s></p><p>舊記錄仍然是舊格式，靠演化規則讓它讀起來像新格式；全部重寫很貴，通常不做。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch4.md">第四章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：儲存與檢索 · 下一章：複製。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['滾動升級為什麼逼你考慮編碼相容性？','升級期間有些節點跑新版、有些跑舊版，它們讀寫同一份資料；格式必須讓新讀舊、舊讀新都可行，否則部署中途就會互相讀不懂。'],
+  ['在 Protobuf 中，哪些變更會破壞相容性？','改欄位編號；新增 required 欄位；刪除 required 欄位；重新使用已刪除欄位的編號。'],
+  ['Avro 沒有欄位編號，它怎麼做到相容？','解碼時把寫入者與讀取者的結構描述並排比對，依欄位名稱配對；寫入者多的欄位忽略，讀取者多的欄位用預設值。'],
+  ['為什麼 Avro 比較適合由資料庫表結構自動產生結構描述？','它不需要手動分配、維護欄位編號；表結構改了，重新產生一份結構描述就好。'],
+  ['Twitter 為什麼在 JSON 裡把推文 ID 同時給數字和字串？','推文 ID 是 64 位元整數，超過 2^53，用 JavaScript 的雙精度浮點解析會失真；字串版本可以安全使用。'],
+  ['資料庫裡「舊程式弄丟新欄位」是怎麼發生的？','新版寫入新欄位 → 舊版讀出並轉成沒有該欄位的物件 → 再寫回，新欄位就不見了。'],
+  ['透過服務通訊時，為什麼只要求請求向後相容、回應向前相容？','通常先升級伺服器再升級客戶端：新伺服器要能讀舊客戶端的請求，舊客戶端要能讀新伺服器的回應。']
+ ],
+ cards:[
+  ['向後相容','新程式讀得懂舊資料。'],
+  ['向前相容','舊程式讀得懂新資料，需要能忽略不認識的欄位。'],
+  ['滾動升級','一批一批部署新版本、不中斷服務，是新舊程式並存的原因。'],
+  ['欄位編號（tag）','Thrift 和 Protobuf 用來代替欄位名稱的數字，一旦用了就不能改。'],
+  ['可變長度整數','小的數字用較少位元組、大的數字用較多位元組的編碼方式。'],
+  ['寫入者／讀取者結構描述','Avro 的核心：兩份結構描述在解碼時依名稱比對轉換。'],
+  ['Base64','把二進位資料轉成文字的方法，體積增加約 33%。'],
+  ['冪等','同一個操作做一次或做很多次，結果都一樣；讓重試變得安全。'],
+  ['REST','以 HTTP 原則設計 API 的理念：URL 代表資源，善用 HTTP 的既有功能。'],
+  ['訊息代理','暫存並轉送訊息的中介，讓發送者和接收者解耦。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const N=s=>`<span class="n">${s}</span>`,T=s=>`<span class="t">${s}</span>`,V=s=>`<span class="v">${s}</span>`;
+const fmts=[
+ ['JSON（文字）',81,'var(--red)',`${N('"userName"')}${V('"Martin"')}${N('"favoriteNumber"')}${V('1337')}${N('"interests"')}${V('["daydreaming","hacking"]')}`,'欄位名稱以文字存在每一筆記錄裡，加上引號、冒號、逗號。'],
+ ['MessagePack',66,'var(--red)',`${T('物件:3')}${N('userName')}${V('Martin')}${N('favoriteNumber')}${V('1337')}${N('interests')}${V('[2 項]')}`,'二進位的 JSON：型別和長度變成位元組，但欄位名稱還在，只比 JSON 小一點。'],
+ ['Thrift Binary',59,'var(--amber)',`${T('#1 字串')}${V('Martin')}${T('#2 i64')}${V('1337')}${T('#3 清單')}${V('daydreaming, hacking')}`,'名稱換成欄位編號 1、2、3；數字固定用 8 位元組。'],
+ ['Thrift Compact',34,'var(--amber)',`${T('#1+型別')}${V('Martin')}${T('#2+型別')}${V('1337')}${T('#3+型別')}${V('daydreaming, hacking')}`,'編號和型別擠進同一個位元組，1337 用可變長度只要 2 個位元組。'],
+ ['Protocol Buffers',33,'var(--amber)',`${T('#1')}${V('Martin')}${T('#2')}${V('1337')}${T('#3')}${V('daydreaming')}${T('#3')}${V('hacking')}`,'和 Compact 類似；清單用 repeated，同一個編號出現多次。'],
+ ['Avro',32,'var(--green)',`${V('Martin')}${V('1337')}${V('[daydreaming, hacking]')}`,'沒有名稱也沒有編號，只有依順序排列的值；必須拿結構描述才解得開。']
+];
+let sel=5;
+const draw=()=>{
+ $('bytes').innerHTML=fmts.map((f,i)=>`<button type="button" class="brow" data-i="${i}" aria-pressed="${i===sel}"><b>${f[0]}</b><div class="bar"><i style="width:${f[1]/81*100}%;background:${f[2]}"></i></div><output>${f[1]} B</output></button>`).join('');
+ $('what').innerHTML=fmts[sel][3];$('whatNote').textContent=fmts[sel][4];
+ $('bytes').querySelectorAll('.brow').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.i;draw();$('bytes').querySelector(`[data-i="${sel}"]`).focus()}));
+};
+draw();
+const Y=['good','相容'],X=['bad','不相容'],W=['ok','會截斷'],NA=['ok','不適用'];
+const changes=[
+ ['新增一個 optional 欄位（Avro：有預設值）',[Y,Y],[Y,Y],'新程式讀舊資料時用預設值；舊程式看到不認識的編號或欄位就略過。'],
+ ['新增一個 required 欄位（Avro：沒有預設值）',[X,Y],[X,Y],'新程式讀舊資料時找不到這個欄位，又沒有預設值，只能失敗。舊程式則會忽略它。'],
+ ['刪除一個 optional 欄位（Avro：有預設值）',[Y,Y],[Y,Y],'舊程式讀新資料時缺這個欄位，用預設值。Protobuf 要記得：這個編號永遠不能再用。'],
+ ['刪除一個 required 欄位（Avro：沒有預設值）',[Y,X],[Y,X],'新程式會忽略舊資料裡的這個欄位；但舊程式讀新資料時，必填的欄位不見了。'],
+ ['把欄位改名',[Y,Y],[Y,X],'Protobuf 的編碼裡沒有名稱，改名不影響。Avro 依名稱配對：新讀取者可以用別名（alias）認出舊名稱，但舊讀取者不認得新名稱。'],
+ ['修改欄位編號',[X,X],[NA,NA],'Protobuf 的舊資料全部對不上了。Avro 本來就沒有編號，不適用。'],
+ ['32 位元整數改成 64 位元',[Y,W],[Y,X],'新程式讀舊的 32 位元值沒問題。舊程式讀到 64 位元的值：Protobuf 會截斷，Avro 的舊讀取者（int）無法接受寫入者的 long。']
+];
+$('chg').innerHTML=changes.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+const cell=(name,dir,r)=>`<div><b>${name} · ${dir}</b><span class="${r[0]}">${r[1]}</span></div>`;
+const bench=()=>{const c=changes[+$('chg').value];
+ $('bv').innerHTML=cell('Protobuf / Thrift','向後（新讀舊）',c[1][0])+cell('Protobuf / Thrift','向前（舊讀新）',c[1][1])+cell('Avro','向後（新讀舊）',c[2][0])+cell('Avro','向前（舊讀新）',c[2][1]);
+ $('bnote').textContent=c[3]};
+$('chg').addEventListener('change',bench);bench();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>

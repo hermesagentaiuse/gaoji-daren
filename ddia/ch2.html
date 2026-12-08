@@ -10,11 +10,7 @@
 <link rel="stylesheet" href="chapter.css">
 <style>
 /* VOICE everyday study; IDEA one résumé poured into three moulds; PICTURE the model switcher with a query verdict strip */
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.seg button{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .view{min-height:330px}
-pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto}
 .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
 .tables table{background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:14px}
 .tables caption{font-weight:700;text-align:left;padding:4px 2px}
@@ -22,15 +18,9 @@ pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12p
 .gfig{position:relative;height:330px}
 .gfig svg{position:absolute;inset:0;width:100%;height:100%}
 .gfig text{font:600 13px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.verdict div{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--bg)}
-.verdict b{display:block;font-size:15px}
-.verdict span{font:800 18px Figtree,"Noto Sans TC",sans-serif}
-.good{color:var(--green-ink)}.ok{color:var(--blue-ink)}.bad{color:var(--red-ink)}
 .hist{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:14px}
 .hist div{border-top:4px solid var(--c);padding-top:8px}
 .hist b{font:800 22px Figtree,sans-serif;display:block}
-@media(max-width:600px){.verdict{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -48,7 +38,7 @@ pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12p
    </div>
    <div class="view" id="view"></div>
    <label for="task" style="margin-top:16px">換一個需求，看哪種模型比較順手</label>
-   <select id="task" style="font:16px 'Noto Sans TC',sans-serif;min-height:44px;width:100%;max-width:520px;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></select>
+   <select id="task" style="width:100%;max-width:520px;margin-top:6px"></select>
    <div class="verdict" id="verdict" aria-live="polite"></div>
    <p class="note" style="margin:10px 0 0">範例人物與資料為虛構，只用來示意。</p>
   </div>

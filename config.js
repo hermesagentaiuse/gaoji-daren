@@ -246,8 +246,8 @@ window.SITE_CONFIG = {
       { name: "第一部分：資料系統基礎", chapters: [
         { id: "ch1", title: "可靠性、可擴展性、可維護性", ready: true },
         { id: "ch2", title: "資料模型與查詢語言", ready: true },
-        { id: "ch3", title: "儲存與檢索", ready: false },
-        { id: "ch4", title: "編碼與演化", ready: false },
+        { id: "ch3", title: "儲存與檢索", ready: true },
+        { id: "ch4", title: "編碼與演化", ready: true },
       ] },
       { name: "第二部分：分散式資料", chapters: [
         { id: "ch5", title: "複製", ready: false },
