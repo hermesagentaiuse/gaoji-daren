@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 11 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 11 章伴讀頁，主題是串流處理：訊息代理、Kafka 這類日誌型代理、偏移量、變更資料捕獲（CDC）、日誌壓縮、事件溯源、CQRS、事件時間與處理時間、四種視窗、串流 join、微批次、存檔點與冪等性。上方的視窗實驗台可以讓處理器停機幾分鐘，比較依處理時間和依事件時間計算的每分鐘請求數。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA counting by processing time invents spikes; PICTURE two bar rows per minute, outage slider */
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin-top:24px;border-bottom:1px solid currentColor}
+.bars div{position:relative;border-radius:3px 3px 0 0;min-height:1px}
+.bars span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px}
+.axis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;text-align:center;opacity:.7}
+.bars .off{opacity:.35}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 11 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 11 章：串流處理</h1>
+  <p class="lede">批次處理假設輸入有盡頭；現實的資料卻是一直來。這章把資料看成<b>永不結束的事件流</b>：怎麼傳遞（訊息代理、Kafka）、怎麼讓資料庫和其他系統保持同步（CDC、事件溯源）、怎麼在沒有盡頭的資料上算統計（視窗、時間）、壞掉時怎麼不重算也不漏算。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">視窗實驗台：處理器停機會讓圖表說謊嗎？</h3>
+   <p class="note" style="margin-top:0">使用者每分鐘穩定送來同樣多的請求。處理器在第 3 分鐘停機，停機期間到達的事件，重啟後才一起處理。我們算「每分鐘請求數」。</p>
+   <div class="ctl">
+    <div><label for="rate">每分鐘請求數 <b id="rateo"></b></label><input id="rate" type="range" min="2" max="10" value="6" style="width:100%"></div>
+    <div><label for="down">停機分鐘數 <b id="downo"></b></label><input id="down" type="range" min="0" max="5" value="2" style="width:100%"></div>
+    <div><label><input id="late" type="checkbox"> 視窗結束 1 分鐘後就關閉（晚到的丟掉）</label></div>
+   </div>
+   <p style="margin:16px 0 0"><b>依處理時間</b>：事件被處理的那一分鐘</p>
+   <div class="bars" id="bp"></div><div class="axis" id="ax1"></div>
+   <p style="margin:16px 0 0"><b>依事件時間</b>：事件實際發生的那一分鐘</p>
+   <div class="bars" id="be"></div><div class="axis" id="ax2"></div>
+   <div class="verdict" id="wv" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#msg">傳遞事件</a><a href="#log">日誌型代理</a><a href="#cdc">CDC</a><a href="#es">事件溯源</a><a href="#use">拿來做什麼</a><a href="#time">時間</a><a href="#win">四種視窗</a><a href="#join">串流 join</a><a href="#ft">容錯</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="msg"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">傳遞</span>
+  <h2>事件和訊息代理</h2>
+  <p><b>事件</b>是一筆不可變的小紀錄：某個時間發生了某件事。<b>生產者</b>寫一次，<b>消費者</b>可以讀很多次；同一類的事件歸在一個<b>主題</b>下。</p>
+  <p>設計訊息系統要先回答兩個問題：</p>
+  <ul>
+   <li><b>生產者比消費者快怎麼辦？</b>丟掉、先排隊存起來，或叫生產者等一下（背壓）。</li>
+   <li><b>節點當機會不會丟訊息？</b>要不丟就得寫磁碟、做複製，會變慢。</li>
+  </ul>
+  <p>生產者直接傳給消費者（UDP、webhook）很快，但雙方都得在線。<b>訊息代理</b>在中間收著，消費者晚點再來拿也行。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">傳統代理的兩種分法</h3>
+  <div class="def" style="--c:var(--blue)"><b>負載均衡</b>每則訊息只給一個消費者，大家分工。</div>
+  <div class="def" style="--c:var(--green)"><b>扇出</b>每則訊息給所有消費者，各做各的事。</div>
+  <p>消費者處理完要回報<b>確認</b>，沒確認就重送。但負載均衡加上重送，順序一定會亂：書中的例子是消費者 2 處理 m3 時當機，m3 改送給消費者 1，消費者 1 就變成 m4、m3、m5 的順序。</p>
+  <p class="note" style="margin:0">傳統代理處理完就刪掉訊息，不適合長期保存或查詢；這是它和資料庫最大的差別。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="log"><div class="wrap grid2">
+ <div>
+  <h2>日誌型代理：Kafka 的想法</h2>
+  <p>不刪訊息，而是把它們<b>附加到日誌尾端</b>存在磁碟上。日誌分成多個<b>分割區</b>，每則訊息在分割區裡有一個遞增的編號，叫<b>偏移量</b>。同一分割區內有順序，不同分割區之間沒有。</p>
+  <ul>
+   <li>消費者只要記住自己讀到哪個偏移量，不用每則都確認。</li>
+   <li>讀了不會刪，所以天生支援扇出；負載均衡則是以「整個分割區」為單位分給消費者。</li>
+   <li>可以<b>重播</b>：把偏移量調回昨天，重新跑一次，把結果寫到別處。這讓它很像可以重複執行的批次處理，方便實驗和除錯。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">磁碟夠撐多久？</h3>
+  <p>書中算過：一顆 6 TB 硬碟，以每秒 150 MB 一直寫，大約 11 小時才寫滿。實際上很少一直滿速寫，所以通常能保留好幾天到好幾週的訊息。</p>
+  <p>消費者太慢、落後到舊的日誌段被刪掉時，才會漏資料。所以要監控每個消費者落後多少；一個消費者落後也不會拖累其他人。</p>
+  <div class="tbl"><table>
+   <thead><tr><th></th><th>傳統代理</th><th>日誌型</th></tr></thead>
+   <tbody>
+    <tr><td>處理完</td><td>刪除</td><td>保留</td></tr>
+    <tr><td>進度</td><td>逐則確認</td><td>記偏移量</td></tr>
+    <tr><td>順序</td><td>可能亂</td><td>分割區內固定</td></tr>
+    <tr><td>重播</td><td class="bad">不行</td><td class="good">可以</td></tr>
+    <tr><td>適合</td><td>每則處理很久、順序不重要</td><td>量大、要順序、要重播</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="cdc"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--amber)">同步</span>
+  <h2>資料庫也是一條事件流</h2>
+  <p>一筆資料常要同時存在資料庫、搜尋索引、快取裡。最直覺的做法是程式自己<b>兩邊都寫</b>，但這有兩個根本問題：</p>
+  <ul>
+   <li><b>競爭</b>：客戶端 1 寫 A、客戶端 2 寫 B。資料庫收到的順序是 A 再 B（最後是 B），索引收到的卻是 B 再 A（最後是 A），從此永遠不一致，而且沒有人會發現。</li>
+   <li><b>部分失敗</b>：一邊成功、一邊失敗。</li>
+  </ul>
+  <p><b>變更資料捕獲（CDC）</b>的做法：只寫資料庫，再讀資料庫的複製日誌，照同樣順序套用到其他系統。資料庫變成唯一的領導者，其他系統都是跟隨者，順序自然一致。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">兩個實務細節</h3>
+  <p><b>初始快照</b>：日誌不會從開天闢地存起。要建一個新的索引，得先拿一份一致的快照，記下它對應的偏移量，再從那裡接著套用變更。</p>
+  <p><b>日誌壓縮</b>：同一個鍵只留最新的值，刪除用一筆「墓碑」表示。壓縮後的日誌就是完整資料，重建索引時從頭讀一遍即可，不用再拿快照。Kafka 支援這個功能。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="es"><div class="wrap grid2">
+ <div>
+  <h2>事件溯源</h2>
+  <p>和 CDC 一樣是把所有變更存成日誌，差別在層次：CDC 從資料庫底層抽出「哪一列改成什麼」；<b>事件溯源</b>是應用程式自己記下「使用者做了什麼」，例如「把商品放進購物車」。</p>
+  <p><b>命令和事件不同</b>：使用者的請求一開始是「命令」，可能被拒絕（例如名稱已被用）。驗證通過、寫進日誌後才成為「事件」，是已發生的事實，下游不能拒絕。</p>
+  <p><b>狀態和事件流是一體兩面</b>：把事件從頭累加起來就是目前的狀態；狀態的每次改變就是一個事件。有一種說法是：日誌才是真相，資料庫只是日誌最新結果的快取。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">為什麼要保留不可變的事件</h3>
+  <ul>
+   <li><b>可稽核</b>：會計帳本記錯不會擦掉，而是加一筆更正。</li>
+   <li><b>資訊更多</b>：顧客放進購物車又拿出來，最終狀態看不出來，事件日誌卻記得，分析時很有用。</li>
+   <li><b>容易從 bug 復原</b>：修好程式，重播事件就好。</li>
+   <li><b>一份日誌、多種讀法</b>：寫入和讀取分開（CQRS），要新功能就從同一份日誌建一個新的檢視。</li>
+  </ul>
+  <p style="margin:0"><b>限制</b>：更新很頻繁時日誌會長得很大；法規要求真正刪除資料時很麻煩，因為副本、備份裡都有。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="use"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--green)">處理</span>
+  <h2>串流處理拿來做什麼</h2>
+  <ul>
+   <li><b>複雜事件處理（CEP）</b>：在事件流裡找特定模式。和資料庫相反：查詢一直存在，資料流過它。</li>
+   <li><b>串流分析</b>：算一段時間內的次數、平均、趨勢。有時會用近似演算法省記憶體，但串流本身不一定要近似。</li>
+   <li><b>維護物化檢視</b>：讓快取、索引跟著事件更新。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">和 Actor、RPC 不一樣</h3>
+  <p style="margin:0">Actor 之間的訊息是一對一、用完就丟，可以任意互相傳；串流的事件會保存、可以多人訂閱，通常排成單向的處理管線。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="time"><div class="wrap grid2">
+ <div>
+  <h2>時間：用誰的時間？</h2>
+  <p>批次處理看事件身上的時間戳，結果固定。很多串流框架預設看<b>處理時間</b>（處理器看到事件的時刻），只要有延遲，結果就錯。上方的實驗台就是書中的例子：處理器停機一下，依處理時間算會看到假的請求尖峰。</p>
+  <p>書中的比喻：星際大戰的上映順序是 4、5、6、1、2、3、7 集。集數像事件時間，你看的順序像處理時間，兩者不一樣。</p>
+  <p><b>視窗什麼時候算收齊？</b>永遠不能確定，總會有晚到的事件。只能選：晚到的丟掉（並監控丟了多少），或是之後發布更正。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">手機的時鐘不可信</h3>
+  <p style="margin:0">手機離線時事件先存著，連上網才送出，而且手機時鐘可能是錯的。書中的辦法是記三個時間：事件發生時（手機時鐘）、送出時（手機時鐘）、伺服器收到時（伺服器時鐘）。後兩個相減，就能估出手機時鐘偏了多少，再拿去修正第一個。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="win"><div class="wrap">
+ <h2>四種視窗</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>視窗</th><th>長度</th><th>會重疊嗎</th><th>例子</th></tr></thead>
+  <tbody>
+   <tr><td>滾動</td><td>固定</td><td>不會</td><td>每分鐘一格：10:03:00–10:03:59、10:04:00–10:04:59</td></tr>
+   <tr><td>跳動</td><td>固定</td><td>會</td><td>5 分鐘長、每 1 分鐘往前跳一次，用來算平滑的移動平均</td></tr>
+   <tr><td>滑動</td><td>固定間距</td><td>依事件而定</td><td>兩個事件相差不到 5 分鐘就算在同一個視窗</td></tr>
+   <tr><td>工作階段</td><td>不固定</td><td>不會</td><td>同一使用者 30 分鐘沒動作，這個視窗就結束</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="join"><div class="wrap grid2">
+ <div>
+  <h2>三種串流 join</h2>
+  <ul>
+   <li><b>串流和串流</b>：例如把「搜尋」和「點擊」用 session ID 在一段時間內配對。處理器要記住還沒配對到的事件，也要處理點擊比搜尋先到的情況。</li>
+   <li><b>串流和表</b>：事件進來時查資料庫補上欄位（例如使用者資料）。表放在本地，透過 CDC 保持最新。</li>
+   <li><b>表和表</b>：兩邊都是變更日誌，結果是一個持續更新的 join 檢視。例如推特首頁：推文變了要更新，追蹤名單變了也要更新。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">時間又來搗亂</h3>
+  <p style="margin:0">join 時要用哪個時間點的資料？例如稅率改了，舊的銷售要套舊稅率。兩條流的事件順序也不保證，所以結果可能不固定。資料倉庫的解法是給每個版本一個獨立 ID（緩慢變化維度），代價是不能再做日誌壓縮。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="ft"><div class="wrap grid2">
+ <div>
+  <h2>容錯：恰好一次</h2>
+  <p>批次處理壞了就重跑，輸入不變、輸出等成功才公開。串流沒有盡頭，不能等跑完，所以用更細的方法：</p>
+  <ul>
+   <li><b>微批次</b>（Spark Streaming）：把串流切成約 1 秒的小批次處理。</li>
+   <li><b>存檔點</b>（Flink）：定期把狀態存到可靠的儲存，當機後從最近的存檔點重來。</li>
+  </ul>
+  <p>但輸出一旦離開框架（寫外部資料庫、寄通知），重來就會做兩次。補救辦法：</p>
+  <ul>
+   <li><b>原子提交</b>：處理、狀態更新、送出訊息包成一個交易。</li>
+   <li><b>冪等</b>：做一次和做很多次效果一樣。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">冪等怎麼做到</h3>
+  <p>「把值設成 5」本來就冪等；「計數器加 1」不是。可以把 Kafka 的偏移量一起寫進去，重做時一看就知道這則已經處理過。</p>
+  <p style="margin:0">前提是：重播時順序相同、處理是確定性的、沒有別人同時在寫。換節點時還要用防護令牌（第 8 章），避免舊節點以為自己還活著。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「串流就是跑得比較頻繁的批次」</s></p><p>資料沒有盡頭，排序合併 join 之類的做法不能用，時間和容錯都要重新設計。</p></div>
+  <div class="panel"><p><s>「日誌型代理只是比較快的訊息代理」</s></p><p>它把訊息當可重播的資料保存，觀念相反。</p></div>
+  <div class="panel"><p><s>「兩邊都寫只是麻煩一點」</s></p><p>它會悄悄地永久不一致，是正確性的問題。</p></div>
+  <div class="panel"><p><s>「串流分析的結果一定是近似的」</s></p><p>近似只是省記憶體的選項。</p></div>
+  <div class="panel"><p><s>「依處理時間切視窗就夠了」</s></p><p>任何延遲都會做出假的尖峰，應該用事件時間。</p></div>
+  <div class="panel"><p><s>「事件溯源就是 CDC」</s></p><p>CDC 抽取底層的資料變更，可以壓縮；事件溯源記錄使用者行為，要保留完整歷史。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch11.md">第十一章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：批次處理 · 下一章：資料系統的未來。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['生產者比消費者快時，有哪三種做法？','丟掉訊息、排隊存起來、叫生產者等（背壓）。'],
+  ['為什麼負載均衡加上重送會打亂順序？','沒確認的訊息被重送給另一個消費者，而那個消費者已經在處理後面的訊息了。'],
+  ['日誌型代理的消費者什麼時候會漏資料？','落後太多，它要讀的舊日誌段已經被刪掉時。'],
+  ['程式自己寫資料庫又寫索引，會出什麼問題？','兩個客戶端的寫入在兩邊的順序可能相反，造成永久不一致；也可能一邊成功一邊失敗。'],
+  ['CDC 怎麼避免這個問題？','只寫資料庫，其他系統照資料庫複製日誌的順序套用變更。'],
+  ['事件溯源中，命令和事件差在哪？','命令可能被拒絕；驗證通過寫進日誌後才是事件，是事實，不能拒絕。'],
+  ['處理器停機一分鐘，依處理時間算請求數會看到什麼？','停機那段是零，重啟後出現假的尖峰，實際請求量其實很平穩。']
+ ],
+ cards:[
+  ['事件','某個時間發生了某件事的不可變紀錄。'],
+  ['背壓','消費者跟不上時，讓生產者先等一下。'],
+  ['偏移量','分割區內訊息的遞增編號，消費者用它記錄讀到哪。'],
+  ['日誌型代理','把訊息附加到磁碟上的日誌保存，可以重播。'],
+  ['變更資料捕獲（CDC）','讀資料庫的變更，照順序套用到其他系統。'],
+  ['日誌壓縮','同一個鍵只留最新的值，刪除用墓碑表示。'],
+  ['事件溯源','應用程式把使用者的每個行為記成不可變的事件。'],
+  ['CQRS','寫入用的日誌和讀取用的檢視分開。'],
+  ['事件時間 vs 處理時間','事件真正發生的時刻 vs 處理器看到它的時刻。'],
+  ['冪等','做一次和做很多次的效果一樣。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const BINS=12,START=3,LATE=1;
+const bars=(el,counts,cap,off)=>{el.innerHTML=counts.map((c,i)=>`<div class="${off&&off(i)?'off':''}" style="height:${c/cap*100}%;background:var(--${el.id==='bp'?'amber':'blue'})"><span>${c}</span></div>`).join('')};
+const axis=Array.from({length:BINS},(_,i)=>`<div>${i}</div>`).join('');
+$('ax1').innerHTML=axis;$('ax2').innerHTML=axis;
+const draw=()=>{
+ const R=+$('rate').value,D=+$('down').value,late=$('late').checked;
+ $('rateo').textContent=R;$('downo').textContent=D;
+ const proc=Array(BINS).fill(0),ev=Array(BINS).fill(0);let dropped=0;
+ for(let m=0;m<10;m++)for(let k=0;k<R;k++){
+  const t=m+(k+0.5)/R,arrive=t+0.1;
+  const p=(D>0&&arrive>=START&&arrive<START+D)?START+D:arrive;
+  proc[Math.floor(p)]++;
+  if(late&&p>=Math.floor(t)+1+LATE)dropped++;else ev[Math.floor(t)]++;
+ }
+ const cap=Math.max(...proc,...ev,1);
+ bars($('bp'),proc,cap,i=>D>0&&i>=START&&i<START+D);
+ bars($('be'),ev,cap,i=>i>=10);
+ const peak=Math.max(...proc);
+ let m;
+ if(D===0)m=['good','兩張圖一樣','沒有停機，處理時間只比事件時間晚一點點，兩種算法結果相同。'];
+ else if(!late)m=['ok','處理時間說謊',`依處理時間算，第 ${START} 到 ${START+D-1} 分鐘是 0，第 ${START+D} 分鐘暴增到 ${peak}，看起來像流量高峰。依事件時間算，每分鐘都是 ${R}，這才是真實情況。`];
+ else m=['bad','事件時間也少算了',`晚到的事件被丟掉 ${dropped} 筆，事件時間那張圖在停機的分鐘數變少。要嘛接受遺漏並監控丟了多少，要嘛之後發布更正。`];
+ $('wv').innerHTML=`<div><b>結果 · <span class="${m[0]}">${m[1]}</span></b>${m[2]}</div>`;
+};
+['rate','down','late'].forEach(k=>$(k).addEventListener('input',draw));draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>

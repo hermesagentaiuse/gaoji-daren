@@ -258,7 +258,7 @@ window.SITE_CONFIG = {
       ] },
       { name: "第三部分：衍生資料", chapters: [
         { id: "ch10", title: "批次處理", ready: true },
-        { id: "ch11", title: "串流處理", ready: false },
+        { id: "ch11", title: "串流處理", ready: true },
         { id: "ch12", title: "資料系統的未來", ready: false },
       ] },
     ],
