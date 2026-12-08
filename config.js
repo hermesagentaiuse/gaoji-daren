@@ -158,6 +158,7 @@ window.SITE_CONFIG = {
     { id: "research", icon: "🎓", title: "研究生專區", type: "route", route: "#/research" },
     { id: "highschool", icon: "🎒", title: "高中學區", type: "route", route: "#/highschool" },
     { id: "college", icon: "🏛️", title: "大學學區", type: "route", route: "#/college" },
+    { id: "ddia", icon: "📘", title: "DDIA·資料系統精讀", type: "route", route: "#/ddia" },
     { id: "game-three-kingdoms", icon: "🎮", title: "三國蝴蝶·文字遊戲", type: "route", route: "#/game/three-kingdoms" },
     { id: "analyst-dashboard", icon: "📊", title: "分析師儀表板", type: "route", route: "#/finance/analyst-dashboard" },
     { id: "serenity-watch", icon: "🐦", title: "Serenity 追蹤", type: "route", route: "#/finance/serenity-watch" },
@@ -230,6 +231,37 @@ window.SITE_CONFIG = {
     icon: "🏛️",
     title: "大學學區",
     desc: "物理系重要學科：古典力學、電磁學、熱統計、量子力學、光學、數學物理方法，加上演示物理。",
+  },
+
+  // ---- DDIA·資料系統精讀（sidebar 單一入口；每章一頁伴讀，存放在 ddia/<id>.html）----
+  // 新章節做好後：把檔案放進 ddia/，並把該章 ready 改成 true
+  ddiaLearning: {
+    id: "ddia",
+    icon: "📘",
+    title: "DDIA·資料系統精讀",
+    desc: "《Designing Data-Intensive Applications》逐章伴讀：重點整理、互動圖解、易誤解觀念、自我測驗與閃卡。建議先讀原文一章，再來這裡檢查自己。",
+    source: "原書 Martin Kleppmann（O'Reilly）· 中文譯本 Vonng",
+    readUrl: "https://github.com/Eugenepoly/ddia-1/tree/master/zh-tw",
+    parts: [
+      { name: "第一部分：資料系統基礎", chapters: [
+        { id: "ch1", title: "可靠性、可擴展性、可維護性", ready: true },
+        { id: "ch2", title: "資料模型與查詢語言", ready: false },
+        { id: "ch3", title: "儲存與檢索", ready: false },
+        { id: "ch4", title: "編碼與演化", ready: false },
+      ] },
+      { name: "第二部分：分散式資料", chapters: [
+        { id: "ch5", title: "複製", ready: false },
+        { id: "ch6", title: "分割槽", ready: false },
+        { id: "ch7", title: "交易", ready: false },
+        { id: "ch8", title: "分散式系統的麻煩", ready: false },
+        { id: "ch9", title: "一致性與共識", ready: false },
+      ] },
+      { name: "第三部分：衍生資料", chapters: [
+        { id: "ch10", title: "批次處理", ready: false },
+        { id: "ch11", title: "串流處理", ready: false },
+        { id: "ch12", title: "資料系統的未來", ready: false },
+      ] },
+    ],
   },
 
   // ---- 財務分析站（sidebar 下半部）----

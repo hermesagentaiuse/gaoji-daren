@@ -169,6 +169,9 @@
       if (!on && r === "#/college") {
         on = hash === r || hash.startsWith(r + "/");
       }
+      if (!on && r === "#/ddia") {
+        on = hash === r || hash.startsWith(r + "/");
+      }
       if (!on && r.startsWith("#/game/")) {
         on = hash === r || hash.startsWith(r + "/");
       }
@@ -205,6 +208,7 @@
           else if (s.route === "#/research") meta = "論文學習地圖 · 每天一篇";
           else if (s.route === "#/highschool") meta = "國英數物化生 · 課本式逐章撰寫中";
           else if (s.route === "#/college") meta = "物理系核心學科 · 逐章撰寫中";
+          else if (s.route === "#/ddia") meta = "資料系統經典 · 逐章互動伴讀";
           else if (s.route && s.route.startsWith("#/game/")) meta = "文字遊戲 ↗";
           else if (s.route && s.route.startsWith("#/finance/")) meta = "財務分析站 ↗";
         }
@@ -1325,13 +1329,56 @@
     });
   }
 
+  // ---- DDIA·資料系統精讀：#/ddia（章節總覽）→ #/ddia/<chId>（內嵌該章伴讀頁 ddia/<chId>.html）----
+  function ddiaChapters() {
+    const DL = CFG.ddiaLearning || { parts: [] };
+    return DL.parts.reduce(function (all, part) { return all.concat(part.chapters); }, []);
+  }
+  function renderDdia() {
+    const DL = CFG.ddiaLearning;
+    if (!DL) return renderNotFound();
+    const all = ddiaChapters();
+    const ready = all.filter(function (c) { return c.ready; }).length;
+    const pct = all.length ? Math.round((ready / all.length) * 100) : 0;
+    let html = '<div class="page"><div class="hero">';
+    html += '<h2>' + esc(DL.icon) + " " + esc(DL.title) + '</h2>';
+    html += '<p class="hero-sub">' + esc(DL.desc) + '</p>';
+    html += '<div class="progress-card"><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+    html += '<p class="progress-text">伴讀頁已完成 <b>' + ready + '</b> / ' + all.length + ' 章 · ' + esc(DL.source) +
+      ' · <a target="_blank" rel="noopener" href="' + esc(DL.readUrl) + '">讀原文 ↗</a></p></div></div>';
+    DL.parts.forEach(function (part) {
+      html += '<h3>' + esc(part.name) + '</h3><div class="card-grid">';
+      part.chapters.forEach(function (c) {
+        const n = c.id.replace("ch", "");
+        if (c.ready) html += '<a class="card" href="#/ddia/' + encodeURIComponent(c.id) + '">';
+        else html += '<div class="card" style="opacity:.5">';
+        html += '<span class="card-icon">' + esc(n) + '</span>';
+        html += '<span class="card-title">' + esc(c.title) + '</span>';
+        html += '<span class="card-meta">' + (c.ready ? "互動伴讀 · 測驗 · 閃卡" : "撰寫中") + '</span>';
+        html += c.ready ? '</a>' : '</div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    content.innerHTML = html;
+  }
+  function renderDdiaChapter(chId) {
+    const DL = CFG.ddiaLearning;
+    const list = ddiaChapters().filter(function (c) { return c.ready; }).map(function (c) {
+      return { id: c.id, icon: DL.icon, title: "第 " + c.id.replace("ch", "") + " 章 · " + c.title, url: "ddia/" + c.id + ".html" };
+    });
+    return renderEmbed(list, chId, "DDIA", "#/ddia", DL.title);
+  }
+
   function renderFinance(fid) { return renderEmbed(CFG.financeLinks, fid, "財務分析站"); }
   function renderGame(gid) { return renderEmbed(CFG.gameLinks, gid, "遊戲"); }
-  function renderEmbed(list, id, kindLabel) {
+  function renderEmbed(list, id, kindLabel, backHref, backTitle) {
     const f = (list || []).find(function (x) { return x.id === id; });
     if (!f) return renderNotFound();
 
-    let html = '<div class="page page-embed"><div class="page-head embed-head">';
+    let html = '<div class="page page-embed">';
+    if (backHref) html += '<a class="back-link" href="' + esc(backHref) + '">← 返回「' + esc(backTitle) + '」</a>';
+    html += '<div class="page-head embed-head">';
     html += '<div><h2>' + esc(f.icon) + " " + esc(f.title) + '</h2>';
     html += '<p class="page-sub">' + esc(f.url) + '</p></div>';
     html += '<div class="embed-actions">';
@@ -1439,6 +1486,10 @@
       const p = rest.split("/");
       if (p.length === 1) return renderSchool("college", p[0]);
       return renderSchool("college", p[0], p[1]);
+    }
+    if (hash === "#/ddia" || hash.startsWith("#/ddia/")) {
+      const rest = decodeURIComponent(hash.slice("#/ddia".length)).replace(/^\//, "");
+      return rest ? renderDdiaChapter(rest) : renderDdia();
     }
     if (hash.startsWith("#/finance/")) return renderFinance(decodeURIComponent(hash.slice("#/finance/".length)));
     renderNotFound();

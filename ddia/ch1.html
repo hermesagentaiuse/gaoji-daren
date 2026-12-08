@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 1 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 1 章的讀書伴讀頁，主題是可靠性、可擴展性與可維護性。頁面以地鐵路線圖串起全章，附推文扇出負載計算器、回應時間百分位數互動圖、易誤解觀念、自我測驗與閃卡。像一份互動式讀書筆記或學習指南。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: clear, confident, a little playful
+   IDEA a metro map: the chapter is three lines (可靠 / 擴展 / 維護), each subsection a station
+   PICTURE the full-width line map up top; inside the stations, live mechanisms (fan-out calculator, percentile chart)
+   COLOUR white ground, ink #0e1116, red #e6261f reliability, blue #0a5cff scalability, green #00a05a maintainability, amber #ffb400 for "注意"
+   TYPE Figtree 800 + Noto Sans TC for display and body
+   LAYOUT title + conclusion across the top, map full width beneath; sections as bands with text beside their graphic; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef0f4);--soft:light-dark(#5b6170,#a5abb8);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f5f6f8,#161a22);--red:#e6261f;--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--blue-ink:light-dark(#0a5cff,#6f9bff);--red-ink:light-dark(#c81e17,#ff6b63);--green-ink:light-dark(#00804a,#3fd08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC","Figtree",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Figtree","Noto Sans TC",sans-serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue-ink)}
+.lede{font-size:18px;color:var(--soft);margin-top:12px;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.src{font-size:14px;color:var(--soft)}
+nav.scroll{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--ink)}
+@media(max-width:900px){nav.scroll{position:static}}
+.map{position:relative;height:330px;margin-top:22px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font:600 14px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.map .st{cursor:pointer}
+.map .st:hover circle,.map .st:focus circle{stroke-width:7}
+.sec{border-top:1px solid var(--line)}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:#fff;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.def{border-left:4px solid var(--c,var(--blue));padding:4px 0 4px 14px;margin:14px 0}
+.def b{display:block}
+ul{padding-left:1.2em;margin:0 0 12px}li{margin:4px 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+label{font-size:15px;display:block;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row output{font:800 16px Figtree,sans-serif;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.big{font:800 clamp(30px,5vw,44px)/1.05 Figtree,sans-serif;white-space:nowrap}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px;margin-top:14px}
+.cmp .panel{background:var(--bg)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.note{font-size:14px;color:var(--soft)}
+.fig{position:relative;height:260px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Figtree,sans-serif;fill:var(--soft)}
+.btn{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--card)}.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.myth{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
+.myth .panel{border-top:5px solid var(--amber)}
+.myth s{color:var(--soft)}
+.quiz details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.quiz summary{cursor:pointer;font-weight:700;min-height:28px}
+.quiz details p{margin:10px 0 0}
+.card{min-height:190px;border-radius:16px;border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;background:var(--card);user-select:none}
+.card .term{font:900 clamp(24px,4vw,34px)/1.2 "Noto Sans TC",sans-serif}
+.card .ans{font-size:17px;max-width:44ch}
+.foot{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.map{height:470px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 1 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 1 章：可靠、可擴展、可維護</h1>
+  <p class="lede">這章不教任何技術，而是給你一把尺：之後每一章出現的資料庫、佇列、複製、分割槽，都要回來問這三個問題：<b>壞掉時還對嗎？變大時撐得住嗎？三年後還改得動嗎？</b></p>
+  <div class="map" id="map" aria-label="本章路線圖：三條路線，點站名跳到該段"><svg id="mapsvg" role="img"></svg></div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#data">資料系統</a><a href="#rel">可靠性</a><a href="#load">描述負載</a><a href="#perf">描述效能</a><a href="#cope">應對負載</a><a href="#maint">可維護性</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="data"><div class="wrap grid2">
+ <div>
+  <h2>現代應用的瓶頸是資料，不是 CPU</h2>
+  <p>作者把「資料量、資料複雜度或資料變化速度」是主要挑戰的系統叫做<b>資料密集型</b>，相對的是算力吃緊的「計算密集型」。</p>
+  <p>典型的應用不是單一資料庫，而是一組元件拼起來的：資料庫存主資料、快取加速讀取、搜尋索引支援關鍵字查詢、訊息佇列做非同步處理、批次與串流處理做彙整。你的應用程式碼就是把它們黏在一起的那層膠水。</p>
+  <p>一旦你用程式碼把幾個工具組合起來對外提供 API，<b>你自己就成了資料系統的設計者</b>：快取什麼時候失效、某個元件掛了怎麼辦，這些保證都由你決定。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">讀這本書時隨身帶的三個問題</h3>
+  <div class="def" style="--c:var(--red)"><b>可靠性 Reliability</b>出了錯（硬體、軟體、人）系統仍做對的事，效能也還在可接受範圍。</div>
+  <div class="def" style="--c:var(--blue)"><b>可擴展性 Scalability</b>資料量、流量、複雜度成長時，有合理的辦法應對。</div>
+  <div class="def" style="--c:var(--green)"><b>可維護性 Maintainability</b>許多人在很長時間內都能有效率地維運、理解並修改它。</div>
+  <p class="note" style="margin:0">這三個詞常被當行銷用語。本章的價值是把它們拆成可以量測、可以討論的具體東西。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="rel"><div class="wrap">
+ <span class="tag" style="background:var(--red)">紅線 · 可靠性</span>
+ <h2>可靠不是不出錯，而是出錯了還能繼續做對</h2>
+ <div class="grid2">
+  <div>
+   <div class="def" style="--c:var(--red)"><b>故障 fault 與失效 failure 是兩回事</b>故障是「某個元件偏離規格」，失效是「整個系統停止對使用者提供服務」。容錯的目標是讓故障不升級成失效。故障不可能降到零，所以要設計成能容忍它。</div>
+   <p>反直覺的作法：故意製造故障（例如隨機殺掉行程，Netflix 的 Chaos Monkey 就是這樣），確保容錯機制天天被演練，而不是等真正出事才發現它壞了。</p>
+   <p>例外是資安：資料一旦外洩就無法挽回，這種情況只能「預防」，不能「容忍」。</p>
+  </div>
+  <div class="tbl"><table>
+   <thead><tr><th>故障來源</th><th>特性</th><th>對策</th></tr></thead>
+   <tbody>
+    <tr><td><b>硬體</b></td><td>隨機且彼此獨立。硬碟平均無故障時間約 10–50 年，所以 1 萬顆硬碟的叢集平均每天壞一顆。</td><td>RAID、雙電源等硬體冗餘；規模大了改用軟體容錯，讓整台機器掛掉也沒事，還能滾動升級。</td></tr>
+    <tr><td><b>軟體</b></td><td>系統性、在各節點間相關：同一個 bug 會同時打掛所有機器（例如 2012 年閏秒讓大量 Linux 系統卡死）。比硬體故障更致命。</td><td>檢查假設、充分測試、行程隔離、允許崩潰後重啟、量測與監控、執行期自我檢查。</td></tr>
+    <tr><td><b>人為</b></td><td>研究顯示操作員的設定錯誤是當機的主因；硬體只佔 10–25%。</td><td>好用的 API 與後台、沙箱環境、各層測試、可快速回滾與分批發布、詳盡的監控（遙測）。</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <p class="note" style="margin-top:14px">可靠性有多重要？內部工具出錯會損失生產力，電商當機會損失營收與名聲。就算是「不重要」的照片 App，弄丟使用者孩子的照片也是不可原諒的。有時可以為了成本降低可靠性，但要清楚自己在省什麼。</p>
+</div></section>
+
+<section class="band sec" id="load"><div class="wrap">
+ <span class="tag" style="background:var(--blue)">藍線 · 可擴展性</span>
+ <h2>先用數字描述負載，再談「撐不撐得住」</h2>
+ <p>「可擴展」不是一個系統的標籤，而是一個問題：<b>如果某個負載參數成長了，我們有什麼選項？</b>負載參數視系統而定，例如每秒請求數、讀寫比、聊天室同時在線人數、快取命中率。</p>
+ <div class="grid2" style="margin-top:18px">
+  <div>
+   <h3 style="margin-top:0">Twitter（2012 年 11 月）的扇出問題</h3>
+   <p>發推文平均 4.6k 次/秒（尖峰 12k），讀主頁時間線 300k 次/秒。寫入量本身不難，難的是<b>扇出</b>：每個人追蹤很多人，也被很多人追蹤。</p>
+   <ul>
+    <li><b>方案 1（讀時合併）</b>：推文寫進全域表。讀時間線時，查出你追蹤的所有人，再把他們的推文合併排序。寫很便宜，讀很貴。</li>
+    <li><b>方案 2（寫時扇出）</b>：每人一個時間線快取（像收件匣）。發推時寫進每個追蹤者的快取。讀很便宜，寫很貴。</li>
+   </ul>
+   <p>讀比寫多將近兩個數量級，所以 Twitter 從方案 1 換到方案 2。但擁有數千萬粉絲的名人發一則推文，就要寫上千萬次快取。最後的作法是混合：一般人用方案 2，名人的推文在讀取時再合併進來。</p>
+   <p><b>關鍵負載參數：追蹤者數量的分布</b>（還要用發文頻率加權），因為它決定扇出量。</p>
+  </div>
+  <div class="panel" aria-live="polite">
+   <h3 style="margin-top:0">扇出計算器</h3>
+   <label for="tps"><span class="row"><span>發推文速率（次/秒）</span><output id="tpsO"></output></span></label>
+   <input type="range" id="tps" min="1000" max="20000" step="100" value="4600">
+   <label for="fol"><span class="row"><span>平均追蹤者數</span><output id="folO"></output></span></label>
+   <input type="range" id="fol" min="10" max="500" step="5" value="75">
+   <label for="rps"><span class="row"><span>讀時間線速率（次/秒）</span><output id="rpsO"></output></span></label>
+   <input type="range" id="rps" min="50000" max="1000000" step="10000" value="300000">
+   <div class="cmp">
+    <div class="panel"><div class="note">方案 2：每秒寫入快取</div><div class="big" id="w2"></div><div class="bar"><i id="b2"></i></div></div>
+    <div class="panel"><div class="note">方案 1：每秒讀取要合併的推文</div><div class="big" id="r1"></div><div class="bar"><i id="b1" style="background:var(--red)"></i></div></div>
+   </div>
+   <p class="note" style="margin:12px 0 0" id="fanNote"></p>
+   <div class="pills"><button class="btn" id="reset" type="button">回到 2012 年數據</button><button class="btn" id="celeb" type="button">名人發一則（3000 萬粉絲）</button></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band sec" id="perf"><div class="wrap">
+ <h2>看回應時間要看分布，平均數會騙人</h2>
+ <div class="grid2">
+  <div>
+   <p>批次系統（如 Hadoop）看<b>吞吐量</b>，線上系統看<b>回應時間</b>。同一個請求送很多次，每次的時間都不同，所以回應時間是一個<b>分布</b>，不是一個數字。</p>
+   <div class="def"><b>延遲 latency ≠ 回應時間 response time</b>回應時間是客戶端看到的總時間（網路 + 排隊 + 服務）。延遲是請求「等待被處理」的時間。</div>
+   <ul>
+    <li><b>中位數 p50</b>：一半使用者比它快。代表「典型」體驗。</li>
+    <li><b>p95 / p99 / p999（尾部延遲）</b>：最慢那一小撮。最慢的常是資料最多的客戶，也就是最有價值的客戶。Amazon 的內部服務就以 p999 定目標。</li>
+    <li>p9999 通常太貴，回報也不夠，不值得優化。</li>
+    <li>SLO / SLA 常寫成「p50 &lt; 200ms 且 p99 &lt; 1s」。</li>
+    <li><b>排隊延遲</b>是尾部的主因：少數慢請求擋住後面的請求（隊頭阻塞）。壓測時，客戶端要持續送出請求，不能等上一個回來才送下一個。</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">100 個請求的回應時間</h3>
+   <div class="fig" id="pfig"><svg id="psvg" role="img" aria-label="回應時間長條圖，標出平均與百分位數"></svg></div>
+   <div class="pills"><button class="btn" id="resample" type="button">重新抽樣</button><button class="btn" id="spike" type="button">加入一次 GC 停頓</button></div>
+   <h3>尾延遲放大</h3>
+   <label for="fan"><span class="row"><span>一個使用者請求要呼叫幾個後端</span><output id="fanO"></output></span></label>
+   <input type="range" id="fan" min="1" max="100" value="10">
+   <p style="margin:0">若每個後端有 1% 機率很慢，整個請求變慢的機率是 <b class="big" style="font-size:28px" id="amp"></b></p>
+   <p class="note" style="margin:6px 0 0">公式：1 − 0.99ⁿ。後端呼叫越多，使用者越容易碰到慢的那一個。</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band sec" id="cope"><div class="wrap grid2">
+ <div>
+  <h2>沒有通用的擴展魔法</h2>
+  <p>經驗法則：負載每成長一個數量級，架構大概就得重新想一次。</p>
+  <ul>
+   <li><b>垂直擴展（scale up）</b>：換更強的機器。簡單，但很貴，也有上限。</li>
+   <li><b>水平擴展（scale out，無共享架構）</b>：分散到多台小機器。無狀態服務容易做，有狀態的資料系統很難。</li>
+   <li><b>彈性（elastic）</b>：自動加減機器，適合負載難以預測的系統；手動調整比較簡單，意外也較少。</li>
+  </ul>
+  <p>架構要依「哪些操作常見、哪些少見」的假設來設計，也就是負載參數。假設錯了，擴展的努力就白費。新創初期，快速迭代功能通常比為假想的未來負載做擴展更重要。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">同樣 10 萬次/秒，形狀不同就是不同的系統</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>負載形狀</th><th>可能的方向</th></tr></thead>
+   <tbody>
+    <tr><td>10 萬次/秒、每次 1 kB</td><td>重點在請求處理與連線數</td></tr>
+    <tr><td>每分鐘 3 次、每次 2 GB</td><td>重點在頻寬與儲存的吞吐量</td></tr>
+    <tr><td>讀遠多於寫</td><td>快取、讀取副本（第 5 章）</td></tr>
+    <tr><td>寫入量超過單機</td><td>分割槽（第 6 章）</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note" style="margin:10px 0 0">總資料傳輸量相同，架構卻完全不同。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="maint"><div class="wrap">
+ <span class="tag" style="background:var(--green)">綠線 · 可維護性</span>
+ <h2>軟體大部分的成本，花在上線之後</h2>
+ <p>寫完只是開始：修 bug、維運、調查故障、適配新平台、還技術債。沒人想接手遺留系統，所以要從一開始就設計成「以後的人改得動」。</p>
+ <div class="cmp">
+  <div class="panel"><h3 style="margin-top:0;color:var(--green-ink)">可操作性 Operability</h3><p>讓維運團隊輕鬆。好的系統提供監控與可見性、支援自動化、不依賴單一機器（可以下線維護）、文件清楚、行為可預測、有合理預設值但可以覆寫，還能自我修復，必要時也讓人手動接管。</p></div>
+  <div class="panel"><h3 style="margin-top:0;color:var(--green-ink)">簡單性 Simplicity</h3><p>複雜度會讓系統變成「大泥球」。<b>意外的複雜度</b>是實作造成的，不是問題本身就有的。去除它的主要工具是<b>抽象</b>：高階語言隱藏機器碼，SQL 隱藏磁碟結構。本書很大一部分都在找好的抽象。</p></div>
+  <div class="panel"><h3 style="margin-top:0;color:var(--green-ink)">可演化性 Evolvability</h3><p>需求一定會變。可演化性就是資料系統層級的敏捷：簡單、抽象做得好的系統比較好改。例如把 Twitter 從方案 1 重構成方案 2 的難易度，就是可演化性的實例。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「這系統可擴展」</s></p><p>可擴展性不是一個屬性。要說「當 <b>X</b> 成長到 <b>N</b> 倍時，我們打算怎麼應對」。</p></div>
+  <div class="panel"><p><s>「平均回應 100ms，很快」</s></p><p>平均數藏住了尾巴。看 p50 知道典型體驗，看 p99/p999 知道最在意的客戶受了多少苦。</p></div>
+  <div class="panel"><p><s>「百分位數可以取平均」</s></p><p>多台機器或多個時間窗的百分位數不能直接平均，要合併直方圖（例如 HdrHistogram、t-digest）再算。</p></div>
+  <div class="panel"><p><s>「容錯就是零故障」</s></p><p>容錯是容忍故障、防止失效，甚至要故意注入故障來演練。</p></div>
+  <div class="panel"><p><s>「軟體 bug 和硬體故障一樣隨機」</s></p><p>軟體錯誤在各節點之間相關，一次會打掛整排機器，所以更危險。</p></div>
+  <div class="panel"><p><s>「簡單 = 功能少」</s></p><p>簡單是指去除意外的複雜度，靠的是好的抽象，不是砍掉功能。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch1.md">第一章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。建議先讀原文，再用本頁的測驗檢查自己。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。下一章：資料模型與查詢語言。</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'G':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+'k':Math.round(n)+'';
+
+const stations=[
+ {line:0,name:'資料系統',id:'data'},{line:0,name:'硬體故障',id:'rel'},{line:0,name:'軟體錯誤',id:'rel'},{line:0,name:'人為錯誤',id:'rel'},
+ {line:1,name:'描述負載',id:'load'},{line:1,name:'扇出',id:'load'},{line:1,name:'百分位數',id:'perf'},{line:1,name:'應對負載',id:'cope'},
+ {line:2,name:'可操作性',id:'maint'},{line:2,name:'簡單性',id:'maint'},{line:2,name:'可演化性',id:'maint'}
+];
+const lines=[{c:'#e6261f',n:'可靠性'},{c:'#0a5cff',n:'可擴展性'},{c:'#00a05a',n:'可維護性'}];
+const msvg=$('mapsvg');
+const drawMap=()=>{
+ const W=msvg.clientWidth,H=msvg.clientHeight,narrow=W<600;
+ let out='';
+ lines.forEach((L,li)=>{
+  const st=stations.filter(s=>s.line===li);
+  let pts;
+  if(narrow){
+   const x=W*(0.1+li*0.3),y0=40,y1=H-30;
+   pts=st.map((s,i)=>[x+(li===1?(i%2?14:-14):0),y0+i*(y1-y0)/Math.max(1,st.length-1)+li*14]);
+  }else{
+   const y=70+li*90,x0=70+li*30,x1=W-60;
+   pts=st.map((s,i)=>{const x=x0+i*(x1-x0)/Math.max(1,st.length-1);return [x,y+(i%2&&li===1?-26:0)]});
+  }
+  const d='M'+pts.map(p=>p.join(',')).join(' L');
+  out+=`<path d="${d}" fill="none" stroke="${L.c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  out+=narrow?`<text x="${pts[0][0]}" y="${pts[0][1]-18}" text-anchor="middle" style="fill:${L.c};font-weight:800">${L.n}</text>`:`<text x="${pts[0][0]-14}" y="${pts[0][1]-22}" style="fill:${L.c};font-weight:800;font-size:16px">${L.n}</text>`;
+  st.forEach((s,i)=>{
+   const [x,y]=pts[i];
+   const tx=narrow?x+14:x, ty=narrow?y+5:y+32, an=narrow?'start':'middle';
+   out+=`<a class="st" href="#${s.id}" tabindex="0"><circle cx="${x}" cy="${y}" r="9" fill="var(--bg)" stroke="${L.c}" stroke-width="5"/><text x="${tx}" y="${ty}" text-anchor="${an}">${s.name}</text></a>`;
+  });
+ });
+ msvg.innerHTML=out;
+};
+const roMap=new ResizeObserver(drawMap);roMap.observe(msvg);
+
+const tps=$('tps'),fol=$('fol'),rps=$('rps');
+const calc=(celeb)=>{
+ const t=+tps.value,f=+fol.value,r=+rps.value;
+ $('tpsO').textContent=fmt(t);$('folO').textContent=f;$('rpsO').textContent=fmt(r);
+ const w2=t*f,r1=r*f,mx=Math.max(w2,r1);
+ $('w2').textContent=fmt(w2);$('r1').textContent=fmt(r1);
+ $('b2').style.width=(w2/mx*100)+'%';$('b1').style.width=(r1/mx*100)+'%';
+ $('fanNote').textContent=celeb?'一則名人推文在方案 2 要寫入 3000 萬個快取。就算每秒寫 100 萬次也要 30 秒才送達所有粉絲，所以名人改走方案 1。':
+  `方案 1 每秒要撈出約 ${fmt(r1)} 則推文來合併，是方案 2 寫入量的 ${(r1/w2).toFixed(1)} 倍。讀寫比越懸殊，寫時扇出越划算。`;
+};
+[tps,fol,rps].forEach(el=>el.addEventListener('input',()=>calc(false)));
+$('reset').addEventListener('click',()=>{tps.value=4600;fol.value=75;rps.value=300000;calc(false)});
+$('celeb').addEventListener('click',()=>calc(true));
+calc(false);
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let data=[];
+const sample=()=>{data=Array.from({length:100},()=>{const u=rnd();return Math.round(60+Math.exp(3.2+1.1*Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.283*u)))}).map(v=>Math.min(v,1800))};
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.ceil(p/100*s.length)-1)]};
+const psvg=$('psvg');
+const drawP=()=>{
+ const W=psvg.clientWidth,H=psvg.clientHeight,m={l:40,r:10,t:16,b:24};
+ const mx=Math.max(...data)*1.08,bw=(W-m.l-m.r)/data.length,y=v=>H-m.b-(v/mx)*(H-m.t-m.b);
+ const mean=data.reduce((a,b)=>a+b,0)/data.length;
+ const marks=[['平均',mean,'var(--amber)'],['p50',pct(data,50),'var(--green)'],['p95',pct(data,95),'var(--blue)'],['p99',pct(data,99),'var(--red)']];
+ let o='';
+ const tick=mx>1200?500:mx>500?200:100;
+ for(let v=0;v<mx;v+=tick)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ data.forEach((v,i)=>o+=`<rect x="${m.l+i*bw+0.5}" y="${y(v)}" width="${Math.max(1,bw-1)}" height="${H-m.b-y(v)}" fill="var(--soft)" opacity=".45"/>`);
+ marks.forEach(([n,v,c],i)=>{o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="2.5"/><text x="${W-m.r-4-i*(W<520?52:72)}" y="${y(v)-5}" text-anchor="end" style="fill:${c};font-weight:800;paint-order:stroke;stroke:var(--card);stroke-width:4px">${n} ${Math.round(v)}</text>`});
+ o+=`<text x="${m.l}" y="${H-6}">請求（依到達順序） · 單位 ms</text>`;
+ psvg.innerHTML=o;
+};
+const roP=new ResizeObserver(drawP);roP.observe(psvg);
+$('resample').addEventListener('click',()=>{sample();drawP()});
+$('spike').addEventListener('click',()=>{const i=Math.floor(rnd()*100);data[i]=1500+Math.round(rnd()*300);drawP()});
+sample();
+
+const fan=$('fan');
+const amp=()=>{const n=+fan.value;$('fanO').textContent=n;$('amp').textContent=((1-0.99**n)*100).toFixed(1)+'%'};
+fan.addEventListener('input',amp);amp();
+
+const qs=[
+ ['故障（fault）和失效（failure）差在哪？為什麼這個區分重要？','故障是元件偏離規格，失效是整個系統不再服務使用者。故障無法消除，所以設計目標是「不讓故障變成失效」，這就是容錯。'],
+ ['為什麼軟體錯誤通常比硬體故障更危險？','硬體故障大致隨機且彼此獨立，冗餘就能擋住。軟體 bug 在所有節點上同時觸發（例如閏秒），會一次打掛整個叢集。'],
+ ['Twitter 為什麼從「讀時合併」換成「寫時扇出」？後來為什麼又改成混合？','讀時間線的頻率比發推高將近兩個數量級，把工作移到寫入端比較划算。但名人粉絲上千萬，寫時扇出太貴，所以名人的推文改在讀取時合併。'],
+ ['平均回應時間 80ms，p99 是 2s。該擔心嗎？','該擔心。每 100 個請求就有 1 個要等 2 秒，而且慢的常是資料多、價值高的客戶。若一次頁面載入要呼叫多個後端，碰到慢請求的機率還會被放大。'],
+ ['一個頁面要呼叫 20 個後端，每個後端 p99 都是 1s。大約多少比例的頁面載入至少要等 1 秒？','1 − 0.99²⁰ ≈ 18%，大約每 5 次就有 1 次。'],
+ ['「意外的複雜度」是什麼？怎麼去除？','不是問題本身固有、而是實作方式帶來的複雜度。主要靠好的抽象把細節藏在乾淨的介面後面。'],
+ ['為你正在做的專案列出 2 個最關鍵的負載參數。','開放題。提示：想想哪個數字翻十倍時，你的架構會第一個崩潰（例如同時在線人數、單一使用者的資料量、讀寫比）。']
+];
+$('qlist').innerHTML=qs.map(([q,a],i)=>`<details><summary>${i+1}. ${q}</summary><p>${a}</p></details>`).join('');
+
+const cards=[['資料密集型','主要挑戰來自資料量、複雜度或變化速度，而不是 CPU 算力。'],['容錯 / 韌性','能預料並應對故障，不讓故障升級成失效的系統特性。'],['負載參數','描述系統負載的關鍵數字，例如每秒請求數、讀寫比、扇出量。'],['扇出 fan-out','一個請求引發的下游請求數量，例如一則推文要寫入的時間線數。'],['尾部延遲','回應時間的高百分位數（p99、p999），影響最在意體驗的那批使用者。'],['SLA / SLO','用百分位數定義服務應有的效能與可用性，前者是合約，後者是目標。'],['隊頭阻塞','少數慢請求佔住資源，讓後面的快請求也一起排隊變慢。'],['垂直 vs 水平擴展','換更強的單機，或分散到多台機器（無共享架構）。'],['意外的複雜度','由實作方式帶來、而非問題本身固有的複雜度。靠抽象去除。'],['可演化性','系統易於修改、適應新需求的程度，是資料層級的敏捷。']];
+let ci=0,flip=false;
+const showCard=()=>{const [t,a]=cards[ci];$('card').innerHTML=flip?`<div class="ans">${a}</div>`:`<div class="term">${t}</div>`;$('cnum').textContent=`${ci+1} / ${cards.length}`};
+const go=d=>{ci=(ci+d+cards.length)%cards.length;flip=false;showCard()};
+$('card').addEventListener('click',()=>{flip=!flip;showCard()});
+$('card').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip=!flip;showCard()}else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+showCard();
+}
+</script>
+</body>
+</html>

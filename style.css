@@ -514,6 +514,7 @@ body {
   background: var(--paper);
   color: var(--ink-soft);
 }
+.embed-fallback[hidden] { display: none; }
 
 /* ---------- 手機 ---------- */
 @media (max-width: 860px) {
