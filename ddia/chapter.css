@@ -1,0 +1,66 @@
+/* DDIA 伴讀頁共用樣式：各章 ddia/chN.html 引用 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef0f4);--soft:light-dark(#5b6170,#a5abb8);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f5f6f8,#161a22);--red:#e6261f;--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--blue-ink:light-dark(#0a5cff,#6f9bff);--red-ink:light-dark(#c81e17,#ff6b63);--green-ink:light-dark(#00804a,#3fd08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC","Figtree",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Figtree","Noto Sans TC",sans-serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue-ink)}
+.lede{font-size:18px;color:var(--soft);margin-top:12px;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.src{font-size:14px;color:var(--soft)}
+nav.scroll{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--ink)}
+@media(max-width:900px){nav.scroll{position:static}}
+.map{position:relative;height:330px;margin-top:22px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font:600 14px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.map .st{cursor:pointer}
+.map .st:hover circle,.map .st:focus circle{stroke-width:7}
+.sec{border-top:1px solid var(--line)}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:#fff;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.def{border-left:4px solid var(--c,var(--blue));padding:4px 0 4px 14px;margin:14px 0}
+.def b{display:block}
+ul{padding-left:1.2em;margin:0 0 12px}li{margin:4px 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+label{font-size:15px;display:block;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row output{font:800 16px Figtree,sans-serif;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.big{font:800 clamp(30px,5vw,44px)/1.05 Figtree,sans-serif;white-space:nowrap}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px;margin-top:14px}
+.cmp .panel{background:var(--bg)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.note{font-size:14px;color:var(--soft)}
+.fig{position:relative;height:260px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Figtree,sans-serif;fill:var(--soft)}
+.btn{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--card)}.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.myth{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
+.myth .panel{border-top:5px solid var(--amber)}
+.myth s{color:var(--soft)}
+.quiz details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.quiz summary{cursor:pointer;font-weight:700;min-height:28px}
+.quiz details p{margin:10px 0 0}
+.card{min-height:190px;border-radius:16px;border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;background:var(--card);user-select:none}
+.card .term{font:900 clamp(24px,4vw,34px)/1.2 "Noto Sans TC",sans-serif}
+.card .ans{font-size:17px;max-width:44ch}
+.foot{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.map{height:470px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -7,79 +7,7 @@
 <meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 1 章的讀書伴讀頁，主題是可靠性、可擴展性與可維護性。頁面以地鐵路線圖串起全章，附推文扇出負載計算器、回應時間百分位數互動圖、易誤解觀念、自我測驗與閃卡。像一份互動式讀書筆記或學習指南。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-/* VOICE everyday study: clear, confident, a little playful
-   IDEA a metro map: the chapter is three lines (可靠 / 擴展 / 維護), each subsection a station
-   PICTURE the full-width line map up top; inside the stations, live mechanisms (fan-out calculator, percentile chart)
-   COLOUR white ground, ink #0e1116, red #e6261f reliability, blue #0a5cff scalability, green #00a05a maintainability, amber #ffb400 for "注意"
-   TYPE Figtree 800 + Noto Sans TC for display and body
-   LAYOUT title + conclusion across the top, map full width beneath; sections as bands with text beside their graphic; stacks below 600px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef0f4);--soft:light-dark(#5b6170,#a5abb8);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f5f6f8,#161a22);--red:#e6261f;--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--blue-ink:light-dark(#0a5cff,#6f9bff);--red-ink:light-dark(#c81e17,#ff6b63);--green-ink:light-dark(#00804a,#3fd08e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC","Figtree",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-h1,h2,h3{font-family:"Figtree","Noto Sans TC",sans-serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,50px);font-weight:900}
-h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-bottom:14px}
-h3{font-size:19px;font-weight:700;margin:22px 0 6px}
-p{margin:0 0 12px;max-width:68ch}
-a{color:var(--blue-ink)}
-.lede{font-size:18px;color:var(--soft);margin-top:12px;max-width:62ch}
-.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
-.src{font-size:14px;color:var(--soft)}
-nav.scroll{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
-nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line)}
-nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--ink)}
-@media(max-width:900px){nav.scroll{position:static}}
-.map{position:relative;height:330px;margin-top:22px}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.map text{font:600 14px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
-.map .st{cursor:pointer}
-.map .st:hover circle,.map .st:focus circle{stroke-width:7}
-.sec{border-top:1px solid var(--line)}
-.tag{display:inline-block;font-size:14px;font-weight:700;color:#fff;padding:2px 10px;border-radius:99px;margin-bottom:10px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
-@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.def{border-left:4px solid var(--c,var(--blue));padding:4px 0 4px 14px;margin:14px 0}
-.def b{display:block}
-ul{padding-left:1.2em;margin:0 0 12px}li{margin:4px 0}
-.tbl{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:700}
-label{font-size:15px;display:block;margin-top:12px}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.row output{font:800 16px Figtree,sans-serif;white-space:nowrap}
-input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
-.big{font:800 clamp(30px,5vw,44px)/1.05 Figtree,sans-serif;white-space:nowrap}
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px;margin-top:14px}
-.cmp .panel{background:var(--bg)}
-.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--blue)}
-.note{font-size:14px;color:var(--soft)}
-.fig{position:relative;height:260px;margin-top:10px}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:13px Figtree,sans-serif;fill:var(--soft)}
-.btn{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn:hover{background:var(--card)}.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.myth{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
-.myth .panel{border-top:5px solid var(--amber)}
-.myth s{color:var(--soft)}
-.quiz details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
-.quiz summary{cursor:pointer;font-weight:700;min-height:28px}
-.quiz details p{margin:10px 0 0}
-.card{min-height:190px;border-radius:16px;border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;background:var(--card);user-select:none}
-.card .term{font:900 clamp(24px,4vw,34px)/1.2 "Noto Sans TC",sans-serif}
-.card .ans{font-size:17px;max-width:44ch}
-.foot{font-size:14px;color:var(--soft)}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.map{height:470px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="chapter.css">
 </head>
 <body>
 <header class="band">
@@ -339,7 +267,9 @@ const fan=$('fan');
 const amp=()=>{const n=+fan.value;$('fanO').textContent=n;$('amp').textContent=((1-0.99**n)*100).toFixed(1)+'%'};
 fan.addEventListener('input',amp);amp();
 
-const qs=[
+}
+</script>
+<script>window.DDIA={quiz:[
  ['故障（fault）和失效（failure）差在哪？為什麼這個區分重要？','故障是元件偏離規格，失效是整個系統不再服務使用者。故障無法消除，所以設計目標是「不讓故障變成失效」，這就是容錯。'],
  ['為什麼軟體錯誤通常比硬體故障更危險？','硬體故障大致隨機且彼此獨立，冗餘就能擋住。軟體 bug 在所有節點上同時觸發（例如閏秒），會一次打掛整個叢集。'],
  ['Twitter 為什麼從「讀時合併」換成「寫時扇出」？後來為什麼又改成混合？','讀時間線的頻率比發推高將近兩個數量級，把工作移到寫入端比較划算。但名人粉絲上千萬，寫時扇出太貴，所以名人的推文改在讀取時合併。'],
@@ -347,18 +277,7 @@ const qs=[
  ['一個頁面要呼叫 20 個後端，每個後端 p99 都是 1s。大約多少比例的頁面載入至少要等 1 秒？','1 − 0.99²⁰ ≈ 18%，大約每 5 次就有 1 次。'],
  ['「意外的複雜度」是什麼？怎麼去除？','不是問題本身固有、而是實作方式帶來的複雜度。主要靠好的抽象把細節藏在乾淨的介面後面。'],
  ['為你正在做的專案列出 2 個最關鍵的負載參數。','開放題。提示：想想哪個數字翻十倍時，你的架構會第一個崩潰（例如同時在線人數、單一使用者的資料量、讀寫比）。']
-];
-$('qlist').innerHTML=qs.map(([q,a],i)=>`<details><summary>${i+1}. ${q}</summary><p>${a}</p></details>`).join('');
-
-const cards=[['資料密集型','主要挑戰來自資料量、複雜度或變化速度，而不是 CPU 算力。'],['容錯 / 韌性','能預料並應對故障，不讓故障升級成失效的系統特性。'],['負載參數','描述系統負載的關鍵數字，例如每秒請求數、讀寫比、扇出量。'],['扇出 fan-out','一個請求引發的下游請求數量，例如一則推文要寫入的時間線數。'],['尾部延遲','回應時間的高百分位數（p99、p999），影響最在意體驗的那批使用者。'],['SLA / SLO','用百分位數定義服務應有的效能與可用性，前者是合約，後者是目標。'],['隊頭阻塞','少數慢請求佔住資源，讓後面的快請求也一起排隊變慢。'],['垂直 vs 水平擴展','換更強的單機，或分散到多台機器（無共享架構）。'],['意外的複雜度','由實作方式帶來、而非問題本身固有的複雜度。靠抽象去除。'],['可演化性','系統易於修改、適應新需求的程度，是資料層級的敏捷。']];
-let ci=0,flip=false;
-const showCard=()=>{const [t,a]=cards[ci];$('card').innerHTML=flip?`<div class="ans">${a}</div>`:`<div class="term">${t}</div>`;$('cnum').textContent=`${ci+1} / ${cards.length}`};
-const go=d=>{ci=(ci+d+cards.length)%cards.length;flip=false;showCard()};
-$('card').addEventListener('click',()=>{flip=!flip;showCard()});
-$('card').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip=!flip;showCard()}else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
-$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
-showCard();
-}
-</script>
+],cards:[['資料密集型','主要挑戰來自資料量、複雜度或變化速度，而不是 CPU 算力。'],['容錯 / 韌性','能預料並應對故障，不讓故障升級成失效的系統特性。'],['負載參數','描述系統負載的關鍵數字，例如每秒請求數、讀寫比、扇出量。'],['扇出 fan-out','一個請求引發的下游請求數量，例如一則推文要寫入的時間線數。'],['尾部延遲','回應時間的高百分位數（p99、p999），影響最在意體驗的那批使用者。'],['SLA / SLO','用百分位數定義服務應有的效能與可用性，前者是合約，後者是目標。'],['隊頭阻塞','少數慢請求佔住資源，讓後面的快請求也一起排隊變慢。'],['垂直 vs 水平擴展','換更強的單機，或分散到多台機器（無共享架構）。'],['意外的複雜度','由實作方式帶來、而非問題本身固有的複雜度。靠抽象去除。'],['可演化性','系統易於修改、適應新需求的程度，是資料層級的敏捷。']]};</script>
+<script src="chapter.js"></script>
 </body>
 </html>

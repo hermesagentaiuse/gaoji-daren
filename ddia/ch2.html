@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 2 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 2 章的讀書伴讀頁，主題是資料模型與查詢語言：關聯、文件與圖模型。頁面上方可以把同一份履歷切換成三種模型的樣子，並選擇查詢情境比較各模型的難易，下方有重點整理、比較表、易誤解觀念、自我測驗與閃卡。像一份互動式讀書筆記。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA one résumé poured into three moulds; PICTURE the model switcher with a query verdict strip */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.seg button{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view{min-height:330px}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.tables table{background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.tables caption{font-weight:700;text-align:left;padding:4px 2px}
+.fk{color:var(--blue-ink);font-weight:700}
+.gfig{position:relative;height:330px}
+.gfig svg{position:absolute;inset:0;width:100%;height:100%}
+.gfig text{font:600 13px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.verdict div{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--bg)}
+.verdict b{display:block;font-size:15px}
+.verdict span{font:800 18px Figtree,"Noto Sans TC",sans-serif}
+.good{color:var(--green-ink)}.ok{color:var(--blue-ink)}.bad{color:var(--red-ink)}
+.hist{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:14px}
+.hist div{border-top:4px solid var(--c);padding-top:8px}
+.hist b{font:800 22px Figtree,sans-serif;display:block}
+@media(max-width:600px){.verdict{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 2 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 2 章：資料模型與查詢語言</h1>
+  <p class="lede">資料模型不只是「存成什麼格式」，它決定你的程式怎麼寫、哪些需求做起來順手、哪些會很痛。這章比較三種主流模型：<b>關聯、文件、圖</b>。結論是沒有一種通吃，要看資料之間的關係長什麼樣子。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">同一份履歷，倒進三種模型</h3>
+   <div class="seg" role="group" aria-label="資料模型">
+    <button type="button" data-v="doc" aria-pressed="true">文件模型</button>
+    <button type="button" data-v="rel" aria-pressed="false">關聯模型</button>
+    <button type="button" data-v="graph" aria-pressed="false">圖模型</button>
+   </div>
+   <div class="view" id="view"></div>
+   <label for="task" style="margin-top:16px">換一個需求，看哪種模型比較順手</label>
+   <select id="task" style="font:16px 'Noto Sans TC',sans-serif;min-height:44px;width:100%;max-width:520px;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></select>
+   <div class="verdict" id="verdict" aria-live="polite"></div>
+   <p class="note" style="margin:10px 0 0">範例人物與資料為虛構，只用來示意。</p>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#layers">層層抽象</a><a href="#history">歷史</a><a href="#docrel">文件 vs 關聯</a><a href="#schema">結構描述</a><a href="#query">查詢語言</a><a href="#graph">圖模型</a><a href="#cmp">比較表</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="layers"><div class="wrap grid2">
+ <div>
+  <h2>每一層都用一個模型，把下一層藏起來</h2>
+  <p>你寫的物件和資料結構，要存進資料庫時得先表達成某種通用模型（表格、JSON 文件、圖）；資料庫再把它變成記憶體或磁碟上的位元組；最底層才是電流和磁場。</p>
+  <p>每一層只需要懂它下面那一層的「介面」。這讓不同團隊能分工合作，但也表示<b>你選的模型會綁住上面所有的程式碼</b>：有些操作會變得很快很自然，有些則又慢又彆扭。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">本章的三個主角</h3>
+  <div class="def" style="--c:var(--blue)"><b>關聯模型 Relational</b>資料拆成表格（關係），列與列之間用外鍵連起來，查詢時用 join 組回來。</div>
+  <div class="def" style="--c:var(--amber)"><b>文件模型 Document</b>一筆資料是一棵自給自足的樹（常見格式是 JSON），相關的東西放在一起。</div>
+  <div class="def" style="--c:var(--green)"><b>圖模型 Graph</b>頂點與邊。任何東西都能連到任何東西，適合關係本身就是重點的資料。</div>
+ </div>
+</div></section>
+
+<section class="band sec" id="history"><div class="wrap">
+ <h2>文件資料庫的爭論，1970 年代就吵過一次</h2>
+ <div class="hist">
+  <div style="--c:var(--amber)"><b>1968</b>IBM IMS：階層（樹狀）模型，擅長一對多，不擅長多對多，也不支援 join。</div>
+  <div style="--c:var(--red)"><b>1970 年代</b>CODASYL 網路模型：記錄可以有多個父節點，但查詢要沿著「存取路徑」一步步走。</div>
+  <div style="--c:var(--blue)"><b>1970</b>Codd 提出關聯模型：資料攤成表格，存取路徑交給查詢最佳化器決定。之後稱霸約 25–30 年。</div>
+  <div style="--c:var(--green)"><b>2009</b>「NoSQL」原本只是一場開源聚會的 Twitter 標籤，後來被解讀成 Not Only SQL。</div>
+ </div>
+ <p style="margin-top:16px">NoSQL 興起的動機：更高的寫入吞吐量或更大的資料量、偏好開源、需要關聯模型做不好的特殊查詢、想要更有彈性的資料結構。作者預期的未來是<b>混合持久化（polyglot persistence）</b>：同一個應用依需求混用多種資料庫，而不是誰取代誰。</p>
+</div></section>
+
+<section class="band sec" id="docrel"><div class="wrap grid2">
+ <div>
+  <h2>一對多用文件很順，多對多就得靠 join</h2>
+  <h3>阻抗不匹配</h3>
+  <p>程式裡是巢狀的物件，資料庫裡是平的表格，中間需要一層轉換（ORM 就是在做這件事）。這種落差叫<b>阻抗不匹配（impedance mismatch）</b>。文件模型的 JSON 和程式的物件很接近，可以減少這種落差。</p>
+  <h3>一對多：一棵樹</h3>
+  <p>一份履歷有多段工作、多段學歷，這些都只屬於這個人。存成一份文件，讀取時一次拿到全部，不必 join。這種好處叫<b>區域性（locality）</b>。</p>
+  <h3>多對一、多對多：需要 ID</h3>
+  <p>「居住地區」「任職公司」這類欄位，很多人會共用同一個值。比較好的做法是存一個 ID，指向一份標準清單，而不是每個人各存一份文字。好處是：拼法一致、改名只改一處、可以做在地化和搜尋（例如知道台北在台灣）。</p>
+  <p>這就是<b>正規化</b>：有意義的資訊只存一份。代價是查詢時要把 ID 對回去，也就是 join。文件資料庫對 join 的支援通常比較弱，工作就被推回應用程式碼裡，而且需求一長大，資料天然就會變得越來越「互相連結」。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">選哪個？看資料的形狀</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>情況</th><th>比較適合</th></tr></thead>
+   <tbody>
+    <tr><td>資料像一棵樹，通常整棵一起讀</td><td>文件</td></tr>
+    <tr><td>很多實體共用同一批參照資料</td><td>關聯</td></tr>
+    <tr><td>多對多很多，關係本身就是重點</td><td>圖</td></tr>
+    <tr><td>每筆資料的欄位差很多、常常變</td><td>文件（讀時結構描述）</td></tr>
+    <tr><td>需要強制一致的結構與約束</td><td>關聯（寫時結構描述）</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note" style="margin:10px 0 0">文件模型無法直接參照巢狀在另一份文件裡的項目；如果常常需要這樣做，就是多對多關係在敲門了。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="schema"><div class="wrap grid2">
+ <div>
+  <h2>「無結構描述」其實是「讀的時候才決定」</h2>
+  <p>文件資料庫常被說成 schemaless，但讀資料的程式一定預設了某種結構，只是資料庫不幫你檢查。比較精確的說法：</p>
+  <div class="def" style="--c:var(--amber)"><b>讀時結構描述 schema-on-read</b>結構隱含在讀取的程式碼裡，像程式語言的動態型別。</div>
+  <div class="def" style="--c:var(--blue)"><b>寫時結構描述 schema-on-write</b>寫入前由資料庫檢查結構，像靜態型別。</div>
+  <p>例子：要把「全名」拆成「名」和「姓」。文件資料庫可以直接寫新格式，讀取的程式碼處理新舊兩種格式；關聯資料庫要先 <code>ALTER TABLE</code> 加欄位，再用 <code>UPDATE</code> 回填舊資料。</p>
+  <p>多數資料庫的 <code>ALTER TABLE</code> 很快，但書中提到 MySQL 改表時會複製整張表，大表可能要停很久。對全表做 <code>UPDATE</code> 在哪一種資料庫都很慢。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">區域性也有代價</h3>
+  <ul>
+   <li>好處只在「整份文件都要讀」時成立。大文件只讀一小部分很浪費。</li>
+   <li>更新時常要整份重寫，只有不改變大小的修改才可能原地完成。</li>
+   <li>所以文件最好保持小，避免一直長大。</li>
+   <li>區域性不是文件資料庫獨有：Google Spanner 可以把子表交錯存在父表旁邊，Oracle 有多表叢集，Bigtable 系的列族也是同樣的概念。</li>
+  </ul>
+  <h3>兩邊正在靠攏</h3>
+  <p style="margin:0">PostgreSQL、MySQL 等關聯資料庫都支援 JSON 欄位；部分文件資料庫（例如 RethinkDB）也支援類似 join 的查詢。混合兩種模型的能力，是未來的好方向。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="query"><div class="wrap grid2">
+ <div>
+  <h2>宣告式查詢：說要什麼，不說怎麼做</h2>
+  <p><b>命令式</b>程式告訴電腦每一步怎麼做、按什麼順序。<b>宣告式</b>語言（SQL、關係代數）只描述結果要滿足的條件，怎麼找由資料庫決定。</p>
+  <ul>
+   <li>宣告式比較簡潔，也隱藏了實作細節，所以資料庫可以在背後換索引、換演算法，而不必改你的查詢。</li>
+   <li>宣告式不規定順序，比較容易平行化，這在多核心時代很重要。</li>
+   <li>網頁上的類比：用 CSS 選擇器宣告「被選中的項目要變色」，遠比用 JavaScript 走訪 DOM、手動加樣式穩健。</li>
+  </ul>
+  <h3>MapReduce：介於兩者之間</h3>
+  <p>MapReduce 讓你寫兩個函式：<code>map</code> 對每筆資料發出鍵值對，<code>reduce</code> 把同一個鍵的值合併。例如統計每個月觀察到幾隻鯊魚：map 發出（月份，數量），reduce 把同月的數量加總。函式必須是<b>純函式</b>，這樣資料庫才能在任何地方、任何順序執行它們，失敗了也能重跑。</p>
+  <p>因為要小心寫兩個配合好的函式比寫一句查詢難，MongoDB 後來加入了宣告式的<b>聚合管線（aggregation pipeline）</b>。NoSQL 最後也慢慢走回了類似 SQL 的路。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">同一個需求的兩種寫法</h3>
+  <p class="note">需求：從動物清單中找出所有鯊魚。</p>
+<pre><code>// 命令式：自己決定怎麼走、什麼順序
+const sharks = [];
+for (const a of animals) {
+  if (a.family === "Sharks") sharks.push(a);
+}
+
+-- 宣告式：只說結果要長什麼樣子
+SELECT * FROM animals WHERE family = 'Sharks';</code></pre>
+  <p class="note" style="margin:10px 0 0">宣告式版本沒有規定順序，資料庫可以自由使用索引或平行掃描，結果仍然正確。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="graph"><div class="wrap">
+ <span class="tag" style="background:var(--green)">圖模型</span>
+ <h2>關係越多越亂，圖越划算</h2>
+ <div class="grid2">
+  <div>
+   <p>社群網路、網頁連結、道路網，都是頂點加邊。圖的強項是頂點和邊可以是不同種類的東西（人、地點、事件），全部放在同一張圖裡，而且隨時可以加新種類的關係，不必改結構描述。</p>
+   <h3>屬性圖（property graph）</h3>
+   <p>每個頂點和邊都有 ID、標籤與一組屬性，邊記錄起點與終點。可以想成兩張關聯表（頂點表、邊表）。代表系統是 Neo4j，查詢語言是宣告式的 <b>Cypher</b>。</p>
+   <h3>三元組（triple store）</h3>
+   <p>所有資訊都寫成「主詞、謂詞、受詞」三段，例如（小安，住在，台北）。和語意網的 RDF 有淵源，查詢語言是 <b>SPARQL</b>。</p>
+   <h3>Datalog</h3>
+   <p>比 SPARQL 和 Cypher 更古老的基礎。用一條條「規則」組合出新的事實，規則可以互相引用、遞迴。單看一條很難懂，但能一點一點組出複雜查詢。</p>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">為什麼圖查詢在 SQL 裡很痛</h3>
+   <p>書中的例子：找出「出生在美國、現在住在歐洲」的人。地點本身是一層層的（城市 → 州 → 國家 → 洲），層數不固定。</p>
+   <ul>
+    <li>Cypher 用「沿著 WITHIN 邊走任意多步」的寫法，大約 4 行。</li>
+    <li>SQL 要用遞迴的 <code>WITH RECURSIVE</code>，書中寫了 29 行。</li>
+   </ul>
+   <p>同一件事，模型選錯可以差很多倍的程式碼。</p>
+   <h3>圖資料庫不是 CODASYL 重來</h3>
+   <ul style="margin:0">
+    <li>CODASYL 有固定的結構描述規定誰能連誰；圖資料庫任何頂點都能連任何頂點。</li>
+    <li>CODASYL 只能沿存取路徑走；圖資料庫可以用 ID 或索引直接找到頂點。</li>
+    <li>CODASYL 的子節點有順序；圖資料庫的頂點和邊沒有順序。</li>
+    <li>CODASYL 只能命令式查詢；圖資料庫兩種都支援。</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band sec" id="cmp"><div class="wrap">
+ <h2>三種模型並排比較</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>面向</th><th>文件</th><th>關聯</th><th>圖</th></tr></thead>
+  <tbody>
+   <tr><td>基本單位</td><td>一份巢狀的文件（樹）</td><td>表格中的一列</td><td>頂點與邊</td></tr>
+   <tr><td>一對多</td><td>最自然，整棵一起存</td><td>拆表加外鍵</td><td>可以，但不是重點</td></tr>
+   <tr><td>多對多</td><td>弱，常要在程式裡自己 join</td><td>強，靠外鍵與 join</td><td>最強，就是為此而生</td></tr>
+   <tr><td>結構描述</td><td>讀時決定</td><td>寫時檢查</td><td>可以隨時加新種類</td></tr>
+   <tr><td>查詢語言</td><td>各家 API、聚合管線</td><td>SQL</td><td>Cypher、SPARQL、Datalog</td></tr>
+   <tr><td>歷史上的前身</td><td>IMS 階層模型</td><td>Codd 1970</td><td>CODASYL 網路模型的彈性版</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「NoSQL 要取代關聯資料庫」</s></p><p>比較貼近現實的是混合持久化：依需求混用多種資料庫，各做擅長的事。</p></div>
+  <div class="panel"><p><s>「文件資料庫沒有結構描述」</s></p><p>結構還在，只是寫在讀取的程式碼裡（schema-on-read），資料庫不幫你檢查。</p></div>
+  <div class="panel"><p><s>「文件模型是全新的發明」</s></p><p>它和 1968 年的 IMS 很像，連「不擅長多對多、沒有 join」的弱點都一樣。</p></div>
+  <div class="panel"><p><s>「文件一定比拆表快」</s></p><p>只有整份文件都要讀時才快；大文件只讀一部分或常常更新，反而吃虧。</p></div>
+  <div class="panel"><p><s>「圖資料庫就是 CODASYL」</s></p><p>圖資料庫沒有固定的連結規則，可以直接找頂點，也支援宣告式查詢。</p></div>
+  <div class="panel"><p><s>「宣告式只是寫起來短」</s></p><p>更重要的是它把「怎麼做」留給資料庫，所以能換最佳化方式、能平行化，而不必改查詢。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch2.md">第二章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：可靠、可擴展、可維護 · 下一章：儲存與檢索。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['什麼是阻抗不匹配？文件模型怎麼緩解它？','程式裡是巢狀物件、關聯資料庫裡是平的表格，兩者之間需要轉換層。文件模型的 JSON 結構接近程式物件，可以少掉很多轉換。'],
+  ['為什麼「居住地區」最好存 ID 而不是文字？','有意義的資訊只存一份：拼法一致、改名只改一處、方便在地化與依地理階層搜尋。代價是讀取時需要 join。'],
+  ['履歷資料適合用文件模型的哪個特性？什麼時候這個優勢會消失？','一對多的樹狀結構能整份存放，讀取時有區域性。若公司、學校要變成可以互相參照的實體（多對多），優勢就會消失。'],
+  ['schema-on-read 和 schema-on-write 各像程式語言的什麼？','讀時結構描述像動態型別（執行時才檢查），寫時結構描述像靜態型別（寫入前就檢查）。'],
+  ['宣告式查詢除了寫起來短，還有什麼好處？','資料庫可以自由選擇索引、演算法與執行順序，也容易平行化，底層改進時查詢不必改。'],
+  ['MapReduce 的 map 與 reduce 為什麼必須是純函式？','這樣資料庫才能在任何機器、任何順序執行它們，失敗時也能安全重跑。'],
+  ['列出圖資料庫和 CODASYL 的兩個關鍵差異。','任何頂點都能連任何頂點（沒有固定結構描述）；可以用 ID 或索引直接存取頂點，不必沿著存取路徑走；另外也支援宣告式查詢、邊沒有順序。']
+ ],
+ cards:[
+  ['阻抗不匹配','程式中的物件和關聯表之間的結構落差，需要轉換層（例如 ORM）。'],
+  ['混合持久化','同一個應用依需求混用多種資料庫。'],
+  ['正規化','有意義的資訊只存一份，其他地方用 ID 參照。'],
+  ['區域性','相關資料存在一起，一次讀取就能拿到全部。'],
+  ['schema-on-read','結構隱含在讀取的程式碼裡，資料庫不強制檢查。'],
+  ['宣告式查詢','只描述結果要滿足的條件，怎麼執行交給資料庫。'],
+  ['MapReduce','用 map 發出鍵值對、reduce 合併同鍵的值的處理模型。'],
+  ['屬性圖','頂點與邊都帶標籤和屬性的圖模型，例如 Neo4j。'],
+  ['三元組','用「主詞、謂詞、受詞」表示所有資訊的模型，查詢語言是 SPARQL。'],
+  ['Datalog','用可遞迴組合的規則推導事實的查詢語言，是許多圖查詢語言的基礎。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const person={name:'林小安',city:'台北',jobs:[['資料工程師','雲橋科技','2021–'],['後端實習生','藍鯨資訊','2019–2020']],edu:[['資訊工程學系','北城大學','2015–2019']]};
+const docView=()=>`<pre><code>{
+  "user_id": 42,
+  "name": "${person.name}",
+  "region_id": "tw:taipei",
+  "positions": [
+${person.jobs.map(j=>`    { "title": "${j[0]}", "org": "${j[1]}", "years": "${j[2]}" }`).join(',\n')}
+  ],
+  "education": [
+${person.edu.map(e=>`    { "school": "${e[1]}", "major": "${e[0]}", "years": "${e[2]}" }`).join(',\n')}
+  ]
+}</code></pre><p class="note" style="margin:10px 0 0">一份文件就是一棵樹：工作和學歷都巢狀在這個人底下，讀取時一次拿到。</p>`;
+const tbl=(cap,head,rows)=>`<div class="tbl"><table><caption>${cap}</caption><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const fk=v=>`<span class="fk">${v}</span>`;
+const relView=()=>`<div class="tables">${
+ tbl('users',['id','name','region_id'],[['42',person.name,fk('tw:taipei')]])+
+ tbl('positions',['user_id','title','org'],person.jobs.map(j=>[fk('42'),j[0],j[1]]))+
+ tbl('education',['user_id','school','years'],person.edu.map(e=>[fk('42'),e[1],e[2]]))+
+ tbl('regions',['id','name','within'],[['tw:taipei','台北','tw'],['tw','台灣','asia']])
+}</div><p class="note" style="margin:10px 0 0">資料拆成多張表，藍色欄位是外鍵。要組回完整履歷，得把四張表 join 起來。</p>`;
+const nodes=[['p',person.name,.14,.5,'--amber'],['c1','雲橋科技',.42,.16,'--blue'],['c2','藍鯨資訊',.42,.4,'--blue'],['s','北城大學',.42,.66,'--blue'],['t','台北',.42,.9,'--green'],['tw','台灣',.68,.9,'--green'],['as','亞洲',.9,.9,'--green'],['q','王大明',.68,.16,'--amber']];
+const edges=[['p','c1','任職'],['p','c2','曾任職'],['p','s','就讀'],['p','t','住在'],['t','tw','位於'],['tw','as','位於'],['q','c1','任職']];
+let gsvg=null;
+const drawGraph=()=>{
+ if(!gsvg)return;
+ const W=gsvg.clientWidth,H=gsvg.clientHeight,pos={};
+ nodes.forEach(([id,,x,y])=>pos[id]=[24+x*(W-48),20+y*(H-40)]);
+ let o='<defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--soft)"/></marker></defs>';
+ edges.forEach(([a,b,l])=>{const [x1,y1]=pos[a],[x2,y2]=pos[b],d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d;
+  o+=`<line x1="${x1+ux*14}" y1="${y1+uy*14}" x2="${x2-ux*16}" y2="${y2-uy*16}" stroke="var(--soft)" stroke-width="2" marker-end="url(#ar)"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle" style="font-size:12px;fill:var(--soft)">${l}</text>`});
+ nodes.forEach(([id,label,,,c])=>{const [x,y]=pos[id];o+=`<circle cx="${x}" cy="${y}" r="12" fill="var(${c})"/><text x="${x}" y="${y+28}" text-anchor="middle">${label}</text>`});
+ gsvg.innerHTML=o;
+};
+const graphView=()=>`<div class="gfig"><svg id="gsvg" role="img" aria-label="履歷資料的圖模型：人、公司、學校、地點以邊相連"></svg></div><p class="note" style="margin:10px 0 0">人、公司、學校、地點都是頂點。王大明和林小安連到同一家公司；地點一層層用「位於」相連。</p>`;
+const roG=new ResizeObserver(drawGraph);
+const views={doc:docView,rel:relView,graph:graphView};
+let cur='doc';
+const showView=v=>{
+ cur=v;$('view').innerHTML=views[v]();
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ if(v==='graph'){gsvg=$('gsvg');roG.observe(gsvg);drawGraph()}else{if(gsvg)roG.unobserve(gsvg);gsvg=null}
+};
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.v)));
+const tasks=[
+ ['顯示林小安的完整履歷',[['good','擅長','整份文件一次讀出，不用 join。'],['ok','可以','要 join 四張表，或多次查詢。'],['ok','可以','從人出發走一層邊即可，但要組成一份輸出。']]],
+ ['找出和林小安在同一家公司的同事',[['bad','麻煩','公司只是文件裡的一段文字，要掃描所有文件或自己建索引。'],['good','擅長','positions 表依公司 join 自己，一句 SQL。'],['good','擅長','人 → 公司 ← 人，走兩步就到。']]],
+ ['找出所有住在亞洲的人（地點層數不固定）',[['bad','麻煩','地點階層不在文件裡，要在程式中反覆查詢。'],['ok','可以','需要遞迴的 WITH RECURSIVE，寫起來很長。'],['good','擅長','沿「位於」邊走任意多步，Cypher 幾行就好。']]],
+ ['新增一種關係：誰推薦了誰',[['ok','可以','在文件裡加欄位就好，但查詢反向關係很麻煩。'],['ok','可以','新增一張多對多關聯表，要改結構描述。'],['good','擅長','直接加一種新的邊，結構不用改。']]]
+];
+$('task').innerHTML=tasks.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+const names=['文件','關聯','圖'];
+const showTask=()=>{const t=tasks[+$('task').value][1];$('verdict').innerHTML=t.map((r,i)=>`<div><b>${names[i]}模型 · <span class="${r[0]}">${r[1]}</span></b>${r[2]}</div>`).join('')};
+$('task').addEventListener('change',showTask);
+showView('doc');showTask();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>
