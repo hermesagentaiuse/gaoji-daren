@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 6 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 6 章的讀書伴讀頁，主題是分割區（sharding）：依鍵範圍與依雜湊分割、熱點、二級索引的本地與全域做法、再平衡與請求路由。頁面上方試算加一台機器時，雜湊取餘數和固定分割區數各要搬動多少資料。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA adding a machine should move little data; PICTURE two strategies' moved-keys strips */
+.strip{display:grid;grid-template-columns:repeat(50,1fr);gap:2px;margin-top:8px}
+.strip i{display:block;aspect-ratio:1;border-radius:2px;background:var(--line)}
+.strip i.m{background:var(--red)}
+.strip.fx i.m{background:var(--amber)}
+.strat{margin-top:16px}
+.strat .row b{font-size:16px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 6 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 6 章：分割區</h1>
+  <p class="lede">資料多到一台機器放不下、查詢多到一台機器忙不過來，就把資料切成好幾塊，分給不同機器。這叫<b>分割區</b>（也叫 sharding）。這章談三件事：<b>怎麼切</b>、<b>索引怎麼辦</b>、<b>加減機器時怎麼重新分配</b>。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">加一台機器，要搬多少資料？</h3>
+   <div class="row"><label for="nn" style="margin:0">目前節點數</label><output id="nnOut"></output></div>
+   <input type="range" id="nn" min="2" max="20" value="10">
+   <p class="note" style="margin:6px 0 0">用 500 個隨機鍵試算，從 <span id="from"></span> 台加到 <span id="to"></span> 台。每格是一個鍵，有顏色的是要搬家的。</p>
+   <div class="strat">
+    <div class="row"><b>雜湊值 mod N</b><output id="modOut"></output></div>
+    <div class="strip" id="modStrip" aria-hidden="true"></div>
+   </div>
+   <div class="strat">
+    <div class="row"><b>固定 1,000 個分割區，新節點從每台各拿一些</b><output id="fixOut"></output></div>
+    <div class="strip fx" id="fixStrip" aria-hidden="true"></div>
+   </div>
+   <p id="takeaway" style="margin:14px 0 0;font-weight:700"></p>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#why">分割與複製</a><a href="#range">依鍵範圍</a><a href="#hash">依雜湊</a><a href="#hot">熱點</a><a href="#index">二級索引</a><a href="#rebalance">再平衡</a><a href="#route">請求路由</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="why"><div class="wrap grid2">
+ <div>
+  <h2>每筆資料只屬於一個分割區</h2>
+  <p>分割區的目的是<b>擴展</b>：資料分散到很多顆磁碟，查詢分散到很多顆 CPU。理想上 10 個節點能處理 10 倍的資料和流量。</p>
+  <p>分割區通常和複製（第 5 章）一起用：每個分割區複製好幾份放在不同節點。一個節點可能是某些分割區的領導者，同時是另一些分割區的追隨者。兩件事可以分開設計。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">同一件事，很多名字</h3>
+  <p style="margin:0">MongoDB、Elasticsearch 叫 shard；HBase 叫 region；Bigtable 叫 tablet；Cassandra、Riak 叫 vnode；Couchbase 叫 vBucket。這裡的「分割區」和網路故障的「網路分割」是兩回事（後者在第 8 章）。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="range"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">依鍵範圍</span>
+  <h2>像百科全書依字母分冊</h2>
+  <p>每個分割區負責一段連續的鍵。知道邊界，就知道某個鍵在哪。邊界不一定平均（某些字母開頭的詞特別多），所以要依實際資料調整，可以手動，也可以讓資料庫自動做。</p>
+  <p>好處：分割區內的鍵是排序的，<b>範圍查詢</b>很有效率，例如「感測器這個月的所有讀數」。</p>
+  <p>壞處：<b>熱點</b>。如果鍵是時間戳，所有新寫入都擠進「今天」那個分割區，其他分割區閒著。解法是把感測器名稱放在時間戳前面當複合鍵，寫入就分散了；代價是想查「所有感測器這個月」時要對每個感測器各查一次。</p>
+ </div>
+ <div class="panel" id="hash">
+  <span class="tag" style="background:var(--green)">依雜湊</span>
+  <h3>用雜湊函數把鍵打散</h3>
+  <p>好的雜湊函數會把相似的鍵分散到整個值域，資料和負載自然平均。每個分割區負責一段雜湊值。Cassandra、MongoDB 用 MD5，Voldemort 用 Fowler–Noll–Vo。</p>
+  <p class="note">不要用程式語言內建的雜湊（例如 Java 的 hashCode），同一個鍵在不同程序中可能得到不同值。</p>
+  <p>代價：相鄰的鍵被打散，<b>範圍查詢</b>要問所有分割區。Cassandra 的折衷是複合主鍵：第一欄用雜湊決定分割區，其他欄在分割區內排序。例如 (使用者 ID, 時間)：指定使用者後，仍能有效率地查某段時間。</p>
+  <p class="note" style="margin:0">「一致性雜湊」裡的「一致性」和複製或 ACID 的一致性無關，書中建議直接叫雜湊分割區。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="hot"><div class="wrap grid2">
+ <div>
+  <h2>雜湊也救不了的熱點</h2>
+  <p>如果大量請求都打向<b>同一個鍵</b>，雜湊再好也沒用，因為同一個鍵永遠落在同一個分割區。典型例子是社群網站上名人發文，幾百萬人同時去讀、去回應。</p>
+  <p>多數資料庫不會自動處理，要靠應用程式：在熱門的鍵後面加兩位數的隨機數，把它拆成 100 個鍵分散到不同分割區。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">拆鍵的代價</h3>
+  <ul style="margin:0">
+   <li>讀取時要把 100 個鍵都讀回來再合併。</li>
+   <li>只對真正熱門的鍵這樣做才划算，所以還得記錄哪些鍵被拆過。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="index"><div class="wrap">
+ <h2>二級索引：讀寫的成本由誰付</h2>
+ <p>主鍵決定資料在哪個分割區，但如果想用「顏色＝紅色」找車呢？書中用二手車網站當例子，有兩種做法：</p>
+ <div class="tbl"><table>
+  <thead><tr><th>面向</th><th>本地索引（依文件分割）</th><th>全域索引（依關鍵詞分割）</th></tr></thead>
+  <tbody>
+   <tr><td>索引放哪</td><td>每個分割區只索引自己的資料</td><td>索引本身也分割，「紅色」的條目集中在某個分割區</td></tr>
+   <tr><td>寫入</td><td>便宜，只動一個分割區</td><td>貴，一筆資料的不同欄位可能分散在好幾個索引分割區</td></tr>
+   <tr><td>讀取</td><td>貴，要問所有分割區再合併（scatter/gather），整體速度看最慢的那個</td><td>便宜，只問持有該關鍵詞的分割區</td></tr>
+   <tr><td>更新時機</td><td>和資料同步</td><td>通常非同步，剛寫完可能還查不到</td></tr>
+   <tr><td>例子</td><td>MongoDB、Riak、Cassandra、Elasticsearch、SolrCloud、VoltDB</td><td>DynamoDB 的全域二級索引（正常情況下不到一秒）</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="rebalance"><div class="wrap grid2">
+ <div>
+  <h2>再平衡：機器變多變少時</h2>
+  <p>流量成長、資料成長、或有機器壞掉，都需要把分割區重新分配。目標是：分配完負載平均、過程中照常服務、只搬必要的資料。</p>
+  <h3>不要用 hash mod N</h3>
+  <p>節點數一變，幾乎每個鍵的歸屬都會變。書中的例子：雜湊值 123456 在 10 台時落在第 6 台，11 台時變成第 3 台，12 台時變成第 0 台。上方試算可以看到，大部分的鍵都要搬。</p>
+  <h3>三種好做法</h3>
+  <ul>
+   <li><b>固定數量的分割區</b>：一開始就建遠多於節點的分割區（例如 10 台機器、1,000 個分割區）。加機器時，新節點從每台舊節點拿走幾個分割區；鍵和分割區的對應不變，只搬整個分割區。Riak、Elasticsearch、Couchbase、Voldemort 這樣做。</li>
+   <li><b>動態分割區</b>：分割區太大（HBase 預設 10 GB）就一分為二，太小就合併，像 B 樹的頁面分裂。空資料庫可以先預切，避免一開始全擠在一台。</li>
+   <li><b>依節點數比例</b>：每個節點固定持有一定數量的分割區（Cassandra 預設 256 個），新節點加入時隨機挑一些分割區各拆一半。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">自動還是手動？</h3>
+  <p>全自動再平衡聽起來很方便，但很危險：某個節點只是負載太高變慢，卻被判定為死亡，系統開始把它的資料搬走，搬資料又讓所有節點和網路更忙，可能引發連鎖故障。</p>
+  <p style="margin:0">所以很多系統會自動產生建議的分配方案，但要人確認後才執行。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="route"><div class="wrap grid2">
+ <div>
+  <h2>請求路由：誰知道鍵在哪？</h2>
+  <p>分割區會搬家，客戶端怎麼知道要連哪台？三種做法：</p>
+  <ul>
+   <li>客戶端隨便連一台，不在那台就由它轉送。</li>
+   <li>所有請求先送到一個路由層，由它轉送。</li>
+   <li>客戶端自己知道分割區在哪，直接連。</li>
+  </ul>
+  <p>不管哪種，都要有人掌握最新的分配表。常見做法是用 ZooKeeper 這類協調服務記錄，變動時通知大家（HBase、SolrCloud、Kafka 都這樣做）。Cassandra 和 Riak 則讓節點之間用 gossip 協定互相傳播狀態。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">本章重點複習</h3>
+  <div class="tbl"><table>
+   <thead><tr><th></th><th>依鍵範圍</th><th>依雜湊</th></tr></thead>
+   <tbody>
+    <tr><td>範圍查詢</td><td>有效率</td><td>要問所有分割區</td></tr>
+    <tr><td>負載平均</td><td>容易有熱點</td><td>自然平均</td></tr>
+    <tr><td>常見再平衡</td><td>動態分割</td><td>固定數量或依節點比例</td></tr>
+    <tr><td>例子</td><td>HBase、Bigtable</td><td>Cassandra、Voldemort</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「分割區就是網路分割」</s></p><p>分割區是刻意把資料切開；網路分割是網路故障，兩者無關。</p></div>
+  <div class="panel"><p><s>「一致性雜湊的一致性是指資料一致」</s></p><p>它只是一種減少搬移的再平衡方法，和一致性模型無關。</p></div>
+  <div class="panel"><p><s>「用雜湊就沒有熱點」</s></p><p>大量請求打向同一個鍵時，雜湊沒有幫助，要在應用層拆鍵。</p></div>
+  <div class="panel"><p><s>「本地索引讀寫都便宜」</s></p><p>只有寫入便宜；用索引查詢時要問所有分割區。</p></div>
+  <div class="panel"><p><s>「全域索引寫完馬上查得到」</s></p><p>多數實作是非同步更新，剛寫完可能還查不到。</p></div>
+  <div class="panel"><p><s>「再平衡越自動越好」</s></p><p>自動判定故障再搬資料，可能把暫時的變慢放大成連鎖故障。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch6.md">第六章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：複製 · 下一章：交易。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['分割區和複製怎麼搭配？','每個分割區各自複製多份；一個節點可以同時是某些分割區的領導者、另一些分割區的追隨者。'],
+  ['用時間戳當鍵範圍分割的主鍵，會發生什麼事？怎麼改善？','所有新寫入都擠進同一個分割區。可以把感測器名稱等欄位放在時間戳前面組成複合鍵，讓寫入分散。'],
+  ['雜湊分割為什麼不擅長範圍查詢？Cassandra 怎麼折衷？','相鄰的鍵被打散到不同分割區。Cassandra 用複合主鍵：第一欄雜湊決定分割區，其他欄在分割區內排序。'],
+  ['為什麼不該用 hash mod N 分配分割區？','節點數一變，幾乎所有鍵的歸屬都會變，要搬大量資料。'],
+  ['本地索引和全域索引各自讓讀還是寫比較貴？','本地索引寫便宜、讀貴（要問所有分割區）；全域索引讀便宜、寫貴（要更新多個索引分割區，通常非同步）。'],
+  ['固定數量分割區的做法，加機器時搬的是什麼？','整個分割區。鍵和分割區的對應不變，新節點從舊節點各拿走幾個分割區。'],
+  ['為什麼全自動再平衡可能有危險？','過載變慢的節點可能被誤判為死亡，搬資料又增加負載，可能引發連鎖故障。']
+ ],
+ cards:[
+  ['分割區（sharding）','把資料切成多塊，每筆資料只屬於一塊，分散到多台機器。'],
+  ['依鍵範圍分割','每個分割區負責一段連續的鍵，擅長範圍查詢。'],
+  ['依雜湊分割','用鍵的雜湊值決定分割區，負載平均但失去排序。'],
+  ['熱點','負載集中在少數分割區，讓擴展失效。'],
+  ['scatter/gather','把查詢送到所有分割區再合併結果。'],
+  ['本地索引','每個分割區只索引自己的資料。'],
+  ['全域索引','依關鍵詞分割的索引，讀便宜、寫貴。'],
+  ['再平衡','節點增減時重新分配分割區。'],
+  ['動態分割區','分割區太大就分裂、太小就合併。'],
+  ['gossip 協定','節點之間互相傳播叢集狀態，不靠外部協調服務。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const K=500,P=1000;
+let seed=7;const rnd=()=>{let x=seed=(seed+0x6D2B79F5)|0;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296};
+const keys=[...Array(K)].map(()=>Math.floor(rnd()*2**31));
+const fixedOwner=(n)=>{const owner=new Array(P);for(let p=0;p<P;p++)owner[p]=p%n;return owner};
+const addNode=(owner,n)=>{const o=owner.slice(),target=Math.floor(P/(n+1)),counts=new Array(n).fill(0);o.forEach(x=>counts[x]++);let taken=0;
+ for(let p=0;p<P&&taken<target;p++){const x=o[p];if(counts[x]>Math.ceil(P/(n+1))){counts[x]--;o[p]=n;taken++}}
+ for(let p=0;p<P&&taken<target;p++){if(o[p]!==n){counts[o[p]]--;o[p]=n;taken++}}
+ return o};
+const draw=()=>{
+ const n=+$('nn').value;$('nnOut').textContent=n;$('from').textContent=n;$('to').textContent=n+1;
+ const modMoved=keys.map(k=>k%n!==k%(n+1));
+ const before=fixedOwner(n),after=addNode(before,n);
+ const fixMoved=keys.map(k=>before[k%P]!==after[k%P]);
+ const pct=a=>Math.round(a.filter(Boolean).length/K*100);
+ $('modStrip').innerHTML=modMoved.map(m=>`<i class="${m?'m':''}"></i>`).join('');
+ $('fixStrip').innerHTML=fixMoved.map(m=>`<i class="${m?'m':''}"></i>`).join('');
+ $('modOut').textContent=`搬 ${pct(modMoved)}%`;$('fixOut').textContent=`搬 ${pct(fixMoved)}%`;
+ $('takeaway').textContent=`理想值是只搬新節點該分到的那一份，約 ${Math.round(100/(n+1))}%。固定分割區接近理想，mod N 幾乎全搬。`;
+};
+$('nn').addEventListener('input',draw);draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>

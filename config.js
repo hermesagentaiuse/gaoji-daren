@@ -250,9 +250,9 @@ window.SITE_CONFIG = {
         { id: "ch4", title: "編碼與演化", ready: true },
       ] },
       { name: "第二部分：分散式資料", chapters: [
-        { id: "ch5", title: "複製", ready: false },
-        { id: "ch6", title: "分割槽", ready: false },
-        { id: "ch7", title: "交易", ready: false },
+        { id: "ch5", title: "複製", ready: true },
+        { id: "ch6", title: "分割槽", ready: true },
+        { id: "ch7", title: "交易", ready: true },
         { id: "ch8", title: "分散式系統的麻煩", ready: false },
         { id: "ch9", title: "一致性與共識", ready: false },
       ] },

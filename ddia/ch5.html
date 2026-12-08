@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 5 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 5 章的讀書伴讀頁，主題是複製：單領導者、多領導者、無領導者，同步與非同步，複製延遲造成的讀取異常，法定人數與併發寫入。頁面上方是法定人數實驗台，可以調整 n、w、r 並讓節點故障，看讀寫能否成功、是否讀到最新值。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA overlap of write set and read set; PICTURE a ring of replicas you can knock out */
+.nodes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.node{width:76px;min-height:76px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
+.node small{font:600 12px ui-monospace,Consolas,monospace;color:var(--soft)}
+.node.w{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--bg))}
+.node.r{box-shadow:0 0 0 3px var(--blue)}
+.node.down{opacity:.35;border-style:dashed;text-decoration:line-through}
+.sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+@media(max-width:600px){.sl{grid-template-columns:minmax(0,1fr)}}
+.lag{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:14px}
+.lag .panel b{display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 5 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 5 章：複製</h1>
+  <p class="lede">把同一份資料放在好幾台機器上：離使用者近一點、壞一台還能用、讀取可以分攤。難的不是複製本身，而是<b>資料一直在變</b>，變更要怎麼傳到每一份副本。這章比較三種架構：<b>單領導者、多領導者、無領導者</b>。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">法定人數實驗台：w + r &gt; n 時，讀寫一定會碰在一起</h3>
+   <div class="sl">
+    <div><div class="row"><label for="n" style="margin:0">副本數 n</label><output id="nOut"></output></div><input type="range" id="n" min="1" max="7" value="3"></div>
+    <div><div class="row"><label for="w" style="margin:0">寫入要幾個確認 w</label><output id="wOut"></output></div><input type="range" id="w" min="1" max="7" value="2"></div>
+    <div><div class="row"><label for="r" style="margin:0">讀取要問幾個 r</label><output id="rOut"></output></div><input type="range" id="r" min="1" max="7" value="2"></div>
+   </div>
+   <p class="note" style="margin:10px 0 0">點節點讓它故障或恢復。<span style="color:var(--amber)">橘色</span>＝收到新值的節點，<span style="color:var(--blue-ink)">藍框</span>＝這次讀取問到的節點（刻意先問沒收到新值的，模擬最壞情況）。</p>
+   <div class="nodes" id="nodes"></div>
+   <div class="verdict" id="qv" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#leader">領導者與追隨者</a><a href="#sync">同步 vs 非同步</a><a href="#fail">故障切換</a><a href="#log">複製日誌</a><a href="#lag">複製延遲</a><a href="#multi">多領導者</a><a href="#leaderless">無領導者</a><a href="#concurrent">併發寫入</a><a href="#cmp">比較表</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="leader"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">單領導者</span>
+  <h2>只有一個節點能接受寫入</h2>
+  <p>最常見的做法：選一個副本當<b>領導者</b>（也叫主庫），所有寫入都送給它。它寫入本地後，把變更透過<b>複製日誌</b>送給其他副本，也就是<b>追隨者</b>（從庫）。追隨者依同樣的順序套用變更。讀取可以找任何一個副本，寫入只能找領導者。</p>
+  <p>PostgreSQL、MySQL、Oracle Data Guard、SQL Server 都內建這種複製，MongoDB、Kafka 也採用。</p>
+  <h3>加一個新的追隨者</h3>
+  <p>不能直接複製檔案，因為寫入一直在發生。做法是：取一份主庫的一致性快照 → 傳到新節點 → 從快照對應的日誌位置開始，補上之後的所有變更（PostgreSQL 叫 LSN，MySQL 叫 binlog 座標）。補完就算「追上」了。</p>
+ </div>
+ <div class="panel" id="sync">
+  <h3 style="margin-top:0">同步 vs 非同步</h3>
+  <div class="def" style="--c:var(--green)"><b>同步</b>主庫等追隨者確認收到才回報成功。追隨者一定有最新資料；但它沒回應時，主庫就不能寫。</div>
+  <div class="def" style="--c:var(--amber)"><b>非同步</b>主庫不等，直接回報成功。追隨者全落後也能繼續寫；但主庫掛了，還沒傳出去的寫入就沒了。</div>
+  <div class="def" style="--c:var(--blue)"><b>半同步</b>實務常見：一個追隨者同步、其他非同步。同步的那個變慢就換一個，保證至少有兩個節點有最新資料。</div>
+  <p class="note" style="margin:10px 0 0">複製延遲平常不到一秒，但節點恢復中、系統接近滿載或網路出問題時，可能落後好幾分鐘。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="fail"><div class="wrap grid2">
+ <div>
+  <h2>主庫掛了：故障切換</h2>
+  <p>追隨者掛了好辦：它記得自己處理到哪，重啟後向主庫要中斷期間的變更就好。</p>
+  <p>主庫掛了要做<b>故障切換</b>：</p>
+  <ul>
+   <li>判斷主庫死了：通常靠逾時，例如 30 秒沒回應。</li>
+   <li>選新主庫：通常挑資料最新的追隨者。</li>
+   <li>讓客戶端和其他節點改找新主庫；舊主庫回來時要承認自己已經下台。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">故障切換會出什麼錯</h3>
+  <ul style="margin:0">
+   <li><b>寫入遺失</b>：非同步複製時，新主庫沒收到舊主庫最後的寫入。書中提到 GitHub 的事故：落後的從庫升為主庫，自增 ID 重複使用，MySQL 和 Redis 的資料對不上，導致部分私有資料給錯了人。</li>
+   <li><b>腦裂</b>：兩個節點都以為自己是主庫，各自接受寫入。需要把舊的那個強制關掉（fencing）。</li>
+   <li><b>逾時怎麼設</b>：太長，恢復很慢；太短，負載高峰時誤判，切換反而讓情況更糟。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="log"><div class="wrap">
+ <h2>複製日誌裡到底送什麼</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>方法</th><th>送的內容</th><th>好處</th><th>問題</th></tr></thead>
+  <tbody>
+   <tr><td>基於語句</td><td>SQL 語句本身</td><td>精簡</td><td>NOW()、RAND()、自增欄位、依賴現有資料的語句，在每個副本上可能算出不同結果</td></tr>
+   <tr><td>傳送 WAL</td><td>儲存引擎的位元組級日誌</td><td>副本和主庫一模一樣</td><td>綁死儲存格式，主從通常要同一個版本，很難不停機升級</td></tr>
+   <tr><td>邏輯日誌（以列為單位）</td><td>每一列的新增、刪除、修改</td><td>和儲存引擎脫鉤，外部系統也讀得懂（變更資料擷取的基礎）</td><td>多一層轉換</td></tr>
+   <tr><td>觸發器</td><td>應用程式自訂的變更記錄</td><td>最有彈性：只複製部分資料、跨不同資料庫</td><td>開銷大、容易出錯</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="lag"><div class="wrap">
+ <h2>複製延遲造成的三種怪事</h2>
+ <p>非同步複製下，從追隨者讀到的資料可能是舊的。停止寫入等一陣子，大家最終會一致，這叫<b>最終一致性</b>。但「最終」沒說多久，使用者可能看到下面這些情況：</p>
+ <div class="lag">
+  <div class="panel"><b>讀不到自己剛寫的</b>剛送出評論，重新整理卻不見了，因為這次讀到落後的副本。<br><span class="note">要的保證：<b>讀己之寫</b>。做法：使用者自己改過的東西從主庫讀；或記住最後寫入的時間，只讀已追上的副本。</span></div>
+  <div class="panel"><b>時光倒流</b>第一次重新整理看到新評論，第二次又不見了，因為兩次讀到延遲不同的副本。<br><span class="note">要的保證：<b>單調讀</b>。做法：同一個使用者固定讀同一個副本（例如依使用者 ID 選）。</span></div>
+  <div class="panel"><b>先看到答案，才看到問題</b>對話中的兩則訊息被送到不同分割區，旁觀者先讀到回答、後讀到提問。<br><span class="note">要的保證：<b>一致前綴讀</b>。做法：有因果關係的寫入放在同一個分割區。</span></div>
+ </div>
+ <p style="margin-top:14px">如果這些問題對你的應用不能接受，就需要更強的保證；不要假裝非同步複製是同步的。交易就是資料庫用來提供強保證的工具（第 7 章）。</p>
+</div></section>
+
+<section class="band sec" id="multi"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--amber)">多領導者</span>
+  <h2>好幾個節點都能接受寫入</h2>
+  <p>每個領導者同時也是其他領導者的追隨者。在單一資料中心裡通常不值得，複雜度大於好處。適合的場景：</p>
+  <ul>
+   <li><b>多個資料中心</b>：每個資料中心一個主庫，寫入就近處理，資料中心之間非同步同步；一個資料中心掛了也不影響其他。</li>
+   <li><b>離線客戶端</b>：手機上的行事曆，每台裝置本地就是一個領導者，連上網再同步，延遲可能好幾天（CouchDB 為此設計）。</li>
+   <li><b>協同編輯</b>：Google Docs 這類工具，每個人的修改先套用在本地。</li>
+  </ul>
+  <h3>拓撲</h3>
+  <p>三個以上的領導者可以排成環形、星形或全互連。環形和星形只要一個節點壞掉，訊息就傳不過去；全互連比較耐用，但網路快慢不一，可能讓「修改」比「新增」先到。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">最大的問題：寫入衝突</h3>
+  <p>兩個資料中心同時把同一筆資料改成不同值，而且都成功了，之後非同步複製時才發現衝突。</p>
+  <ul>
+   <li><b>避免衝突</b>：最推薦。讓同一筆記錄的寫入永遠走同一個領導者，例如每個使用者有固定的「家」資料中心。</li>
+   <li><b>最後寫入勝出（LWW）</b>：取時間戳最大的，簡單但會默默丟資料。</li>
+   <li><b>合併</b>：例如把兩個值串在一起，或保留全部讓應用程式（或使用者）之後決定。</li>
+  </ul>
+  <p class="note" style="margin:0">書中的例子：Amazon 購物車合併時保留了「加入」但沒保留「移除」，被刪掉的商品又跑回購物車。自動解決衝突的研究方向包括 CRDT 和協同編輯用的 operational transformation。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="leaderless"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--green)">無領導者</span>
+  <h2>沒有主庫，任何副本都能寫</h2>
+  <p>Amazon 的 Dynamo 讓這種設計重新流行，Riak、Cassandra、Voldemort 都屬於這一派。（注意：AWS 的 DynamoDB 是另一套系統，用的是單領導者。）</p>
+  <p>客戶端把寫入同時送給好幾個副本，讀取時也同時問好幾個，取版本最新的那個。</p>
+  <h3>法定人數</h3>
+  <p>n 個副本，寫入要 w 個確認，讀取要問 r 個。只要 <b>w + r &gt; n</b>，讀到的節點中至少有一個有最新值。常見設定是 n 取奇數、w = r = (n+1)/2：n=3 可以容忍 1 個節點掛掉，n=5 可以容忍 2 個。用上方的實驗台試試看。</p>
+  <h3>落後的副本怎麼補</h3>
+  <ul>
+   <li><b>讀取修復</b>：讀取時發現某個副本是舊值，順手把新值寫回去。</li>
+   <li><b>反熵</b>：背景程式比對副本之間的差異並補齊。只靠讀取修復的話，很少被讀的資料可能一直是舊的。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">w + r &gt; n 也不保證一定讀到最新值</h3>
+  <ul>
+   <li>用了寬鬆法定人數（見下），寫入和讀取的節點可能根本不重疊。</li>
+   <li>兩個寫入同時發生，用 LWW 決定時可能丟掉其中一個。</li>
+   <li>寫入只在部分節點成功、整體算失敗，但成功的那幾個也不會回滾。</li>
+   <li>有新值的節點掛掉，從舊副本恢復。</li>
+  </ul>
+  <h3>寬鬆法定人數與提示移交</h3>
+  <p style="margin:0">網路斷了，負責這個鍵的 n 個節點湊不到 w 個時，先把寫入暫存在其他可達的節點上，等網路恢復再轉交回去（<b>提示移交</b>）。可用性提高了，但這時 w + r &gt; n 不再保證讀到最新值。Riak 預設開啟，Cassandra 和 Voldemort 預設關閉。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="concurrent"><div class="wrap grid2">
+ <div>
+  <h2>什麼叫「同時」寫入</h2>
+  <p>兩個操作只要<b>互相不知道對方</b>，就是併發的，和實際時間是否重疊無關。如果 B 知道 A（例如 B 是在讀到 A 的結果後才寫的），那就是 A <b>發生在</b> B 之前，B 可以覆蓋 A。</p>
+  <p><b>最後寫入勝出</b>：替每個寫入附時間戳，只留最大的。Cassandra 只支援這種方式。代價是併發的寫入會被默默丟掉，就算客戶端都收到「成功」。唯一安全的用法是每個鍵只寫一次，例如用 UUID 當鍵。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">版本號與版本向量</h3>
+  <p>伺服器替每個鍵維護版本號。客戶端寫入時要附上它上次讀到的版本：版本號比它小或相等的舊值可以覆蓋，其他的值要保留，成為並列的<b>兄弟值</b>，之後由應用程式合併。</p>
+  <p>書中的購物車例子：兩個客戶端各自加商品，最後有兩個兄弟值，取聯集就好。但「刪除」不能直接拿掉，要留一個<b>墓碑</b>標記，否則合併時被刪的商品會復活。</p>
+  <p style="margin:0">有多個副本時，每個副本各自記一個版本號，合起來就是<b>版本向量</b>，用來分辨「覆蓋」和「併發」。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="cmp"><div class="wrap">
+ <h2>三種架構並排比較</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>面向</th><th>單領導者</th><th>多領導者</th><th>無領導者</th></tr></thead>
+  <tbody>
+   <tr><td>誰能寫</td><td>只有領導者</td><td>每個領導者</td><td>任何副本</td></tr>
+   <tr><td>寫入順序</td><td>領導者決定</td><td>各自決定，可能衝突</td><td>沒有固定順序</td></tr>
+   <tr><td>衝突</td><td>不會發生</td><td>要解決</td><td>要解決（兄弟值、版本向量）</td></tr>
+   <tr><td>節點故障時</td><td>主庫壞了要故障切換</td><td>資料中心壞了，其他照常</td><td>只要湊得到 w、r 就照常讀寫</td></tr>
+   <tr><td>適合</td><td>大多數應用</td><td>多資料中心、離線裝置、協同編輯</td><td>要求高可用、能接受偶爾讀到舊值</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「全部同步複製最安全」</s></p><p>任何一個追隨者卡住，整個系統就不能寫。實務上用半同步。</p></div>
+  <div class="panel"><p><s>「多領導者效能好，多多益善」</s></p><p>寫入衝突很難處理，書中把它視為能避免就避免的危險地帶。</p></div>
+  <div class="panel"><p><s>「w + r &gt; n 就一定讀到最新值」</s></p><p>寬鬆法定人數、併發寫入、部分失敗、節點恢復，都可能讓你讀到舊值。</p></div>
+  <div class="panel"><p><s>「LWW 會選出正確的最新值」</s></p><p>併發寫入根本沒有先後，時鐘也不可靠；LWW 只是默默丟掉其他寫入。</p></div>
+  <div class="panel"><p><s>「同時發生才叫併發」</s></p><p>只要互相不知道對方就是併發，即使中間隔了很久。</p></div>
+  <div class="panel"><p><s>「DynamoDB 就是 Dynamo」</s></p><p>Dynamo 是無領導者的內部系統；DynamoDB 是單領導者，只是名字像。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch5.md">第五章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：編碼與演化 · 下一章：分割區。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['半同步複製怎麼設定？它解決什麼問題？','一個追隨者同步、其他非同步；同步的那個變慢就換一個。保證至少兩個節點有最新資料，又不會因為一個節點卡住就整個不能寫。'],
+  ['故障切換的三個步驟是什麼？各可能出什麼錯？','判斷主庫死亡（逾時太短會誤判）、選出新主庫（非同步時可能遺失寫入）、讓大家改找新主庫（舊主庫回來可能造成腦裂）。'],
+  ['為什麼基於語句的複製容易出問題？','NOW()、RAND()、自增欄位或依賴現有資料的語句，在不同副本上執行可能得到不同結果。'],
+  ['舉例說明「讀己之寫」被違反的情況，以及一種解法。','使用者送出評論後重新整理，讀到落後的副本而看不到。解法：使用者自己改過的資料從主庫讀。'],
+  ['多領導者複製適合哪三種場景？最大的問題是什麼？','多資料中心、離線客戶端、協同編輯。最大問題是寫入衝突。'],
+  ['n=5、w=3、r=3 時，最多可以容忍幾個節點故障？為什麼讀得到最新值？','可以容忍 2 個。3 + 3 > 5，寫入的 3 個和讀取的 3 個至少重疊 1 個節點。'],
+  ['為什麼「刪除」在合併兄弟值時需要墓碑？','如果直接拿掉，另一個兄弟值裡還有那個項目，取聯集時它會復活；墓碑記錄「這個項目已被刪除」。']
+ ],
+ cards:[
+  ['領導者（主庫）','單領導者複製中唯一接受寫入的節點。'],
+  ['複製日誌','領導者送給追隨者的變更紀錄。'],
+  ['半同步','一個追隨者同步、其他非同步的設定。'],
+  ['故障切換','主庫失效時把追隨者升為新主庫的過程。'],
+  ['腦裂','兩個節點都以為自己是主庫。'],
+  ['最終一致性','停止寫入後，副本最終會一致，但沒說要多久。'],
+  ['讀己之寫','保證使用者一定讀得到自己剛寫的資料。'],
+  ['單調讀','保證同一個使用者不會讀到比之前更舊的資料。'],
+  ['法定人數','w + r > n，讓寫入和讀取的節點至少重疊一個。'],
+  ['提示移交','暫存在別的節點的寫入，網路恢復後轉交給正確的節點。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+let down=new Set();
+const draw=()=>{
+ const n=+$('n').value;
+ ['w','r'].forEach(k=>{$(k).max=n;if(+$(k).value>n)$(k).value=n});
+ const w=+$('w').value,r=+$('r').value;
+ $('nOut').textContent=n;$('wOut').textContent=w;$('rOut').textContent=r;
+ down=new Set([...down].filter(i=>i<n));
+ const up=[...Array(n).keys()].filter(i=>!down.has(i));
+ const writeOk=up.length>=w,readOk=up.length>=r;
+ const wrote=writeOk?up.slice(0,w):[];
+ const order=[...up.filter(i=>!wrote.includes(i)),...wrote];
+ const read=readOk?order.slice(0,r):[];
+ const fresh=read.some(i=>wrote.includes(i));
+ $('nodes').innerHTML=[...Array(n).keys()].map(i=>`<button type="button" class="node ${down.has(i)?'down':''} ${wrote.includes(i)?'w':''} ${read.includes(i)?'r':''}" data-i="${i}" aria-pressed="${down.has(i)}" aria-label="節點 ${i+1}${down.has(i)?' 故障':''}">節點 ${i+1}<small>${down.has(i)?'故障':wrote.includes(i)?'v2 新值':'v1 舊值'}</small></button>`).join('');
+ $('nodes').querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;down.has(i)?down.delete(i):down.add(i);draw()}));
+ const v=(name,cls,txt,sub)=>`<div><b>${name} · <span class="${cls}">${txt}</span></b>${sub}</div>`;
+ $('qv').innerHTML=
+  v('w + r > n ?',w+r>n?'good':'bad',`${w}+${r} ${w+r>n?'>':'≤'} ${n}`,w+r>n?'寫入集合和讀取集合必定重疊。':'可能完全錯開，讀到舊值。')+
+  v('寫入',writeOk?'good':'bad',writeOk?'成功':'失敗',`活著 ${up.length} 個，需要 ${w} 個。最多容忍 ${n-w} 個故障。`)+
+  v('讀取',!readOk?'bad':fresh?'good':'bad',!readOk?'失敗':fresh?'讀到新值':'讀到舊值',!readOk?`活著 ${up.length} 個，需要 ${r} 個。`:fresh?'問到的節點裡至少有一個有 v2。':'問到的節點剛好都沒有 v2。');
+};
+['n','w','r'].forEach(k=>$(k).addEventListener('input',draw));
+draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>
