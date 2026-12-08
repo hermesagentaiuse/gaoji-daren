@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 第 12 章伴讀</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）第 12 章伴讀頁，主題是資料系統的未來：用事件日誌整合多個系統、批次與串流、Lambda 架構、分拆資料庫、資料庫由內而外、寫路徑與讀路徑、端到端原則、請求 ID 去重、及時性與完整性、補償交易、信任但驗證，以及預測分析、偏見、監視與隱私等倫理問題。上方的轉帳實驗台示範交易提交後確認逾時、使用者重按時，不同去重方式各轉出多少錢。下方有重點整理、比較表、易誤解、自我測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA atomic is not the same as correct, dedupe must be end to end; PICTURE retry log with balances */
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.acct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.acct .panel{margin:0;text-align:center}
+.acct .st{font-size:24px;font-weight:800}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:13px;margin-top:12px;overflow-x:auto}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(127,127,127,.3)}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">第 12 章 / 共 12 章</span></div>
+  <h1 style="margin-top:14px">第 12 章：資料系統的未來</h1>
+  <p class="lede">最後一章是作者的看法，不是定論。三個主題：沒有一種工具能包辦一切，要怎麼把多個系統<b>接起來</b>；怎麼讓整體<b>真的正確</b>，而不只是每個元件各自正確；以及這些系統對人和社會的<b>影響</b>。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">轉帳實驗台：交易是原子的，就不會重複扣款嗎？</h3>
+   <p class="note" style="margin-top:0">這是書中的例子：從帳戶 4321 轉 $11 到帳戶 1234。資料庫已經提交了，但「成功」的回應在路上逾時，使用者以為失敗，又按了一次送出。</p>
+   <div class="ctl">
+    <div><label for="rt">確認逾時、使用者重送的次數 <b id="rto"></b></label><input id="rt" type="range" min="0" max="3" value="1" style="width:100%"></div>
+    <div><label for="dd">防止重複的方法</label><select id="dd" style="width:100%">
+     <option value="none">不做任何處理</option>
+     <option value="tcp">靠 TCP（它本來就會去掉重複封包）</option>
+     <option value="rid">表單帶請求 ID，資料庫設唯一約束</option>
+    </select></div>
+   </div>
+   <div class="acct">
+    <div class="panel"><b>帳戶 4321</b><div class="st" id="a2"></div></div>
+    <div class="panel"><b>帳戶 1234</b><div class="st" id="a1"></div></div>
+   </div>
+   <div class="log" id="lg"></div>
+   <div class="verdict" id="xv" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#integ">資料整合</a><a href="#bs">批次與串流</a><a href="#unb">分拆資料庫</a><a href="#flow">圍繞資料流</a><a href="#rw">寫路徑與讀路徑</a><a href="#e2e">端到端</a><a href="#ti">及時性與完整性</a><a href="#verify">信任但驗證</a><a href="#ethics">做對的事</a><a href="#myth">易誤解</a><a href="#quiz">自我測驗</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="integ"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--blue)">接起來</span>
+  <h2>資料整合：誰是源頭？</h2>
+  <p>每種資料庫、索引、快取都有擅長的工作，稍微複雜的應用一定會用到好幾種。重點是想清楚<b>資料怎麼流</b>：</p>
+  <ul>
+   <li>選一個系統當<b>記錄系統</b>，所有寫入只進它。</li>
+   <li>搜尋索引、快取、分析用的資料都從它<b>衍生</b>出來，透過 CDC 或事件日誌，照同樣順序更新。</li>
+   <li>不要讓程式自己兩邊都寫（第 11 章講過，會悄悄地永久不一致）。</li>
+  </ul>
+  <p>作者的立場：比起用分散式交易（XA）把系統綁在一起，用<b>日誌加上冪等</b>非同步地衍生資料，更耐故障、更實用。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">兩種接法的比較</h3>
+  <div class="tbl"><table>
+   <thead><tr><th></th><th>分散式交易</th><th>日誌衍生</th></tr></thead>
+   <tbody>
+    <tr><td>誰決定順序</td><td>鎖</td><td>日誌</td></tr>
+    <tr><td>怎麼保證只生效一次</td><td>原子提交</td><td>重試 + 冪等</td></tr>
+    <tr><td>讀到最新？</td><td class="good">通常可以</td><td class="ok">非同步，可能稍慢</td></tr>
+    <tr><td>一處壞掉</td><td class="bad">容易拖垮全部</td><td class="good">影響留在局部</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note" style="margin:10px 0 0">全域的順序很難維持：資料量大要分割區、多個資料中心、微服務、離線的手機，各自看到的順序都可能不同。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="bs"><div class="wrap grid2">
+ <div>
+  <h2>批次和串流，界線在消失</h2>
+  <p>兩者原理相同，差別只在資料有沒有盡頭。Spark 用小批次做串流，Flink 用串流引擎做批次。</p>
+  <p>把衍生資料想成<b>純函式</b>的輸出：輸入不變、沒有副作用、只追加。這樣壞了重跑就好，也容易推理。</p>
+  <p><b>重新處理</b>讓系統可以慢慢演化：用新邏輯從頭跑出一份新的檢視，和舊的並存，一部分使用者先切過去，有問題隨時切回來。書中用 19 世紀英國鐵路統一軌距做比喻：先鋪第三條軌，讓新舊火車都能跑，幾年後再拆掉舊的。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">Lambda 架構的問題</h3>
+  <p>同一批事件跑兩套系統：批次層求精確、串流層求快，查詢時把兩邊合起來。問題是：</p>
+  <ul>
+   <li>同樣的邏輯要寫兩次、維護兩份。</li>
+   <li>合併兩邊的結果很難，尤其是 join。</li>
+   <li>資料太大時批次層也只能增量處理，就不再簡單了。</li>
+  </ul>
+  <p style="margin:0">比較好的方向是用一套引擎：能重播歷史、有恰好一次、用事件時間切視窗。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="unb"><div class="wrap grid2">
+ <div>
+  <h2>分拆資料庫</h2>
+  <p>資料庫內部其實一直在做「衍生」：<code>CREATE INDEX</code> 就是掃一遍現有資料、建出索引，再跟上之後的寫入。這和第 11 章「先拿快照、再接 CDC」是同一件事。</p>
+  <p>放大來看，整個公司的資料流就像一個巨大的資料庫，只是索引、快取分散在不同系統裡。組合它們有兩種方向：</p>
+  <div class="def" style="--c:var(--blue)"><b>聯邦資料庫</b>統一讀取：一個查詢介面查很多種儲存。</div>
+  <div class="def" style="--c:var(--green)"><b>分拆資料庫</b>統一寫入：用日誌把變更非同步地送到各個系統。作者認為這是更難、也更重要的問題。</div>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">好處和界線</h3>
+  <ul>
+   <li><b>系統上</b>：日誌能緩衝，一個慢的消費者不會拖累別人。</li>
+   <li><b>組織上</b>：不同團隊各自維護自己的系統，介面清楚。</li>
+  </ul>
+  <p style="margin:0">分拆不是為了比單一資料庫快，而是為了涵蓋更多需求。如果一套產品就夠用，就不要拆。作者也指出還缺一個像 Unix shell 那樣的高階工具，例如寫一行「mysql 接到 elasticsearch」就自動建好索引。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="flow"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--amber)">設計</span>
+  <h2>把資料庫翻過來</h2>
+  <p>作者 2014 年提出「資料庫由內而外」：把資料庫裡的索引、物化檢視、觸發器搬到外面，用串流處理來做。應用程式的程式碼就是把來源資料轉成衍生資料的函式。</p>
+  <p>試算表早在 1979 年（VisiCalc）就做到了：改一個格子，所有相依的格子自動重算。可是大多數程式語言做不到「訂閱一個變數的變化」，只能一直去問。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">匯率的例子</h3>
+  <p>結帳時要換算匯率。微服務的做法是每次呼叫匯率服務；資料流的做法是<b>訂閱匯率變化</b>，存一份在本地，結帳時直接查。</p>
+  <p style="margin:0">後者更快，匯率服務掛了也不受影響。書裡的說法是：最快、最可靠的網路請求，就是不發請求。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="rw"><div class="wrap grid2">
+ <div>
+  <h2>寫路徑與讀路徑</h2>
+  <p><b>寫路徑</b>：資料寫進來時就先算好（更新索引、快取）。<b>讀路徑</b>：等使用者問了才算。索引、快取、物化檢視都是在移動這兩者的分界：多算一點在寫的時候，讀就輕鬆一點。</p>
+  <p>沒有索引就要掃全表；把所有可能的查詢都先算好也不可能。實務上只替常見的查詢預先算好。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">一路推到使用者的螢幕</h3>
+  <ul style="margin:0">
+   <li><b>離線優先</b>的 App 在手機上保存狀態，等於伺服器資料的快取；螢幕上的畫面是資料的物化檢視。</li>
+   <li>WebSocket 之類的技術讓伺服器主動推送變化，寫路徑延伸到使用者端。手機斷線後，像日誌消費者一樣用偏移量補回漏掉的訊息。</li>
+   <li><b>讀取也可以是事件</b>：把「使用者看到什麼」也記下來，之後能追查他是根據什麼做決定的。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="e2e"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--green)">正確</span>
+  <h2>端到端原則</h2>
+  <p>有狀態的系統出錯，錯誤會一直留著。交易很有用，但不夠：弱隔離等級常讓人誤用，Jepsen 測試也發現很多資料庫實際行為和宣稱的不一樣。</p>
+  <p>上方的實驗台就是書中的例子：轉帳交易本身是原子的，但交易提交後回應逾時，使用者再按一次，就轉了兩次。TCP 只會去掉<b>同一條連線</b>內的重複封包，重送是新的請求、新的連線，它管不到。</p>
+  <p>解法：在表單裡放一個唯一的<b>請求 ID</b>，一路帶到資料庫，資料庫對它設唯一約束。重複的請求插入時就會失敗。這就是 1984 年提出的<b>端到端原則</b>：只有兩端才知道什麼算重複，底層的機制（TCP、校驗和、TLS）再好也替代不了。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">不靠分散式交易也能做約束</h3>
+  <p><b>唯一使用者名稱</b>：把日誌依「使用者名稱」分割區，每個分割區由一個串流處理器依序檢查。同一個名稱的請求一定排在同一條日誌上，誰先誰後很清楚，而且可以橫向擴充。</p>
+  <p style="margin:0"><b>跨分割區轉帳</b>：先把轉帳請求寫進日誌，再由處理器拆成「扣款」和「入帳」兩個指令送到各自的分割區，用請求 ID 去重。這樣就不需要跨分割區的原子提交。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="ti"><div class="wrap grid2">
+ <div>
+  <h2>「一致性」其實是兩件事</h2>
+  <div class="def" style="--c:var(--amber)"><b>及時性</b>讀到的是最新狀態。違反了只是暫時不一致，等一下就好，也就是最終一致性。</div>
+  <div class="def" style="--c:var(--red)"><b>完整性</b>資料沒有遺失、沒有矛盾、沒有錯。違反了是永久的，要明確找出來修。</div>
+  <p>作者認為<b>完整性重要得多</b>。信用卡交易晚幾天才出現在帳單上很正常；帳單的加總算錯才是災難。</p>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">先做，事後道歉</h3>
+  <p>很多商業場景本來就允許約束暫時被違反：航空公司超賣機位、飯店超賣房間、帳戶透支後收手續費。出問題時用<b>補償交易</b>處理：退款、升等、道歉。</p>
+  <p style="margin:0">道歉的成本是商業決定。只要願意承擔，就能做出<b>不需要同步協調</b>的系統：多個資料中心各自運作、非同步複製，及時性弱一點，但完整性仍然有保障。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="verify"><div class="wrap grid2">
+ <div>
+  <h2>信任，但要驗證</h2>
+  <p>系統模型裡的假設都只是「很可能成立」。實際上發生過：記憶體位元翻轉（Rowhammer 甚至能故意製造）、MySQL 唯一約束沒有正確維護的 bug、PostgreSQL 可序列化隔離出現寫入偏差。</p>
+  <ul>
+   <li>HDFS 和 S3 會在背景持續讀回檔案、比對副本，抓出無聲的損壞。</li>
+   <li>備份要定期真的還原一次，否則不知道它能不能用。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">可稽核的系統</h3>
+  <p>事件溯源加上確定性的衍生，就能重跑一次看結果是否相同，甚至「回到過去」除錯。</p>
+  <p style="margin:0">區塊鏈和憑證透明度用的<b>默克爾樹</b>（雜湊樹）能有效證明某筆紀錄屬於某個資料集，值得一般資料系統借鏡。不過作者質疑拜占庭容錯是否必要，也批評工作量證明很浪費。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="ethics"><div class="wrap grid2">
+ <div>
+  <span class="tag" style="background:var(--red)">倫理</span>
+  <h2>做對的事</h2>
+  <p>系統會影響人。資料大多是關於人的，要帶著尊重處理。</p>
+  <ul>
+   <li><b>預測分析</b>：用演算法預測誰會再犯、違約、詐保。被標記的人可能到處被拒（工作、保險、租屋），卻幾乎無從申訴，作者稱之為「演算法監獄」。</li>
+   <li><b>偏見</b>：演算法會學到並放大資料裡的偏見；郵遞區號、IP 位址都可能間接代表種族。</li>
+   <li><b>問責</b>：信用分數依據的是你自己的紀錄，錯了可以更正；機器學習的評分依據更廣、更不透明。統計對群體可能準，對個人卻可能錯：平均壽命 80 歲，不代表你會在 80 歲生日那天過世。</li>
+   <li><b>回饋循環</b>：分數差 → 找不到工作 → 更窮 → 分數更差。</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">監視與隱私</h3>
+  <p>試著把行銷文案裡的「資料」換成「監視」讀一遍，關係就很清楚了。在廣告模式下，真正的客戶是廣告主。</p>
+  <ul>
+   <li><b>同意常常是假的</b>：隱私條款含糊、資料牽涉沒同意的第三人、大家都在用的服務很難不用。</li>
+   <li><b>隱私是決定權</b>：不是什麼都保密，而是自己決定給誰看什麼。</li>
+   <li><b>資料是有毒資產</b>：存越多，外洩或被濫用的風險越大。不需要就刪掉。</li>
+  </ul>
+  <p style="margin:0">作者把它比作工業革命的污染：保護隱私像環境保護，需要法律（例如 1995 年歐洲資料保護指令）加上業界自律。</p>
+ </div>
+</div></section>
+
+<section class="band sec" id="myth"><div class="wrap">
+ <h2>容易讀錯的地方</h2>
+ <div class="myth">
+  <div class="panel"><p><s>「交易是原子的，重試也安全」</s></p><p>提交後逾時重送，會變成兩筆交易。</p></div>
+  <div class="panel"><p><s>「TCP 已經保證不重複」</s></p><p>只在同一條連線內；使用者重送是新的連線。</p></div>
+  <div class="panel"><p><s>「用了可序列化交易，資料就不會壞」</s></p><p>應用的 bug、重複請求，交易都擋不住。</p></div>
+  <div class="panel"><p><s>「唯一性一定要同步協調」</s></p><p>可以用依值分割區的日誌依序檢查，很多場景也能事後補償。</p></div>
+  <div class="panel"><p><s>「最終一致性只能忍」</s></p><p>用請求 ID、非同步約束檢查，在非同步系統上也能有強保證。</p></div>
+  <div class="panel"><p><s>「使用者同意了隱私條款，所以是自願的」</s></p><p>條款含糊、退出代價高，同意常常只是形式。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>自我測驗</h2>
+  <p class="note">先自己想答案，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/blob/master/zh-tw/ch12.md">第十二章繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記，文字為重新整理撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。上一章：串流處理 · 這是最後一章。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['為什麼要指定一個記錄系統，其他系統都從它衍生？','所有寫入只有一個入口、一個順序，其他系統照同樣順序更新，就不會因為各自收到的順序不同而永久不一致。'],
+  ['Lambda 架構有哪些問題？','同樣的邏輯要寫兩套；合併兩邊的結果很難；資料大時批次層也得增量處理，變得複雜。'],
+  ['CREATE INDEX 和串流處理有什麼共同點？','都是先處理現有的資料建出衍生的檢視，再跟上之後的變更。'],
+  ['轉帳交易是原子的，為什麼重試還是會轉兩次？','交易已經提交，只是回應逾時；使用者重送時，資料庫看到的是一筆新的交易。'],
+  ['怎麼用端到端的方式防止重複？','表單帶一個唯一的請求 ID，一路傳到資料庫，資料庫對它設唯一約束，重複的會插入失敗。'],
+  ['及時性和完整性哪個比較重要？為什麼？','完整性。及時性的問題等一下就好；完整性壞了是永久的，要明確修復。'],
+  ['什麼情況下可以「先做、事後道歉」？','約束被暫時違反的代價可以接受時，例如超賣機位，再用退款、升等等補償交易處理。']
+ ],
+ cards:[
+  ['記錄系統','所有寫入的唯一入口，其他資料都從它衍生。'],
+  ['Lambda 架構','批次層求精確、串流層求快，兩邊結果合併。'],
+  ['分拆資料庫','把索引、檢視等功能拆到不同系統，用日誌統一寫入。'],
+  ['資料庫由內而外','用串流處理在資料庫外面做索引和物化檢視。'],
+  ['寫路徑 / 讀路徑','寫入時先算好 vs 查詢時才算。'],
+  ['端到端原則','只有兩端才能確保正確，底層機制替代不了。'],
+  ['請求 ID','隨請求傳到資料庫的唯一編號，用來擋掉重複。'],
+  ['及時性 / 完整性','讀到最新 vs 資料沒錯；後者更重要。'],
+  ['補償交易','約束被違反後，事後用退款、道歉等方式修正。'],
+  ['有毒資產','資料存越多，外洩和濫用的風險越大。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const AMT=11,START=100;
+const draw=()=>{
+ const n=+$('rt').value,dd=$('dd').value;
+ $('rto').textContent=n;
+ const rid='0286FDB8';
+ const seen=new Set();let ok=0;const rows=[];
+ for(let i=0;i<=n;i++){
+  const label=i===0?'第一次送出':`第 ${i} 次重送（新連線）`;
+  if(dd==='rid'&&seen.has(rid)){rows.push(`${label}：request_id ${rid} 已存在 → 唯一約束擋下，交易中止`);continue;}
+  if(dd==='rid')seen.add(rid);
+  ok++;
+  rows.push(`${label}${dd==='rid'?`：request_id ${rid}`:''} → 提交成功${i<n?'，但回應在路上逾時':''}`);
+ }
+ $('lg').innerHTML=rows.map(r=>`<div>${r}</div>`).join('');
+ $('a1').textContent='$'+(START+AMT*ok);$('a2').textContent='$'+(START-AMT*ok);
+ let m;
+ if(n===0)m=['good','轉了 $11','沒有逾時，只送一次，任何做法都正確。'];
+ else if(dd==='rid')m=['good',`轉了 $${AMT}`,`重送 ${n} 次都被擋下。資料庫靠請求 ID 認出這是同一個操作。`];
+ else m=['bad',`轉了 $${AMT*ok}`,dd==='tcp'?'TCP 只去掉同一條連線內的重複封包。使用者重送是新的連線、新的請求，TCP 認不出來。交易本身也是原子的，只是每次都成功了。':'每次重送都是一筆新的、完整的、原子的交易，所以每次都成功扣款。'];
+ $('xv').innerHTML=`<div><b>結果 · <span class="${m[0]}">${m[1]}</span></b>${m[2]}</div>`;
+};
+['rt','dd'].forEach(k=>$(k).addEventListener('input',draw));draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>
