@@ -1524,8 +1524,14 @@
     if (!F) return renderNotFound();
     let html = '<div class="page"><div class="hero">';
     html += '<h2>' + esc(F.icon) + " " + esc(F.title) + '</h2>';
-    html += '<p class="hero-sub">' + esc(F.desc) + '</p></div>';
-    html += '<div id="food-filters" class="food-filters"></div>';
+    html += '<p class="hero-sub">' + esc(F.desc) + '</p>';
+    const links = (F.links || []).filter(function (l) { return l.url; });
+    if (links.length) {
+      html += '<p class="food-links">' + links.map(function (l) {
+        return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
+      }).join("") + '</p>';
+    }
+    html += '</div><div id="food-filters" class="food-filters"></div>';
     html += '<p id="food-count" class="food-count">載入中…</p><div id="food-list" class="food-grid"></div></div>';
     content.innerHTML = html;
     fetch(F.dataUrl + "?ts=" + Date.now())

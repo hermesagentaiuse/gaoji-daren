@@ -173,6 +173,10 @@ window.SITE_CONFIG = {
     title: "美食地圖",
     desc: "從 YouTube、Google Maps 和大家的推薦整理出來的店家，依種類、縣市、區和價位篩選。",
     dataUrl: "food/restaurants.json",
+    links: [
+      { label: "📝 推薦一間店", url: "" },
+      { label: "📋 看大家的推薦", url: "https://docs.google.com/spreadsheets/d/1mh1_FbbtbiCXypluzkkR9Uj6IZ9s5h5qGwk3T_9n3rE/htmlview" },
+    ],
     priceBands: [
       { label: "150 元以下", max: 150 },
       { label: "150–300 元", min: 150, max: 300 },
