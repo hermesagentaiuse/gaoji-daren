@@ -172,6 +172,9 @@
       if (!on && r === "#/ddia") {
         on = hash === r || hash.startsWith(r + "/");
       }
+      if (!on && r === "#/food") {
+        on = hash === r || hash.startsWith(r + "/");
+      }
       if (!on && r.startsWith("#/game/")) {
         on = hash === r || hash.startsWith(r + "/");
       }
@@ -209,6 +212,7 @@
           else if (s.route === "#/highschool") meta = "國英數物化生 · 課本式逐章撰寫中";
           else if (s.route === "#/college") meta = "物理系核心學科 · 逐章撰寫中";
           else if (s.route === "#/ddia") meta = "資料系統經典 · 逐章互動伴讀";
+          else if (s.route === "#/food") meta = "依種類、縣市、區、價位找店";
           else if (s.route && s.route.startsWith("#/game/")) meta = "文字遊戲 ↗";
           else if (s.route && s.route.startsWith("#/finance/")) meta = "財務分析站 ↗";
         }
@@ -1407,6 +1411,136 @@
     }, 4000);
   }
 
+  // ---- 美食地圖 ----
+  const foodState = { data: null, cuisine: "", city: "", district: "", price: "", q: "" };
+
+  function foodAvgPrice(r) {
+    if (r.price_min == null && r.price_max == null) return null;
+    if (r.price_min == null) return r.price_max;
+    if (r.price_max == null) return r.price_min;
+    return (r.price_min + r.price_max) / 2;
+  }
+
+  function foodInBand(r, bandIdx) {
+    if (bandIdx === "") return true;
+    const avg = foodAvgPrice(r);
+    if (bandIdx === "unknown") return avg == null;
+    const b = CFG.foodMap.priceBands[Number(bandIdx)];
+    return avg != null && (b.min == null || avg >= b.min) && (b.max == null || avg < b.max);
+  }
+
+  function foodMatches(r, s) {
+    if (s.cuisine && (r.cuisines || []).indexOf(s.cuisine) === -1) return false;
+    if (s.city && r.city !== s.city) return false;
+    if (s.district && r.district !== s.district) return false;
+    if (!foodInBand(r, s.price)) return false;
+    if (s.q) {
+      const hay = [r.name, r.city, r.district, r.address].concat(r.cuisines || [], r.signature || []).join(" ").toLowerCase();
+      if (hay.indexOf(s.q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  function foodUniq(list) {
+    return list.filter(function (v, i) { return v && list.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, "zh-Hant"); });
+  }
+
+  function foodOptions(values, selected, allLabel) {
+    return '<option value="">' + esc(allLabel) + '</option>' + values.map(function (v) {
+      return '<option value="' + esc(v) + '"' + (v === selected ? " selected" : "") + '>' + esc(v) + '</option>';
+    }).join("");
+  }
+
+  function foodMapUrl(r) {
+    const q = encodeURIComponent([r.name, r.address || (r.city || "") + (r.district || "")].join(" ").trim());
+    return "https://www.google.com/maps/search/?api=1&query=" + q + (r.place_id ? "&query_place_id=" + encodeURIComponent(r.place_id) : "");
+  }
+
+  function foodCard(r) {
+    let price = "價格未知";
+    if (r.price_min != null || r.price_max != null) {
+      if (r.price_min != null && r.price_min <= 1 && r.price_max != null) price = r.price_max + " 元以下";
+      else if (r.price_min != null && r.price_max != null && r.price_min !== r.price_max) price = "NT$" + r.price_min + "–" + r.price_max;
+      else price = "NT$" + (r.price_min != null ? r.price_min : r.price_max);
+      price += " / 人";
+    }
+    let html = '<div class="food-card">';
+    html += '<div class="food-card-head"><span class="food-name">' + esc(r.name) + '</span>';
+    html += '<span class="food-price">' + esc(price) + '</span></div>';
+    html += '<div class="food-place">📍 ' + esc([r.city, r.district].filter(Boolean).join(" ") || "地點未知") + '</div>';
+    if ((r.cuisines || []).length) {
+      html += '<div class="food-tags">' + r.cuisines.map(function (c) { return '<span class="food-tag">' + esc(c) + '</span>'; }).join("") + '</div>';
+    }
+    if ((r.signature || []).length) html += '<div class="food-sig">主打：' + esc(r.signature.join("、")) + '</div>';
+    html += '<div class="food-links"><a target="_blank" rel="noopener" href="' + esc(foodMapUrl(r)) + '">地圖 ↗</a>';
+    (r.sources || []).forEach(function (s, i) {
+      if (/^https?:\/\//.test(s.url || "")) {
+        html += '<a target="_blank" rel="noopener" href="' + esc(s.url) + '">' + esc(s.label || ("來源 " + (i + 1))) + ' ↗</a>';
+      }
+    });
+    html += '</div></div>';
+    return html;
+  }
+
+  function paintFoodList() {
+    const s = foodState;
+    const all = s.data.restaurants || [];
+    const hits = all.filter(function (r) { return foodMatches(r, s); });
+    const list = document.getElementById("food-list");
+    document.getElementById("food-count").textContent = "共 " + hits.length + " 間" + (hits.length !== all.length ? "（全部 " + all.length + " 間）" : "");
+    list.innerHTML = hits.length ? hits.map(foodCard).join("") : '<p class="hint">沒有符合條件的店家，換個條件試試。</p>';
+  }
+
+  function paintFoodFilters() {
+    const s = foodState;
+    const all = s.data.restaurants || [];
+    const cuisines = foodUniq([].concat.apply([], all.map(function (r) { return r.cuisines || []; })));
+    const cities = foodUniq(all.map(function (r) { return r.city; }));
+    const districts = foodUniq(all.filter(function (r) { return !s.city || r.city === s.city; }).map(function (r) { return r.district; }));
+    const bands = CFG.foodMap.priceBands.map(function (b, i) {
+      return '<option value="' + i + '"' + (String(i) === s.price ? " selected" : "") + '>' + esc(b.label) + '</option>';
+    }).join("");
+    document.getElementById("food-filters").innerHTML =
+      '<input id="food-q" class="food-input" type="search" placeholder="搜尋店名或餐點" value="' + esc(s.q) + '">' +
+      '<select id="food-cuisine" class="food-input">' + foodOptions(cuisines, s.cuisine, "全部種類") + '</select>' +
+      '<select id="food-city" class="food-input">' + foodOptions(cities, s.city, "全部縣市") + '</select>' +
+      '<select id="food-district" class="food-input"' + (districts.length ? "" : " disabled") + '>' + foodOptions(districts, s.district, "全部區") + '</select>' +
+      '<select id="food-price" class="food-input"><option value="">全部價位</option>' + bands +
+      '<option value="unknown"' + (s.price === "unknown" ? " selected" : "") + '>價格未知</option></select>';
+    [["food-cuisine", "cuisine"], ["food-district", "district"], ["food-price", "price"]].forEach(function (p) {
+      document.getElementById(p[0]).addEventListener("change", function (e) { s[p[1]] = e.target.value; paintFoodList(); });
+    });
+    document.getElementById("food-city").addEventListener("change", function (e) {
+      s.city = e.target.value;
+      s.district = "";
+      paintFoodFilters();
+      paintFoodList();
+    });
+    document.getElementById("food-q").addEventListener("input", function (e) { s.q = e.target.value.trim(); paintFoodList(); });
+  }
+
+  function renderFood() {
+    const F = CFG.foodMap;
+    if (!F) return renderNotFound();
+    let html = '<div class="page"><div class="hero">';
+    html += '<h2>' + esc(F.icon) + " " + esc(F.title) + '</h2>';
+    html += '<p class="hero-sub">' + esc(F.desc) + '</p></div>';
+    html += '<div id="food-filters" class="food-filters"></div>';
+    html += '<p id="food-count" class="food-count">載入中…</p><div id="food-list" class="food-grid"></div></div>';
+    content.innerHTML = html;
+    fetch(F.dataUrl + "?ts=" + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        if (location.hash !== "#/food") return;
+        foodState.data = d;
+        paintFoodFilters();
+        paintFoodList();
+      })
+      .catch(function () {
+        document.getElementById("food-count").textContent = "目前還沒有上架的店家。";
+      });
+  }
+
   function renderNotFound() {
     content.innerHTML = '<div class="page"><div class="hero"><h2>🧭 迷路了</h2>' +
       '<p class="hero-sub">這個頁面不存在，從左側選一個吧。</p>' +
@@ -1491,6 +1625,7 @@
       const rest = decodeURIComponent(hash.slice("#/ddia".length)).replace(/^\//, "");
       return rest ? renderDdiaChapter(rest) : renderDdia();
     }
+    if (hash === "#/food") return renderFood();
     if (hash.startsWith("#/finance/")) return renderFinance(decodeURIComponent(hash.slice("#/finance/".length)));
     renderNotFound();
   }

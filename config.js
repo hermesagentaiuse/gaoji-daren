@@ -159,11 +159,27 @@ window.SITE_CONFIG = {
     { id: "highschool", icon: "🎒", title: "高中學區", type: "route", route: "#/highschool" },
     { id: "college", icon: "🏛️", title: "大學學區", type: "route", route: "#/college" },
     { id: "ddia", icon: "📘", title: "DDIA·資料系統精讀", type: "route", route: "#/ddia" },
+    { id: "food", icon: "🍜", title: "美食地圖", type: "route", route: "#/food" },
     { id: "game-three-kingdoms", icon: "🎮", title: "三國蝴蝶·文字遊戲", type: "route", route: "#/game/three-kingdoms" },
     { id: "analyst-dashboard", icon: "📊", title: "分析師儀表板", type: "route", route: "#/finance/analyst-dashboard" },
     { id: "serenity-watch", icon: "🐦", title: "Serenity 追蹤", type: "route", route: "#/finance/serenity-watch" },
     { id: "tw-sim-trader", icon: "🤖", title: "AI模擬盤·Top50操盤實驗", type: "route", route: "#/finance/tw-sim-trader" },
   ],
+
+  // ---- 美食地圖（sidebar 單一入口；資料由 food-ingest 自動上架後寫入 food/restaurants.json）----
+  foodMap: {
+    id: "food",
+    icon: "🍜",
+    title: "美食地圖",
+    desc: "從 YouTube、Google Maps 和大家的推薦整理出來的店家，依種類、縣市、區和價位篩選。",
+    dataUrl: "food/restaurants.json",
+    priceBands: [
+      { label: "150 元以下", max: 150 },
+      { label: "150–300 元", min: 150, max: 300 },
+      { label: "300–600 元", min: 300, max: 600 },
+      { label: "600 元以上", min: 600 },
+    ],
+  },
 
   // ---- 股市教學（sidebar 單一入口；內容存放在 learn/stocks.json）----
   stockLearning: {

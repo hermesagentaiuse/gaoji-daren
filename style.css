@@ -583,3 +583,31 @@ body {
 @media (max-width: 860px) {
   #fs-widget { bottom: 10px; right: 10px; }
 }
+
+/* ---- 美食地圖 ---- */
+.food-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.food-input {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 120px;
+}
+.food-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.food-input:disabled { opacity: .5; }
+#food-q { flex: 1 1 200px; }
+.food-count { color: var(--ink-soft); font-size: 13px; margin-bottom: 10px; }
+.food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.food-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+}
+.food-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.food-name { font-weight: 700; font-size: 16px; }
+.food-price { color: var(--accent-deep); font-size: 13px; white-space: nowrap; }
+.food-place, .food-sig { font-size: 13px; color: var(--ink-soft); }
+.food-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.food-tag { font-size: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.food-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 2px; }
+.food-links a { color: var(--accent); text-decoration: none; }
+.food-links a:hover { text-decoration: underline; }
+@media (max-width: 860px) {
+  .food-input { flex: 1 1 45%; min-width: 0; }
+}
