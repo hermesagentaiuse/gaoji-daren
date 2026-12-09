@@ -1,5 +1,5 @@
 {
- "updated_at": 1796833722,
+ "updated_at": 1796833823,
  "restaurants": [
   {
    "id": 10,
@@ -951,32 +951,6 @@
    ]
   },
   {
-   "id": 49,
-   "name": "庄腳情鴨肉油飯",
-   "city": "宜蘭縣",
-   "district": "冬山鄉",
-   "address": "269宜蘭縣冬山鄉清溝村清溝路108號-3號",
-   "lat": 24.6635398,
-   "lng": 121.76084139999999,
-   "place_id": "ChIJ8SkzqrXnZzQRjbDagCMDss8",
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [
-    "鴨肉",
-    "油飯"
-   ],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
-     "label": "",
-     "evidence": "說明欄列出「庄腳情鴨肉油飯」，標題提及仁海宮夜市"
-    }
-   ]
-  },
-  {
    "id": 50,
    "name": "劉記噴水香腸",
    "city": "桃園市",
@@ -998,31 +972,6 @@
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
      "label": "",
      "evidence": "說明欄列出「劉記噴水香腸」"
-    }
-   ]
-  },
-  {
-   "id": 51,
-   "name": "州記馬告雞腿酥",
-   "city": "桃園市",
-   "district": "中壢區",
-   "address": "",
-   "lat": null,
-   "lng": null,
-   "place_id": null,
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [
-    "馬告雞腿酥"
-   ],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
-     "label": "",
-     "evidence": "說明欄列出「州記馬告雞腿酥」"
     }
    ]
   },
@@ -1102,32 +1051,6 @@
    ]
   },
   {
-   "id": 55,
-   "name": "無敵油飯",
-   "city": "桃園市",
-   "district": "平鎮區",
-   "address": "324桃園市平鎮區中豐路490巷口號",
-   "lat": 24.9360223,
-   "lng": 121.2155981,
-   "place_id": "ChIJLVlwrJcjaDQRDu5vr0mn0jA",
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [
-    "油飯",
-    "雞屁股"
-   ],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
-     "label": "",
-     "evidence": "說明欄列出「無敵油飯」，標題提及「必吃雞屁股無敵油飯」"
-    }
-   ]
-  },
-  {
    "id": 56,
    "name": "李來 脆皮玉米",
    "city": "桃園市",
@@ -1179,54 +1102,6 @@
    ]
   },
   {
-   "id": 58,
-   "name": "脆の小盒",
-   "city": "桃園市",
-   "district": "八德區",
-   "address": "334桃園市八德區永豐里華康街1號",
-   "lat": 24.9755728,
-   "lng": 121.27065569999999,
-   "place_id": "ChIJN1HZHbcfaDQRFSzugDn_MvY",
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
-     "label": "",
-     "evidence": "說明欄列出「脆の小盒」"
-    }
-   ]
-  },
-  {
-   "id": 59,
-   "name": "林家鹽烤吳郭魚",
-   "city": "桃園市",
-   "district": "蘆竹區",
-   "address": "338桃園市蘆竹區上竹五街",
-   "lat": 25.0222028,
-   "lng": 121.2638664,
-   "place_id": "ChIJSz201WshaDQRufzgnV7wDwQ",
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [
-    "鹽烤吳郭魚"
-   ],
-   "price_min": 200,
-   "price_max": 400,
-   "sources": [
-    {
-     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
-     "label": "",
-     "evidence": "說明欄列出「林家鹽烤吳郭魚」"
-    }
-   ]
-  },
-  {
    "id": 60,
    "name": "老師傅滷總鋪",
    "city": "桃園市",
@@ -1248,31 +1123,6 @@
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
      "label": "",
      "evidence": "說明欄列出「老師傅滷總鋪」"
-    }
-   ]
-  },
-  {
-   "id": 61,
-   "name": "數一數二碳烤香雞排",
-   "city": "彰化縣",
-   "district": "彰化市",
-   "address": "500彰化縣彰化市平和里",
-   "lat": 24.0718386,
-   "lng": 120.5268086,
-   "place_id": "ChIJfy3Ug0dHaTQRbdtoOlwHiT4",
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [
-    "碳烤香雞排"
-   ],
-   "price_min": 1,
-   "price_max": 200,
-   "sources": [
-    {
-     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
-     "label": "",
-     "evidence": "說明欄列出「數一數二碳烤香雞排」"
     }
    ]
   },
@@ -3559,31 +3409,6 @@
    ]
   },
   {
-   "id": 152,
-   "name": "上乘海鮮",
-   "city": "台北市",
-   "district": "中山區",
-   "address": "",
-   "lat": null,
-   "lng": null,
-   "place_id": null,
-   "cuisines": [
-    "海鮮"
-   ],
-   "signature": [
-    "生魚片"
-   ],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
-     "label": "",
-     "evidence": "[01:45] 上乘海鮮，標題稱「太晚才知道這家生魚片」，位於台北濱江市場"
-    }
-   ]
-  },
-  {
    "id": 153,
    "name": "沈記濱江大腸麵線",
    "city": "台北市",
@@ -4426,29 +4251,6 @@
    ]
   },
   {
-   "id": 186,
-   "name": "赤浪-紅白燙物",
-   "city": "新北市",
-   "district": "三重區",
-   "address": "",
-   "lat": null,
-   "lng": null,
-   "place_id": null,
-   "cuisines": [
-    "火鍋"
-   ],
-   "signature": [],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/JHnaGZabHd6y5zxs9?g_st=ic",
-     "label": "",
-     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Guangming Village, Zhongan St, 59號赤浪-紅白燙物"
-    }
-   ]
-  },
-  {
    "id": 187,
    "name": "二春外鍋燒-三重成功店",
    "city": "新北市",
@@ -4470,29 +4272,6 @@
      "url": "https://maps.app.goo.gl/nUC7sHF22gkCRUdbA?g_st=ic",
      "label": "",
      "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Chenggong Village, Cheng Gong Rd, 68號二春外鍋燒-三重成功店"
-    }
-   ]
-  },
-  {
-   "id": 188,
-   "name": "轟丼食堂",
-   "city": "新北市",
-   "district": "三重區",
-   "address": "",
-   "lat": null,
-   "lng": null,
-   "place_id": null,
-   "cuisines": [
-    "日式料理"
-   ],
-   "signature": [],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/SYus4mYKXv2iZbiC7?g_st=ic",
-     "label": "",
-     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Guangming Village, Zhongan St, 55號轟丼食堂"
     }
    ]
   },
@@ -4658,31 +4437,6 @@
      "url": "https://maps.app.goo.gl/gu8voMBjAhKV6xYi8?g_st=ic",
      "label": "",
      "evidence": "Google Maps 連結：325桃園市龍潭區東興里中興路229號盛發小吃店"
-    }
-   ]
-  },
-  {
-   "id": 196,
-   "name": "Hagi Tsukuda Oden",
-   "city": "台北市",
-   "district": "中正區",
-   "address": "",
-   "lat": null,
-   "lng": null,
-   "place_id": null,
-   "cuisines": [
-    "日式料理"
-   ],
-   "signature": [
-    "おでん"
-   ],
-   "price_min": null,
-   "price_max": null,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/jBYHZy8QEQ6gKzMC8?g_st=il",
-     "label": "",
-     "evidence": "Google Maps 店家連結：Hagi Tsukuda Oden (North Gate), No. 5號, Lane 1, Section 1, Zhonghua Rd, Zhongzheng District, Taipei City"
     }
    ]
   },
