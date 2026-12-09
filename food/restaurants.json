@@ -1,5 +1,5 @@
 {
- "updated_at": 1796835346,
+ "updated_at": 1796837678,
  "restaurants": [
   {
    "id": 10,
@@ -4790,6 +4790,50 @@
      "url": "https://www.google.com/maps/search/%E9%99%B3%E8%A8%98%E9%B9%B9%E9%85%A5%E9%9B%9E-%E4%B8%AD%E5%9C%92%E7%B8%BD%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%9C%92%E8%B7%AF100%E8%99%9F",
      "label": "",
      "evidence": "Google Maps 店家連結：陳記鹹酥雞-中園總店 桃園市中壢區中園路100號"
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "name": "藍埔水牛客棧",
+   "city": "桃園市",
+   "district": "觀音區",
+   "address": "328桃園市觀音區藍埔里金華路576號",
+   "lat": 25.0099217,
+   "lng": 121.11667489999998,
+   "place_id": "ChIJR7cUN9EnaDQRcS6kUDDsZl4",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DM_-6R2omwK/",
+     "label": "",
+     "evidence": "僅知店名與地址，貼文內容讀不到，無法判斷餐飲類型與品項"
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "name": "巃蕪 Tea Lab LONGOO",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區民安里南京西路12巷13弄2號",
+   "lat": 25.0516512,
+   "lng": 121.52155649999999,
+   "place_id": "ChIJD8kRqhurQjQRgIalSye_fpM",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/longoo.tealab",
+     "label": "",
+     "evidence": "貼文僅提供店名「巃蕪 Tea Lab LONGOO」與地址「台北市中山區」，無其他內容可引用。"
     }
    ]
   }
