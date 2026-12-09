@@ -1,5 +1,5 @@
 {
- "updated_at": 1796832019,
+ "updated_at": 1796832264,
  "restaurants": [
   {
    "id": 10,
@@ -44,6 +44,54 @@
      "url": "https://maps.app.goo.gl/eoFbLJY4oxG5Jt4G8?g_st=ipc",
      "label": "",
      "evidence": "Google Maps 店家連結：320桃園市中壢區永樂路27號阿金港式滷味"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name": "日寶蔥油餅",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新明里中央西路二段132號",
+   "lat": 24.9590396,
+   "lng": 121.2144006,
+   "place_id": "ChIJldFrZLUjaDQR1fSBz-4f6Xc",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蔥油餅"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%97%A5%E5%AF%B6%E8%94%A5%E6%B2%B9%E9%A4%85/%E9%A4%A1%E9%A4%85",
+     "label": "",
+     "evidence": "Google Maps 店家連結：日寶蔥油餅"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "竹野家拉麵(預約制)",
+   "city": "桃園市",
+   "district": "八德區",
+   "address": "334桃園市八德區瑞興里介壽路二段490巷46弄1衖7號",
+   "lat": 24.944897899999997,
+   "lng": 121.2951617,
+   "place_id": "ChIJzXGwUR0ZaDQRz99Zk2CqVCY",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E7%AB%B9%E9%87%8E%E5%AE%B6%E6%8B%89%E9%BA%B5%28%E9%A0%90%E7%B4%84%E5%88%B6%29",
+     "label": "",
+     "evidence": "Google Maps 店家連結：竹野家拉麵(預約制)"
     }
    ]
   }
