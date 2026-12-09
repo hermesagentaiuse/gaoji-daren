@@ -1,0 +1,242 @@
+{
+ "updated_at": 1796828516,
+ "restaurants": [
+  {
+   "id": 1,
+   "name": "天津苟不理湯包",
+   "city": "台中市",
+   "district": "東區",
+   "address": "401台中市東區振興里信義街63號",
+   "lat": 24.133763500000004,
+   "lng": 120.6881458,
+   "place_id": "ChIJg2YFFxY9aTQRe6WXo-segLs",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "湯包",
+    "薑汁醬油"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[00:10] 苟不理包子這間你一定要來吃啊；[00:33] 再配上薑汁醬油，包子非常多汁"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "不一樣饅頭",
+   "city": "台中市",
+   "district": "西區",
+   "address": "403台中市西區廣民里民生路87號",
+   "lat": 24.1402187,
+   "lng": 120.67385639999999,
+   "place_id": "ChIJ5Zp-UAw9aTQRA3FrXfUSkLU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "紅豆餅",
+    "烤包子"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[00:52] 路過巧遇；[01:09] 紅豆餅可以買18塊一個，裡面的紅豆真的是爆料"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "第三市場 陳記蚵仔麵線",
+   "city": "台中市",
+   "district": "西區",
+   "address": "403台中市西區廣民里自立街21-1號",
+   "lat": 24.1391651,
+   "lng": 120.6720465,
+   "place_id": "ChIJH0fe9ws9aTQReEXOh_M6qlY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蚵仔麵線"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[01:19] 要來吃每次都要排隊的陳記蚵仔麵線；[01:37] 就完全不符合我的胃口啦"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "濃鄉臭豆腐",
+   "city": "台中市",
+   "district": "東區",
+   "address": "401台中市東區振興里大智路89-1號",
+   "lat": 24.1336461,
+   "lng": 120.68939350000001,
+   "place_id": "ChIJF0MA8T09aTQRBfRhO7HqGYE",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "酥炸臭豆腐",
+    "泡菜",
+    "免費紅茶",
+    "免費味噌湯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[02:06] 我帶你來吃超級酥的臭豆腐；[02:32] 非常的酥，炸功了得；[02:36] 配上泡菜，強力推薦！"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "東平夜市 美式炸雞皮",
+   "city": "台中市",
+   "district": "太平區",
+   "address": "411台中市太平區東平里東平路650號",
+   "lat": 24.1338167,
+   "lng": 120.7201264,
+   "place_id": "ChIJAfTQmoEjaTQRAeht_TJjP34",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "美式炸雞皮"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[02:59] 這家炸雞皮就可以嘗試一下；[03:03] 每一口都爆油香"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "第二市場 阿嬤的相思麵店",
+   "city": "台中市",
+   "district": "中區",
+   "address": "400台中市中區大墩里三民路二段87號",
+   "lat": 24.142169,
+   "lng": 120.67900809999999,
+   "place_id": "ChIJEQuzrW49aTQRU08rlUJiPOg",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "大碗麻醬麵"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[03:53] 相思麵才是我今天要推的；[04:14] 非常爆量的麻醬"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "台中鵝城",
+   "city": "台中市",
+   "district": "中區",
+   "address": "400台中市中區中山路175巷4號1樓",
+   "lat": 24.140949799999998,
+   "lng": 120.67932439999998,
+   "place_id": "ChIJt-HbYIk9aTQRfO04Vvgdrt8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "煙燻鵝肉",
+    "鵝油麵線",
+    "蒜香燙青菜",
+    "免費清湯"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[04:48] 來吃一下臺中鵝城；[05:16] 最猛的是這個燙青菜，超級超級好吃"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "一中商圈 手工臭豆腐",
+   "city": "台中市",
+   "district": "北區",
+   "address": "404台中市北區新興里一中街21-2號",
+   "lat": 24.147203599999997,
+   "lng": 120.68410169999999,
+   "place_id": "ChIJ-QTejKw9aTQR4gfRWaUYPRU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "純香豆腐",
+    "獨門小麻辣醬"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[05:35] 手工臭豆腐是我女友的愛店；[05:40] 豆腐本身真的是很純香"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "夜間部爌肉飯",
+   "city": "台中市",
+   "district": "西區",
+   "address": "403台中市西區公德里精誠路109號",
+   "lat": 24.1504265,
+   "lng": 120.6552365,
+   "place_id": "ChIJXTd00pk9aTQRC1JnKc_ByaI",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "全肥爌肉飯",
+    "爆量酸菜",
+    "三圈東泉辣椒醬",
+    "骨頭湯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "label": "",
+     "evidence": "[05:58] 最後用夜間部跟臺中做一個完美的句號；[06:11] 不怕肥肉的直接點全肥，你不會後悔"
+    }
+   ]
+  }
+ ]
+}
