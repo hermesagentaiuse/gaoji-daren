@@ -1,5 +1,5 @@
 {
- "updated_at": 1796832264,
+ "updated_at": 1796833722,
  "restaurants": [
   {
    "id": 10,
@@ -92,6 +92,4950 @@
      "url": "https://www.google.com/maps/search/%E7%AB%B9%E9%87%8E%E5%AE%B6%E6%8B%89%E9%BA%B5%28%E9%A0%90%E7%B4%84%E5%88%B6%29",
      "label": "",
      "evidence": "Google Maps 店家連結：竹野家拉麵(預約制)"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "name": "拾位製飯所",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330桃園市桃園區武陵里中正路48巷6號",
+   "lat": 24.991977,
+   "lng": 121.31354049999997,
+   "place_id": "ChIJpaBKB0EfaDQRdzKXNByL-Bk",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%8B%BE%E4%BD%8D%E8%A3%BD%E9%A3%AF%E6%89%80",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結名稱，無任何介紹內容可供判斷。"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "name": "紀香無骨炸雞及炒飯",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "9號, No. 9大安路一段51巷光武里大安區台北市106",
+   "lat": 25.0432454,
+   "lng": 121.5466826,
+   "place_id": "ChIJf4C2qrGrQjQRSYjvb0g1ImU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "無骨炸雞",
+    "炒飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/7cDLjFKx7gWuTsN66?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：106, Taipei City, Da'an District, Lane 51, Section 1, Da'an Rd, 9號紀香無骨炸雞及炒飯"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "name": "指南新村滇味廚房",
+   "city": "台北市",
+   "district": "文山區",
+   "address": "116台北市文山區政大里指南路二段167號",
+   "lat": 24.9874019,
+   "lng": 121.57762910000001,
+   "place_id": "ChIJM3hYDXyqQjQRHKN-JPRfxzM",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/mkCBeHbaAzP3Dn55A?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 店家連結：116台北市文山區指南路二段167號指南新村滇味廚房"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Merry Dessert",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區車層里延吉街70巷5弄1號",
+   "lat": 25.0423191,
+   "lng": 121.5537737,
+   "place_id": "ChIJobr6ZiqpQjQRVyXxij3aUG4",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/5FcF3RXmk3Ms6NZz6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：106, Taipei City, Da'an District, Alley 5, Lane 70, Yanji St, 1號 Merry Dessert"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "name": "雞割烹 ならや",
+   "city": "",
+   "district": "",
+   "address": "日本〒530-0002 Osaka, Kita Ward, Sonezakishinchi, 1-chōme−7−８ 新日本新地ビル本館 ３階３２",
+   "lat": 34.697051099999996,
+   "lng": 135.5001156,
+   "place_id": "ChIJkf0ZIezmAGARQW4GHY7yeG0",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 9000,
+   "price_max": 10000,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E9%9B%9E%E5%89%B2%E7%83%B9%20%E3%81%AA%E3%82%89%E3%82%84",
+     "label": "",
+     "evidence": "Google Maps 店家連結：雞割烹 ならや"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "name": "原滷味三重集美店",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區光明里集美街210-5號",
+   "lat": 25.054430999999997,
+   "lng": 121.49139900000002,
+   "place_id": "ChIJnQiKWgqpQjQRkTo4mBCGP_k",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "滷味"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/rGcGUevhUacZSjAX6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「210-5號原滷味三重集美店-三重美食-小吃-魯味-宵夜」"
+    },
+    {
+     "url": "https://maps.app.goo.gl/BdQmNvwzZ8UtzbGSA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「原滷味三重集美店-三重美食-小吃-魯味-宵夜」，位於三重區集美街210-5號"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "芭堤雅",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區中山里福龍路三段429號",
+   "lat": 24.870427100000004,
+   "lng": 121.21854259999999,
+   "place_id": "ChIJ_UV9XSA9aDQReZLQx1H93dE",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/GctZdTZ5scKw2hK66?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：芭堤雅，地址 325, Taoyuan City, Longtan District, Section 3, Fulong Rd, 429號"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "name": "芝生食堂 民生社區店",
+   "city": "台北市",
+   "district": "松山區",
+   "address": "105台北市松山區東昌里民生東路四段80巷1弄1號",
+   "lat": 25.057733499999998,
+   "lng": 121.5530867,
+   "place_id": "ChIJu1Cbju6rQjQRfHWLfwSBGjg",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/Pq8GeLYuiQLiyhZ49?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「芝生食堂 民生社區店」，地址為台北市松山區民生東路四段80巷1弄1號。"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "name": "宜蘭東門麻辣臭豆腐(東門店)",
+   "city": "宜蘭縣",
+   "district": "宜蘭市",
+   "address": "260宜蘭縣宜蘭市大新里聖後街11-2號",
+   "lat": 24.7579905,
+   "lng": 121.75832229999999,
+   "place_id": "ChIJF5ECqtDkZzQRJNcuuXxsYJA",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "麻辣臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E5%AE%9C%E8%98%AD%E6%9D%B1%E9%96%80%E9%BA%BB%E8%BE%A3%E8%87%AD%E8%B1%86%E8%85%90%28%E6%9D%B1%E9%96%80%E5%BA%97%29%20%E5%AE%9C%E8%98%AD%E7%B8%A3",
+     "label": "",
+     "evidence": "Google Maps 店家連結：宜蘭東門麻辣臭豆腐(東門店) 宜蘭縣"
+    },
+    {
+     "url": "https://maps.app.goo.gl/GvY668Hzyo3pexZs8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：宜蘭東門麻辣臭豆腐(東門店)，位於宜蘭縣宜蘭市勝侯街11-2號"
+    },
+    {
+     "url": "https://maps.app.goo.gl/8Xy8TRiCinR98WUo8?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：260, Yilan County, Yilan City, Daxin Village, Shenghou St, 11-2號宜蘭東門麻辣臭豆腐(東門店)"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "name": "黃金燒肉刈包",
+   "city": "宜蘭縣",
+   "district": "冬山鄉",
+   "address": "269宜蘭縣冬山鄉清溝路",
+   "lat": 24.6625488,
+   "lng": 121.76085799999998,
+   "place_id": "ChIJj6zdwPTmZzQReTa94EZTZOE",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "黃金燒肉刈包"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/2STA6nZ6DJB23hQR9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：黃金燒肉刈包（清溝夜市），宜蘭縣冬山鄉清溝路"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "name": "CE' & LIB-RARY 遼寧店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區復華里遼寧街134號",
+   "lat": 25.0535073,
+   "lng": 121.54198629999998,
+   "place_id": "ChIJS6vpHu-rQjQRyPgQxWo1tXg",
+   "cuisines": [
+    "咖啡廳"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/uXNxURux3iYxdVMcA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名 CE' & LIB-RARY 遼寧店，地址為台北市中山區遼寧街134號。"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "name": "煙幕府職人豬排",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區奕壽里仁愛街16號1 樓",
+   "lat": 25.0711427,
+   "lng": 121.49662959999999,
+   "place_id": "ChIJYzZ0dQCpQjQRamcyPm1NgVA",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [
+    "豬排"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/qT13NBt5mBmuKU4t8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Ren'ai St, 16號 煙幕府職人豬排 1 樓"
+    },
+    {
+     "url": "https://maps.app.goo.gl/AtgVEC6USAHLJqND8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Ren'ai St, 16號 煙幕府職人豬排1樓"
+    },
+    {
+     "url": "https://maps.app.goo.gl/fxTX9Dpze44tQqGx9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Ren'ai St, 16號煙幕府職人豬排1樓"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Mr. Moan 莫恩先生布丁店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區文化路一段285巷2弄1號",
+   "lat": 25.0190233,
+   "lng": 121.46452500000001,
+   "place_id": "ChIJVUX-hTSpQjQRxBWISF5dJoQ",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "布丁"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/n9it7hZ4TB1fFmzU9?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220新北市板橋區文化路一段285巷2弄1號 Mr. Moan 莫恩先生布丁店"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Krispy Kreme Doughnuts 新北板橋門市",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區新民里縣民大道二段7號 號 B1",
+   "lat": 25.014446799999998,
+   "lng": 121.46377509999999,
+   "place_id": "ChIJpVN5aBmoQjQRkL-VJvWjnGg",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/QbwXtxwQ4SVHsG2U8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：220, New Taipei City, Banqiao District, Section 2, Xianmin Blvd, 7號 Krispy Kreme Doughnuts 新北板橋門市 B1"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "name": "皇家流沙雞蛋糕",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區石頭里中正路29號",
+   "lat": 24.953977500000004,
+   "lng": 121.22451339999999,
+   "place_id": "ChIJtSo19OMjaDQRwoxBjYTWOpU",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "流沙雞蛋糕",
+    "客製化蛋糕"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/M6Wjt2kHqHddHXKK6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「皇家流沙雞蛋糕/客製化蛋糕」位於中正路29號"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "name": "王記雞蛋糕",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區石頭里建國路58號",
+   "lat": 24.9548843,
+   "lng": 121.2249796,
+   "place_id": "ChIJtQAYRQAjaDQRgv-LTaH4voY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "雞蛋糕"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/xCuWG36bM4HfvN5aA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Jianguo Rd, 58號王記雞蛋糕"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "name": "藥師的私房紅茶",
+   "city": "台南市",
+   "district": "中西區",
+   "address": "700台南市中西區小西門里府前路一段373號",
+   "lat": 22.9900921,
+   "lng": 120.1989015,
+   "place_id": "ChIJAXBgjpN2bjQRXjDzmli3J4M",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E8%97%A5%E5%B8%AB%E7%9A%84%E7%A7%81%E6%88%BF%E7%B4%85%E8%8C%B6%20%E5%8F%B0%E5%8D%97%E5%B8%82",
+     "label": "",
+     "evidence": "Google Maps 店家連結：藥師的私房紅茶 台南市"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Le Shrimp Ramen",
+   "city": "台北市",
+   "district": "信義區",
+   "address": "110台北市信義區西村里松智路17號 號B2",
+   "lat": 25.034320299999997,
+   "lng": 121.5663022,
+   "place_id": "ChIJGU6ZcwCrQjQRQ-RTgnrEDMA",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/saGaFzYgzXi793Ak7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名 Le Shrimp Ramen，地址 No. 17, Songzhi Rd, Xinyi District, Taipei City, 110"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "name": "叮哥茶飲-NEW長春店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區伊通街127-4號",
+   "lat": 25.054292,
+   "lng": 121.53497199999998,
+   "place_id": "ChIJY--sX1ypQjQRXJ8euTfHc0A",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/aNaRzv1krWamPfMa9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：104, Taipei City, Zhongshan District, Yitong St, 127-4號叮哥茶飲-NEW長春店"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "name": "牛室炙燒牛排BEEFHOUSE 板橋府中店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區景星里館前東路26號2樓",
+   "lat": 25.007105799999998,
+   "lng": 121.46040459999999,
+   "place_id": "ChIJsfrjvBIDaDQRhguBFHiD2LY",
+   "cuisines": [
+    "牛排"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/LRVfPuxsPUNsnhUf7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「牛室炙燒牛排BEEFHOUSE 板橋府中店」，地址為館前東路26號2樓"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "name": "老龍師肉包 中山二店",
+   "city": "彰化縣",
+   "district": "鹿港鎮",
+   "address": "505彰化縣鹿港鎮長興里中山路31號",
+   "lat": 24.051218499999997,
+   "lng": 120.4364653,
+   "place_id": "ChIJxWGJD_5FaTQRkBlWhwLUIM8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "肉包"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/kBp8eQV3TvU8L3hz9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「老龍師肉包 中山二店」，地址 505 彰化縣鹿港鎮中山南路 31 號"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "name": "龍潭廟口小籠包小籠包蒸餃燒賣",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區龍潭里東龍路247號",
+   "lat": 24.8653174,
+   "lng": 121.2136815,
+   "place_id": "ChIJ5UQaHOM8aDQReivfGkPwHrw",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "小籠包",
+    "蒸餃",
+    "燒賣"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E9%BE%8D%E6%BD%AD%E5%BB%9F%E5%8F%A3%E5%B0%8F%E7%B1%A0%E5%8C%85%E8%92%B8%E9%A4%83%E7%87%92%E8%B3%A3%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "Google Maps 店家連結：龍潭廟口小籠包蒸餃燒賣 桃園市"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "name": "香QQ",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區龍潭里龍興路6號",
+   "lat": 24.8652823,
+   "lng": 121.21419829999999,
+   "place_id": "ChIJ86UP4eI8aDQRnvY8IkZm0jc",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E9%A6%99QQ",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結名稱「香QQ」，無任何介紹內容可供判斷。"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "name": "華厦美而美",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區興平里元化路二段52號",
+   "lat": 24.9626113,
+   "lng": 121.22149069999999,
+   "place_id": "ChIJlWSmDjQiaDQRvvp3i6xo5Ws",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/eTGHUZH3oCSRKdT67",
+     "label": "",
+     "evidence": "使用者提供店名「華厦美而美」，為典型美而美早餐店。"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "name": "享坐海鮮直烤",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區中央里建國北路二段92號",
+   "lat": 25.056710499999998,
+   "lng": 121.5365331,
+   "place_id": "ChIJ860reV-pQjQR9s8ettxLgD0",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "海鮮"
+   ],
+   "price_min": 400,
+   "price_max": 1200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/T4HxHdr2G93g6zDR8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：104, Taipei City, Zhongshan District, Section 2, Jianguo N Rd, 92號享坐海鮮直烤"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "name": "犇鱻涮涮鍋",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區朱園里松江路95-1號2樓",
+   "lat": 25.0508646,
+   "lng": 121.53332429999998,
+   "place_id": "ChIJ9fWdbWGpQjQRCZJvK-ZreR4",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [
+    "自助式小火鍋"
+   ],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/RBeFrbtbTpwKBNLh7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：104, Taipei City, Zhongshan District, SongJiang Rd, 95-1號犇鱻涮涮鍋 自助式吃到飽小火鍋2樓"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "name": "NAGOMI",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同区建泰里南京西路62號4樓",
+   "lat": 25.0528169,
+   "lng": 121.5190525,
+   "place_id": "ChIJYepFOVSpQjQRs-o5T8c54Sw",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1400,
+   "price_max": 2000,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/Ad89mV4zGTs9Bmwc7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：4樓 NAGOMI, No. 62號, Nanjing W Rd, Datong District, Taipei City, 103"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "name": "春山茶水舖",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區臥龍里復興南路二段323號",
+   "lat": 25.0238974,
+   "lng": 121.54356729999999,
+   "place_id": "ChIJhffc2i6qQjQRcEMd2wIyjGc",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%98%A5%E5%B1%B1%E8%8C%B6%E6%B0%B4%E8%88%96",
+     "label": "",
+     "evidence": "Google Maps 店家連結：春山茶水舖"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "name": "喜拉朵複合式早餐",
+   "city": "宜蘭縣",
+   "district": "礁溪鄉",
+   "address": "262宜蘭縣礁溪鄉大忠村大忠路42-1號",
+   "lat": 24.820597,
+   "lng": 121.7668334,
+   "place_id": "ChIJj7VfaU36ZzQRKRj-WDXhFqM",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/Pq7L4r8xTdDzAEEF9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：262宜蘭縣礁溪鄉大忠路42-1號喜拉朵複合式早餐"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "name": "輕鹽輕語",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區成功里成功路50巷58號",
+   "lat": 25.049500899999998,
+   "lng": 121.4879385,
+   "place_id": "ChIJZRgGPACpQjQRU33mVge0cPM",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/UALjd4fWLw4ekvsK7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Lane 50, Chenggong Rd, 58號輕鹽輕語"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "name": "喜多鍋活體海鮮鍋物",
+   "city": "台北市",
+   "district": "萬華區",
+   "address": "108台北市萬華區萬壽里武昌街二段124-1號號1樓",
+   "lat": 25.0453309,
+   "lng": 121.50381169999999,
+   "place_id": "ChIJBdGv78epQjQRmax2xgVJ8LE",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [
+    "活體海鮮鍋物"
+   ],
+   "price_min": 2000,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/XQUhFgs1NffpBuXz5?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：108, Taipei City, Wanhua District, Section 2, Wuchang St, 124-1號喜多鍋活體海鮮鍋物號1樓"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "name": "鍋二君 五星小鍋",
+   "city": "桃園市",
+   "district": "平鎮區",
+   "address": "324桃園市平鎮區新勢里振興西路113號",
+   "lat": 24.946128899999998,
+   "lng": 121.21470289999999,
+   "place_id": "ChIJFdqNRr0jaDQR-kU-F-4430I",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E9%8D%8B%E4%BA%8C%E5%90%9B%20%E4%BA%94%E6%98%9F%E5%B0%8F%E9%8D%8B",
+     "label": "",
+     "evidence": "Google Maps 店家連結：鍋二君 五星小鍋"
+    },
+    {
+     "url": "https://maps.app.goo.gl/MsSoaq7aKkkU7kdT6",
+     "label": "",
+     "evidence": "Google Maps 店家連結：鍋二君 五星小鍋"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "name": "活力站蒟蒻屋",
+   "city": "基隆市",
+   "district": "仁愛區",
+   "address": "200基隆市仁愛區花崗里仁一路133號",
+   "lat": 25.1277747,
+   "lng": 121.7524337,
+   "place_id": "ChIJoyqgNThOXTQRhJl8H1SXhK4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/2y3WA1bJZESzuPEK8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：200基隆市仁愛區仁一路133號活力站蒟蒻屋"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "name": "波諦波諦鮮做飲料",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區星明里民生西路198-16號",
+   "lat": 25.056971599999997,
+   "lng": 121.5162151,
+   "place_id": "ChIJC07t72qpQjQRTldgESVhsbY",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/DE4xNgfixyJEjhZg8?g_st=ipc",
+     "label": "",
+     "evidence": "103, Taipei City, Datong District, Minsheng W Rd, 198-16號波諦波諦鮮做飲料"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "name": "天亮茶空間",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區永樂里永昌街7號",
+   "lat": 25.0556147,
+   "lng": 121.51071340000001,
+   "place_id": "ChIJ82SeAwCpQjQRN1GbKaLFaV4",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/DyhVf2sb9RCGsgyR7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：103, Taipei City, Datong District, Yongchang St, 7號天亮茶空間"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "name": "庄腳情鴨肉油飯",
+   "city": "宜蘭縣",
+   "district": "冬山鄉",
+   "address": "269宜蘭縣冬山鄉清溝村清溝路108號-3號",
+   "lat": 24.6635398,
+   "lng": 121.76084139999999,
+   "place_id": "ChIJ8SkzqrXnZzQRjbDagCMDss8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鴨肉",
+    "油飯"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「庄腳情鴨肉油飯」，標題提及仁海宮夜市"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "name": "劉記噴水香腸",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新街里延平路198號",
+   "lat": 24.9624082,
+   "lng": 121.22792449999999,
+   "place_id": "ChIJJXgaqTAiaDQR8CSfgsozVCA",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "噴水香腸"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「劉記噴水香腸」"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "name": "州記馬告雞腿酥",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "place_id": null,
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "馬告雞腿酥"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「州記馬告雞腿酥」"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "name": "富紘美食七里香",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新明路284號觀光夜市夜市外圍，大舊社市民活動中心正對面",
+   "lat": 24.9619924,
+   "lng": 121.2173205,
+   "place_id": "ChIJVwA9NEUjaDQRge06dZjGkl8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "七里香"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「富紘美食七里香」"
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "name": "卡滋脆皮豬",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區普強里環中東路二段64號",
+   "lat": 24.9508691,
+   "lng": 121.23912039999999,
+   "place_id": "ChIJpaaLCzsjaDQReVho7S7NQj4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "脆皮豬"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「卡滋脆皮豬」"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "name": "古早味綠豆沙",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區普仁里環中東路836號",
+   "lat": 24.9535099,
+   "lng": 121.2429249,
+   "place_id": "ChIJt1GwgRcjaDQRSbwmIpdToIk",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "綠豆沙"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「古早味綠豆沙」"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "name": "無敵油飯",
+   "city": "桃園市",
+   "district": "平鎮區",
+   "address": "324桃園市平鎮區中豐路490巷口號",
+   "lat": 24.9360223,
+   "lng": 121.2155981,
+   "place_id": "ChIJLVlwrJcjaDQRDu5vr0mn0jA",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "油飯",
+    "雞屁股"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「無敵油飯」，標題提及「必吃雞屁股無敵油飯」"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "name": "李來 脆皮玉米",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新明路137號",
+   "lat": 24.9607699,
+   "lng": 121.21511299999997,
+   "place_id": "ChIJASSu22EjaDQR0fDp6aRm5Xk",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "脆皮玉米",
+    "水果玉米"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「李來 脆皮玉米」，標題提及「水果玉米」"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "name": "炭烤香魚",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新明路",
+   "lat": 24.9614799,
+   "lng": 121.21592799999999,
+   "place_id": "ChIJLfoBmM0jaDQRRAsLrVYETv8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "炭烤香魚"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「炭烤香魚」"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "name": "脆の小盒",
+   "city": "桃園市",
+   "district": "八德區",
+   "address": "334桃園市八德區永豐里華康街1號",
+   "lat": 24.9755728,
+   "lng": 121.27065569999999,
+   "place_id": "ChIJN1HZHbcfaDQRFSzugDn_MvY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「脆の小盒」"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "name": "林家鹽烤吳郭魚",
+   "city": "桃園市",
+   "district": "蘆竹區",
+   "address": "338桃園市蘆竹區上竹五街",
+   "lat": 25.0222028,
+   "lng": 121.2638664,
+   "place_id": "ChIJSz201WshaDQRufzgnV7wDwQ",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鹽烤吳郭魚"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「林家鹽烤吳郭魚」"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "name": "老師傅滷總鋪",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區延平路仁海宮廟前",
+   "lat": 24.961914,
+   "lng": 121.2281637,
+   "place_id": "ChIJ8_CdqzAiaDQR4R58fBmC7Ds",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "滷味"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「老師傅滷總鋪」"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "name": "數一數二碳烤香雞排",
+   "city": "彰化縣",
+   "district": "彰化市",
+   "address": "500彰化縣彰化市平和里",
+   "lat": 24.0718386,
+   "lng": 120.5268086,
+   "place_id": "ChIJfy3Ug0dHaTQRbdtoOlwHiT4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "碳烤香雞排"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
+     "label": "",
+     "evidence": "說明欄列出「數一數二碳烤香雞排」"
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "name": "牛槌專業清燉牛肉麵",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區四維里永美路445巷196號",
+   "lat": 24.9096968,
+   "lng": 121.1816251,
+   "place_id": "ChIJ153EtlAjaDQRho-ceO0oZEQ",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "清燉牛肉麵"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/EAWUB6RMhvGU51J88?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：326, Taoyuan City, Yangmei District, 永美路445巷196號牛槌專業清燉牛肉麵"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "name": "新起热炒",
+   "city": "台北市",
+   "district": "內湖區",
+   "address": "114台北市內湖區港墘里瑞光路288號",
+   "lat": 25.076097599999997,
+   "lng": 121.57511880000001,
+   "place_id": "ChIJ65qNOnusQjQRencjU0S-G2s",
+   "cuisines": [
+    "台菜/熱炒"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/pkafnn21B63JqLMu5?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：Xinqi Hot Stir-Fry Restaurant, No. 288號, Ruiguang Rd, Neihu District, Taipei City, 114"
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "name": "光興腿庫",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區尚德里仁愛街124號1F",
+   "lat": 25.074807,
+   "lng": 121.4949361,
+   "place_id": "ChIJ357ijYSpQjQR4_u_1ST-_7k",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "腿庫"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/dkvGkhHpmzEu695m8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Guangxing St, 223號光興腿庫"
+    },
+    {
+     "url": "https://maps.app.goo.gl/K6wMV2HE6ALJ9MXW6?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「光興腿庫」，地址為 241 新北市三重區仁愛街 124 號 1F"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "name": "龍濱大腸麵線",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區龍濱里龍濱路239號",
+   "lat": 25.0723395,
+   "lng": 121.5016916,
+   "place_id": "ChIJUbTVzNupQjQRtOoN0FHo1S0",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "大腸麵線"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/PByWGvrnmY69tHzr6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「龍濱大腸麵線」，地址為新北市三重區龍濱路239號。"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "name": "痛痛鍋燒麵/三重總店",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區龍門里龍門路107號",
+   "lat": 25.0726604,
+   "lng": 121.49768840000002,
+   "place_id": "ChIJ7fMVI8KpQjQRJZAANT0qkgo",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鍋燒麵"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/hq86FKjfi8NgEQ9fA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Longmen Rd, 107號痛痛鍋燒麵/三重總店"
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "name": "店小二魯肉飯",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區重新里大同北路27號",
+   "lat": 25.062654499999997,
+   "lng": 121.4954937,
+   "place_id": "ChIJD2RRah-pQjQR_kGam6Yv3dQ",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "魯肉飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/UUXNRZX85eSZQKby6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Datong N Rd, 27號店小二魯肉飯"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "name": "瑪吉臭豆腐",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區雙連里寧夏路80號",
+   "lat": 25.0582036,
+   "lng": 121.51507880000001,
+   "place_id": "ChIJecK3iD2pQjQR17_9d2RvZGc",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/gFKFwDH32Jn9Frdf8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：103, Taipei City, Datong District, Ningxia Rd, 80號瑪吉臭豆腐"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "name": "阿圖麻油雞（林森創始店）",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區林森北路528號",
+   "lat": 25.063225499999998,
+   "lng": 121.52553999999999,
+   "place_id": "ChIJFzCjSlupQjQRs3IhuhO0Au8",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [
+    "麻油雞"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/6CM37Z4MYjguo2nV9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：10491, Taipei City, Zhongshan District, Linsen N Rd, 552之2號阿圖麻油雞（林森創始店）"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "name": "黃家蚵仔煎",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區隆和里延平北路三段21號",
+   "lat": 25.064137,
+   "lng": 121.51127000000001,
+   "place_id": "ChIJuXfr3z6pQjQRoVmm4Qv7kf4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蚵仔煎"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/hJUdVMczLmyYTKHAA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：103, Taipei City, Datong District, Section 3, Yanping N Rd, 21號黃家蚵仔煎"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "name": "大橋頭魯肉飯之1",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區隆和里延平北路三段64號之1",
+   "lat": 25.065348999999998,
+   "lng": 121.5108052,
+   "place_id": "ChIJ6bad1D6pQjQRE0rOgX_EJE4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "魯肉飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/QrfQ8gYihwpxn5o19?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：103, Taipei City, Datong District, Section 3, Yanping N Rd, 64號大橋頭魯肉飯之1"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "name": "黔當家",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區後菜園街8號",
+   "lat": 25.010309,
+   "lng": 121.45754070000001,
+   "place_id": "ChIJ13sYI8GpQjQR_Gu8lbYslt0",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "貴州羊肉米粉",
+    "酸辣粉",
+    "牛肉麵"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/qqam8pMFVG9YYPyC6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「8號黔當家一美食，貴州羊肉米粉，酸辣粉，牛肉麵」"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "name": "王子神谷日式厚鬆餅",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區隆和里民權西路237號",
+   "lat": 25.0631454,
+   "lng": 121.51181899999999,
+   "place_id": "ChIJXV9KedqpQjQRIKMWFU6bpTQ",
+   "cuisines": [
+    "甜點/冰品",
+    "咖啡廳"
+   ],
+   "signature": [
+    "日式厚鬆餅",
+    "舒芙蕾",
+    "咖喱飯"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/vznh5v9SsA3hLioU8",
+     "label": "",
+     "evidence": "Google Maps 連結標題：王子神谷日式厚鬆餅-舒芙蕾|下午茶|甜點|咖喱飯推薦|必吃美食|外送外帶|台北大同區|迪化街|大橋頭捷運站"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "name": "保記小籠包-創始店",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區隆和里延平北路三段3號",
+   "lat": 25.0635044,
+   "lng": 121.5114186,
+   "place_id": "ChIJ4yuD4j6pQjQRb5LRKGRwnAE",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "小籠包"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/PFpcqF7uR1cSubKE9",
+     "label": "",
+     "evidence": "使用者提供店名「保記小籠包-創始店」，為 Google Maps 店家連結。"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "name": "延三台北橋頭魯肉飯",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區景星里延平北路三段24號前騎樓",
+   "lat": 25.0641343,
+   "lng": 121.51109679999999,
+   "place_id": "ChIJcY954j6pQjQRlnNI9t5NDqc",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "魯肉飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/rDT22Be8L79sTKRa7",
+     "label": "",
+     "evidence": "Google Maps 店家連結：延三台北橋頭魯肉飯"
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "name": "ODD ONE OUT",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區建安里敦化南路一段187巷48號",
+   "lat": 25.042490700000002,
+   "lng": 121.5516519,
+   "place_id": "ChIJOdHWx6yrQjQRnb88OVTWvxo",
+   "cuisines": [
+    "咖啡廳"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/sQtTYayB9tu5ogoX6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：ODD ONE OUT Dunnan Shop, No. 48號, Lane 187, Section 1, Dunhua S Rd, Da'an District, Taipei City, 106"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "name": "McDonald's Taipei Gongyuan",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區黎明里公園路30-1號",
+   "lat": 25.0445611,
+   "lng": 121.5168731,
+   "place_id": "ChIJ-Y7icHOpQjQRxMCxcRYEGOE",
+   "cuisines": [
+    "美式/漢堡"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/FDFPtizMALb7ChnV8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：McDonald's Taipei Gongyuan, No. 30-1號, Gongyuan Rd, Zhongzheng District, Taipei City, 100"
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "name": "香廚米粉羹",
+   "city": "宜蘭縣",
+   "district": "羅東鎮",
+   "address": "265宜蘭縣羅東鎮國華里北成路一段122號",
+   "lat": 24.6756462,
+   "lng": 121.75924920000001,
+   "place_id": "ChIJbTUrK4TmZzQROtjx2IBz5So",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "米粉羹"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/DtMRjfb7uw17P4ro8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：265, Yilan County, Luodong Township, Section 1, Beicheng Rd, 122號香廚米粉羹"
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "name": "羊霸天下總店",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區大同里新農街245巷23號",
+   "lat": 24.9111042,
+   "lng": 121.1520206,
+   "place_id": "ChIJt8QTFcskaDQR7xfk-PkeCa4",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/pVuZyRHmWjmmdDr18?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「羊霸天下總店」，位於楊梅區新農街245巷23號"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "name": "俏東北廣東粥",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區紅梅里大成路13號",
+   "lat": 24.9074936,
+   "lng": 121.14550119999998,
+   "place_id": "ChIJ0Z9syjU7aDQRqQGs7RedBSg",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "廣東粥",
+    "蚵仔煎"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/FEAMPypK1kHmMVkd6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：俏東北廣東粥 蚵仔煎，地址為桃園市楊梅區大成路13號"
+    },
+    {
+     "url": "https://maps.app.goo.gl/aYW3CKAz5Li6SJGu9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：326, Taoyuan City, Yangmei District, Dacheng Rd, 13號俏東北廣東粥 蚵仔煎"
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "name": "Selfish Burger 自私漢堡",
+   "city": "台北市",
+   "district": "信義區",
+   "address": "110台北市信義區景新里莊敬路205號",
+   "lat": 25.030535099999998,
+   "lng": 121.56164389999998,
+   "place_id": "ChIJXW85lbWrQjQRPVyW9WjW_qI",
+   "cuisines": [
+    "美式/漢堡"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/2Xz22m6rhrkV3LuU7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：110台北市信義區莊敬路180號 Selfish Burger自私漢堡"
+    },
+    {
+     "url": "https://www.google.com/maps/search/%E8%87%AA%E7%A7%81%E6%BC%A2%E5%A0%A1",
+     "label": "",
+     "evidence": "Google Maps 店家連結名稱為「自私漢堡」"
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "name": "ㄤ咕麵",
+   "city": "新竹縣",
+   "district": "關西鎮",
+   "address": "306新竹縣關西鎮北斗里光復路35號",
+   "lat": 24.792813900000002,
+   "lng": 121.17737869999999,
+   "place_id": "ChIJ3yvfUck-aDQRhL-pSEyuPr8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/UwzuXxaeqvcHFBEf7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：306新竹縣關西鎮光復路35號ㄤ咕麵"
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "name": "湄南小鎮",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新街里延平路306號",
+   "lat": 24.960823899999998,
+   "lng": 121.22591439999998,
+   "place_id": "ChIJLXSLGDciaDQRTGz66CqkGi4",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [
+    "泰式現點現做料理",
+    "各式海鮮",
+    "泰式熱炒",
+    "甜點"
+   ],
+   "price_min": 600,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://youtu.be/36ySfTzUXAI?si=KtbeibboutbL8gAn",
+     "label": "",
+     "evidence": "標題「泰式現點現做吃到飽｜只要$600 多達65道菜！品項多到吃不完｜各式海鮮 泰式熱炒 現做料理 甜點」；說明欄「店家位於：桃園市中壢區延平路306號」"
+    },
+    {
+     "url": "https://maps.app.goo.gl/eeLCziK8dsFFkkp26?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「320, Taoyuan City, Zhongli District, Yanping Rd, 306號湄南小鎮泰國菜」"
+    },
+    {
+     "url": "https://maps.app.goo.gl/gDkioNjMGDeRNiG29?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Yanping Rd, 306號湄南小鎮泰國菜"
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "name": "面線町",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "10353台北市大同區光能里赤峰街49巷25號",
+   "lat": 25.0557548,
+   "lng": 121.52035439999999,
+   "place_id": "ChIJC-h6LGCpQjQR-ymqb10SX2I",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/y2CtMFVeE2w4SWcN7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：10353, Taipei City, Datong District, Lane 49, Chifeng St, 25號面線町"
+    },
+    {
+     "url": "https://maps.app.goo.gl/NwAoFWEyhmwGcnfr7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「麵線町」，地址為台北市大同區赤峰街49巷25號"
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "name": "佳真越式小吃",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區東興里中興路83號",
+   "lat": 24.8753009,
+   "lng": 121.23831100000001,
+   "place_id": "ChIJT9MAwDg9aDQRT6jt2nR7BS4",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/P1eQYoru77j3qLv56?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：325桃園市龍潭區中興路385號佳真越式小吃"
+    },
+    {
+     "url": "https://maps.app.goo.gl/M1kJbSCx57ZKSXuQ6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：325桃園市龍潭區九龍里中興路385號佳真越式小吃"
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "name": "初九麻辣食堂",
+   "city": "台北市",
+   "district": "北投區",
+   "address": "112台北市北投區福興里自強街73-1號",
+   "lat": 25.1106669,
+   "lng": 121.51432589999999,
+   "place_id": "ChIJ6zSdzlevQjQR1i0ws5WFXA0",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/5xjMuuPTyVUUMjG37?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：112, Taipei City, Beitou District, Ziqiang St, 73-1號初九麻辣食堂"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "name": "原滷味三重新北店",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區田安里新北大道一段172號",
+   "lat": 25.061691999999997,
+   "lng": 121.483069,
+   "place_id": "ChIJ_YNZIkKpQjQR5U0n4rFR-j8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "滷味"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/Zf45XJaK4FsVmAw16?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Section 1, New Taipei Blvd, 172號原滷味三重新北店"
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "name": "艾米之咖啡",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區龍岡里龍昌路535號",
+   "lat": 24.929497299999998,
+   "lng": 121.2490232,
+   "place_id": "ChIJW2L_RfAjaDQRSqagQNr4w68",
+   "cuisines": [
+    "咖啡廳"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/NtHJyzkMnN2JvqUEA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Longchang Rd, 535號艾米之咖啡"
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "name": "豆小館泰式料理",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區光華里中興路80巷7號",
+   "lat": 24.917368099999997,
+   "lng": 121.18458489999999,
+   "place_id": "ChIJJ41QIoMjaDQRsaa6FpzRXIo",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/bi7zJFwPs3ihmspj8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「豆小館泰式料理」，地址為桃園市中興路80巷7號"
+    },
+    {
+     "url": "https://maps.app.goo.gl/q9jbX1UgwzJhnaT98?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：326桃園市楊梅區光華里中興路80巷7號豆小館泰式料理"
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "name": "三重蛋餅大王",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區光榮里正義南路36號1樓",
+   "lat": 25.061064599999998,
+   "lng": 121.4982149,
+   "place_id": "ChIJe4SfxBipQjQRJhLS3JDWPEs",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [
+    "蛋餅"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/Hf6Cp4HtqDFKarUp9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結顯示：241, New Taipei City, Sanchong District, Zhengyi S Rd, 36號三重蛋餅大王1樓"
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "name": "上野烤肉飯",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330桃園市桃園區三元里大有路144號",
+   "lat": 25.0065796,
+   "lng": 121.32126339999998,
+   "place_id": "ChIJT_wgdMMfaDQRNwdC21zm8cY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "烤肉飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E4%B8%8A%E9%87%8E%E7%83%A4%E8%82%89%E9%A3%AF%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "Google Maps 店家連結：上野烤肉飯 桃園市"
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "name": "泰Chill-泰式料理吃到飽",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區中堅里中山東路四段103號1樓",
+   "lat": 24.935905299999998,
+   "lng": 121.25714049999999,
+   "place_id": "ChIJbUmAF1YjaDQR3PoQLSCD9xo",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [
+    "泰式料理"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/ktLR9v1Wu7146Eaa8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「泰Chill-泰式料理吃到飽」位於中山東路四段103號1樓"
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "name": "挽肉と米 台北華山",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區梅花里忠孝東路二段9號",
+   "lat": 25.044027999999997,
+   "lng": 121.527395,
+   "place_id": "ChIJKR2N8ampQjQRAw-B0amqohU",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 600,
+   "price_max": 800,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%8C%BD%E8%82%89%E3%81%A8%E7%B1%B3%20%E5%8F%B0%E5%8C%97%E8%8F%AF%E5%B1%B1%20%E5%8F%B0%E5%8C%97%E5%B8%82",
+     "label": "",
+     "evidence": "Google Maps 店家連結：挽肉と米 台北華山 台北市"
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "name": "龍潭阿洲東山鴨頭",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區中山里北龍路93之1號",
+   "lat": 24.865945200000002,
+   "lng": 121.21328609999998,
+   "place_id": "ChIJl3MLaeI8aDQRFCg5py8weNg",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "東山鴨頭"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/dM9s4Cgq9ER6vTiDA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：325桃園市龍潭區北龍路93之1號龍潭阿洲東山鴨頭"
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "name": "麥當勞-龍潭中豐餐廳",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區烏樹林里中豐路412號",
+   "lat": 24.880901899999998,
+   "lng": 121.21185580000001,
+   "place_id": "ChIJ9cgOTtk8aDQRdDLLTyZeEck",
+   "cuisines": [
+    "美式/漢堡"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/HJCZguebdE4ZyEtY7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：325桃園市龍潭區中豐路412號麥當勞-龍潭中豐餐廳－設有得來速"
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "name": "黃朝麻油雞",
+   "city": "台北市",
+   "district": "內湖區",
+   "address": "114台北市內湖區內湖路一段411巷12-1號",
+   "lat": 25.0827825,
+   "lng": 121.5711757,
+   "place_id": "ChIJ92r8SvitQjQR71ig4lnnQxY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "麻油雞"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/gfkYEj3oegd5PA5p6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「黃朝麻油雞」，位於內湖區內湖路一段411巷12-1號"
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "name": "軟食力 行天宮店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區民權東路二段135巷30弄21號",
+   "lat": 25.0642997,
+   "lng": 121.53412999999999,
+   "place_id": "ChIJg5CffQqpQjQRGC-w8J-69mg",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/HmB6BD1vt9NprMTr5?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：10491臺北市中山區民權東路二段135巷30弄21號軟食力 行天宮店"
+    },
+    {
+     "url": "https://www.google.com/maps/search/%E8%BB%9F%E9%A3%9F%E5%8A%9B%20%E8%A1%8C%E5%A4%A9%E5%AE%AE%E5%BA%97%20%E5%8F%B0%E5%8C%97%E5%B8%82",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結與店名，無任何介紹內容。"
+    },
+    {
+     "url": "https://maps.app.goo.gl/Lcs9pjLrhNkR2XNr8?g_st=ipc",
+     "label": "",
+     "evidence": "使用者補充「軟食力 行天宮店 台北市」及 Google Maps 連結，但內容未提供任何餐點或料理種類的介紹，無法判斷 cuisine 類型。"
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "name": "御田屋台",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區九和六街28號",
+   "lat": 24.964927499999998,
+   "lng": 121.22414669999998,
+   "place_id": "ChIJ2zMiCzEiaDQRsCuOD1xuayA",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [
+    "關東煮"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/U1336WEaWPqPwfSRA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結：320桃園市中壢區九和六街28號御田屋台.日式關東煮.おでん"
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "name": "胖子小吃部",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區誠安里安東街50-6號",
+   "lat": 25.0427508,
+   "lng": 121.54254849999998,
+   "place_id": "ChIJmwLb-dmrQjQRN6Z_Go-4-l4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/TRDn8waMa2awcZPAA?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「胖子小吃部」，地址為台北市大安區安東街50-6號"
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "name": "盧杯杯大腸滷肉飯早午餐",
+   "city": "台北市",
+   "district": "北投區",
+   "address": "112台北市北投區中心里中和街40-1號1樓",
+   "lat": 25.138343799999998,
+   "lng": 121.502663,
+   "place_id": "ChIJjQJafUWuQjQRaIB6_-C3nJ8",
+   "cuisines": [
+    "銅板小吃",
+    "早餐/早午餐"
+   ],
+   "signature": [
+    "大腸",
+    "滷肉飯",
+    "早午餐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/1cEKDNepED7LnQvr8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「盧杯杯大腸滷肉飯早午餐」，位於北投區中和街40-1號1樓"
+    },
+    {
+     "url": "https://maps.app.goo.gl/HkKRUEPVTQTRiVgP6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「盧杯杯大腸滷肉飯早午餐」，位於北投區中和街40-1號1樓"
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "name": "天徠小吃店",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區天福里天母東路8巷27號之3",
+   "lat": 25.1169129,
+   "lng": 121.53207619999998,
+   "place_id": "ChIJv_INxYCuQjQROEGW4fvuFsE",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 1000,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E5%A4%A9%E5%BE%A0%E5%B0%8F%E5%90%83%E5%BA%97",
+     "label": "",
+     "evidence": "內容僅提供店名「天徠小吃店」，無其他介紹資訊。"
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "name": "三角點熱炒",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區華江里萬板路35號",
+   "lat": 25.0214371,
+   "lng": 121.471075,
+   "place_id": "ChIJN-uFjz6oQjQRwnQdJCBALd4",
+   "cuisines": [
+    "台菜/熱炒"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/XDQJPsdGfU8kHSKb7?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Wanban Rd, 35號三角點熱炒"
+    },
+    {
+     "url": "https://maps.app.goo.gl/TLSXvwDsrUwSp4wy5?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Huajiang Village, Wanban Rd, 35號三角點熱炒"
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "name": "大鴻鐵板燒",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區中山里北龍路317號",
+   "lat": 24.8687132,
+   "lng": 121.2187178,
+   "place_id": "ChIJP2rYcR49aDQR3gZA-wC1B_4",
+   "cuisines": [
+    "台菜/熱炒"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/kptHqb7b3BJD4nFM9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：325桃園市龍潭區北龍路317號大鴻鐵板燒"
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "name": "YAKINIKU MASAMUNE",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區民生東路二段121號1樓",
+   "lat": 25.0580629,
+   "lng": 121.53189760000001,
+   "place_id": "ChIJT1uVBq2pQjQR8Xn-_fv6hMM",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [],
+   "price_min": 600,
+   "price_max": 800,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/LUsAFA8gQPwxgHN26?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名 YAKINIKU MASAMUNE，位於中山區民生東路二段121號1樓"
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "name": "燒肉ChaCha 個人和牛燒肉-西門店",
+   "city": "台北市",
+   "district": "萬華區",
+   "address": "108台北市萬華區西門里西寧南路161號1樓",
+   "lat": 25.043346999999997,
+   "lng": 121.50624499999999,
+   "place_id": "ChIJhQ-yL8ypQjQRu5ATSyY4320",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "和牛燒肉"
+   ],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/cdhwuZit1WxcPPj57?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：108, Taipei City, Wanhua District, Xining Rd, 161號燒肉ChaCha 個人和牛燒肉-西門店1樓"
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "name": "嗜燒肉黑毛和牛專門店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區中央里裕民街5號",
+   "lat": 24.958147999999998,
+   "lng": 121.22438000000001,
+   "place_id": "ChIJ81piRzYiaDQRtpDkCZLoElA",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "黑毛和牛"
+   ],
+   "price_min": 1000,
+   "price_max": 2000,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/FaiHy4s4gaUDPFCV6",
+     "label": "",
+     "evidence": "店名「嗜燒肉黑毛和牛專門店」顯示為燒肉店，主打黑毛和牛。"
+    },
+    {
+     "url": "https://www.google.com/maps/search/%E5%97%9C%E7%87%92%E8%82%89%E9%BB%91%E6%AF%9B%E5%92%8C%E7%89%9B%E5%B0%88%E9%96%80%E5%BA%97",
+     "label": "",
+     "evidence": "Google Maps 店家連結：嗜燒肉黑毛和牛專門店"
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "name": "珍味鮮精緻鍋物",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區行政里農安街172號",
+   "lat": 25.064559499999998,
+   "lng": 121.53459120000001,
+   "place_id": "ChIJi-jnzVupQjQRAp79MOOBlno",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/wTfLP7QykEinraGC9?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「珍味鮮精緻鍋物」，位於台北市中山區農安街172號，從店名判斷為精緻鍋物店。"
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "name": "HANA錵鐵板燒",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區恆安里農安街32號2樓",
+   "lat": 25.064798,
+   "lng": 121.52651600000002,
+   "place_id": "ChIJW9v321qpQjQRy6jN1tM1e38",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 2000,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/LWW8ssEVvQNuC82e8?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：10491, Taipei City, Zhongshan District, Nong'an St, 32號HANA錵鐵板燒"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "name": "用心三味牛肉麵",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區佳安里中正路佳安段345號",
+   "lat": 24.8493642,
+   "lng": 121.24306399999999,
+   "place_id": "ChIJ6bKQWnU9aDQRQLhSCfChYI4",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "牛肉麵"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/eTY9A2H1zeUV57NS6",
+     "label": "",
+     "evidence": "Google Maps 店家連結：用心三味牛肉麵"
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "name": "Leek Dumplings & Braised Beef Noodles",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區恆安里雙城街12號",
+   "lat": 25.0646399,
+   "lng": 121.5243228,
+   "place_id": "ChIJeZp53kSpQjQRcCtxpwUSaQY",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "韭菜水餃",
+    "紅燒牛肉麵"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/b848Koz2QUJKCocU6?g_st=ipc",
+     "label": "",
+     "evidence": "店名 Leek Dumplings & Braised Beef Noodles 顯示主打韭菜餃與紅燒牛肉麵"
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "name": "阿美米干 中壢店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區舊明里中正路370號1樓",
+   "lat": 24.9556807,
+   "lng": 121.21639880000001,
+   "place_id": "ChIJk4blNAAjaDQRPw93cO31ebw",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "米干"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/GJUwNB9KnYVK7Smt6?g_st=ipc",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Zhongzheng Rd, 370號阿美米干 中壢店1樓"
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "name": "行雲庵板前",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區石頭里永樂路31號",
+   "lat": 24.952891599999997,
+   "lng": 121.2223417,
+   "place_id": "ChIJszQ3ad4jaDQRdBqdxP9lAf8",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 1600,
+   "price_max": 1800,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/4oBXrTjKkPwqLSBHA?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320桃園市中壢區永樂路31號行雲庵板前（預約制）"
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "name": "簡單早餐",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區前港里前港街36號",
+   "lat": 25.084630699999998,
+   "lng": 121.52153129999999,
+   "place_id": "ChIJE6Bs2gmvQjQRtAz6tceQFWY",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/2L4ATaBu8tMqj1j17?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「簡單早餐」，位於 111, Taipei City, Shilin District, Qiangang St, 36號"
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "name": "HI MATE !",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林区承德里剑潭路80號1樓",
+   "lat": 25.0828378,
+   "lng": 121.52061990000001,
+   "place_id": "ChIJWUVw-nevQjQR1SU2xzyuGZY",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/u4pEJPyxpcPdVvWD9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：111, Taipei City, Shilin District, Jiantan Rd, 80號HI MATE !（供餐至1530）1樓"
+    }
+   ]
+  },
+  {
+   "id": 115,
+   "name": "劍潭早餐街-饅頭夾蛋餅",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區前港里劍潭路55巷12號",
+   "lat": 25.0841052,
+   "lng": 121.52142259999998,
+   "place_id": "ChIJjwi737OuQjQR1WNIGANeJlg",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [
+    "饅頭夾蛋餅"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/VtsD2H1xWjQJ2iog6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：111, Taipei City, Shilin District, Lane 110, Wenlin Rd, 11-1號劍潭早餐街-饅頭夾蛋餅"
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "name": "老張燒餅（南港老張胡椒餅-士林夜市店）",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區義信里基河路181號",
+   "lat": 25.089722599999998,
+   "lng": 121.52296009999999,
+   "place_id": "ChIJxx1RhrquQjQRJcToqv2ZSYc",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "胡椒餅"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/7xYUT9XCTBqDhNdw7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：111, Taipei City, Shilin District, Jihe Rd, 181號老張燒餅（南港老張胡椒餅-士林夜市店）"
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "name": "多愛家2.0",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區福華里福港街278號",
+   "lat": 25.0831442,
+   "lng": 121.517606,
+   "place_id": "ChIJlYTZT7SuQjQRyif4YX6LOPA",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/XJZX52KKhKGGXENa9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：111, Taipei City, Shilin District, Fugang St, 278號多愛家2.0"
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "name": "双胞胎手工蛋饼卷",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區 號 中山北路五段505巷27號 No",
+   "lat": 25.093111,
+   "lng": 121.527208,
+   "place_id": "ChIJmwqOmKSuQjQRWlu_u6CJh80",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [
+    "手工蛋饼卷"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/ne2uLnonH64AGbEV9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家连结显示店名为「双胞胎手工蛋饼卷」，位于台北市士林区中山北路五段505巷27号"
+    },
+    {
+     "url": "https://maps.app.goo.gl/NETFVucMg7ST4QBo6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家连结显示店名为「双胞胎手工蛋饼捲」，位于台北市士林区中山北路五段505巷27号"
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "name": "佳樂精緻蛋糕專賣店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區正義里中北路二段418號",
+   "lat": 24.954311399999998,
+   "lng": 121.2327737,
+   "place_id": "ChIJSUSVQ0ciaDQRA0QoAu7QnRA",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/8asiW9HQtpDWPR8PA?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320桃園市中壢區中北路二段418號佳樂精緻蛋糕專賣店"
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "name": "北埔老街烰菜",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉南興村廟前街8號",
+   "lat": 24.6989493,
+   "lng": 121.057523,
+   "place_id": "ChIJPWWLhuRJaDQRI0A-FkTu_gM",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "烰菜"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/z8mN1QUokQZWixLE8?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：314, Hsinchu County, Beipu Township, Miaoqian St, 8號北埔老街烰菜"
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "name": "福柒涮涮鍋-中壢店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區中建里中央西路一段15號",
+   "lat": 24.9574195,
+   "lng": 121.2228908,
+   "place_id": "ChIJi-U6bqQjaDQR9AJ61T5odGM",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/2Q3QkC1czWq2pSgp9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「福柒涮涮鍋-中壢店」，位於中央西路一段15號。"
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "name": "Umemura Japanese Restaurant",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區建國里衡陽路74號",
+   "lat": 25.042177,
+   "lng": 121.51122710000001,
+   "place_id": "ChIJzfbvpwupQjQR_gowV8tqEgw",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 1200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/Z1EqSVWfQftq2UNZ7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：Umemura Japanese Restaurant, No. 74, Hengyang Rd, Zhongzheng District, Taipei City, 100"
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "name": "莊二姐的廚房",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區水尾里新生路406號",
+   "lat": 24.966306,
+   "lng": 121.223849,
+   "place_id": "ChIJ2ymMDlAjaDQR6mh-b4mjLbg",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/BsymNRGBkZkbwFL27?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Xinsheng Rd, 406號莊二姐的廚房"
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "name": "小福利麻辣鍋 中茂店",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330012桃園市桃園區同安里同德五街61號11樓",
+   "lat": 25.0145849,
+   "lng": 121.30047359999999,
+   "place_id": "ChIJO7TQ7n0faDQRVbcTnW2l0j4",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 800,
+   "price_max": 1000,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/yjDYuDR6BVK35vev8?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「小福利麻辣鍋 中茂店」，地址為 Taoyuan District, Tongde 5th St, 61號11樓"
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "name": "Rododo",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區中建里中山路205號",
+   "lat": 24.9565682,
+   "lng": 121.2225806,
+   "place_id": "ChIJ9-QC9kkiaDQRr4qbQCHrQvY",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/YNDtVYEfaqPJGKZ36?g_st=il",
+     "label": "",
+     "evidence": "內容僅提供 Google Maps 店家連結與地址，未有任何餐飲品項或料理種類的介紹，無法判斷類別。"
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "name": "青花驕麻辣鍋 桃園同德店",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330桃园市桃園區同安里同德五街77號2樓",
+   "lat": 25.0143649,
+   "lng": 121.30001790000001,
+   "place_id": "ChIJ501qDHMfaDQRBjaw6mJ_nZc",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 600,
+   "price_max": 1400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/74citivkvxgHqwD1A?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「青花驕麻辣鍋桃園同德店」，地址為同德五街77號2樓。"
+    }
+   ]
+  },
+  {
+   "id": 127,
+   "name": "青花椒板橋新民店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區新民里縣民大道二段1號",
+   "lat": 25.0119883,
+   "lng": 121.46167489999999,
+   "place_id": "ChIJ63BGykqpQjQRAh9Ksgbb8JM",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [],
+   "price_min": 800,
+   "price_max": 1200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/7u2QRTAiHe63zxwN7?g_st=ic",
+     "label": "",
+     "evidence": "使用者補充「青花椒板橋新民店 新北市」，Google Maps 地址為 No. 1號, Section 2, Xianmin Blvd, Banqiao District, New Taipei City, 220"
+    },
+    {
+     "url": "https://maps.app.goo.gl/Fr1zr2UPPtr2tJhv9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名與地址：No. 1號, Section 2, Xianmin Blvd, Banqiao District, New Taipei City, 220"
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "name": "八和和牛燒肉專門店-安和本店",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區敦安里安和路一段102巷4號",
+   "lat": 25.034156499999998,
+   "lng": 121.5519477,
+   "place_id": "ChIJE1LImuCrQjQRGSzP6ydyfZM",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "和牛燒肉"
+   ],
+   "price_min": 2000,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E5%85%AB%E5%92%8C%E5%92%8C%E7%89%9B%E7%87%92%E8%82%89%E5%B0%88%E9%96%80%E5%BA%97-%E5%AE%89%E5%92%8C%E6%9C%AC%E5%BA%97",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結，店名含「和牛燒肉專門店」，無其他介紹內容。"
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "name": "Meat Love橡木炭火韓國烤肉 美麗華店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區金泰里敬業三路20號5樓",
+   "lat": 25.0835075,
+   "lng": 121.5578613,
+   "place_id": "ChIJ0xNKT1OtQjQRRGqJmM0VbDk",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [],
+   "price_min": 800,
+   "price_max": 1600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/2nEFFyH3EoQgXgLV9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：104, Taipei City, Zhongshan District, Jingye 3rd Rd, 20號 Meat Love橡木炭火韓國烤肉 美麗華店5樓"
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "name": "禪燒肉",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區興南里廣安街32號2樓",
+   "lat": 24.958580599999998,
+   "lng": 121.22304519999999,
+   "place_id": "ChIJn6hMNgwjaDQRcM06Dxz8rcg",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/9Qk1zGX9juAnUEgt8?g_st=com.google.maps.preview.copy",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320桃園市中壢區廣安街32號禪燒肉2樓"
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "name": "鹿兒島燒肉專賣店 板橋文化店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區漢生里文化路一段205號",
+   "lat": 25.0168735,
+   "lng": 121.46316200000001,
+   "place_id": "ChIJGy2hNB-oQjQRL_vlhCw7QE0",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [],
+   "price_min": 800,
+   "price_max": 1800,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/onFpJJX3vxRGbctC7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Section 1, Wenhua Rd, 205號鹿兒島燒肉專賣店 板橋文化店"
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "name": "Lu Seafood Steam Pot",
+   "city": "台北市",
+   "district": "南港區",
+   "address": "115台北市南港區三重里經貿二路188號B棟三樓",
+   "lat": 25.0592838,
+   "lng": 121.61496470000002,
+   "place_id": "ChIJB0TR2KesQjQR8tpI1wN_rh8",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 800,
+   "price_max": 1800,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/L5kwxyZ94uW2HSxv9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：B棟三樓 Lu Seafood Steam Pot CTBC Financial Park, No. 188號, Jingmao 2nd Rd, Nangang District, Taipei City, 115"
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "name": "燒胖中壢新明店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新明里新明路6-1號",
+   "lat": 24.9568686,
+   "lng": 121.21472539999999,
+   "place_id": "ChIJbZ84_jgjaDQRCG3HbnfpnEs",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [
+    "肉蛋吐司"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/R9LufGLD8u6Non618?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：320桃園市中壢區新明路6-1號燒胖中壢新明店(肉蛋吐司專賣店)"
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "name": "黃金薯",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區光明里中央西路二段125號",
+   "lat": 24.959156500000002,
+   "lng": 121.21483500000001,
+   "place_id": "ChIJjX8cqLkjaDQRSH8bhZ9ypjU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "黃金薯"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/CYQgp5Gqfepgphjf6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：125號中壢夜市 黃金薯"
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "name": "林生魚片",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區福德里重新路四段244巷47之1號",
+   "lat": 25.053483099999998,
+   "lng": 121.4876299,
+   "place_id": "ChIJ2QN-KCqpQjQRJE4g8XhHYlM",
+   "cuisines": [
+    "海鮮"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/r7nnNXxfxZn6spex5?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Fude Village, Lane 244, Section 4, Chongxin Rd, 47之1號林生魚片"
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "name": "海底撈（台中SOGO店）",
+   "city": "台中市",
+   "district": "西區",
+   "address": "403556台中市西區忠明里台灣大道二段459號15樓",
+   "lat": 24.1553592,
+   "lng": 120.66178130000002,
+   "place_id": "ChIJp4JiPO49aTQRkgCfylgvg7M",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [
+    "麻辣鍋",
+    "三鮮鍋",
+    "滑牛肉",
+    "跳跳蛙",
+    "仙草甘茶"
+   ],
+   "price_min": 1000,
+   "price_max": 1000,
+   "sources": [
+    {
+     "url": "https://youtu.be/HGIQakQZvi4?si=0Y2QP01F40YFe3Ee",
+     "label": "",
+     "evidence": "[00:05] 台中SOGO的海底撈；[01:24] 甜點吃到飽就是199加價；[14:55] 一個人1000以上"
+    }
+   ]
+  },
+  {
+   "id": 137,
+   "name": "J.GU臭豆腐",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區福祉里集美街53號",
+   "lat": 25.0551647,
+   "lng": 121.48813000000001,
+   "place_id": "ChIJm-fZbgCpQjQRa0bwl_TN1W0",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/FMbnSFToi8SzkQFv6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Fuzhi Village, Jimei St, 53號J.GU臭豆腐"
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "name": "Uncle-K",
+   "city": "台北市",
+   "district": "內湖區",
+   "address": "114017台北市內湖區清白里成功路四段147號",
+   "lat": 25.083008399999997,
+   "lng": 121.59382919999999,
+   "place_id": "ChIJvS0scJ-tQjQRrZXTJtWMRw8",
+   "cuisines": [
+    "韓式料理",
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "韓式烤肉",
+    "豚骨鍋",
+    "煎餅",
+    "蒸蛋",
+    "魚卵炒飯"
+   ],
+   "price_min": 499,
+   "price_max": 499,
+   "sources": [
+    {
+     "url": "https://youtu.be/1PI13AOhtbs?si=F1BNItmedS9cFk4M",
+     "label": "",
+     "evidence": "只要$499韓式料理吃到飽！不收服務費｜韓式烤肉 豚骨鍋 煎餅 蒸蛋 魚卵炒飯 辣炒年糕"
+    },
+    {
+     "url": "https://maps.app.goo.gl/Rxk38rspdMWceZ5e6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「Uncle-K 火烤店 아저씨감자탕」，位於台北市內湖區成功路四段147號。"
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "name": "十二燒",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區正義里林森北路119巷62號一樓",
+   "lat": 25.050102,
+   "lng": 121.5272639,
+   "place_id": "ChIJy6aPUeWpQjQRxL9CZvxfaHM",
+   "cuisines": [
+    "日式料理",
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "串燒",
+    "烤魚",
+    "一夜干",
+    "牛雞豬羊串燒",
+    "居酒屋料理"
+   ],
+   "price_min": 599,
+   "price_max": 599,
+   "sources": [
+    {
+     "url": "https://youtu.be/03PNUC3ZWLw",
+     "label": "",
+     "evidence": "標題「只要$599 近40道居酒屋人氣料理 無限吃！全台唯一不限點餐數量＋不限時吃到飽！燒烤 烤魚 一夜干 牛雞豬羊串燒」"
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "name": "杏園小吃",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區龍星里中正路276號",
+   "lat": 24.8622081,
+   "lng": 121.21738139999998,
+   "place_id": "ChIJhRuQpQI9aDQRwbFBctOQ_BI",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%9D%8F%E5%9C%92%E5%B0%8F%E5%90%83",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結名稱「杏園小吃」，無其他介紹內容。"
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "name": "角落utopia",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區深丘里民族路83-1號",
+   "lat": 25.0086965,
+   "lng": 121.4657469,
+   "place_id": "ChIJtRymgrypQjQRQifBil1zZWk",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/UqgWeQwy2e7ujGko7",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結名稱「角落utopia」，無任何餐飲介紹內容可供判斷。"
+    }
+   ]
+  },
+  {
+   "id": 142,
+   "name": "深山裡的柴燒蘿蔔糕",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉北埔村南興街100號",
+   "lat": 24.7000837,
+   "lng": 121.05727019999999,
+   "place_id": "ChIJlRY3JpVIaDQR6EVstvWDIsA",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "柴燒蘿蔔糕"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[00:50] 這間叫做深山裡的柴燒蘿蔔糕；[02:34] 這盒50塊吃下去真的有點飽"
+    }
+   ]
+  },
+  {
+   "id": 143,
+   "name": "彭家粄糕",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉南興村南興街90號",
+   "lat": 24.6995258,
+   "lng": 121.0571939,
+   "place_id": "ChIJO5NCJZVIaDQRKQaFItdhuvc",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "芋頭糕",
+    "九層糕"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[03:07] 這家叫做彭家粄糕；[03:13] 他的芋頭糕什麼多好吃；[03:19] 這個叫做九層糕"
+    }
+   ]
+  },
+  {
+   "id": 144,
+   "name": "阿滿姑手工餅",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉北埔街22號",
+   "lat": 24.699857299999998,
+   "lng": 121.05735700000001,
+   "place_id": "ChIJgQE2MpVIaDQRKF_5liqbQJU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "竹塹餅",
+    "芋頭餅",
+    "花生酥"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[06:07] 我現在在這家叫做阿滿姑，他是賣這種古早味大餅；[06:17] 看到一個口味叫做竹塹餅"
+    }
+   ]
+  },
+  {
+   "id": 145,
+   "name": "姜記麻糬",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉南興村廟前街7號",
+   "lat": 24.698884399999997,
+   "lng": 121.05776899999998,
+   "place_id": "ChIJXT5yJJVIaDQRYA9iXZ_CNf8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鹹甜糕",
+    "芋粿巧",
+    "米糕"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[09:12] 我身後這家叫做姜記；[09:51] 這個叫做鹹甜糕；[10:45] 一個米糕，裡面有很多果乾蜜餞"
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "name": "機車豆花",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉南興村廟前街1號",
+   "lat": 24.698802699999998,
+   "lng": 121.0575872,
+   "place_id": "ChIJ_____5RIaDQRqyADTBgYvdk",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "薑汁冰豆花"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[12:16] 我們現在在機車豆花；[12:17] 我點的是薑汁冰豆花"
+    }
+   ]
+  },
+  {
+   "id": 147,
+   "name": "阿滿水晶餃",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉北埔村中正路29號",
+   "lat": 24.700647,
+   "lng": 121.05657570000001,
+   "place_id": "ChIJ95cYSfZJaDQRjY3WsVYK0Ms",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "水晶餃"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[14:59] 阿滿水晶餃；[16:12] 以水晶餃專賣店來說，這是我們目前吃到最好吃的一家"
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "name": "鄒記菜包",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉北埔村中正路49號",
+   "lat": 24.700611,
+   "lng": 121.05598699999999,
+   "place_id": "ChIJWTq9KetIaDQRRWMTmOReH7A",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蘿蔔絲菜包",
+    "艾草包"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[16:41] 這家叫做鄒記菜包；[16:51] 這個蘿蔔絲菜包"
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "name": "水井茶堂",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉北埔村中正路1號",
+   "lat": 24.7007348,
+   "lng": 121.0582097,
+   "place_id": "ChIJNfgV5pRIaDQRkAogkrqfFR4",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "擂茶DIY",
+    "擂茶"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[21:18] 這個水井茶堂呢，是我剛剛在Google上面有查到一間店；[22:09] 我們要開始做擂茶DIY了"
+    }
+   ]
+  },
+  {
+   "id": 150,
+   "name": "青青好農食",
+   "city": "新竹縣",
+   "district": "北埔鄉",
+   "address": "314新竹縣北埔鄉北埔村南興街142號",
+   "lat": 24.701268100000004,
+   "lng": 121.05718900000001,
+   "place_id": "ChIJCyp_vu5JaDQRBoXGLiVQzPg",
+   "cuisines": [
+    "台菜/熱炒"
+   ],
+   "signature": [
+    "四人合菜",
+    "松板鹹豬肉",
+    "客家白斬雞",
+    "梅乾扣肉",
+    "客家燜筍"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
+     "label": "",
+     "evidence": "[25:57] 我們現在來到青青好農食；[26:07] 來到北埔一定要品嘗客家菜；[26:14] 我們今天點的是四人合菜"
+    }
+   ]
+  },
+  {
+   "id": 151,
+   "name": "正宗泰國小吃",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區埔心里永美路259號",
+   "lat": 24.9182594,
+   "lng": 121.18314019999998,
+   "place_id": "ChIJt5m3r0QjaDQRCVBDJ5uWPI4",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%AD%A3%E5%AE%97%E6%B3%B0%E5%9C%8B%E5%B0%8F%E5%90%83%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "Google Maps 店家連結：正宗泰國小吃 桃園市"
+    },
+    {
+     "url": "https://www.google.com/maps/search/%E6%AD%A3%E5%AE%97%E6%B3%B0%E5%9C%8B%E5%B0%8F%E5%90%83",
+     "label": "",
+     "evidence": "Google Maps 店家連結名稱為「正宗泰國小吃」，無其他介紹內容"
+    },
+    {
+     "url": "https://maps.app.goo.gl/jxMzxRgwfiDtRdydA?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：326, Taoyuan City, Yangmei District, Puxin Village, Yongmei Rd, 259號正宗泰國小吃"
+    }
+   ]
+  },
+  {
+   "id": 152,
+   "name": "上乘海鮮",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "place_id": null,
+   "cuisines": [
+    "海鮮"
+   ],
+   "signature": [
+    "生魚片"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[01:45] 上乘海鮮，標題稱「太晚才知道這家生魚片」，位於台北濱江市場"
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "name": "沈記濱江大腸麵線",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區下午龍江路356巷66號下午 早上台北市建國北路三段81巷19號（早上",
+   "lat": 25.065768,
+   "lng": 121.5384241,
+   "place_id": "ChIJKRbMRO2rQjQRGkO5g_PrNb8",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "大腸麵線"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[05:17] 沈記濱江大腸麵線，台北市建國北路三段81巷19號"
+    }
+   ]
+  },
+  {
+   "id": 154,
+   "name": "金仙魚丸店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區行仁里龍江路342巷25號",
+   "lat": 25.065673699999998,
+   "lng": 121.53938199999999,
+   "place_id": "ChIJIUGyHv2rQjQRdKlSdPjQ3uQ",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "魚丸"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[08:14] 金仙魚丸店，臺北市中山區龍江路342巷25號"
+    }
+   ]
+  },
+  {
+   "id": 155,
+   "name": "Gusto Market of Taste",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區行仁里龍江路370巷47號",
+   "lat": 25.066547,
+   "lng": 121.53869100000001,
+   "place_id": "ChIJv0yPCf2rQjQR-WOJrGvlGdw",
+   "cuisines": [
+    "義式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 1000,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[10:30] Gusto Market of Taste，臺北市中山區龍江路370巷47號"
+    }
+   ]
+  },
+  {
+   "id": 156,
+   "name": "老爸的店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區行仁里龍江路370巷26號",
+   "lat": 25.066358299999997,
+   "lng": 121.5394932,
+   "place_id": "ChIJJyleAf2rQjQRrCwIYv3Ln5E",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[19:47] 老爸的店，臺北市中山區龍江路370巷26號"
+    }
+   ]
+  },
+  {
+   "id": 157,
+   "name": "濱江臭豆腐",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區行仁里龍江路356巷13號",
+   "lat": 25.066134899999998,
+   "lng": 121.54039929999999,
+   "place_id": "ChIJIbvlqa-rQjQR-B6A2IrFWWo",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[21:30] 濱江臭豆腐，臺北市中山區龍江路356巷13號"
+    }
+   ]
+  },
+  {
+   "id": 158,
+   "name": "邱太太甜品坊",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區行仁里龍江路382號",
+   "lat": 25.066752200000003,
+   "lng": 121.5408669,
+   "place_id": "ChIJ5ct8Lt6rQjQRXuOr45qtZ_A",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
+     "label": "",
+     "evidence": "[23:01] 邱太太甜品坊，臺北市中山區龍江路382號"
+    }
+   ]
+  },
+  {
+   "id": 159,
+   "name": "巴伯Ｑ奶",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區文盛里羅斯福路三段316巷4號",
+   "lat": 25.015926099999998,
+   "lng": 121.53279839999999,
+   "place_id": "ChIJQVWymYupQjQR9l0jcfyF15I",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "黑糖珍珠鮮奶"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
+     "label": "",
+     "evidence": "[02:22] 我要一杯黑糖珍珠鮮奶 [02:29] 55元"
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "name": "賢夫美食",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區水源里羅斯福路四段92號1樓 79攤",
+   "lat": 25.0136509,
+   "lng": 121.5349726,
+   "place_id": "ChIJ1Q7X6IqpQjQRbSCq2kyyzdY",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "紫米芋頭",
+    "芋泥加紅豆",
+    "紫米紅豆"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
+     "label": "",
+     "evidence": "[04:20] 據說它的紫米芋頭非常的厲害 [05:55] 紫米芋頭它是秤重的"
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "name": "大山東餅舖",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區羅斯福路四段92號1樓13.14攤",
+   "lat": 25.013443799999997,
+   "lng": 121.534787,
+   "place_id": "ChIJETD7GVKpQjQR8MNSKdVnW5Q",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蔥肉包",
+    "泡菜肉包",
+    "烤饅頭",
+    "白饅頭"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
+     "label": "",
+     "evidence": "[09:26] 我們今天的重點就是它的蔥肉包 [11:48] 也很多人討論到的是它的泡菜口味"
+    }
+   ]
+  },
+  {
+   "id": 162,
+   "name": "龍記炒燴",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正区罗斯福路四段92號一樓水源市場32號攤位",
+   "lat": 25.013478199999998,
+   "lng": 121.53494859999998,
+   "place_id": "ChIJ_fgu74qpQjQRSOvT-G7mkdI",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "滑蛋燴飯",
+    "三鮮蛋炒飯",
+    "乾炒牛河",
+    "麻油炒豬肝"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
+     "label": "",
+     "evidence": "[13:11] 這裡呢也是水源市場一定要來吃的 [15:18] 是他們的最熱門最招牌的滑蛋燴飯"
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "name": "泰好吃泰國船麵",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區水源里汀州路三段104巷9號",
+   "lat": 25.0138878,
+   "lng": 121.53340940000001,
+   "place_id": "ChIJRVR7heupQjQRtoRWaDhrGJ8",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [
+    "船麵",
+    "酸辣雞蛋麵",
+    "烤豬五花",
+    "泰式奶茶",
+    "炸豬皮"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
+     "label": "",
+     "evidence": "[16:52] 很多人說這間的船麵一定要吃吃看 [24:16] 我覺得它的酸辣麵跟船麵都是在水準之上"
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "name": "泰富豪",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區中庄里松江路270號",
+   "lat": 25.059624000000003,
+   "lng": 121.532955,
+   "place_id": "ChIJu_3mx16pQjQRsVLxcsLiCVI",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [],
+   "price_min": 600,
+   "price_max": 800,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/yiz3MHteCAU7Bks17?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示：10491, Taipei City, Zhongshan District, SongJiang Rd, 270號泰富豪"
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "name": "港式脆皮臭豆腐",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區光明里中正南路199號旁邊號",
+   "lat": 25.0544534,
+   "lng": 121.4933245,
+   "place_id": "ChIJYf0n-mypQjQRtkNcTrxqldU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "脆皮臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/HXmiRy891WJUXxz76?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Guangming Village, Zhongzheng S Rd, 199號旁邊號港式脆皮臭豆腐"
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "name": "汕頭牛肉劉",
+   "city": "台中市",
+   "district": "中區",
+   "address": "400台中市中區台灣大道一段81巷13號",
+   "lat": 24.138786699999997,
+   "lng": 120.68324949999999,
+   "place_id": "ChIJVROFgRQ9aTQRYvaN28SQSrY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/qhy7Y1JDR7fx562F7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：400臺中市中區台灣大道一段81巷13號汕頭牛肉劉"
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "name": "祥祥台式小餐館",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區金華里九和五街32號",
+   "lat": 24.9643308,
+   "lng": 121.2239744,
+   "place_id": "ChIJ2atnJQAjaDQR8GEJC0cDAXs",
+   "cuisines": [
+    "台菜/熱炒"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E7%A5%A5%E7%A5%A5%E5%8F%B0%E5%BC%8F%E5%B0%8F%E9%A4%90%E9%A4%A8%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結與店名「祥祥台式小餐館」，無其他介紹內容。"
+    }
+   ]
+  },
+  {
+   "id": 168,
+   "name": "錢夫人時尚鍋物（三重店）",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區福民里集成路39號1樓",
+   "lat": 25.052654,
+   "lng": 121.48917899999998,
+   "place_id": "ChIJK8mDPACpQjQRqAALpUkfPkU",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/CWojuATzqvvKRRcb6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「錢夫人時尚鍋物（三重店）」，位於新北市三重區集賢路39號1樓。"
+    },
+    {
+     "url": "https://maps.app.goo.gl/MJ3uYvwDFXUKh3Ye6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「錢夫人時尚鍋物（三重店）」，位於新北市三重區集成街39號1樓"
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "name": "榕樹下綿綿冰 旗艦總店",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330桃園市桃園區中山東路75號",
+   "lat": 24.996303299999997,
+   "lng": 121.3156375,
+   "place_id": "ChIJf8RDPfkeaDQRyyP5hb9b9mc",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "綿綿冰"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/pJWUxYbFSNzFKi6o6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「榕樹下綿綿冰 旗艦總店」位於桃園區中山二路75號"
+    },
+    {
+     "url": "https://maps.app.goo.gl/Lov7Xx5gJhd7nV9r5?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：320桃園市中壢區石頭里中山路83號中壢70年老店榕樹下綿綿冰（芒果爽🥭開賣！）"
+    },
+    {
+     "url": "https://maps.app.goo.gl/9doZDDCPsth9sDAQ6?g_st=ic",
+     "label": "",
+     "evidence": "「320, Taoyuan City, Zhongli District, Shitou Village, Zhongshan Rd, 83號中壢70年老店榕樹下綿綿冰（芒果爽🥭開賣！）」"
+    }
+   ]
+  },
+  {
+   "id": 170,
+   "name": "榕樹下綿綿冰 & 冬季甜品 內壢莊敬店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區自強里莊敬路51號",
+   "lat": 24.9712145,
+   "lng": 121.257303,
+   "place_id": "ChIJk-umjwQhaDQRdJrprzYHtsM",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "綿綿冰",
+    "冬季甜品"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/MpJL4r8js5gZjunu7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：榕樹下綿綿冰 & 冬季甜品 內壢莊敬技轉店，地址莊敬路51號"
+    }
+   ]
+  },
+  {
+   "id": 171,
+   "name": "籠門客棧",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區紅梅里秀才路3號",
+   "lat": 24.906075599999998,
+   "lng": 121.1436154,
+   "place_id": "ChIJ9zOvozY7aDQREV5x6JSIZa4",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "小籠包",
+    "蒸餃"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/PqmNAVCni1i3Woq86?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「籠門客棧/龍門客棧(小籠包、蒸餃)」，地址為楊梅區秀才路3號"
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "name": "老爸的好",
+   "city": "桃園市",
+   "district": "楊梅區",
+   "address": "326桃園市楊梅區楊梅里新成路151號",
+   "lat": 24.9095399,
+   "lng": 121.1468505,
+   "place_id": "ChIJiaNbCwAlaDQRFu2LaaJIWZQ",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/i55Pk8eBjCposcf6A?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：326, Taoyuan City, Yangmei District, Yangmei Village, Xincheng Rd, 151號老爸的好"
+    }
+   ]
+  },
+  {
+   "id": 173,
+   "name": "勾以刈包(總店)",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330桃園市桃園區大林里樹仁三街66號1樓",
+   "lat": 24.9744532,
+   "lng": 121.32184449999998,
+   "place_id": "ChIJZdKRqrwfaDQR2i8jTDV0Nkc",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "刈包"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E5%8B%BE%E4%BB%A5%E5%88%88%E5%8C%85%28%E7%B8%BD%E5%BA%97%29%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "Google Maps 店家連結：勾以刈包(總店) 桃園市"
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "name": "太平山下史忽仔",
+   "city": "宜蘭縣",
+   "district": "員山鄉",
+   "address": "264宜兰县员山乡七贤村七贤路261號1 樓",
+   "lat": 24.715000999999997,
+   "lng": 121.731263,
+   "place_id": "ChIJqem4MjrlZzQR3O3i7sG0Sxo",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "茶樓點心",
+    "港式叉燒",
+    "昌媽媽炆豬肉",
+    "煲仔飯",
+    "養生老火湯"
+   ],
+   "price_min": 200,
+   "price_max": 1000,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/yHK9YZxadQcSfoFS9?g_st=ic",
+     "label": "",
+     "evidence": "港式早午餐、點心：週五六日 11:00–16:30；港味私廚（全週預約制）；私房合菜：茶樓點心、港式叉燒、昌媽媽炆豬肉、煲仔飯、養生老火湯；宜蘭唯一的港味私廚體驗"
+    }
+   ]
+  },
+  {
+   "id": 175,
+   "name": "大潤發甘蔗脆皮 chicken",
+   "city": "宜蘭縣",
+   "district": "壯圍鄉",
+   "address": "263宜蘭縣壯圍鄉美城村大福路三段232巷20號",
+   "lat": 24.776238199999998,
+   "lng": 121.77919370000001,
+   "place_id": "ChIJBU_Vvpr7ZzQRG0T2d0f0HjQ",
+   "cuisines": [
+    "美式/漢堡"
+   ],
+   "signature": [
+    "甘蔗脆皮 chicken"
+   ],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/oBAbybw91DFoSykX8?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：Da Run Bro Sugarcane Crispy Chicken, No. 20號, Lane 232, Section 3, Dafu Rd, Meicheng Village, Zhuangwei Township, Yilan County, 263"
+    }
+   ]
+  },
+  {
+   "id": 176,
+   "name": "善品百閣",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區龍潭里龍元路45號",
+   "lat": 24.8648474,
+   "lng": 121.21278709999999,
+   "place_id": "ChIJuecOwNs9aDQRbw7OrGajdBE",
+   "cuisines": [
+    "銅板小吃",
+    "火鍋"
+   ],
+   "signature": [
+    "麻辣鴨血",
+    "臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/6t2KVHCy3sjjx3jEA?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 連結標註「善品百閣 麻辣鴨血臭豆腐 龍潭小吃｜麻辣鍋｜CP值高｜吃午餐晚餐消夜」"
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "name": "三日和菓",
+   "city": "宜蘭縣",
+   "district": "頭城鎮",
+   "address": "261宜蘭縣頭城鎮頂埔里青雲路二段650號",
+   "lat": 24.847601599999997,
+   "lng": 121.81350339999999,
+   "place_id": "ChIJzbt-nSL3ZzQR_6xh7tG9C7c",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "日式手工甜點"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/LMaCSPKMQs69Cuwx8?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 連結顯示「三日和菓｜日式手工甜點」，地址為宜蘭縣頭城鎮鼎埔村青雲路二段650號"
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "name": "王記牛肉麵",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區光明里集美街265號",
+   "lat": 25.055685,
+   "lng": 121.49267499999999,
+   "place_id": "ChIJu694maipQjQRiZTrm-xdRPE",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "牛肉麵"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/T45BktPcTkJSUPpV7?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 連結：Wang Ji Beef Noodle Restaurant, No. 265號, Jimei St, Sanchong District, New Taipei City"
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "name": "丑霸臭臭鍋",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區興平里新生路367號",
+   "lat": 24.9656836,
+   "lng": 121.223192,
+   "place_id": "ChIJE8qCnDEiaDQRlQ6by9R20Ik",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [
+    "臭臭鍋"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/CMSZopCWVZ5QsGbB6",
+     "label": "",
+     "evidence": "使用者補充：丑霸臭臭鍋"
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "name": "燒肉政宗",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區大同里重新路三段18號",
+   "lat": 25.0613024,
+   "lng": 121.4950997,
+   "place_id": "ChIJ-T-4HgCpQjQRHr4nXtJGTGM",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [
+    "薄切牛",
+    "薄切豬",
+    "椒鹽雞"
+   ],
+   "price_min": 450,
+   "price_max": 450,
+   "sources": [
+    {
+     "url": "https://youtu.be/DeoGFT2fpoQ?si=sBel36xyafTPLOJu",
+     "label": "",
+     "evidence": "標題「只要$450 燒肉吃到飽！限時90分內能吃幾份？」說明欄「店家位於：241新北市三重區大同里重新路三段18號」"
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "name": "隔壁早餐 NextDoor",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區百壽里文化路一段188巷7弄11號",
+   "lat": 25.019698899999998,
+   "lng": 121.46751289999999,
+   "place_id": "ChIJH8OriF6pQjQRfHKCccDhRXA",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/sSPKr19oQp7W2t7V9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Baishou Village, Alley 7, Lane 188, Section 1, Wenhua Rd, 11號隔壁早餐 NextDoor"
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "name": "早喚 Morning Call",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區民安里民權路202巷8弄6號",
+   "lat": 25.0146141,
+   "lng": 121.46029820000001,
+   "place_id": "ChIJMT-cYcapQjQRMeWCxH-lcpg",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/MXuYCTjTKeE3SKbG7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Minquan Rd, Alley 8, Lane 202, No. 6 早喚 Morning Call"
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "name": "大順口食堂(蚵腸麵線）",
+   "city": "桃園市",
+   "district": "平鎮區",
+   "address": "324桃園市平鎮區湧豐里南豐路8號",
+   "lat": 24.9002747,
+   "lng": 121.2106154,
+   "place_id": "ChIJna72fo8iaDQRmKsXl3f4OMw",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蚵仔麵線",
+    "大腸麵線"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/cmNeb7U7nqxzgKQF6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：324, Taoyuan City, Pingzhen District, Yongfeng Village, Nanfeng Rd, 8號大順口食堂(蚵腸麵線）"
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "name": "逸匯 Yi Social 全日餐廳（臺北洲際酒店）",
+   "city": "台北市",
+   "district": "信義區",
+   "address": "110台北市信義區忠孝東路四段535號5樓",
+   "lat": 25.042722899999998,
+   "lng": 121.56160870000001,
+   "place_id": "ChIJ3x6EHwCrQjQRxOTfjAYHC6k",
+   "cuisines": [
+    "火鍋",
+    "日式料理"
+   ],
+   "signature": [
+    "帝王蟹",
+    "喜知次一夜干",
+    "日本大目鮪中腹生魚片",
+    "香煎大干貝",
+    "焦糖香草奶油千層酥"
+   ],
+   "price_min": 1680,
+   "price_max": 2280,
+   "sources": [
+    {
+     "url": "https://youtu.be/mvE4Rxk_-18?si=poAPm086GD2P28oa",
+     "label": "",
+     "evidence": "[00:29] 假日1880+10%讓你吃到飽這帝王蟹；平日午餐NT$1,680+10%、假日午餐NT$1,880+10%、晚餐NT$1,980–2,280+10%"
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "name": "寶飽煲",
+   "city": "台北市",
+   "district": "士林區",
+   "address": "111台北市士林區舊佳里福壽街3號",
+   "lat": 25.0956502,
+   "lng": 121.52564609999997,
+   "place_id": "ChIJ5XYjM6OuQjQRo-u6wvOrnLI",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/d4f5ZaAzmQrvVW7eA?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：111臺北市士林區舊佳里福壽街3號寶飽煲"
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "name": "赤浪-紅白燙物",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "place_id": null,
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/JHnaGZabHd6y5zxs9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Guangming Village, Zhongan St, 59號赤浪-紅白燙物"
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "name": "二春外鍋燒-三重成功店",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區成功里成功路68號",
+   "lat": 25.050864699999998,
+   "lng": 121.48870310000001,
+   "place_id": "ChIJxxlV0TupQjQRtxJgJAozSLM",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "外鍋燒"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/nUC7sHF22gkCRUdbA?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Chenggong Village, Cheng Gong Rd, 68號二春外鍋燒-三重成功店"
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "name": "轟丼食堂",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "place_id": null,
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/SYus4mYKXv2iZbiC7?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Guangming Village, Zhongan St, 55號轟丼食堂"
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "name": "我孫子拉麵Abiko",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區中原里忠孝路125號",
+   "lat": 24.975690399999998,
+   "lng": 121.25532229999999,
+   "place_id": "ChIJlauBNawhaDQR5FmuG4KKgyo",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [
+    "拉麵"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/rKSKuNkVYyb8GwAK8?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Zhongyuan Village, Zhongxiao Rd, 125號我孫子拉麵Abiko"
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "name": "Kiyome Ramen",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新街里慈惠三街108巷10號1樓",
+   "lat": 24.9630811,
+   "lng": 121.225757,
+   "place_id": "ChIJJxZcqhIjaDQRdxwppfFoC4Q",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/1Cq1zFzqjJoVTWVh6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：Kiyome Ramen, No. 3號, Jiuhe 1st St, Xingnan Village, Zhongli District, Taoyuan City, 320"
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "name": "阿財米糕店",
+   "city": "台中市",
+   "district": "清水區",
+   "address": "436台中市清水區西寧里西寧路105號",
+   "lat": 24.2720266,
+   "lng": 120.57516469999997,
+   "place_id": "ChIJm19S9H8UaTQRnJ9sFdrIr1Y",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "米糕"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/UJhJn9mnkgSkBeF29?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「阿財米糕店」，位於台中市清水區西寧路105號。"
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "name": "BLIKE 奶茶專門 台中福雅店",
+   "city": "台中市",
+   "district": "西屯區",
+   "address": "407台中市西屯區福雅路178號",
+   "lat": 24.1874657,
+   "lng": 120.6204834,
+   "place_id": "ChIJqWc1tI8XaTQRwFPugLgx00E",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "奶茶"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/nn7i83Z7Sf8QQrrw5?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「BLIKE 奶茶專門 台中福雅店」，地址為 407 Taichung City, Xitun District, Fu Ya Rd, 178號"
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "name": "151 Meters Highland Cafe",
+   "city": "桃園市",
+   "district": "蘆竹區",
+   "address": "338桃園市蘆竹區山腳里大古路267號",
+   "lat": 25.101872999999998,
+   "lng": 121.29116780000001,
+   "place_id": "ChIJ0-HuHbqhQjQRZZGQ4CDV6L8",
+   "cuisines": [
+    "咖啡廳"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/1mABcaxP4heeiRxQ9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「151 Meters Highland Cafe」，位於蘆竹區大古路。"
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "name": "辛梅阿嫲的味道",
+   "city": "桃園市",
+   "district": "平鎮區",
+   "address": "324桃園市平鎮區廣達里環南路167號",
+   "lat": 24.9532706,
+   "lng": 121.20693589999999,
+   "place_id": "ChIJcyatVC0jaDQRuq6aaDDgE1E",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/TSd7U8BRLWbvXRCc7",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結名稱「辛梅阿嫲的味道」，無任何料理、品項或價格描述，無法判斷種類。"
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "name": "盛發小吃店",
+   "city": "桃園市",
+   "district": "龍潭區",
+   "address": "325桃園市龍潭區東興里中興路229號",
+   "lat": 24.874227599999998,
+   "lng": 121.2353487,
+   "place_id": "ChIJW7_Atz49aDQRRlLV3kDITUs",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/gu8voMBjAhKV6xYi8?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結：325桃園市龍潭區東興里中興路229號盛發小吃店"
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "name": "Hagi Tsukuda Oden",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "",
+   "lat": null,
+   "lng": null,
+   "place_id": null,
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [
+    "おでん"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/jBYHZy8QEQ6gKzMC8?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 店家連結：Hagi Tsukuda Oden (North Gate), No. 5號, Lane 1, Section 1, Zhonghua Rd, Zhongzheng District, Taipei City"
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "name": "大稻埕魯肉飯",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區建明里長安西路220巷17號",
+   "lat": 25.050966499999998,
+   "lng": 121.51464569999997,
+   "place_id": "ChIJK9fPLm2pQjQRidE8hbLFxCE",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "魯肉飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/6ZB6wW3RuvjrJ3RK8?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 店家連結：Dadaocheng Braised Pork Rice, No. 17號, Lane 220, Chang'an W Rd, Datong District, Taipei City"
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "name": "東華川府重慶老火鍋 - 板橋店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區香丘里縣民大道二段112號",
+   "lat": 25.015459,
+   "lng": 121.4673054,
+   "place_id": "ChIJ_____xioQjQRowvUoYzi3jU",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 600,
+   "price_max": 1400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/BKGL8PVq6caBvKXY7?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「東華川府重慶老火鍋 - 板橋店」，地址為 220, New Taipei City, Banqiao District, Xianmin Blvd. 112號"
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "name": "大碗公當歸羊肉",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區四維路112巷2號",
+   "lat": 25.0247647,
+   "lng": 121.46573079999999,
+   "place_id": "ChIJEziblBSoQjQRi6gYBFEEfKA",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [
+    "當歸羊肉"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/fKc6vDVQA1wjv7yh9?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Lane 112, Siwei Rd, 2號大碗公當歸羊肉"
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "name": "Wonderful Baba Bak Kut Teh",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "22042新北市板橋區莒光里莒光路18-1號",
+   "lat": 25.0246586,
+   "lng": 121.4698697,
+   "place_id": "ChIJKcBPNT6oQjQRYcvpBwAthvk",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "肉骨茶"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/XihiRAYqQQw7ap256?g_st=il",
+     "label": "",
+     "evidence": "Google Maps 店家連結：Wonderful Baba Bak Kut Teh, No. 18-1號, Juguang Rd, Juguang Village, Banqiao District, New Taipei City"
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "name": "福珍排骨酥麵",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區建明里華陰街42-13號",
+   "lat": 25.050121299999997,
+   "lng": 121.51572420000001,
+   "place_id": "ChIJ9QtkEW2pQjQRVYIIHkFk5_A",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "排骨酥麵"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/zYVXDr1CR14819dB9?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 店家連結：103臺北市大同區建明里華陰街42-13號福珍排骨酥麵"
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "name": "卷卷烘焙 板橋店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220003新北市板橋區公舘里文化路一段285巷8號1樓",
+   "lat": 25.0191272,
+   "lng": 121.464271,
+   "place_id": "ChIJi2nh-WipQjQRhvl9MhrN6e8",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/8NMFxW49cNvrNpQK9",
+     "label": "",
+     "evidence": "Google Maps 店家連結：卷卷烘焙 板橋店 可愛甜點專賣店"
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "name": "阿耀臭豆腐",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區忠誠里陽明街23巷1號",
+   "lat": 25.021404699999998,
+   "lng": 121.46638840000001,
+   "place_id": "ChIJGyS1QhaoQjQRWk0Q7vIHA5c",
+   "cuisines": [
+    "銅板小吃",
+    "素食"
+   ],
+   "signature": [
+    "臭豆腐"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/kwY3QK42ufY2r3o86?g_st=ic",
+     "label": "",
+     "evidence": "阿耀臭豆腐｜板橋素食｜vegan restaurant，220新北市板橋區忠誠里陽明街23巷1號"
+    }
+   ]
+  },
+  {
+   "id": 204,
+   "name": "酥軾suispy",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區大安路一段228號",
+   "lat": 25.033938199999998,
+   "lng": 121.5458288,
+   "place_id": "ChIJeVVhZiKrQjQRnpFOMd5J9LI",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E9%85%A5%E8%BB%BEsuispy",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結名稱「酥軾suispy」，無任何介紹內容可供判斷。"
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "name": "懷舊中卷麵線",
+   "city": "桃園市",
+   "district": "龜山區",
+   "address": "333桃園市龜山區大湖里文興路103號",
+   "lat": 25.0584219,
+   "lng": 121.36470509999998,
+   "place_id": "ChIJaf2yW22nQjQRkfbsInvDNMg",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "中卷麵線"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://maps.app.goo.gl/PUhfgKsR5GLV4cBP6?g_st=ic",
+     "label": "",
+     "evidence": "Google Maps 連結顯示店名「懷舊中卷麵線」，地址為桃園市龜山區大湖村文興路46號"
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "name": "Postman郵差先生義式臺菜小餐館 中壢本店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區興南里延平路452號1樓",
+   "lat": 24.9583573,
+   "lng": 121.2240595,
+   "place_id": "ChIJe3am5TYiaDQRjJLa8xMJgvY",
+   "cuisines": [
+    "台菜/熱炒",
+    "義式料理"
+   ],
+   "signature": [],
+   "price_min": 800,
+   "price_max": 1600,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/Postman%E9%83%B5%E5%B7%AE%E5%85%88%E7%94%9F%E7%BE%A9%E5%BC%8F%E8%87%BA%E8%8F%9C%E5%B0%8F%E9%A4%90%E9%A4%A8%20%E4%B8%AD%E5%A3%A2%E6%9C%AC%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "僅有店名「Postman郵差先生義式臺菜小餐館 中壢本店」，無其他介紹內容。"
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "name": "柴公館直火料理餐廳",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區興南里延平路452號3樓",
+   "lat": 24.9583703,
+   "lng": 121.2239982,
+   "place_id": "ChIJ1yCgD6cjaDQRbcC-ltoN4YE",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 2000,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E6%9F%B4%E5%85%AC%E9%A4%A8%E7%9B%B4%E7%81%AB%E6%96%99%E7%90%86%E9%A4%90%E5%BB%B3%20%E6%A1%83%E5%9C%92%E5%B8%82",
+     "label": "",
+     "evidence": "僅有 Google Maps 店家連結與店名「柴公館直火料理餐廳 桃園市」，無任何料理介紹、品項或價格資訊。"
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "name": "TOASTMAN 吐司男 宜蘭大學店",
+   "city": "宜蘭縣",
+   "district": "宜蘭市",
+   "address": "260宜蘭縣宜蘭市思源里神農路一段1-1號",
+   "lat": 24.746408199999998,
+   "lng": 121.74895930000001,
+   "place_id": "ChIJP6TLmFflZzQR5hpmXYrbVhg",
+   "cuisines": [
+    "早餐/早午餐"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/TOASTMAN%20%E5%90%90%E5%8F%B8%E7%94%B7%20%E5%AE%9C%E8%98%AD%E5%A4%A7%E5%AD%B8%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結與店名，無其他介紹內容。"
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "name": "INTOX",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "103台北市大同區光能里南京西路85號",
+   "lat": 25.0533289,
+   "lng": 121.51842010000001,
+   "place_id": "ChIJdQX0LtCrQjQRLNEDqZNzjMo",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 1000,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/INTOX%20%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%90%8C%E5%8D%80",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結與名稱，無任何餐飲介紹內容"
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "name": "煦煦",
+   "city": "桃園市",
+   "district": "桃園區",
+   "address": "330桃園市桃園區建國里紹興街12號",
+   "lat": 24.9901657,
+   "lng": 121.3189496,
+   "place_id": "ChIJD3uVDiAfaDQRSJ0dKG0pBng",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E7%85%A6%E7%85%A6%20%E6%A1%83%E5%9C%92%E5%B8%82%E6%A1%83%E5%9C%92%E5%8D%80%E7%B4%B9%E8%88%88%E8%A1%9712%E8%99%9F",
+     "label": "",
+     "evidence": "僅提供 Google Maps 店家連結與地址，無任何餐飲介紹內容"
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "name": "陳記鹹酥雞-中園總店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區忠義里中園路100號",
+   "lat": 24.9664558,
+   "lng": 121.23640769999999,
+   "place_id": "ChIJg9PJHiMiaDQRy5RDMOZXeGY",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鹹酥雞"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.google.com/maps/search/%E9%99%B3%E8%A8%98%E9%B9%B9%E9%85%A5%E9%9B%9E-%E4%B8%AD%E5%9C%92%E7%B8%BD%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%9C%92%E8%B7%AF100%E8%99%9F",
+     "label": "",
+     "evidence": "Google Maps 店家連結：陳記鹹酥雞-中園總店 桃園市中壢區中園路100號"
     }
    ]
   }
