@@ -1,5 +1,5 @@
 {
- "updated_at": 1796906190,
+ "updated_at": 1796906354,
  "restaurants": [
   {
    "id": 10,
@@ -4630,6 +4630,11 @@
      "url": "https://www.google.com/maps/search/%E9%85%A5%E8%BB%BEsuispy",
      "label": "",
      "evidence": "僅提供 Google Maps 店家連結名稱「酥軾suispy」，無任何介紹內容可供判斷。"
+    },
+    {
+     "url": "https://www.threads.com/share/BAo5qpE6Ah",
+     "label": "",
+     "evidence": "店名「酥軾（SUISPY 酥軾蛋餅）」，從店名可判斷為蛋餅專賣的早餐店。"
     }
    ]
   },
