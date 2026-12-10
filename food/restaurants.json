@@ -1,5 +1,5 @@
 {
- "updated_at": 1796904154,
+ "updated_at": 1796904570,
  "restaurants": [
   {
    "id": 10,
@@ -5372,6 +5372,27 @@
      "url": "https://www.threads.com/@bajenny/post/DetLNvnj-GK",
      "label": "",
      "evidence": "僅知店名與地址，貼文內容讀不到，無法判斷料理類型與推薦品項。"
+    }
+   ]
+  },
+  {
+   "id": 237,
+   "name": "泰雅軒",
+   "city": "台北市",
+   "district": "內湖區",
+   "address": "114台北市內湖區麗山里內湖路一段437巷18號",
+   "lat": 25.082298299999998,
+   "lng": 121.5722755,
+   "place_id": "ChIJd7J75mWsQjQRwV7MwYqGDdc",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@catkk94/post/DfUEUk1mKv7",
+     "label": "",
+     "evidence": "店名：泰雅軒，縣市：台北市，地區：內湖區"
     }
    ]
   }
