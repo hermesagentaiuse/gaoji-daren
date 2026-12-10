@@ -1,5 +1,5 @@
 {
- "updated_at": 1796901775,
+ "updated_at": 1796902189,
  "restaurants": [
   {
    "id": 10,
@@ -4976,6 +4976,148 @@
      "url": "https://www.instagram.com/reel/DZedqu9RRsC/",
      "label": "",
      "evidence": "僅知店名：饗 A Joy，縣市：台北市，地區：信義區，無其他介紹內容"
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "name": "石田一龍拉麵-台灣参號店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區新生路215號",
+   "lat": 24.9621712,
+   "lng": 121.2229043,
+   "place_id": "ChIJl9QZnsEjaDQRkZvxnBsIpB0",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [
+    "拉麵"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DapySkpTUks/",
+     "label": "",
+     "evidence": "店名：石田一龍拉麵-台灣参號店，縣市：桃園市，地區：中壢區"
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "name": "溫州街蘿蔔絲餅達人",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區龍泉里和平東路一段186-1號",
+   "lat": 25.0262472,
+   "lng": 121.5303704,
+   "place_id": "ChIJhZVjzIWpQjQR6pQPxaERWcU",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "蘿蔔絲餅"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
+     "label": "",
+     "evidence": "貼文僅提供店名與地址，未提及價格或品項細節。"
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "name": "鳳城燒臘粵菜",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區大學里新生南路三段58之3號",
+   "lat": 25.0202791,
+   "lng": 121.5338184,
+   "place_id": "ChIJcWUPVompQjQRuzEtjc4QoOs",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
+     "label": "",
+     "evidence": "店名：鳳城燒臘粵菜，縣市：臺北市，地區：大安區，地址：新生南路三段58之3號"
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "name": "野餐咖啡 Picnic cafe",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區大學里溫州街75號",
+   "lat": 25.020355199999997,
+   "lng": 121.53306579999999,
+   "place_id": "ChIJ9RWM4YipQjQRjgvTW4V2-o0",
+   "cuisines": [
+    "咖啡廳"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
+     "label": "",
+     "evidence": "貼文內容讀不到，僅知店名與地址，無實際推薦品項或價格描述"
+    }
+   ]
+  },
+  {
+   "id": 224,
+   "name": "T4清茶達人",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區龍門里新生南路三段9-1號1樓",
+   "lat": 25.025441999999998,
+   "lng": 121.53506199999998,
+   "place_id": "ChIJfXEaIxGpQjQRwn2F0mXuN0E",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
+     "label": "",
+     "evidence": "店名：T4清茶達人，縣市：臺北市，地區：大安區，地址：新生南路三段9-1號1樓"
+    }
+   ]
+  },
+  {
+   "id": 225,
+   "name": "稻咖哩",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區大學里溫州街79號",
+   "lat": 25.019992199999997,
+   "lng": 121.5330537,
+   "place_id": "ChIJq4CrE4mpQjQRJPnkytgaWVI",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
+     "label": "",
+     "evidence": "店名：稻咖哩，地址：溫州街79號，從店名推測為咖哩料理"
     }
    ]
   }
