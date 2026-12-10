@@ -1,5 +1,5 @@
 {
- "updated_at": 1796905971,
+ "updated_at": 1796906190,
  "restaurants": [
   {
    "id": 10,
@@ -5416,6 +5416,32 @@
      "url": "https://www.threads.com/share/_wbwGaiEy",
      "label": "",
      "evidence": "店名：穗月朝食，縣市：台北市，地區：萬華區"
+    }
+   ]
+  },
+  {
+   "id": 239,
+   "name": "艾火嘉-土鍋燉飯&火烤",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區福德北路26-1號",
+   "lat": 25.064825,
+   "lng": 121.50223020000001,
+   "place_id": "ChIJl5auikypQjQRokUVSNT41RE",
+   "cuisines": [
+    "義式料理"
+   ],
+   "signature": [
+    "土鍋燉飯",
+    "火烤"
+   ],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://www.threads.com/share/BAcEoUKxUM",
+     "label": "",
+     "evidence": "店名：艾火嘉-土鍋燉飯&火烤，縣市：新北市，地區：三重區"
     }
    ]
   }
