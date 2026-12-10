@@ -1,5 +1,5 @@
 {
- "updated_at": 1796906870,
+ "updated_at": 1796907129,
  "restaurants": [
   {
    "id": 10,
@@ -5472,6 +5472,27 @@
      "url": "https://www.threads.com/share/BAbZJw3WsE",
      "label": "",
      "evidence": "貼文僅提供店名「富霸王豬腳」與地址「台北市中山區」，無其他介紹內容。"
+    }
+   ]
+  },
+  {
+   "id": 241,
+   "name": "金金良雞",
+   "city": "新竹市",
+   "district": "北區",
+   "address": "300新竹市北區光華里光華南街109號",
+   "lat": 24.8164265,
+   "lng": 120.9710295,
+   "place_id": "ChIJBVepalA1aDQR0VUjb51rPtw",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.threads.com/share/BAXZ4MD2YM",
+     "label": "",
+     "evidence": "店名：金金良雞，縣市：新竹市，地區：北區"
     }
    ]
   }
