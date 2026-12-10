@@ -1,5 +1,5 @@
 {
- "updated_at": 1796908713,
+ "updated_at": 1796919566,
  "restaurants": [
   {
    "id": 10,
@@ -16,6 +16,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 800,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/XZ6G4Jk3hPicRRTAA?g_st=ipc",
@@ -39,6 +40,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/eoFbLJY4oxG5Jt4G8?g_st=ipc",
@@ -64,6 +66,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E6%97%A5%E5%AF%B6%E8%94%A5%E6%B2%B9%E9%A4%85/%E9%A4%A1%E9%A4%85",
@@ -87,6 +90,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "CLOSED_TEMPORARILY",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E7%AB%B9%E9%87%8E%E5%AE%B6%E6%8B%89%E9%BA%B5%28%E9%A0%90%E7%B4%84%E5%88%B6%29",
@@ -113,6 +117,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/7cDLjFKx7gWuTsN66?g_st=ipc",
@@ -136,6 +141,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/mkCBeHbaAzP3Dn55A?g_st=il",
@@ -159,6 +165,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/5FcF3RXmk3Ms6NZz6?g_st=ipc",
@@ -182,6 +189,7 @@
    "signature": [],
    "price_min": 9000,
    "price_max": 10000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E9%9B%9E%E5%89%B2%E7%83%B9%20%E3%81%AA%E3%82%89%E3%82%84",
@@ -207,6 +215,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/rGcGUevhUacZSjAX6?g_st=ipc",
@@ -235,6 +244,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/GctZdTZ5scKw2hK66?g_st=ipc",
@@ -256,6 +266,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Pq8GeLYuiQLiyhZ49?g_st=ipc",
@@ -281,6 +292,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E5%AE%9C%E8%98%AD%E6%9D%B1%E9%96%80%E9%BA%BB%E8%BE%A3%E8%87%AD%E8%B1%86%E8%85%90%28%E6%9D%B1%E9%96%80%E5%BA%97%29%20%E5%AE%9C%E8%98%AD%E7%B8%A3",
@@ -316,6 +328,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/2STA6nZ6DJB23hQR9?g_st=ipc",
@@ -339,6 +352,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/uXNxURux3iYxdVMcA?g_st=ipc",
@@ -364,6 +378,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/qT13NBt5mBmuKU4t8?g_st=ipc",
@@ -399,6 +414,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/n9it7hZ4TB1fFmzU9?g_st=il",
@@ -422,6 +438,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/QbwXtxwQ4SVHsG2U8?g_st=ipc",
@@ -448,6 +465,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/M6Wjt2kHqHddHXKK6?g_st=ipc",
@@ -473,6 +491,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/xCuWG36bM4HfvN5aA?g_st=ipc",
@@ -496,6 +515,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E8%97%A5%E5%B8%AB%E7%9A%84%E7%A7%81%E6%88%BF%E7%B4%85%E8%8C%B6%20%E5%8F%B0%E5%8D%97%E5%B8%82",
@@ -519,6 +539,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/aNaRzv1krWamPfMa9?g_st=ipc",
@@ -544,6 +565,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/kBp8eQV3TvU8L3hz9?g_st=ipc",
@@ -571,6 +593,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E9%BE%8D%E6%BD%AD%E5%BB%9F%E5%8F%A3%E5%B0%8F%E7%B1%A0%E5%8C%85%E8%92%B8%E9%A4%83%E7%87%92%E8%B3%A3%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -592,6 +615,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E9%A6%99QQ",
@@ -615,6 +639,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/eTGHUZH3oCSRKdT67",
@@ -640,6 +665,7 @@
    ],
    "price_min": 400,
    "price_max": 1200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/T4HxHdr2G93g6zDR8?g_st=ipc",
@@ -665,6 +691,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/RBeFrbtbTpwKBNLh7?g_st=ipc",
@@ -686,6 +713,7 @@
    "signature": [],
    "price_min": 1400,
    "price_max": 2000,
+   "business_status": "CLOSED_TEMPORARILY",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Ad89mV4zGTs9Bmwc7?g_st=ipc",
@@ -709,6 +737,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E6%98%A5%E5%B1%B1%E8%8C%B6%E6%B0%B4%E8%88%96",
@@ -732,6 +761,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Pq7L4r8xTdDzAEEF9?g_st=ipc",
@@ -753,6 +783,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/UALjd4fWLw4ekvsK7?g_st=ipc",
@@ -778,6 +809,7 @@
    ],
    "price_min": 2000,
    "price_max": null,
+   "business_status": "CLOSED_TEMPORARILY",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/XQUhFgs1NffpBuXz5?g_st=ipc",
@@ -801,6 +833,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E9%8D%8B%E4%BA%8C%E5%90%9B%20%E4%BA%94%E6%98%9F%E5%B0%8F%E9%8D%8B",
@@ -829,6 +862,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/2y3WA1bJZESzuPEK8?g_st=ipc",
@@ -852,6 +886,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/DE4xNgfixyJEjhZg8?g_st=ipc",
@@ -875,6 +910,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/DyhVf2sb9RCGsgyR7?g_st=ipc",
@@ -900,6 +936,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -925,6 +962,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -950,6 +988,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -975,6 +1014,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -1001,6 +1041,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -1026,6 +1067,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -1051,6 +1093,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ssf9XZwU16M?si=hb2sKaTUCeW0Pl8_",
@@ -1076,6 +1119,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/EAWUB6RMhvGU51J88?g_st=ipc",
@@ -1099,6 +1143,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/pkafnn21B63JqLMu5?g_st=ipc",
@@ -1124,6 +1169,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/dkvGkhHpmzEu695m8?g_st=ipc",
@@ -1154,6 +1200,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/PByWGvrnmY69tHzr6?g_st=ipc",
@@ -1179,6 +1226,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/hq86FKjfi8NgEQ9fA?g_st=ipc",
@@ -1204,6 +1252,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/UUXNRZX85eSZQKby6?g_st=ipc",
@@ -1229,6 +1278,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/gFKFwDH32Jn9Frdf8?g_st=ipc",
@@ -1254,6 +1304,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/6CM37Z4MYjguo2nV9?g_st=ipc",
@@ -1279,6 +1330,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/hJUdVMczLmyYTKHAA?g_st=ipc",
@@ -1304,6 +1356,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/QrfQ8gYihwpxn5o19?g_st=ipc",
@@ -1331,6 +1384,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/qqam8pMFVG9YYPyC6?g_st=ipc",
@@ -1359,6 +1413,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/vznh5v9SsA3hLioU8",
@@ -1384,6 +1439,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/PFpcqF7uR1cSubKE9",
@@ -1409,6 +1465,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/rDT22Be8L79sTKRa7",
@@ -1432,6 +1489,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/sQtTYayB9tu5ogoX6?g_st=ipc",
@@ -1455,6 +1513,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/FDFPtizMALb7ChnV8?g_st=ipc",
@@ -1480,6 +1539,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/DtMRjfb7uw17P4ro8?g_st=ipc",
@@ -1503,6 +1563,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/pVuZyRHmWjmmdDr18?g_st=ipc",
@@ -1529,6 +1590,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/FEAMPypK1kHmMVkd6?g_st=ipc",
@@ -1557,6 +1619,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/2Xz22m6rhrkV3LuU7?g_st=ipc",
@@ -1585,6 +1648,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/UwzuXxaeqvcHFBEf7?g_st=ipc",
@@ -1613,6 +1677,7 @@
    ],
    "price_min": 600,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/36ySfTzUXAI?si=KtbeibboutbL8gAn",
@@ -1646,6 +1711,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/y2CtMFVeE2w4SWcN7?g_st=ipc",
@@ -1674,6 +1740,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/P1eQYoru77j3qLv56?g_st=ipc",
@@ -1702,6 +1769,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/5xjMuuPTyVUUMjG37?g_st=ipc",
@@ -1727,6 +1795,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Zf45XJaK4FsVmAw16?g_st=ipc",
@@ -1755,6 +1824,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/bi7zJFwPs3ihmspj8?g_st=ipc",
@@ -1785,6 +1855,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Hf6Cp4HtqDFKarUp9?g_st=ipc",
@@ -1810,6 +1881,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E4%B8%8A%E9%87%8E%E7%83%A4%E8%82%89%E9%A3%AF%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -1833,6 +1905,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 800,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E6%8C%BD%E8%82%89%E3%81%A8%E7%B1%B3%20%E5%8F%B0%E5%8C%97%E8%8F%AF%E5%B1%B1%20%E5%8F%B0%E5%8C%97%E5%B8%82",
@@ -1858,6 +1931,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/dM9s4Cgq9ER6vTiDA?g_st=ipc",
@@ -1881,6 +1955,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/HJCZguebdE4ZyEtY7?g_st=ipc",
@@ -1906,6 +1981,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/gfkYEj3oegd5PA5p6?g_st=ipc",
@@ -1927,6 +2003,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/HmB6BD1vt9NprMTr5?g_st=ipc",
@@ -1962,6 +2039,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/U1336WEaWPqPwfSRA?g_st=ipc",
@@ -1985,6 +2063,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/TRDn8waMa2awcZPAA?g_st=ipc",
@@ -2013,6 +2092,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/1cEKDNepED7LnQvr8?g_st=ipc",
@@ -2041,6 +2121,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 1000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E5%A4%A9%E5%BE%A0%E5%B0%8F%E5%90%83%E5%BA%97",
@@ -2064,6 +2145,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/XDQJPsdGfU8kHSKb7?g_st=ipc",
@@ -2092,6 +2174,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/kptHqb7b3BJD4nFM9?g_st=ipc",
@@ -2115,6 +2198,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 800,
+   "business_status": "CLOSED_TEMPORARILY",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/LUsAFA8gQPwxgHN26?g_st=ipc",
@@ -2140,6 +2224,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/cdhwuZit1WxcPPj57?g_st=ipc",
@@ -2165,6 +2250,7 @@
    ],
    "price_min": 1000,
    "price_max": 2000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/FaiHy4s4gaUDPFCV6",
@@ -2193,6 +2279,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/wTfLP7QykEinraGC9?g_st=ipc",
@@ -2214,6 +2301,7 @@
    "signature": [],
    "price_min": 2000,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/LWW8ssEVvQNuC82e8?g_st=ipc",
@@ -2239,6 +2327,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "CLOSED_TEMPORARILY",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/eTY9A2H1zeUV57NS6",
@@ -2265,6 +2354,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/b848Koz2QUJKCocU6?g_st=ipc",
@@ -2290,6 +2380,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/GJUwNB9KnYVK7Smt6?g_st=ipc",
@@ -2313,6 +2404,7 @@
    "signature": [],
    "price_min": 1600,
    "price_max": 1800,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/4oBXrTjKkPwqLSBHA?g_st=ic",
@@ -2336,6 +2428,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/2L4ATaBu8tMqj1j17?g_st=ic",
@@ -2357,6 +2450,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/u4pEJPyxpcPdVvWD9?g_st=ic",
@@ -2382,6 +2476,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/VtsD2H1xWjQJ2iog6?g_st=ic",
@@ -2407,6 +2502,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/7xYUT9XCTBqDhNdw7?g_st=ic",
@@ -2428,6 +2524,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/XJZX52KKhKGGXENa9?g_st=ic",
@@ -2453,6 +2550,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/ne2uLnonH64AGbEV9?g_st=ic",
@@ -2481,6 +2579,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/8asiW9HQtpDWPR8PA?g_st=ic",
@@ -2506,6 +2605,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/z8mN1QUokQZWixLE8?g_st=ic",
@@ -2529,6 +2629,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/2Q3QkC1czWq2pSgp9?g_st=ic",
@@ -2552,6 +2653,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 1200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Z1EqSVWfQftq2UNZ7?g_st=ic",
@@ -2573,6 +2675,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/BsymNRGBkZkbwFL27?g_st=ic",
@@ -2594,6 +2697,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/YNDtVYEfaqPJGKZ36?g_st=il",
@@ -2617,6 +2721,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 1400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/74citivkvxgHqwD1A?g_st=ic",
@@ -2640,6 +2745,7 @@
    "signature": [],
    "price_min": 800,
    "price_max": 1200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/7u2QRTAiHe63zxwN7?g_st=ic",
@@ -2670,6 +2776,7 @@
    ],
    "price_min": 2000,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E5%85%AB%E5%92%8C%E5%92%8C%E7%89%9B%E7%87%92%E8%82%89%E5%B0%88%E9%96%80%E5%BA%97-%E5%AE%89%E5%92%8C%E6%9C%AC%E5%BA%97",
@@ -2693,6 +2800,7 @@
    "signature": [],
    "price_min": 800,
    "price_max": 1600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/2nEFFyH3EoQgXgLV9?g_st=ic",
@@ -2716,6 +2824,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/9Qk1zGX9juAnUEgt8?g_st=com.google.maps.preview.copy",
@@ -2739,6 +2848,7 @@
    "signature": [],
    "price_min": 800,
    "price_max": 1800,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/onFpJJX3vxRGbctC7?g_st=ic",
@@ -2762,6 +2872,7 @@
    "signature": [],
    "price_min": 800,
    "price_max": 1800,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/L5kwxyZ94uW2HSxv9?g_st=ic",
@@ -2787,6 +2898,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/R9LufGLD8u6Non618?g_st=ic",
@@ -2812,6 +2924,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/CYQgp5Gqfepgphjf6?g_st=ic",
@@ -2835,6 +2948,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/r7nnNXxfxZn6spex5?g_st=ic",
@@ -2864,6 +2978,7 @@
    ],
    "price_min": 1000,
    "price_max": 1000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/HGIQakQZvi4?si=0Y2QP01F40YFe3Ee",
@@ -2889,6 +3004,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/FMbnSFToi8SzkQFv6?g_st=ic",
@@ -2919,6 +3035,7 @@
    ],
    "price_min": 499,
    "price_max": 499,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/1PI13AOhtbs?si=F1BNItmedS9cFk4M",
@@ -2954,6 +3071,7 @@
    ],
    "price_min": 599,
    "price_max": 599,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/03PNUC3ZWLw",
@@ -2977,6 +3095,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E6%9D%8F%E5%9C%92%E5%B0%8F%E5%90%83",
@@ -2998,6 +3117,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/UqgWeQwy2e7ujGko7",
@@ -3023,6 +3143,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3049,6 +3170,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3076,6 +3198,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3103,6 +3226,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3128,6 +3252,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3153,6 +3278,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3179,6 +3305,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3205,6 +3332,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3234,6 +3362,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wmPbvzI-j6Y?si=fNknD3mQWiz68xhS",
@@ -3257,6 +3386,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E6%AD%A3%E5%AE%97%E6%B3%B0%E5%9C%8B%E5%B0%8F%E5%90%83%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -3292,6 +3422,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
@@ -3317,6 +3448,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
@@ -3340,6 +3472,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 1000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
@@ -3361,6 +3494,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
@@ -3386,6 +3520,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
@@ -3409,6 +3544,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/ge4m3ZoNRFc?si=7gL3RdrRVj1VPeqT",
@@ -3434,6 +3570,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
@@ -3461,6 +3598,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
@@ -3489,6 +3627,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
@@ -3517,6 +3656,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
@@ -3546,6 +3686,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/wuGLy0a-95U?si=81-N-goO4e2aWMPS",
@@ -3569,6 +3710,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 800,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/yiz3MHteCAU7Bks17?g_st=ic",
@@ -3594,6 +3736,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/HXmiRy891WJUXxz76?g_st=ic",
@@ -3617,6 +3760,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/qhy7Y1JDR7fx562F7?g_st=ic",
@@ -3640,6 +3784,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E7%A5%A5%E7%A5%A5%E5%8F%B0%E5%BC%8F%E5%B0%8F%E9%A4%90%E9%A4%A8%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -3663,6 +3808,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/CWojuATzqvvKRRcb6?g_st=ic",
@@ -3693,6 +3839,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/pJWUxYbFSNzFKi6o6?g_st=ic",
@@ -3729,6 +3876,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "CLOSED_TEMPORARILY",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/MpJL4r8js5gZjunu7?g_st=ic",
@@ -3755,6 +3903,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/PqmNAVCni1i3Woq86?g_st=ic",
@@ -3776,6 +3925,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/i55Pk8eBjCposcf6A?g_st=ic",
@@ -3801,6 +3951,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E5%8B%BE%E4%BB%A5%E5%88%88%E5%8C%85%28%E7%B8%BD%E5%BA%97%29%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -3830,6 +3981,7 @@
    ],
    "price_min": 200,
    "price_max": 1000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/yHK9YZxadQcSfoFS9?g_st=ic",
@@ -3855,6 +4007,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/oBAbybw91DFoSykX8?g_st=ic",
@@ -3882,6 +4035,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/6t2KVHCy3sjjx3jEA?g_st=il",
@@ -3907,6 +4061,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/LMaCSPKMQs69Cuwx8?g_st=il",
@@ -3932,6 +4087,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/T45BktPcTkJSUPpV7?g_st=il",
@@ -3957,6 +4113,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/CMSZopCWVZ5QsGbB6",
@@ -3984,6 +4141,7 @@
    ],
    "price_min": 450,
    "price_max": 450,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/DeoGFT2fpoQ?si=sBel36xyafTPLOJu",
@@ -4007,6 +4165,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/sSPKr19oQp7W2t7V9?g_st=ic",
@@ -4030,6 +4189,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/MXuYCTjTKeE3SKbG7?g_st=ic",
@@ -4056,6 +4216,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/cmNeb7U7nqxzgKQF6?g_st=ic",
@@ -4086,6 +4247,7 @@
    ],
    "price_min": 1680,
    "price_max": 2280,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://youtu.be/mvE4Rxk_-18?si=poAPm086GD2P28oa",
@@ -4109,6 +4271,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/d4f5ZaAzmQrvVW7eA?g_st=ic",
@@ -4134,6 +4297,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/nUC7sHF22gkCRUdbA?g_st=ic",
@@ -4159,6 +4323,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/rKSKuNkVYyb8GwAK8?g_st=ic",
@@ -4182,6 +4347,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/1Cq1zFzqjJoVTWVh6?g_st=ic",
@@ -4207,6 +4373,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/UJhJn9mnkgSkBeF29?g_st=ic",
@@ -4232,6 +4399,7 @@
    ],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/nn7i83Z7Sf8QQrrw5?g_st=ic",
@@ -4255,6 +4423,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/1mABcaxP4heeiRxQ9?g_st=ic",
@@ -4276,6 +4445,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/TSd7U8BRLWbvXRCc7",
@@ -4299,6 +4469,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/gu8voMBjAhKV6xYi8?g_st=ic",
@@ -4324,6 +4495,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/6ZB6wW3RuvjrJ3RK8?g_st=il",
@@ -4347,6 +4519,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 1400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/BKGL8PVq6caBvKXY7?g_st=il",
@@ -4372,6 +4545,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/fKc6vDVQA1wjv7yh9?g_st=il",
@@ -4397,6 +4571,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/XihiRAYqQQw7ap256?g_st=il",
@@ -4422,6 +4597,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/zYVXDr1CR14819dB9?g_st=ic",
@@ -4445,6 +4621,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/8NMFxW49cNvrNpQK9",
@@ -4471,6 +4648,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/kwY3QK42ufY2r3o86?g_st=ic",
@@ -4492,6 +4670,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E9%85%A5%E8%BB%BEsuispy",
@@ -4522,6 +4701,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/PUhfgKsR5GLV4cBP6?g_st=ic",
@@ -4546,6 +4726,7 @@
    "signature": [],
    "price_min": 800,
    "price_max": 1600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/Postman%E9%83%B5%E5%B7%AE%E5%85%88%E7%94%9F%E7%BE%A9%E5%BC%8F%E8%87%BA%E8%8F%9C%E5%B0%8F%E9%A4%90%E9%A4%A8%20%E4%B8%AD%E5%A3%A2%E6%9C%AC%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -4567,6 +4748,7 @@
    "signature": [],
    "price_min": 2000,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E6%9F%B4%E5%85%AC%E9%A4%A8%E7%9B%B4%E7%81%AB%E6%96%99%E7%90%86%E9%A4%90%E5%BB%B3%20%E6%A1%83%E5%9C%92%E5%B8%82",
@@ -4590,6 +4772,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/TOASTMAN%20%E5%90%90%E5%8F%B8%E7%94%B7%20%E5%AE%9C%E8%98%AD%E5%A4%A7%E5%AD%B8%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3",
@@ -4611,6 +4794,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 1000,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/INTOX%20%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%90%8C%E5%8D%80",
@@ -4632,6 +4816,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E7%85%A6%E7%85%A6%20%E6%A1%83%E5%9C%92%E5%B8%82%E6%A1%83%E5%9C%92%E5%8D%80%E7%B4%B9%E8%88%88%E8%A1%9712%E8%99%9F",
@@ -4657,6 +4842,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.google.com/maps/search/%E9%99%B3%E8%A8%98%E9%B9%B9%E9%85%A5%E9%9B%9E-%E4%B8%AD%E5%9C%92%E7%B8%BD%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%9C%92%E8%B7%AF100%E8%99%9F",
@@ -4678,6 +4864,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DM_-6R2omwK/",
@@ -4701,6 +4888,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/longoo.tealab",
@@ -4724,6 +4912,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@yunxuan25/post/DQ3QHrJk31e",
@@ -4752,6 +4941,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DRCT1E4D4YM/",
@@ -4773,6 +4963,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/p/DSkQiXJEgCN/",
@@ -4796,6 +4987,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DTr9CRKksr5/",
@@ -4822,6 +5014,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DZmbyiXPeIk/",
@@ -4843,6 +5036,7 @@
    "signature": [],
    "price_min": 2000,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DZedqu9RRsC/",
@@ -4868,6 +5062,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DapySkpTUks/",
@@ -4893,6 +5088,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
@@ -4916,6 +5112,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
@@ -4939,6 +5136,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
@@ -4962,6 +5160,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
@@ -4985,6 +5184,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
@@ -5006,6 +5206,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DbJCXETEfxh/",
@@ -5029,6 +5230,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DbSpnlzJtjE/",
@@ -5052,6 +5254,7 @@
    "signature": [],
    "price_min": 600,
    "price_max": 1200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DaKzPmihY4E/",
@@ -5075,6 +5278,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DYhGxfgS9JN/",
@@ -5098,6 +5302,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/Db7xsJ7xgCK/",
@@ -5119,6 +5324,7 @@
    "signature": [],
    "price_min": null,
    "price_max": null,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/Db7xsJ7xgCK/",
@@ -5144,6 +5350,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/Db7yHadPsJV/",
@@ -5167,6 +5374,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/Db7yHadPsJV/",
@@ -5190,6 +5398,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/share/DmK4UEYQg/",
@@ -5213,6 +5422,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/reel/DdqzfWgMuLB/",
@@ -5234,6 +5444,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@kamomei0921/post/DerX--ZI0CT",
@@ -5260,6 +5471,7 @@
    "signature": [],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@catkk94/post/DfUEUk1mKv7",
@@ -5283,6 +5495,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/share/_wbwGaiEy",
@@ -5309,6 +5522,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/share/BAcEoUKxUM",
@@ -5334,6 +5548,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/share/BAbZJw3WsE",
@@ -5355,6 +5570,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/share/BAXZ4MD2YM",
@@ -5378,6 +5594,7 @@
    "signature": [],
    "price_min": 400,
    "price_max": 600,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@thefoodlab_tw/post/DgbvGUpo44D",
@@ -5404,6 +5621,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/@maruko_chou613/post/DfwqCFUkge_",
@@ -5429,6 +5647,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.instagram.com/o_mochi_lab/",
