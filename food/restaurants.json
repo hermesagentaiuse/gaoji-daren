@@ -1,5 +1,5 @@
 {
- "updated_at": 1796907129,
+ "updated_at": 1796908713,
  "restaurants": [
   {
    "id": 10,
@@ -92,27 +92,6 @@
      "url": "https://www.google.com/maps/search/%E7%AB%B9%E9%87%8E%E5%AE%B6%E6%8B%89%E9%BA%B5%28%E9%A0%90%E7%B4%84%E5%88%B6%29",
      "label": "",
      "evidence": "Google Maps 店家連結：竹野家拉麵(預約制)"
-    }
-   ]
-  },
-  {
-   "id": 14,
-   "name": "拾位製飯所",
-   "city": "桃園市",
-   "district": "桃園區",
-   "address": "330桃園市桃園區武陵里中正路48巷6號",
-   "lat": 24.991977,
-   "lng": 121.31354049999997,
-   "place_id": "ChIJpaBKB0EfaDQRdzKXNByL-Bk",
-   "cuisines": [],
-   "signature": [],
-   "price_min": 400,
-   "price_max": 600,
-   "sources": [
-    {
-     "url": "https://www.google.com/maps/search/%E6%8B%BE%E4%BD%8D%E8%A3%BD%E9%A3%AF%E6%89%80",
-     "label": "",
-     "evidence": "僅提供 Google Maps 店家連結名稱，無任何介紹內容可供判斷。"
     }
    ]
   },
@@ -526,29 +505,6 @@
    ]
   },
   {
-   "id": 31,
-   "name": "Le Shrimp Ramen",
-   "city": "台北市",
-   "district": "信義區",
-   "address": "110台北市信義區西村里松智路17號 號B2",
-   "lat": 25.034320299999997,
-   "lng": 121.5663022,
-   "place_id": "ChIJGU6ZcwCrQjQRQ-RTgnrEDMA",
-   "cuisines": [
-    "日式料理"
-   ],
-   "signature": [],
-   "price_min": 200,
-   "price_max": 400,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/saGaFzYgzXi793Ak7?g_st=ipc",
-     "label": "",
-     "evidence": "Google Maps 連結顯示店名 Le Shrimp Ramen，地址 No. 17, Songzhi Rd, Xinyi District, Taipei City, 110"
-    }
-   ]
-  },
-  {
    "id": 32,
    "name": "叮哥茶飲-NEW長春店",
    "city": "台北市",
@@ -568,29 +524,6 @@
      "url": "https://maps.app.goo.gl/aNaRzv1krWamPfMa9?g_st=ipc",
      "label": "",
      "evidence": "Google Maps 店家連結：104, Taipei City, Zhongshan District, Yitong St, 127-4號叮哥茶飲-NEW長春店"
-    }
-   ]
-  },
-  {
-   "id": 33,
-   "name": "牛室炙燒牛排BEEFHOUSE 板橋府中店",
-   "city": "新北市",
-   "district": "板橋區",
-   "address": "220新北市板橋區景星里館前東路26號2樓",
-   "lat": 25.007105799999998,
-   "lng": 121.46040459999999,
-   "place_id": "ChIJsfrjvBIDaDQRhguBFHiD2LY",
-   "cuisines": [
-    "牛排"
-   ],
-   "signature": [],
-   "price_min": 400,
-   "price_max": 600,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/LRVfPuxsPUNsnhUf7?g_st=ipc",
-     "label": "",
-     "evidence": "Google Maps 連結顯示店名「牛室炙燒牛排BEEFHOUSE 板橋府中店」，地址為館前東路26號2樓"
     }
    ]
   },
@@ -1799,29 +1732,11 @@
      "url": "https://maps.app.goo.gl/Zf45XJaK4FsVmAw16?g_st=ipc",
      "label": "",
      "evidence": "Google Maps 店家連結：241, New Taipei City, Sanchong District, Section 1, New Taipei Blvd, 172號原滷味三重新北店"
-    }
-   ]
-  },
-  {
-   "id": 88,
-   "name": "艾米之咖啡",
-   "city": "桃園市",
-   "district": "中壢區",
-   "address": "320桃園市中壢區龍岡里龍昌路535號",
-   "lat": 24.929497299999998,
-   "lng": 121.2490232,
-   "place_id": "ChIJW2L_RfAjaDQRSqagQNr4w68",
-   "cuisines": [
-    "咖啡廳"
-   ],
-   "signature": [],
-   "price_min": 1,
-   "price_max": 200,
-   "sources": [
+    },
     {
-     "url": "https://maps.app.goo.gl/NtHJyzkMnN2JvqUEA?g_st=ipc",
+     "url": "https://www.threads.com/@jing___.z/post/DPRzAqwk-Z6",
      "label": "",
-     "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Longchang Rd, 535號艾米之咖啡"
+     "evidence": "店名：原滷味三重新北店，縣市：新北市，地區：三重區，補充：作者置頂留言確認"
     }
    ]
   },
@@ -1900,31 +1815,6 @@
      "url": "https://www.google.com/maps/search/%E4%B8%8A%E9%87%8E%E7%83%A4%E8%82%89%E9%A3%AF%20%E6%A1%83%E5%9C%92%E5%B8%82",
      "label": "",
      "evidence": "Google Maps 店家連結：上野烤肉飯 桃園市"
-    }
-   ]
-  },
-  {
-   "id": 92,
-   "name": "泰Chill-泰式料理吃到飽",
-   "city": "桃園市",
-   "district": "中壢區",
-   "address": "320桃園市中壢區中堅里中山東路四段103號1樓",
-   "lat": 24.935905299999998,
-   "lng": 121.25714049999999,
-   "place_id": "ChIJbUmAF1YjaDQR3PoQLSCD9xo",
-   "cuisines": [
-    "泰式/東南亞"
-   ],
-   "signature": [
-    "泰式料理"
-   ],
-   "price_min": 200,
-   "price_max": 400,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/ktLR9v1Wu7146Eaa8?g_st=ipc",
-     "label": "",
-     "evidence": "Google Maps 連結顯示「泰Chill-泰式料理吃到飽」位於中山東路四段103號1樓"
     }
    ]
   },
@@ -2688,29 +2578,6 @@
      "url": "https://maps.app.goo.gl/BsymNRGBkZkbwFL27?g_st=ic",
      "label": "",
      "evidence": "Google Maps 店家連結：320, Taoyuan City, Zhongli District, Xinsheng Rd, 406號莊二姐的廚房"
-    }
-   ]
-  },
-  {
-   "id": 124,
-   "name": "小福利麻辣鍋 中茂店",
-   "city": "桃園市",
-   "district": "桃園區",
-   "address": "330012桃園市桃園區同安里同德五街61號11樓",
-   "lat": 25.0145849,
-   "lng": 121.30047359999999,
-   "place_id": "ChIJO7TQ7n0faDQRVbcTnW2l0j4",
-   "cuisines": [
-    "火鍋"
-   ],
-   "signature": [],
-   "price_min": 800,
-   "price_max": 1000,
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/yjDYuDR6BVK35vev8?g_st=ic",
-     "label": "",
-     "evidence": "Google Maps 連結顯示「小福利麻辣鍋 中茂店」，地址為 Taoyuan District, Tongde 5th St, 61號11樓"
     }
    ]
   },
@@ -5493,6 +5360,80 @@
      "url": "https://www.threads.com/share/BAXZ4MD2YM",
      "label": "",
      "evidence": "店名：金金良雞，縣市：新竹市，地區：北區"
+    }
+   ]
+  },
+  {
+   "id": 242,
+   "name": "P.Ming泰式廚房",
+   "city": "台北市",
+   "district": "內湖區",
+   "address": "114台北市內湖區港墘里內湖路一段600巷2號",
+   "lat": 25.078571,
+   "lng": 121.57814780000001,
+   "place_id": "ChIJBQCOmmStQjQR0DvynmAtv7c",
+   "cuisines": [
+    "泰式/東南亞"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@thefoodlab_tw/post/DgbvGUpo44D",
+     "label": "",
+     "evidence": "店名：P.Ming泰式廚房，縣市：台北市，地區：內湖區，補充：作者留言回答店名"
+    }
+   ]
+  },
+  {
+   "id": 243,
+   "name": "十饗炸雞炒飯",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區忠翠里雙十路二段47巷13號",
+   "lat": 25.0258815,
+   "lng": 121.4759011,
+   "place_id": "ChIJT7V4m3KpQjQRYVUDppfjTJw",
+   "cuisines": [
+    "美式/漢堡"
+   ],
+   "signature": [
+    "炸雞",
+    "炒飯"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@maruko_chou613/post/DfwqCFUkge_",
+     "label": "",
+     "evidence": "店名：十饗炸雞炒飯，縣市：新北市，地區：板橋區雙十路二段47巷13號"
+    }
+   ]
+  },
+  {
+   "id": 244,
+   "name": "方人也鮮奶麻糬研究室",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區柏翠里雙十路三段20號",
+   "lat": 25.0307842,
+   "lng": 121.4714461,
+   "place_id": "ChIJe_7lLwCpQjQROlDKhk19vJo",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "鮮奶麻糬"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/o_mochi_lab/",
+     "label": "",
+     "evidence": "帳號簡介寫板橋江翠實體店，店名含「鮮奶麻糬」"
     }
    ]
   }
