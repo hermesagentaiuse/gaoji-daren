@@ -1,5 +1,5 @@
 {
- "updated_at": 1796903181,
+ "updated_at": 1796903496,
  "restaurants": [
   {
    "id": 10,
@@ -5300,6 +5300,29 @@
      "url": "https://www.instagram.com/reel/Db7yHadPsJV/",
      "label": "",
      "evidence": "店名：清牛堂清燉牛肉麵（內壢店），地址：桃園市中壢區環中東路57號1樓"
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "name": "金鍋盃中壢店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區興南里慈惠一街136號2 樓",
+   "lat": 24.961309099999998,
+   "lng": 121.22512929999999,
+   "place_id": "ChIJ54a83VMjaDQRdRrOPdiYp0s",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://www.threads.com/share/DmK4UEYQg/",
+     "label": "",
+     "evidence": "僅知店名與地址，貼文內容讀不到，無其他介紹資訊"
     }
    ]
   }
