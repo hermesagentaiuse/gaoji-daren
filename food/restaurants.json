@@ -1,5 +1,5 @@
 {
- "updated_at": 1796902189,
+ "updated_at": 1796902616,
  "restaurants": [
   {
    "id": 10,
@@ -5118,6 +5118,27 @@
      "url": "https://www.threads.com/@littlenado/post/DbDKMLwlFpy",
      "label": "",
      "evidence": "店名：稻咖哩，地址：溫州街79號，從店名推測為咖哩料理"
+    }
+   ]
+  },
+  {
+   "id": 226,
+   "name": "仁湘 Ren Xiang",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241046新北市三重區中央北路67-1號",
+   "lat": 25.066029399999998,
+   "lng": 121.50046379999998,
+   "place_id": "ChIJg1GigG6pQjQROKN7ztIyvT4",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DbJCXETEfxh/",
+     "label": "",
+     "evidence": "僅知店名、地址，貼文內容讀不到，無法判斷 cuisine 與品項"
     }
    ]
   }
