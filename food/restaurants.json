@@ -1,5 +1,5 @@
 {
- "updated_at": 1796903026,
+ "updated_at": 1796903181,
  "restaurants": [
   {
    "id": 10,
@@ -5252,6 +5252,54 @@
      "url": "https://www.instagram.com/reel/Db7xsJ7xgCK/",
      "label": "",
      "evidence": "貼文內容讀不到，僅知店名與地址，無法判斷餐飲類型與品項"
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "name": "清牛堂清燉牛肉麵（中壢店）",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區忠福里福州二街492號1樓",
+   "lat": 24.9681376,
+   "lng": 121.2341375,
+   "place_id": "ChIJvZMvlJsjaDQRkoyoizBpMUY",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [
+    "清燉牛肉麵"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/Db7yHadPsJV/",
+     "label": "",
+     "evidence": "店名：清牛堂清燉牛肉麵（中壢店），地址：桃園市中壢區福州二街492號1樓"
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "name": "清牛堂清燉牛肉麵（內壢店）",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區中正里環中東路57號1樓",
+   "lat": 24.966204299999998,
+   "lng": 121.25976,
+   "place_id": "ChIJ_weEaAAjaDQRW4shIHgrxRQ",
+   "cuisines": [
+    "中式料理"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/Db7yHadPsJV/",
+     "label": "",
+     "evidence": "店名：清牛堂清燉牛肉麵（內壢店），地址：桃園市中壢區環中東路57號1樓"
     }
    ]
   }
