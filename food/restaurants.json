@@ -1,5 +1,5 @@
 {
- "updated_at": 1796902726,
+ "updated_at": 1796902860,
  "restaurants": [
   {
    "id": 10,
@@ -5185,6 +5185,29 @@
      "url": "https://www.instagram.com/reel/DaKzPmihY4E/",
      "label": "",
      "evidence": "店名：蔣老爹愛吃鍋 中山旗艦店，縣市：台北市，地區：中山區"
+    }
+   ]
+  },
+  {
+   "id": 229,
+   "name": "吃麵(กินก๋วยเตี๋ยว)",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區福星里文化南路8之1號",
+   "lat": 25.062237999999997,
+   "lng": 121.500154,
+   "place_id": "ChIJAbj9JQCpQjQRZlm_GkOX4UE",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DYhGxfgS9JN/",
+     "label": "",
+     "evidence": "店名：吃麵(กินก๋วยเตี๋ยว)，縣市：新北市，地區：三重區（貼文內容讀不到，無更多資訊）"
     }
    ]
   }
