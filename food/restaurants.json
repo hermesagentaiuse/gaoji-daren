@@ -1,5 +1,5 @@
 {
- "updated_at": 1796903496,
+ "updated_at": 1796903637,
  "restaurants": [
   {
    "id": 10,
@@ -5323,6 +5323,29 @@
      "url": "https://www.threads.com/share/DmK4UEYQg/",
      "label": "",
      "evidence": "僅知店名與地址，貼文內容讀不到，無其他介紹資訊"
+    }
+   ]
+  },
+  {
+   "id": 235,
+   "name": "特好喝 三重台北橋店",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "24142新北市三重區永興里重新路一段96號",
+   "lat": 25.063350999999997,
+   "lng": 121.5014008,
+   "place_id": "ChIJMSELpY6pQjQRHToyFGjU7dQ",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DdqzfWgMuLB/",
+     "label": "",
+     "evidence": "店名：特好喝 三重台北橋店，縣市：新北市，地區：三重區"
     }
    ]
   }
