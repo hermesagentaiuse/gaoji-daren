@@ -1,5 +1,5 @@
 {
- "updated_at": 1796901422,
+ "updated_at": 1796901688,
  "restaurants": [
   {
    "id": 10,
@@ -4929,6 +4929,32 @@
      "url": "https://www.instagram.com/reel/DTr9CRKksr5/",
      "label": "",
      "evidence": "店名：二旭鍋 桃園青埔店，從店名判斷為火鍋店"
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "name": "小鐵臭臭滷",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區光明里新明路109號",
+   "lat": 24.960163599999998,
+   "lng": 121.21503690000002,
+   "place_id": "ChIJi7fjfQAjaDQRCoNg7Ej5vDQ",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "臭豆腐",
+    "滷味"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DZmbyiXPeIk/",
+     "label": "",
+     "evidence": "僅知店名、地址（新明路109號），貼文內容讀不到，無具體品項或價格描述。"
     }
    ]
   }
