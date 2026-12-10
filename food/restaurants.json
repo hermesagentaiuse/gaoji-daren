@@ -1,5 +1,5 @@
 {
- "updated_at": 1796904017,
+ "updated_at": 1796904154,
  "restaurants": [
   {
    "id": 10,
@@ -5367,6 +5367,11 @@
      "url": "https://www.threads.com/@kamomei0921/post/DerX--ZI0CT",
      "label": "",
      "evidence": "僅知店名與地址，貼文內容讀不到，無法判斷料理類型與推薦品項"
+    },
+    {
+     "url": "https://www.threads.com/@bajenny/post/DetLNvnj-GK",
+     "label": "",
+     "evidence": "僅知店名與地址，貼文內容讀不到，無法判斷料理類型與推薦品項。"
     }
    ]
   }
