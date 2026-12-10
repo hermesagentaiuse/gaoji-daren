@@ -1,5 +1,5 @@
 {
- "updated_at": 1796906354,
+ "updated_at": 1796906870,
  "restaurants": [
   {
    "id": 10,
@@ -5447,6 +5447,31 @@
      "url": "https://www.threads.com/share/BAcEoUKxUM",
      "label": "",
      "evidence": "店名：艾火嘉-土鍋燉飯&火烤，縣市：新北市，地區：三重區"
+    }
+   ]
+  },
+  {
+   "id": 240,
+   "name": "富霸王豬腳",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "10491台北市中山區中央里南京東路二段115巷20號",
+   "lat": 25.053318599999997,
+   "lng": 121.533574,
+   "place_id": "ChIJO2QW8mCpQjQRyMjgSoG-j7o",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "豬腳"
+   ],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.threads.com/share/BAbZJw3WsE",
+     "label": "",
+     "evidence": "貼文僅提供店名「富霸王豬腳」與地址「台北市中山區」，無其他介紹內容。"
     }
    ]
   }
