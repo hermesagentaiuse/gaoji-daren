@@ -1,5 +1,5 @@
 {
- "updated_at": 1796903637,
+ "updated_at": 1796904017,
  "restaurants": [
   {
    "id": 10,
@@ -5346,6 +5346,27 @@
      "url": "https://www.instagram.com/reel/DdqzfWgMuLB/",
      "label": "",
      "evidence": "店名：特好喝 三重台北橋店，縣市：新北市，地區：三重區"
+    }
+   ]
+  },
+  {
+   "id": 236,
+   "name": "樂義廚房 LOK's Kitchen",
+   "city": "新北市",
+   "district": "土城區",
+   "address": "236新北市土城區清水路184號1樓",
+   "lat": 24.981586999999998,
+   "lng": 121.46027810000001,
+   "place_id": "ChIJ4zXtQr4DaDQRkJdzkEGkmiQ",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@kamomei0921/post/DerX--ZI0CT",
+     "label": "",
+     "evidence": "僅知店名與地址，貼文內容讀不到，無法判斷料理類型與推薦品項"
     }
    ]
   }
