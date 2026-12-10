@@ -1,5 +1,5 @@
 {
- "updated_at": 1796901302,
+ "updated_at": 1796901422,
  "restaurants": [
   {
    "id": 10,
@@ -4906,6 +4906,29 @@
      "url": "https://www.instagram.com/p/DSkQiXJEgCN/",
      "label": "",
      "evidence": "貼文內容讀不到，僅知店名：郁川軒，台北市大安區師大路"
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "name": "二旭鍋 桃園青埔店",
+   "city": "桃園市",
+   "district": "中壢區",
+   "address": "320桃園市中壢區青埔里高鐵站前東路一段1號",
+   "lat": 25.0135103,
+   "lng": 121.217191,
+   "place_id": "ChIJ4xQQIgAhaDQRxiGlUAMv9dU",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 400,
+   "price_max": 600,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DTr9CRKksr5/",
+     "label": "",
+     "evidence": "店名：二旭鍋 桃園青埔店，從店名判斷為火鍋店"
     }
    ]
   }
