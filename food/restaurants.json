@@ -1,5 +1,5 @@
 {
- "updated_at": 1796902616,
+ "updated_at": 1796902726,
  "restaurants": [
   {
    "id": 10,
@@ -5139,6 +5139,52 @@
      "url": "https://www.instagram.com/reel/DbJCXETEfxh/",
      "label": "",
      "evidence": "僅知店名、地址，貼文內容讀不到，無法判斷 cuisine 與品項"
+    }
+   ]
+  },
+  {
+   "id": 227,
+   "name": "林口烤肉之家",
+   "city": "新北市",
+   "district": "三重區",
+   "address": "241新北市三重區力行路一段166號",
+   "lat": 25.0712151,
+   "lng": 121.4820589,
+   "place_id": "ChIJdUiAa3epQjQRnZvNmlURX40",
+   "cuisines": [
+    "燒烤/燒肉"
+   ],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DbSpnlzJtjE/",
+     "label": "",
+     "evidence": "貼文僅提供店名「林口烤肉之家」與地區「三重區」，無其他介紹內容"
+    }
+   ]
+  },
+  {
+   "id": 228,
+   "name": "蔣老爹愛吃鍋 中山旗艦店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區民安里中山北路二段32之1號",
+   "lat": 25.0542253,
+   "lng": 121.52245459999999,
+   "place_id": "ChIJtwLRSN-pQjQRXE1khKCrxUY",
+   "cuisines": [
+    "火鍋"
+   ],
+   "signature": [],
+   "price_min": 600,
+   "price_max": 1200,
+   "sources": [
+    {
+     "url": "https://www.instagram.com/reel/DaKzPmihY4E/",
+     "label": "",
+     "evidence": "店名：蔣老爹愛吃鍋 中山旗艦店，縣市：台北市，地區：中山區"
     }
    ]
   }
