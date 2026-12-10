@@ -1465,7 +1465,8 @@
       price += " / 人";
     }
     let html = '<div class="food-card">';
-    html += '<div class="food-card-head"><span class="food-name">' + esc(r.name) + '</span>';
+    html += '<div class="food-card-head"><span class="food-name">' + esc(r.name) +
+      (r.business_status === "CLOSED_TEMPORARILY" ? ' <span class="food-closed">暫停營業</span>' : '') + '</span>';
     html += '<span class="food-price">' + esc(price) + '</span></div>';
     html += '<div class="food-place">📍 ' + esc([r.city, r.district].filter(Boolean).join(" ") || "地點未知") + '</div>';
     if ((r.cuisines || []).length) {
