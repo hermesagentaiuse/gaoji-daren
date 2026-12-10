@@ -1,5 +1,5 @@
 {
- "updated_at": 1796837678,
+ "updated_at": 1796901109,
  "restaurants": [
   {
    "id": 10,
@@ -4834,6 +4834,34 @@
      "url": "https://www.instagram.com/longoo.tealab",
      "label": "",
      "evidence": "貼文僅提供店名「巃蕪 Tea Lab LONGOO」與地址「台北市中山區」，無其他內容可引用。"
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "name": "東京林檎製飴所（POMME d'AMOUR TOKYO）",
+   "city": "台南市",
+   "district": "中西區",
+   "address": "700台南市中西區小西門里西門路一段658號",
+   "lat": 22.986935799999998,
+   "lng": 120.1982502,
+   "place_id": "ChIJp5P59Ht2bjQR1hHZV6r73Dk",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [],
+   "price_min": null,
+   "price_max": null,
+   "sources": [
+    {
+     "url": "https://www.threads.com/@yunxuan25/post/DQ3QHrJk31e",
+     "label": "",
+     "evidence": "店名：東京林檎製飴所（POMME d'AMOUR TOKYO），地區：新光三越台南西門店"
+    },
+    {
+     "url": "https://www.threads.com/@pommedamour_ikeda/post/DQ4x5hek5D3",
+     "label": "",
+     "evidence": "店名：東京林檎製飴所（POMME d'AMOUR TOKYO），新光三越台南西門店"
     }
    ]
   }
