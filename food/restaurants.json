@@ -1,5 +1,5 @@
 {
- "updated_at": 1796919566,
+ "updated_at": 1796953835,
  "restaurants": [
   {
    "id": 10,
@@ -5653,6 +5653,28 @@
      "url": "https://www.instagram.com/o_mochi_lab/",
      "label": "",
      "evidence": "帳號簡介寫板橋江翠實體店，店名含「鮮奶麻糬」"
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "name": "統一姜",
+   "city": "新竹市",
+   "district": "北區",
+   "address": "300新竹市北區興南里西門街127號",
+   "lat": 24.801316,
+   "lng": 120.9632613,
+   "place_id": "ChIJUQtDXeo1aDQR9SOqWESbumA",
+   "cuisines": [],
+   "signature": [],
+   "price_min": 200,
+   "price_max": 400,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "https://www.threads.com/share/_uEnxm-nZ",
+     "label": "",
+     "evidence": "僅知店名「統一姜」與縣市「新竹市」，無任何料理或品項描述，無法判斷種類。"
     }
    ]
   }
