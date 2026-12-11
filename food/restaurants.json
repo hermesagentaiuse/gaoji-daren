@@ -1,5 +1,5 @@
 {
- "updated_at": 1797005334,
+ "updated_at": 1797008206,
  "restaurants": [
   {
    "id": 10,
@@ -11,7 +11,8 @@
    "lng": 121.47071249999998,
    "place_id": "ChIJj18IYnOpQjQRrwBlqNP0-ew",
    "cuisines": [
-    "火鍋"
+    "火鍋",
+    "吃到飽"
    ],
    "signature": [],
    "price_min": 600,
@@ -1675,7 +1676,8 @@
    "lng": 121.22591439999998,
    "place_id": "ChIJLXSLGDciaDQRTGz66CqkGi4",
    "cuisines": [
-    "泰式/東南亞"
+    "泰式/東南亞",
+    "吃到飽"
    ],
    "signature": [
     "泰式現點現做料理",
@@ -3044,7 +3046,7 @@
    "place_id": "ChIJvS0scJ-tQjQRrZXTJtWMRw8",
    "cuisines": [
     "韓式料理",
-    "燒烤/燒肉"
+    "吃到飽"
    ],
    "signature": [
     "韓式烤肉",
@@ -3080,7 +3082,7 @@
    "place_id": "ChIJy6aPUeWpQjQRxL9CZvxfaHM",
    "cuisines": [
     "日式料理",
-    "燒烤/燒肉"
+    "吃到飽"
    ],
    "signature": [
     "串燒",
@@ -4158,7 +4160,8 @@
    "lng": 121.4950997,
    "place_id": "ChIJ-T-4HgCpQjQRHr4nXtJGTGM",
    "cuisines": [
-    "燒烤/燒肉"
+    "燒烤/燒肉",
+    "吃到飽"
    ],
    "signature": [
     "薄切牛",
@@ -4261,8 +4264,7 @@
    "lng": 121.56160870000001,
    "place_id": "ChIJ3x6EHwCrQjQRxOTfjAYHC6k",
    "cuisines": [
-    "火鍋",
-    "日式料理"
+    "吃到飽"
    ],
    "signature": [
     "帝王蟹",
@@ -5073,7 +5075,7 @@
    "lng": 121.56453889999999,
    "place_id": "ChIJbwzev3arQjQRYhE7fLo9EnI",
    "cuisines": [
-    "中式料理"
+    "吃到飽"
    ],
    "signature": [],
    "price_min": 2000,
@@ -5694,9 +5696,11 @@
    "lng": 120.9632613,
    "place_id": "ChIJUQtDXeo1aDQR9SOqWESbumA",
    "cuisines": [
-    "火鍋"
+    "銅板小吃"
    ],
-   "signature": [],
+   "signature": [
+    "滷味"
+   ],
    "price_min": 200,
    "price_max": 400,
    "business_status": "",
