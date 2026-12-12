@@ -1,5 +1,5 @@
 {
- "updated_at": 1797051801,
+ "updated_at": 1797065590,
  "restaurants": [
   {
    "id": 10,
@@ -5761,6 +5761,32 @@
      "url": "",
      "label": "",
      "evidence": "使用者補充：店名：NUTTEA，手搖飲（伯爵巧克力奶蓋）"
+    }
+   ]
+  },
+  {
+   "id": 248,
+   "name": "序序茶",
+   "city": "台中市",
+   "district": "西屯區",
+   "address": "407台中市西屯區西平里福星路330之6號",
+   "lat": 24.1804404,
+   "lng": 120.64493230000001,
+   "place_id": "ChIJk3Flh1AXaTQRR3y1rROlDLM",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "有料鮮奶茶"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "[19小時] 序序茶～好像只有三家門市，我是在逢甲買的！[18小時] 以一杯有料鮮奶茶來說，這個價格可以喝到有茶磚的冰沙很厲害欸；完全不會因為冰塊融化而變水"
     }
    ]
   }
