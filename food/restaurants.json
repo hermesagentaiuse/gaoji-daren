@@ -1,5 +1,5 @@
 {
- "updated_at": 1797008206,
+ "updated_at": 1797051801,
  "restaurants": [
   {
    "id": 10,
@@ -5709,6 +5709,58 @@
      "url": "https://www.threads.com/share/_uEnxm-nZ",
      "label": "",
      "evidence": "僅知店名「統一姜」與縣市「新竹市」，無任何料理或品項描述，無法判斷種類。"
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "name": "京沺屋抹茶專門 西門店",
+   "city": "台北市",
+   "district": "萬華區",
+   "address": "108台北市萬華區漢口街二段20巷3號",
+   "lat": 25.0451502,
+   "lng": 121.50806510000001,
+   "place_id": "ChIJd_SIWyfRDRQRfrGuqFlJAqI",
+   "cuisines": [
+    "甜點/冰品"
+   ],
+   "signature": [
+    "抹茶"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "店名「京沺屋抹茶專門-西門店」，為抹茶專門店"
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "name": "NUTTEA",
+   "city": "台北市",
+   "district": "大安區",
+   "address": "106台北市大安區住安里復興南路二段11-1號",
+   "lat": 25.0326018,
+   "lng": 121.54380559999998,
+   "place_id": "ChIJz1EZTdOrQjQRl1CN6bpKyEs",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "伯爵巧克力奶蓋"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "使用者補充：店名：NUTTEA，手搖飲（伯爵巧克力奶蓋）"
     }
    ]
   }
