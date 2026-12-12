@@ -41,7 +41,8 @@
   "hinton-kd",
   "deep-compression",
   "mobilenetv1",
-  "filter-pruning"
+  "filter-pruning",
+  "mobilenetv2"
  ],
- "last_run": "2026-12-05"
+ "last_run": "2026-12-12"
 }
