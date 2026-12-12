@@ -58,10 +58,30 @@
     catNav.innerHTML = "";
     homeLink(catNav);
     if (CFG.sections && CFG.sections.length) {
-      // 三層式：sidebar 只列大項目（sections）
-      CFG.sections.forEach(function (s) {
-        const href = s.type === "group" ? "#/section/" + s.id : s.route;
-        catNav.appendChild(navItem(href, s.icon + " " + s.title, s.id));
+      const open = loadOpenGroups();
+      navGroups().forEach(function (g) {
+        const li = document.createElement("li");
+        li.className = "nav-group";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-group-toggle";
+        btn.textContent = g.icon + " " + g.title;
+        const ul = document.createElement("ul");
+        ul.className = "nav-sub";
+        ul.id = "nav-group-" + g.id;
+        btn.setAttribute("aria-controls", ul.id);
+        g.sections.forEach(function (s) {
+          ul.appendChild(navItem(sectionHref(s), s.icon + " " + s.title, s.id));
+        });
+        li.dataset.group = g.id;
+        li.appendChild(btn);
+        li.appendChild(ul);
+        setGroupOpen(li, open.indexOf(g.id) !== -1);
+        btn.addEventListener("click", function () {
+          setGroupOpen(li, li.classList.contains("collapsed"));
+          saveOpenGroups();
+        });
+        catNav.appendChild(li);
       });
       return;
     }
@@ -83,6 +103,38 @@
     (CFG.financeLinks || []).forEach(function (f) {
       catNav.appendChild(navItem("#/finance/" + f.id, f.icon + " " + f.title, f.id));
     });
+  }
+
+  function sectionHref(s) {
+    return s.type === "group" ? "#/section/" + s.id : s.route;
+  }
+
+  // 依 CFG.navGroups 把 sections 分組；沒被列進任何組的 section 放進「其他」，新加的入口不會消失
+  function navGroups() {
+    const byId = {};
+    CFG.sections.forEach(function (s) { byId[s.id] = s; });
+    const used = {};
+    const groups = (CFG.navGroups || []).map(function (g) {
+      const secs = g.items.map(function (id) { return byId[id]; }).filter(Boolean);
+      secs.forEach(function (s) { used[s.id] = true; });
+      return { id: g.id, icon: g.icon, title: g.title, sections: secs };
+    }).filter(function (g) { return g.sections.length; });
+    const rest = CFG.sections.filter(function (s) { return !used[s.id]; });
+    if (rest.length) groups.push({ id: "other", icon: "🗂️", title: "其他", sections: rest });
+    return groups;
+  }
+
+  const NAV_OPEN_KEY = "gaoji-daren-nav-open";
+  function loadOpenGroups() {
+    try { return JSON.parse(localStorage.getItem(NAV_OPEN_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveOpenGroups() {
+    const ids = [].map.call(catNav.querySelectorAll(".nav-group:not(.collapsed)"), function (li) { return li.dataset.group; });
+    try { localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(ids)); } catch (e) {}
+  }
+  function setGroupOpen(li, open) {
+    li.classList.toggle("collapsed", !open);
+    li.querySelector(".nav-group-toggle").setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   // ---- 大項目入口頁：#/section/<id>（點進去是子分類清單）----
@@ -145,6 +197,11 @@
           on = !!sec && hash === "#/section/" + sec.id;
         }
       }
+      if (!on && r.startsWith("#/section/") && hash.startsWith("#/cat/")) {
+        const sec = (CFG.sections || []).find(function (s) { return "#/section/" + s.id === r; });
+        const catId = hash.slice("#/cat/".length).split("/")[0];
+        on = !!sec && (sec.children || []).indexOf(catId) !== -1;
+      }
       if (!on && r === "#/stocks") {
         on = hash === r || hash.startsWith(r + "/");
       }
@@ -180,6 +237,9 @@
       }
       a.classList.toggle("active", on);
     });
+    catNav.querySelectorAll(".nav-group").forEach(function (li) {
+      if (li.querySelector("a.active")) setGroupOpen(li, true);
+    });
   }
 
   // ---- 頁面渲染 ----
@@ -190,51 +250,23 @@
   }
 
   function renderHome() {
-    let html = '<div class="page"><div class="hero">';
+    let html = '<div class="page home"><div class="hero">';
     html += '<h2>\uD83C\uDFE0 總覽</h2>';
     html += '<p class="hero-sub">' + esc(CFG.tagline || "") + '</p>';
-    html += '</div><div class="card-grid">';
-
-    if (CFG.sections && CFG.sections.length) {
-      // 與 sidebar 一致：總覽只列大項目；自我修養（group）點進去才是子分類清單
-      CFG.sections.forEach(function (s) {
-        const href = s.type === "group" ? "#/section/" + s.id : s.route;
-        let meta = "";
-        if (s.type === "group") {
-          meta = s.desc || "點進去查看分類";
-        } else {
-          if (s.route === "#/stocks") meta = "股市教學";
-          else if (s.route === "#/books") meta = "古籍夜讀";
-          else if (s.route === "#/world") meta = "世界歷史小故事";
-          else if (s.route === "#/boyin") meta = "Podcast 訪談精讀";
-          else if (s.route === "#/amt") meta = "風傳媒財經節目精讀";
-          else if (s.route === "#/research") meta = "論文學習地圖 · 每天一篇";
-          else if (s.route === "#/highschool") meta = "國英數物化生 · 課本式逐章撰寫中";
-          else if (s.route === "#/college") meta = "物理系核心學科 · 逐章撰寫中";
-          else if (s.route === "#/ddia") meta = "資料系統經典 · 逐章互動伴讀";
-          else if (s.route === "#/food") meta = "依種類、縣市、區、價位找店";
-          else if (s.route && s.route.startsWith("#/game/")) meta = "文字遊戲 ↗";
-          else if (s.route && s.route.startsWith("#/finance/")) meta = "財務分析站 ↗";
-        }
-        html += '<a class="card' + (s.type === "group" ? "" : " card-finance") + '" href="' + href + '">';
+    html += '</div>';
+    navGroups().forEach(function (g) {
+      html += '<section class="home-group"><h3 class="home-group-title">' + esc(g.icon) + " " + esc(g.title) + '</h3>';
+      html += '<div class="card-grid home-grid">';
+      g.sections.forEach(function (s) {
+        html += '<a class="card" href="' + sectionHref(s) + '">';
         html += '<span class="card-icon">' + esc(s.icon) + '</span>';
         html += '<span class="card-title">' + esc(s.title) + '</span>';
-        html += '<span class="card-meta">' + esc(meta) + '</span>';
+        if (s.meta) html += '<span class="card-meta">' + esc(s.meta) + '</span>';
         html += '</a>';
       });
-    } else {
-      // 後相容：無 sections 時退回舊扁平清單
-      (CFG.categories || []).forEach(function (cat) {
-        const cdone = cat.items.filter(function (_, i) { return checkins[cat.id + ":" + i]; }).length;
-        html += '<a class="card" href="#/cat/' + cat.id + '">';
-        html += '<span class="card-icon">' + esc(cat.icon) + '</span>';
-        html += '<span class="card-title">' + esc(cat.title) + '</span>';
-        html += '<span class="card-meta">' + cdone + " / " + cat.items.length + " 項</span>";
-        html += '</a>';
-      });
-    }
-
-    html += '</div><p class="hint">💡 想新增分類或財經站：編輯 <code>config.js</code> 即可，不用改其他檔案。</p></div>';
+      html += '</div></section>';
+    });
+    html += '</div>';
     content.innerHTML = html;
   }
 

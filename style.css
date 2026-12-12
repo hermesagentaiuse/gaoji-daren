@@ -126,6 +126,33 @@ body {
   color: #fff;
   font-weight: 500;
 }
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 22px;
+  background: none;
+  border: 0;
+  color: #e9ecf0;
+  font: 600 14px "Noto Sans TC", sans-serif;
+  letter-spacing: 1px;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-group-toggle::after {
+  content: "▾";
+  margin-left: auto;
+  color: #7d8590;
+  transition: transform 0.15s ease;
+}
+.nav-group.collapsed .nav-group-toggle::after { transform: rotate(-90deg); }
+.nav-group-toggle:hover { background: rgba(255, 255, 255, 0.05); }
+.nav-group-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nav-sub { list-style: none; }
+.nav-group.collapsed .nav-sub { display: none; }
+.nav-sub a { padding-left: 34px; font-size: 14px; }
+
 .sidebar-footer {
   padding: 14px 22px 4px;
   font-size: 12px;
@@ -198,6 +225,18 @@ body {
 .card-icon { font-size: 26px; }
 .card-title { font-weight: 700; font-size: 17px; letter-spacing: 1px; }
 .card-meta { font-size: 13px; color: var(--ink-soft); }
+.home-group { margin-top: 30px; }
+.home-group-title {
+  font-family: "Noto Serif TC", serif;
+  font-size: 18px;
+  letter-spacing: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.home-grid { margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.home-grid .card { padding: 14px 16px; gap: 2px; }
+.home-grid .card-icon { font-size: 20px; }
+.home-grid .card-title { font-size: 15px; letter-spacing: 0.5px; }
 .card-finance { border-left: 4px solid var(--accent); }
 
 .hint {
