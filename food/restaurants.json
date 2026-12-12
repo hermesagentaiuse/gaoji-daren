@@ -1,5 +1,5 @@
 {
- "updated_at": 1797065590,
+ "updated_at": 1797066431,
  "restaurants": [
   {
    "id": 10,
@@ -2168,6 +2168,11 @@
      "url": "https://maps.app.goo.gl/TLSXvwDsrUwSp4wy5?g_st=ic",
      "label": "",
      "evidence": "Google Maps 店家連結：220, New Taipei City, Banqiao District, Huajiang Village, Wanban Rd, 35號三角點熱炒"
+    },
+    {
+     "url": "",
+     "label": "",
+     "evidence": "Google Maps 顯示「三角點熱炒」，4.2 星（5,050 則評論），分類為海鮮餐廳，地址 220新北市板橋區華江里萬板路35號，營業至 02:30，平均每人 $400-600。"
     }
    ]
   },
