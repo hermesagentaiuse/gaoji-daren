@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA 全書地圖與總複習</title>
+<meta name="claude:search" content="《資料密集型應用系統設計》（DDIA）全書總覽：把 12 章串成一張地圖。上方的主線追蹤器可以選日誌、時間與順序、重試與冪等、衍生資料、一致性的取捨、擴展、演化七條貫穿全書的主線，看每一章在這條線上扮演什麼角色。下方有三大部分的脈絡、每章一句話的核心問題、遇到問題該翻哪一章的對照表，以及跨章節總複習測驗與閃卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chapter.css">
+<style>
+/* VOICE everyday study; IDEA the book is a few threads woven through twelve chapters; PICTURE twelve chapter tiles lighting up per thread */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);text-decoration:none;transition:opacity .2s}
+.tile .n{font:800 13px Figtree,sans-serif;opacity:.7}
+.tile b{display:block;font-size:15px;margin:2px 0 4px}
+.tile .r{font-size:13.5px;line-height:1.55;min-height:1.55em}
+.tile.dim{opacity:.32}
+.tile.on{border-color:var(--ink);background:var(--card)}
+.part{font-size:12px;font-weight:700;letter-spacing:.04em;opacity:.7;margin:14px 0 4px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span class="src">《Designing Data-Intensive Applications》Martin Kleppmann · 伴讀筆記</span><span class="src">全書總覽</span></div>
+  <h1 style="margin-top:14px">全書地圖與總複習</h1>
+  <p class="lede">一章一章讀完，容易記住細節卻看不到全貌。其實整本書反覆在處理少數幾個問題，只是換了場景。這頁把 12 章串起來：先用<b>主線</b>看它們怎麼連在一起，再用一張表回顧每章的核心問題，最後做跨章節的總複習。</p>
+  <div class="panel" style="margin-top:20px">
+   <h3 style="margin-top:0">主線追蹤器：同一個想法，在哪些章出現？</h3>
+   <div class="seg" id="threads" role="group" aria-label="主線"></div>
+   <p id="tdesc" style="margin:0 0 6px"></p>
+   <div id="tiles"></div>
+   <p class="note" style="margin:12px 0 0">點任一章的方塊，可以直接打開那一章的伴讀頁。</p>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="章節">
+ <a href="#arc">三部分的脈絡</a><a href="#table">每章一句話</a><a href="#guide">遇到問題翻哪章</a><a href="#lessons">全書帶走什麼</a><a href="#quiz">總複習</a><a href="#cards">閃卡</a>
+</nav>
+
+<section class="band sec" id="arc"><div class="wrap">
+ <h2>三個部分，一條路</h2>
+ <div class="myth">
+  <div class="panel"><span class="tag" style="background:var(--blue)">第一部分 · 第 1–4 章</span><h3>一台機器上的資料</h3><p>先定義目標（可靠、可擴展、可維護），再看資料怎麼建模、怎麼存進磁碟又找出來、怎麼編碼傳給別人，而且格式改了以後新舊程式還能互通。</p></div>
+  <div class="panel"><span class="tag" style="background:var(--amber)">第二部分 · 第 5–9 章</span><h3>資料分散到很多台機器</h3><p>為了容錯而複製，為了容量而切成分割區；多人同時改要靠交易；網路和時鐘都不可靠；最後收斂到一致性與共識：讓一群機器對一件事達成同一個決定。</p></div>
+  <div class="panel"><span class="tag" style="background:var(--green)">第三部分 · 第 10–12 章</span><h3>從源頭衍生出其他資料</h3><p>把系統分成「記錄的源頭」和「從它算出來的東西」。批次處理算有限的資料，串流處理算源源不絕的資料，最後一章把它們組成整個組織的資料流，並思考對人的影響。</p></div>
+ </div>
+</div></section>
+
+<section class="band sec" id="table"><div class="wrap">
+ <h2>每章一句話</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>章</th><th>核心問題</th><th>一句話答案</th></tr></thead>
+  <tbody>
+   <tr><td>1 可靠、可擴展、可維護</td><td>好的資料系統要達成什麼？</td><td>出錯時仍能正常運作、負載變大時有辦法應付、日後的人改得動。</td></tr>
+   <tr><td>2 資料模型</td><td>資料該用什麼形狀表示？</td><td>關聯、文件、圖各有擅長的關係型態；模型決定了哪些查詢容易寫。</td></tr>
+   <tr><td>3 儲存與檢索</td><td>資料怎麼存才找得快？</td><td>日誌結構（LSM）寫得快，B 樹讀得穩；分析型工作改用欄式儲存。</td></tr>
+   <tr><td>4 編碼與演化</td><td>格式改了，新舊程式怎麼共存？</td><td>選有綱要、能向前也向後相容的編碼，讓服務可以分批升級。</td></tr>
+   <tr><td>5 複製</td><td>同一份資料放多台，怎麼保持一樣？</td><td>單領導者、多領導者、無領導者各有取捨，複製延遲會造成各種怪現象。</td></tr>
+   <tr><td>6 分割區</td><td>資料太多一台放不下怎麼辦？</td><td>依鍵的範圍或雜湊切開，注意熱點、次要索引和重新平衡。</td></tr>
+   <tr><td>7 交易</td><td>多人同時讀寫怎麼不出錯？</td><td>隔離等級越強越安全也越慢；要知道每一級擋得住哪些競爭問題。</td></tr>
+   <tr><td>8 分散式系統的麻煩</td><td>什麼東西會壞？</td><td>網路會延遲遺失、時鐘會不準、程序會暫停；節點不能只相信自己。</td></tr>
+   <tr><td>9 一致性與共識</td><td>怎麼在會壞的零件上做出可靠的保證？</td><td>線性一致、全序廣播、共識是同一個難題，交給成熟的共識系統處理。</td></tr>
+   <tr><td>10 批次處理</td><td>怎麼處理一大批有限的資料？</td><td>輸入不變、輸出重算，壞了就重跑；MapReduce 之後有更彈性的資料流引擎。</td></tr>
+   <tr><td>11 串流處理</td><td>資料一直來，怎麼即時處理？</td><td>用可重播的日誌傳遞事件，用事件時間算視窗，用冪等或原子提交做到恰好一次。</td></tr>
+   <tr><td>12 資料系統的未來</td><td>怎麼把它們組成一個整體？</td><td>源頭只寫一處、其他用日誌衍生，正確性要端到端檢查，並對使用者負責。</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band sec" id="guide"><div class="wrap grid2">
+ <div>
+  <h2>遇到問題，翻哪一章</h2>
+  <div class="tbl"><table>
+   <thead><tr><th>你遇到的狀況</th><th>先看</th></tr></thead>
+   <tbody>
+    <tr><td>寫入很多、讀取變慢，不知道該選哪種儲存引擎</td><td>第 3 章</td></tr>
+    <tr><td>改了 API 或資料格式，舊版客戶端壞掉</td><td>第 4 章</td></tr>
+    <tr><td>剛寫入就讀不到，或重新整理後資料倒退</td><td>第 5 章</td></tr>
+    <tr><td>某一台機器特別忙，其他很閒</td><td>第 6 章</td></tr>
+    <tr><td>兩個人同時操作，庫存變負數、值班沒人</td><td>第 7 章</td></tr>
+    <tr><td>舊的領導者以為自己還活著，寫壞資料</td><td>第 8、9 章</td></tr>
+    <tr><td>帳號名稱要全域唯一，或要選出唯一的主節點</td><td>第 9 章</td></tr>
+    <tr><td>資料庫、搜尋索引、快取內容對不上</td><td>第 11、12 章</td></tr>
+    <tr><td>使用者重按送出，被扣了兩次款</td><td>第 12 章</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="panel" id="lessons">
+  <h3 style="margin-top:0">全書可以帶走的幾句話</h3>
+  <ul style="margin:0">
+   <li><b>沒有萬用工具</b>，每個選擇都是取捨；先搞清楚自己的讀寫模式和要的保證。</li>
+   <li><b>假設什麼都會壞</b>：網路、時鐘、硬碟、你自己的程式。設計時先想壞掉時會怎樣。</li>
+   <li><b>分清源頭和衍生</b>：只有一個地方接受寫入，其他都能從它重算。</li>
+   <li><b>不可變的日誌很好用</b>：可以重播、稽核、從錯誤中復原。</li>
+   <li><b>重試一定會發生</b>，所以操作要冪等，去重要做到端到端。</li>
+   <li><b>弄懂名詞的精確意思</b>：「一致性」在 ACID、CAP、複製裡指的是不同的事。</li>
+   <li><b>系統影響真實的人</b>，資料要收得剛好、存得謹慎。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band sec" id="quiz"><div class="wrap grid2">
+ <div class="quiz">
+  <h2>跨章總複習</h2>
+  <p class="note">每題都要用到兩章以上的觀念。先自己想，再點開對照。</p>
+  <div id="qlist"></div>
+ </div>
+ <div id="cards">
+  <h2>閃卡：每章一個關鍵字</h2>
+  <p class="note">點卡片翻面，左右鍵切換。</p>
+  <div class="card" id="card" tabindex="0" role="button" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="prev" type="button">上一張</button><span class="note" id="cnum"></span><button class="btn" id="next" type="button">下一張</button></div>
+ </div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+ <p><b>讀原文：</b><a href="https://github.com/Eugenepoly/ddia-1/tree/master/zh-tw">全書繁體中文譯本（GitHub）</a>，或譯者維護的網站 <a href="https://ddia.vonng.com">ddia.vonng.com</a>。</p>
+ <p class="foot">本頁是讀書筆記的整理，文字為重新撰寫。原書 © Martin Kleppmann / O'Reilly，中文譯本由 Vonng 翻譯。</p>
+</div></footer>
+
+<script>
+window.DDIA={
+ quiz:[
+  ['第 3 章的 LSM 樹、第 5 章的複製日誌、第 11 章的 Kafka 有什麼共同點？','都把變更依序附加到一份不可變的日誌上；附加寫入快，又能照順序重播。'],
+  ['第 5 章的「最後寫入者勝」和第 8 章的時鐘有什麼關係？','它依時間戳決定誰贏，但各台機器的時鐘不同步，時鐘快的那台可能讓較晚的寫入被丟掉。'],
+  ['第 7 章的「可序列化」和第 9 章的「線性一致性」差在哪？','前者是多個物件的交易隔離，順序不必符合實際時間；後者是單一物件讀到最新值，順序要符合實際時間。'],
+  ['第 8 章的防護令牌和第 9 章的哪個東西有關？','令牌要單調遞增，可以由全序廣播或共識服務產生，例如 ZooKeeper 的 zxid。'],
+  ['為什麼第 9 章說兩階段提交不算容錯共識？','協調者當機時，投了同意的參與者只能等它恢復，不滿足「多數活著就一定會做出決定」。'],
+  ['第 10 章批次處理的容錯，和第 11 章串流處理的容錯有什麼不同？','批次的輸入固定，任務壞了重跑就好；串流沒有盡頭，要用微批次或存檔點，輸出到外部時還得靠冪等或原子提交。'],
+  ['第 11 章的 CDC 解決了第 12 章的什麼問題？','讓資料庫成為唯一的寫入入口，索引、快取照它的順序衍生，避免兩邊都寫造成的永久不一致。'],
+  ['第 6 章的分割和第 11 章的日誌分割區有什麼相似？','都是把資料依鍵切開放到不同機器，以擴充容量；順序只在同一個分割區內保證。'],
+  ['第 4 章的相容性和第 12 章的重新處理怎麼互相幫忙？','編碼能前後相容，新舊程式才能並存；重新處理讓新的檢視和舊的並存，再逐步切換。'],
+  ['第 1 章的「可靠性」和第 12 章的「完整性」有什麼關係？','可靠性要求出錯時仍正常運作；完整性強調資料不能錯、不能矛盾，是可靠性最不能妥協的部分。']
+ ],
+ cards:[
+  ['第 1 章 · 負載參數','描述系統負載的數字，例如每秒請求數、讀寫比例。'],
+  ['第 2 章 · 綱要彈性','文件模型在讀取時才解讀結構，關聯模型在寫入時就固定結構。'],
+  ['第 3 章 · LSM 樹','先寫記憶體、再依序寫成排序檔，背景合併壓縮。'],
+  ['第 4 章 · 前向相容','舊程式能讀新程式寫出的資料。'],
+  ['第 5 章 · 複製延遲','追隨者落後領導者，讀到舊資料。'],
+  ['第 6 章 · 熱點','負載集中在少數分割區上。'],
+  ['第 7 章 · 寫入偏差','兩筆交易各自讀了相同條件、各自寫入不同物件，合起來違反約束。'],
+  ['第 8 章 · 程序暫停','垃圾回收等原因讓程式停住，醒來時租約可能已過期。'],
+  ['第 9 章 · 共識','讓多個節點對一個值做出不可反悔的同一個決定。'],
+  ['第 10 章 · 冪等重跑','輸入不變，任務壞了重跑，結果相同。'],
+  ['第 11 章 · 偏移量','消費者在分割區日誌裡讀到的位置。'],
+  ['第 12 章 · 端到端原則','只有兩端才能確保正確，底層機制替代不了。']
+ ]
+};
+{
+const $=id=>document.getElementById(id);
+const CH=[
+ [1,'可靠、可擴展、可維護'],[2,'資料模型'],[3,'儲存與檢索'],[4,'編碼與演化'],
+ [5,'複製'],[6,'分割區'],[7,'交易'],[8,'分散式系統的麻煩'],[9,'一致性與共識'],
+ [10,'批次處理'],[11,'串流處理'],[12,'資料系統的未來']
+];
+const PARTS=[[0,'第一部分：一台機器'],[4,'第二部分：分散'],[9,'第三部分：衍生資料']];
+const T={
+ log:['日誌','把變更依序附加、不再修改。它從儲存引擎一路長成整個系統的骨幹。',{
+  3:'LSM 樹和預寫式日誌：先附加寫入，再整理。',
+  5:'領導者把複製日誌送給追隨者，照順序套用。',
+  7:'交易靠預寫式日誌做到崩潰後也不半途而廢。',
+  9:'全序廣播就是一份所有節點順序相同的日誌。',
+  10:'批次工作的輸入是不可變的檔案，輸出也只寫新檔。',
+  11:'Kafka 把訊息存成可重播的日誌；CDC 讀資料庫的日誌。',
+  12:'分拆資料庫：用日誌把變更送到每一個衍生系統。'}],
+ time:['時間與順序','誰先誰後，看起來簡單，在分散式系統裡卻是最難的問題之一。',{
+  5:'最後寫入者勝依時間戳；版本向量判斷誰先誰後、誰是併發。',
+  7:'快照隔離讓交易看到某個時間點的資料。',
+  8:'時鐘不同步、會跳動；不能拿它決定事件順序。',
+  9:'蘭伯特時間戳、全序廣播、線性一致性都在處理順序。',
+  11:'事件時間和處理時間不同；視窗何時算收齊沒有定論。',
+  12:'全域順序很難維持，作者主張只在必要的地方要求順序。'}],
+ retry:['重試與冪等','網路和節點一定會出錯，所以一定會重試；重試必須安全。',{
+  4:'RPC 逾時後不知道對方有沒有執行，重送就可能做兩次。',
+  7:'交易中止後可以安全重試，但要小心已經對外產生的副作用。',
+  8:'防護令牌擋住以為自己還活著的舊節點。',
+  9:'兩階段提交讓多個參與者一起提交或一起中止。',
+  10:'任務失敗就重跑，因為輸入不變、輸出可丟棄。',
+  11:'用偏移量或原子提交，讓重新處理不會重複寫出結果。',
+  12:'請求 ID 一路帶到資料庫，才算端到端去重。'}],
+ derived:['源頭與衍生','分清楚「記錄的源頭」和「從它算出來的東西」，後者壞了可以重算。',{
+  1:'可維護性：系統要能讓後人看懂、改得動。',
+  2:'同一份資料可以有不同的模型和查詢方式。',
+  3:'索引就是從資料衍生出的結構，多了讀快、寫慢。',
+  5:'追隨者的資料衍生自領導者。',
+  10:'批次工作從原始資料算出搜尋索引、推薦結果。',
+  11:'事件溯源：狀態是事件累加出來的；CDC 讓其他系統追隨資料庫。',
+  12:'資料庫由內而外：把索引、快取都當成衍生資料來維護。'}],
+ trade:['一致性的取捨','越強的保證越慢、越容易在出錯時停擺；要選夠用的那一級。',{
+  1:'可靠、效能、成本之間本來就要取捨。',
+  5:'同步複製安全但慢；法定人數 w + r > n 也不保證完全一致。',
+  7:'讀已提交、快照隔離、可序列化，越往上越安全也越貴。',
+  9:'CAP：網路分割時只能在線性一致和可用之間選一個。',
+  11:'恰好一次要付出存檔點、原子提交的成本。',
+  12:'把一致性拆成及時性和完整性：完整性不能讓，及時性常常可以。'}],
+ scale:['擴展','資料或流量變大時怎麼辦：切開、分工、平行。',{
+  1:'先定義負載和效能指標，才知道要擴展什麼。',
+  3:'欄式儲存讓分析查詢只讀需要的欄位。',
+  5:'用多個追隨者分擔讀取。',
+  6:'依鍵切成分割區，分散到多台機器。',
+  10:'MapReduce 把工作切成很多小任務平行執行。',
+  11:'日誌分割區讓吞吐量可以橫向擴充。'}],
+ evolve:['演化','需求一定會變；系統要能邊跑邊改，不必停機重來。',{
+  1:'可演化性是可維護性的一部分。',
+  2:'文件模型綱要彈性，關聯模型用遷移修改綱要。',
+  4:'向前、向後相容的編碼，讓新舊程式能共存、分批升級。',
+  10:'輸入不變，換了邏輯就重跑一次得到新結果。',
+  11:'日誌可重播，新的消費者可以從頭建立自己的檢視。',
+  12:'重新處理讓新舊檢視並存，再逐步把使用者切過去。'}]
+};
+const keys=Object.keys(T);let cur='log';
+$('threads').innerHTML=keys.map(k=>`<button type="button" data-k="${k}">${T[k][0]}</button>`).join('');
+const draw=()=>{
+ const [name,desc,roles]=T[cur];
+ $('threads').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
+ const n=Object.keys(roles).length;
+ $('tdesc').innerHTML=`<b>${name}</b>：${desc}（出現在 ${n} 章）`;
+ let html='';
+ PARTS.forEach(([start,label],pi)=>{
+  const end=pi+1<PARTS.length?PARTS[pi+1][0]:CH.length;
+  html+=`<div class="part">${label}</div><div class="tiles">`;
+  CH.slice(start,end).forEach(([no,title])=>{
+   const r=roles[no];
+   html+=`<a class="tile ${r?'on':'dim'}" href="../#/ddia/ch${no}" target="_top"><span class="n">第 ${no} 章</span><b>${title}</b><span class="r">${r||''}</span></a>`;
+  });
+  html+='</div>';
+ });
+ $('tiles').innerHTML=html;
+};
+$('threads').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}});
+draw();
+}
+</script>
+<script src="chapter.js"></script>
+</body>
+</html>

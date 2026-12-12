@@ -262,6 +262,7 @@ window.SITE_CONFIG = {
     desc: "《Designing Data-Intensive Applications》逐章伴讀：重點整理、互動圖解、易誤解觀念、自我測驗與閃卡。建議先讀原文一章，再來這裡檢查自己。",
     source: "原書 Martin Kleppmann（O'Reilly）· 中文譯本 Vonng",
     readUrl: "https://github.com/Eugenepoly/ddia-1/tree/master/zh-tw",
+    overview: { id: "overview", title: "全書地圖與總複習", ready: true },
     parts: [
       { name: "第一部分：資料系統基礎", chapters: [
         { id: "ch1", title: "可靠性、可擴展性、可維護性", ready: true },

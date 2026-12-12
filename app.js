@@ -1350,6 +1350,11 @@
     html += '<div class="progress-card"><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
     html += '<p class="progress-text">伴讀頁已完成 <b>' + ready + '</b> / ' + all.length + ' 章 · ' + esc(DL.source) +
       ' · <a target="_blank" rel="noopener" href="' + esc(DL.readUrl) + '">讀原文 ↗</a></p></div></div>';
+    if (DL.overview) {
+      html += '<div class="card-grid"><a class="card" href="#/ddia/' + encodeURIComponent(DL.overview.id) + '">';
+      html += '<span class="card-icon">🗺️</span><span class="card-title">' + esc(DL.overview.title) + '</span>';
+      html += '<span class="card-meta">12 章串成一張地圖 · 跨章總複習</span></a></div>';
+    }
     DL.parts.forEach(function (part) {
       html += '<h3>' + esc(part.name) + '</h3><div class="card-grid">';
       part.chapters.forEach(function (c) {
@@ -1371,6 +1376,7 @@
     const list = ddiaChapters().filter(function (c) { return c.ready; }).map(function (c) {
       return { id: c.id, icon: DL.icon, title: "第 " + c.id.replace("ch", "") + " 章 · " + c.title, url: "ddia/" + c.id + ".html" };
     });
+    if (DL.overview) list.unshift({ id: DL.overview.id, icon: "🗺️", title: DL.overview.title, url: "ddia/" + DL.overview.id + ".html" });
     return renderEmbed(list, chId, "DDIA", "#/ddia", DL.title);
   }
 
