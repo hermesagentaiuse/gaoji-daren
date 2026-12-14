@@ -1,5 +1,5 @@
 {
- "updated_at": 1797244682,
+ "updated_at": 1797245064,
  "restaurants": [
   {
    "id": 10,
@@ -5846,6 +5846,34 @@
      "url": "",
      "label": "",
      "evidence": "皮很薄，內餡肉有加蔥，好鮮好吃，附蔥包可以自己撒，可以跟皇膳湯包匹敵，稍貴"
+    }
+   ]
+  },
+  {
+   "id": 251,
+   "name": "序序茶 台北伊通店",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區中央里伊通街131號",
+   "lat": 25.0543993,
+   "lng": 121.53493659999998,
+   "place_id": "ChIJ21f5cwCpQjQROxJykEoMDAI",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "琉璃冰磚奶",
+    "海鹽奶蓋系列",
+    "鮮奶那堤"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "莊園級茶飲品牌，人氣新品琉璃冰磚奶（整朵錫蘭紅茶玫瑰冰磚）、滴金紅玉紅獲 iTQi 二星美食界米其林獎，海鹽奶蓋系列、鮮奶那堤都很受好評"
     }
    ]
   }
