@@ -1,5 +1,5 @@
 {
- "updated_at": 1797168699,
+ "updated_at": 1797244632,
  "restaurants": [
   {
    "id": 10,
@@ -5820,6 +5820,32 @@
      "url": "",
      "label": "",
      "evidence": "使用者補充：招牌雞腿肉捲餅、伊斯坦堡牛沙朗捲餅、小羔羊捲餅，價格約140-220元；Google 4.2星1,177則評論，平均每人$1-200"
+    }
+   ]
+  },
+  {
+   "id": 250,
+   "name": "一龍鮮湯包店",
+   "city": "新竹縣",
+   "district": "竹北市",
+   "address": "302新竹縣竹北市中興里嘉豐六路一段68號",
+   "lat": 24.812516499999997,
+   "lng": 121.03067130000001,
+   "place_id": "ChIJxR9Yk-43aDQRvSgGA2yQfTM",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鮮湯包"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "皮很薄，內餡肉有加蔥，好鮮好吃，附蔥包可以自己撒，可以跟皇膳湯包匹敵，稍貴"
     }
    ]
   }
