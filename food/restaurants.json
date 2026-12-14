@@ -1,5 +1,5 @@
 {
- "updated_at": 1797245064,
+ "updated_at": 1797245291,
  "restaurants": [
   {
    "id": 10,
@@ -5874,6 +5874,138 @@
      "url": "",
      "label": "",
      "evidence": "莊園級茶飲品牌，人氣新品琉璃冰磚奶（整朵錫蘭紅茶玫瑰冰磚）、滴金紅玉紅獲 iTQi 二星美食界米其林獎，海鹽奶蓋系列、鮮奶那堤都很受好評"
+    }
+   ]
+  },
+  {
+   "id": 252,
+   "name": "序序茶 台中LaLaport店",
+   "city": "台中市",
+   "district": "東區",
+   "address": "401台中市東區進德路700號南館1f",
+   "lat": 24.13424,
+   "lng": 120.69223129999999,
+   "place_id": "ChIJdS_rrmU9aTQRuxYHs5YqE30",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "琉璃冰磚奶",
+    "滴金紅玉紅茶"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "莊園級茶飲品牌，人氣新品琉璃冰磚奶（整朵錫蘭紅茶玫瑰冰磚）、滴金紅玉紅"
+    }
+   ]
+  },
+  {
+   "id": 253,
+   "name": "期香茶棧",
+   "city": "花蓮縣",
+   "district": "花蓮市",
+   "address": "970花蓮縣花蓮市國治里民國路36-1號",
+   "lat": 23.9787537,
+   "lng": 121.6058666,
+   "place_id": "ChIJCVOkO5OfaDQRL6YRRzZ8hMo",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "麒麟",
+    "老司機",
+    "一見鍾情",
+    "初戀",
+    "粉波"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "花蓮在地茶飲品牌，堅持使用花蓮本味食材，融合老花蓮精神，空間帶點文青復古味，推薦：麒麟、老司機、一見鍾情、初戀、粉波，Threads 小眾飲料店合輯推薦店"
+    }
+   ]
+  },
+  {
+   "id": 254,
+   "name": "啾啾丸",
+   "city": "台北市",
+   "district": "北投區",
+   "address": "112台北市北投區開明里中和街260號1樓",
+   "lat": 25.1400883,
+   "lng": 121.500792,
+   "place_id": "ChIJr9S_yrivQjQRBn0cDLNqz2k",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "北投車站旁的手搖飲店，Google 地圖 4.5 星高分，中央北路上的在地飲料店"
+    }
+   ]
+  },
+  {
+   "id": 255,
+   "name": "坪林手",
+   "city": "台北市",
+   "district": "大同區",
+   "address": "10353台北市大同區赤峰街53巷23號1樓",
+   "lat": 25.0562197,
+   "lng": 121.52032239999998,
+   "place_id": "ChIJ8UtE1ISpQjQRTQUVp3YKaV0",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "雙連站赤峰街上的茶飲店，Threads 小眾飲料店合輯推薦店，老屋系文青小店"
+    }
+   ]
+  },
+  {
+   "id": 256,
+   "name": "峰圃茶莊",
+   "city": "台北市",
+   "district": "中正區",
+   "address": "100台北市中正區光復里漢口街一段86號",
+   "lat": 25.045106099999998,
+   "lng": 121.51201130000001,
+   "place_id": "ChIJr99CkgypQjQRR2ietSaoxas",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "手搖飲",
+    "茶葉"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "1883年創立的百年老茶行，除了茶葉也賣手搖飲，Threads 小眾飲料店合輯推薦"
     }
    ]
   }
