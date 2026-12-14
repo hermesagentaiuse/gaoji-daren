@@ -1494,25 +1494,66 @@
     return "https://www.google.com/maps/search/?api=1&query=" + q + (r.place_id ? "&query_place_id=" + encodeURIComponent(r.place_id) : "");
   }
 
-  function foodCard(r) {
+  // 品牌歸組：名稱去掉「分支後綴」後的相同名稱視為同品牌，
+  // 例：「序序茶 台北伊通店」＝「序序茶」。顯示時合并成一筆，filter 命中任一門市即算。
+  function foodBrand(r) {
+    return String(r.name || "").replace(/[（(][^（()）]*[）)]$/, "").replace(/[\s\-\u2013\u2014（(][^\s\-）)（(]{0,12}(?:店|門市|本店|總店)[）)]?$/, "") || r.name;
+  }
+
+  function foodBrandKey(r) {
+    return foodBrand(r);
+  }
+
+  function foodGroupList(list) {
+    const map = new Map();
+    list.forEach(function (r) {
+      const k = foodBrandKey(r);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(r);
+    });
+    return map;
+  }
+
+  function foodGroupPrice(members) {
+    let lo = null, hi = null;
+    members.forEach(function (r) {
+      if (r.price_min != null) lo = lo == null ? r.price_min : Math.min(lo, r.price_min);
+      if (r.price_max != null) hi = hi == null ? r.price_max : Math.max(hi, r.price_max);
+    });
     let price = "價格未知";
-    if (r.price_min != null || r.price_max != null) {
-      if (r.price_min != null && r.price_min <= 1 && r.price_max != null) price = r.price_max + " 元以下";
-      else if (r.price_min != null && r.price_max != null && r.price_min !== r.price_max) price = "NT$" + r.price_min + "–" + r.price_max;
-      else price = "NT$" + (r.price_min != null ? r.price_min : r.price_max);
+    if (lo != null || hi != null) {
+      if (lo != null && lo <= 1 && hi != null) price = hi + " 元以下";
+      else if (lo != null && hi != null && lo !== hi) price = "NT$" + lo + "\u2013" + hi;
+      else price = "NT$" + (lo != null ? lo : hi);
       price += " / 人";
     }
+    return price;
+  }
+
+  function foodBrandCard(members) {
+    const cuisines = [];
+    const signature = [];
+    members.forEach(function (r) {
+      (r.cuisines || []).forEach(function (c) { if (cuisines.indexOf(c) === -1) cuisines.push(c); });
+      (r.signature || []).forEach(function (s) { if (signature.indexOf(s) === -1) signature.push(s); });
+    });
+    const name = members.map(foodBrandKey).sort(function (a, b) { return a.length - b.length; })[0];
     let html = '<div class="food-card">';
-    html += '<div class="food-card-head"><span class="food-name">' + esc(r.name) +
-      (r.business_status === "CLOSED_TEMPORARILY" ? ' <span class="food-closed">暫停營業</span>' : '') + '</span>';
-    html += '<span class="food-price">' + esc(price) + '</span></div>';
-    html += '<div class="food-place">📍 ' + esc([r.city, r.district].filter(Boolean).join(" ") || "地點未知") + '</div>';
-    if ((r.cuisines || []).length) {
-      html += '<div class="food-tags">' + r.cuisines.map(function (c) { return '<span class="food-tag">' + esc(c) + '</span>'; }).join("") + '</div>';
+    html += '<div class="food-card-head"><span class="food-name">' + esc(name) +
+      (members.some(function (r) { return r.business_status === "CLOSED_TEMPORARILY"; }) ? ' <span class="food-closed">暫停營業</span>' : '') + '</span>';
+    html += '<span class="food-price">' + esc(foodGroupPrice(members)) + '</span></div>';
+    if (cuisines.length) {
+      html += '<div class="food-tags">' + cuisines.map(function (c) { return '<span class="food-tag">' + esc(c) + '</span>'; }).join("") + '</div>';
     }
-    if ((r.signature || []).length) html += '<div class="food-sig">主打：' + esc(r.signature.join("、")) + '</div>';
-    html += '<div class="food-links"><a target="_blank" rel="noopener" href="' + esc(foodMapUrl(r)) + '">地圖 ↗</a>';
-    (r.sources || []).forEach(function (s, i) {
+    if (signature.length) html += '<div class="food-sig">主打：' + esc(signature.join("、")) + '</div>';
+    html += '<div class="food-links">';
+    members.forEach(function (r) {
+      const label = members.length > 1
+        ? ([r.city, r.district].filter(Boolean).join(" ") || "地點未知")
+        : ([r.city, r.district].filter(Boolean).join(" ") || "地圖");
+      html += '<a target="_blank" rel="noopener" href="' + esc(foodMapUrl(r)) + '">📍 ' + esc(label) + ' ↗</a>';
+    });
+    (members[0].sources || []).forEach(function (s, i) {
       if (/^https?:\/\//.test(s.url || "")) {
         html += '<a target="_blank" rel="noopener" href="' + esc(s.url) + '">' + esc(s.label || ("來源 " + (i + 1))) + ' ↗</a>';
       }
@@ -1524,10 +1565,16 @@
   function paintFoodList() {
     const s = foodState;
     const all = s.data.restaurants || [];
-    const hits = all.filter(function (r) { return foodMatches(r, s); });
+    const groups = foodGroupList(all);
+    const total = groups.size;
+    const hits = [];
+    groups.forEach(function (members) {
+      if (members.some(function (r) { return foodMatches(r, s); })) hits.push(members);
+    });
+    hits.sort(function (a, b) { return foodBrandKey(a[0]).localeCompare(foodBrandKey(b[0]), "zh-Hant"); });
     const list = document.getElementById("food-list");
-    document.getElementById("food-count").textContent = "共 " + hits.length + " 間" + (hits.length !== all.length ? "（全部 " + all.length + " 間）" : "");
-    list.innerHTML = hits.length ? hits.map(foodCard).join("") : '<p class="hint">沒有符合條件的店家，換個條件試試。</p>';
+    document.getElementById("food-count").textContent = "共 " + hits.length + " 間" + (hits.length !== total ? "（全部 " + total + " 間）" : "");
+    list.innerHTML = hits.length ? hits.map(foodBrandCard).join("") : '<p class="hint">沒有符合條件的店家，換個條件試試。</p>';
   }
 
   function paintFoodFilters() {
