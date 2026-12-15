@@ -44,7 +44,8 @@
   "filter-pruning",
   "mobilenetv2",
   "mobilenetv3",
-  "yolov3"
-  ],
-  "last_run": "2026-12-15"
+  "yolov3",
+  "quant-survey"
+ ],
+ "last_run": "2026-12-16"
 }

@@ -8361,7 +8361,231 @@
     "後續量化綜述與軟硬協同設計研究"
    ],
    "why_for_reader": "邊緣部署選量化方案前的最佳入門綜述，可直接對照 UAV 晶片的 INT8/INT4 支援度做決策。",
-   "verified": true
+   "verified": true,
+   "easy_read": [
+    {
+     "sec": "🎯 目標",
+     "body": "想像你的無人機要帶著一顆「空戰大腦」上機：演算法要在機載晶片上即時辨識目標、抗風、規劃航線。問題是，現代神經網路像一首「錄音間等級的高解析音樂」——每個數字都用 32 位元浮點數（FP32）存，檔案又大又吃電；但機載晶片像一副「藍牙耳機」，運算與記憶體都只有有限額度。量化（quantization）要解決的就是：怎麼把這首高解析音樂「降成低位元率檔案」，讓耳機放得動、延遲夠低，但歌曲基本上還是好聽？這篇 2021 年柏克萊團隊的綜述，就是把整個量化領域的地圖畫出來：有哪些方法、各自取捨什麼、實際部署會發生什麼事。它不是提出新演算法，而是幫你「選方案」的入門指南——對正在做機載邊緣部署的你，這是選型前的必讀地圖。"
+    },
+    {
+     "sec": "🔑 方法核心",
+     "body": "量化的本質就是一個問題：「把連續的數字塞進有限的格子裡，怎麼塞才最不傷？」核心公式只有一行：Q(r) = Int(|r/S|) − Z。白話版：你原本拿一把可以讀到 0.001 毫米的尺，現在換成「只能讀 0.1 刻度的工地用尺」。兩個關鍵零件：S 是刻度粗細（縮放因子），Z 是零點（尺的 0 要對在哪）。尺置中在 0 叫「對稱量化」（Z=0，計算省事，權重量化常用）；尺可以偏移叫「非對稱量化」（ReLU 後的activation 全部 ≥0，偏移尺貼合更好）。決定尺要涵蓋多寬的過程叫「校準（calibration）」——用 min/max 容易被離群值撑大、浪費解析度，改用百分位數或最小化 KL 散度會更穩。量化的兩大流派：「先量好再決定刻度」的訓練後量化（PTQ，像幫舊車換胎不必大修引擎，快但精度略降），以及「訓練時就假裝自己只有粗尺」的量化感知訓練（QAT，像讓狗在吵雜環境訓練、變抗噪，精度高但要用幾百個 epoch 重練）。QAT 的關鍵技巧叫 STE（直通估計器）：四捨五入是「平原」，梯度走過去是零，STE 干脆假裝四捨五入不存在、把梯度直通過去——粗糙但有效，成為主流。"
+    },
+    {
+     "sec": "🛠️ 實際跑起來",
+     "body": "這篇是綜述，所以「實際跑起來」讀的是「真實部署_stack 長什麼樣」：(1) 粒度選擇——卷積核用「逐通道量化」（channelwise，每個通道一組自己的刻度）是業界標準，整層共用刻度（layerwise）會讓分佈窄的通道被撐大；更細的 sub-channel 精度更好但開銷大，不實用。(2) 啟動量化——動態量化每筆輸入都即時算範圍、精度最高但運算昂貴；實務上几乎都用「靜態量化」：先跑一批校準資料把範圍固定下來。(3) 部署端的大哉問：很多邊緣晶片根本沒有浮點運算單元——ARM Cortex-M/STM32 微控制器、GreenWaves GAP-8（RISC-V）、Google Edge TPU 都只吃整數或只吃 8 位元。這時「模擬量化」（參數存低精度、運算仍用浮點，只省記憶體不省速度）不夠，必須「純整數量化」（integer-only）：全部運算用整數，縮放因子用 2 的冪次（dyadic），這樣連除法都省成位元位移。(4) 想再壓：混合精度——敏感的層留 8 位元、不敏感的層壓到 4 位元（HAWQ 系列用 Hessian 軌跡量測每層對量化的敏感度來分配位元）；極端情況二值化（權重只剩 ±1），矩陣乘法變成 XNOR 加數-bit，記憶體省 32 倍。"
+    },
+    {
+     "sec": "📊 實驗",
+     "body": "綜述沒有自己的實驗，但它彙整的「實測證據鏈」正是你選型時要的數字（全部從原文核對）：① GPU 端：TVM 的 INT8 量化在 GTX 1080 上，ResNet50 加速 3.89 倍、VGG-19 加速 3.32 倍、InceptionV3 加速 5.02 倍；INT4 的 ResNet50 在 T4/RTX 上再比 INT8 快 50–60%；HAWQv3 混合精度在 ResNet50 上比純 INT8 再快 23% 且精度不降；純整數化的 I-BERT 比 FP32 推理快 4.0 倍。② 非 GPU 端（對你的 UAV 更重要）：INT8 量化在 Intel Cascade Lake CPU 上延遲縮短 2.35 倍、在樹莓派 4 上縮短 1.40 倍。③ 能耗面（45nm 製程數據）：INT8 加法比 FP32 加法省 30 倍能耗、省 116 倍面積；一次 32 位元 DRAM 讀取要 640 pJ，而一次 8 位元加法只要 0.03 pJ——「搬數字比算數字貴 2 萬倍」，這就是為什麼低精度是邊緣部署的第一 lever。④ 向量量化（k-means 分群存碼本）可把模型壓到 1/8 而精度不明顯掉。"
+    },
+    {
+     "sec": "🔗 跟你論文的關聯",
+     "body": "這篇直接接上你的論文脈絡：① 你的 UAV 主題（通訊延遲、抗風、MAPPO baseline）最終都要面對「策略網路放哪運算」——若機載晶片無 FPU（多數微控制器是），你只能走 integer-only + 靜態量化，這篇 §III-D/E 的取捨表就是你的決策矩陣。② 它承接你已讀的 deep-compression（剪枝＋訓練量化＋Huffman 三件套的原始論戰）與 hinton-kd（蒸餾）：本文 §IV-D 的「蒸餾輔助量化」（Teacher 的軟機率引導量化後的 Student）就是兩條戰線的交會點——你的輕量化策略網路若精度掉太多，蒸餾是標準救援。③ 混合精度（HAWQ）對你有直接啟示：UAV 感知模型裡「風場估計相關層」與「表觀分類層」敏感度不同，可以分層給位元，不必 전체 一刀切。④ 本文 builds_on 清單裡的 qat-whitepaper 就在你的 waiting 清單——讀完這篇的 QAT/PTQ 基礎，下一本白皮書會好讀非常多。"
+    },
+    {
+     "sec": "🧭 之後的路線",
+     "body": "今天不用翻原文。只要讀兩段：§III-B 到 §III-D（uniform/symmetric/static-dynamic 這三個最基礎、也最常被引用的概念，約 2 頁），以及 §VII 總結裡那串實測數字（3.89×、5.02×、+50–60%、2.35×/1.40×）——這頁讀完，你就掌握全文 80% 的價值。明天讀 qat-whitepaper（量化白皮書，已在 waiting 清單）時你會發現：所有術語（PTQ/QAT/校準/粒度）這篇都先教過一遍，白皮書直接進入實務細節，閱讀速度至少快兩倍。再往後的 naturally 路線：回到你的 UAV 論文，把「晶片支援哪些位元寬」列成一個表格，然後用這篇 §V 的邊緣晶片清單（Cortex-M、GAP-8、Edge TPU、Kneron KL720…）去對照你的目標硬體。"
+    }
+   ],
+   "study_kit": {
+    "source_verified": {
+     "method": "research_cli fetch 下載 arXiv 2103.13630v3 全文並逐頁文字擷取；read_file 分段從第 1 行讀到第 3109 行（全文結尾）",
+     "read_at": "2026-12-15",
+     "pages": 33,
+     "chars": 141044,
+     "note": "已完整讀過全文 33 頁：含 §I–VII 全部正文、Figure 1–9 圖說、Eq. 1–13、以及 References [1]–[291] 全部條目。本論文為綜述（survey），無原創實驗；所有量化性能數字皆為引用文獻之實測結果，已逐筆在原文核對（§VII 與 §IV-A/V）。"
+    },
+    "pre_read_questions": [
+     "讀前猜測：把 FP32 權重壓到 INT8 或 INT4，「精度掉多少」取決於哪些因素？（提示：位元寬、對稱性、粒度、是否有重訓練、校準方式）",
+     "為什麼 neural network 對「激進量化」特別耐受？這跟傳統數值分析裡「量化誤差必須很小」的直覺有何根本不同？",
+     "你的 UAV 目標晶片若只支援整數運算（無 FPU），「模擬量化」和「純整數量化」哪一個才跑得動？為什麼？"
+    ],
+    "pass1_five_c": {
+     "category": "技術綜述（survey / position 型）：非提出新演算法，而是建立量化領域的分類框架與部署取捨地圖；發表於 Low-Power Computer Vision Workshop（arXiv 2103.13630v3, 2021-06-21）。",
+     "context": "站在三條戰線上：(1) 效率化 NN 的五大路線（架構設計/NAS、軟硬體共設計、剪枝、蒸餾、量化）之量化分支；(2) 量化本身的百年歷史（Shannon 1948/1959、PCM、Gray & Neuhoff 1998 史綜述）；(3) 2018–2021 的量化方法爆炸期（PACT、LSQ、ACIQ、OMSE、AdaRound、HAWQ v1–v3、ZeroQ、BinaryConnect/BNN/XNOR-Net 系）。作者為 UC Berkeley（Gholami、Keutzer、Mahoney 群），同時是 HAWQ 系列作者——本文帶有明顯自家人視角。",
+     "correctness": "假設合理且論證嚴謹：核心論點「NN 過度參數化→量化模型可與原模型距離很遠仍保持泛化」是本文最深的一刀，解釋了為何 NN 量化與傳統DSP量化本質不同。弱點：(1) 作為綜述 admitted 可能漏引；(2) HAWQ 系列數字由作者自己引用，略帶推銷色彩；(3) 2021 年後的新進展（如更低位元、LLM 量化）未涵蓋。",
+     "contributions": "(1) 建立量化的完整分類學：uniform/non-uniform、symmetric/asymmetric、static/dynamic、layer/group/channel/sub-channel 粒度、PTQ/QAT/ZSQ。(2) 釐清 NN 量化與傳統量化的本質差異（過度參數化带來的自由度和分層結構带來的混合精度動機）。(3) 彙整部署實測數字鏈（TVM INT8 3.89×/3.32×/5.02×、INT4 +50–60%、I-BERT 4.0×、CPU/Pi4 2.35×/1.40×、能耗 30×/116×）。(4) 邊緣晶片與軟體生態現狀（Cortex-M/CMSIS-NN、GAP-8、Edge TPU、TensorRT 不支援 sub-INT8）。",
+     "clarity": "清晰、結構極佳：每小節都有 Summary 段落收尾（對教學超友善），符號統一（Q(r)、S、Z、[α,β]），Figure 1–9 各有明確對應概念。讀法建議：先讀 §III 基礎＋每節 Summary，再依需求跳 §IV 進階或 §V 硬體；References 291 條是延伸書單。"
+    },
+    "pass2_sections": [
+     {
+      "sec": "§I Introduction",
+      "read": "全節",
+      "key": "效率化 NN 的五條路線：架構設計（NAS）、軟硬共設計、剪枝（unstructured 稀疏難加速 vs structured 保持稠密但激進剪枝掉精度）、蒸餾（單獨用壓縮比有限，≥4× Compression 常需搭配量化/剪枝）、量化（訓練與推理雙 successes；半精度/混合精度訓練是加速器吞吐量提升一個量級的主驅動；低於半精度訓練極難，故近期研究集中於推理）。另有神經科學動機：大腦或以離散/量化形式儲備資訊，對底層雜訊更robust。"
+     },
+     {
+      "sec": "§II General History of Quantization",
+      "read": "全節（含 §II-A）",
+      "key": "歷史鏈：1867 Riemann 離散化近似積分→1897 Sheppard 舍入誤差→1948 Shannon 資訊理論（事件機率不均時固定位元寬浪費→可變速率量化/Huffman）→1959 Shannon 失真率函數與向量量化→PCM。數值分析視角：roundoff/truncation 誤差、forward/backward error、condition number。§II-A 是全文靈魂段落：NN 量化的獨特之處——(1) NN 過度參數化，「量化模型與原模型可以差很遠但泛化一樣好」，沒有單一 well-posed problem；(2) 分層結構讓各層對 loss 影響不同→混合精度的直接動機。"
+     },
+     {
+      "sec": "§III-A Problem Setup",
+      "read": "式與符號",
+      "key": "L 層參數 {W1,...,WL}、經驗風險式 Eq.1；目標是把參數 θ 與中間 activation（hi、ai）都壓到低精度且泛化不受影響；定義量化算子 Q 與反量化。"
+     },
+     {
+      "sec": "§III-B Uniform Quantization",
+      "read": "Eq. 2–3、Figure 1",
+      "key": "Q(r) = Int(|r/S|) − Z（Eq.2），S 縮放、Z 零點、Int 為 rounding/truncation；反量化 r̃ = S(Q(r)+Z)（Eq.3），因舍入無法完全還原。uniform＝刻度等距（Figure 1 左）；non-uniform 刻度可不等距（右）。"
+     },
+     {
+      "sec": "§III-C Symmetric vs Asymmetric",
+      "read": "Eq. 4–5、Figure 2",
+      "key": "S = (β−α)/(2^b − 1)（Eq.4），[α,β] 為 clipping range，決定過程即 calibration。非對稱：α=rmin、β=rmax，範圍緊；對稱：−α=β=max(|rmax|,|rmin|)，Z=0 使 Eq.2 簡化（Eq.5）且推理運算較省——權重常用對稱。full range 用 [−128,127]、restricted range 只用 [−127,127]，full range 較準。ReLU 後 activation 恆非負→對稱量化次佳。離群值問題→用百分位數或最小化 KL 散度（如 TensorRT 做法）選 [α,β]。"
+     },
+     {
+      "sec": "§III-D Static vs Dynamic",
+      "read": "全節",
+      "key": "動態量化：執行期對每筆輸入的 activation 即時算範圍，精度最高但統計量計算昂貴；靜態量化：預先用校準資料算好範圍、推理時零開銷，精度略低但是實務主流。校準指標：MSE 最常用，另有熵；也可在訓練中直接學（LQ-Nets、PACT、LSQ、LSQ+）。"
+     },
+     {
+      "sec": "§III-E Quantization Granularity",
+      "read": "Figure 3",
+      "key": "四種粒度：layerwise（整層共用範圍，實作簡單但分佈窄的通道解析度被犧牲）、groupwise（Q-BERT 對 Transformer 有效，有多餘縮放開銷）、channelwise（每個卷積核一組縮放，目前卷積核的標準做法）、sub-channelwise（極細分，開銷可觀、非標準選項）。"
+     },
+     {
+      "sec": "§III-F Non-Uniform Quantization",
+      "read": "Eq. 6–7",
+      "key": "Q(r)=Xi if r∈[Δi,Δi+1)（Eq.6）；對鐘形分布/長尾分布可更準。路線：rule-based（對數分布）、binary-code（r≈Σαibi，bi∈{−1,+1}）、優化式（Eq.7 min ‖Q(r)−r‖2，learnable quantizers 用梯度下降/迭代訓練）、k-means 分群（含 Hessian 加權）。Summary 殘酷真相：non-uniform 難對映到 GPU/CPU 硬體→uniform 是 de facto 標準。"
+     },
+     {
+      "sec": "§III-G Fine-tuning Methods（QAT/PTQ/ZSQ）",
+      "read": "全節、Figure 4–5",
+      "key": "QAT：前向/反向用浮點做、參數在每次梯度更新後量化投影（類似 projected gradient descent）；關鍵在 STE——舍入算子梯度几乎處處為零，STE 用恒等函數近似，粗糙但有效（[271] 給出理論：期望上與 population gradient 相關）； ultra-low precision（二值）時 STE 失效。非 STE 路線：ProxQuant（W-shape 不正規化）、AdaRound（自適應舍入）、pulse training。PACT 學 clipping、LSQ/LSQ+ 學縮放。QAT 代價：數百 epoch 重訓。PTQ：無重訓、開銷可忽略、可用於無資料/無標籤場景；救援技術：ACIQ（解析解最優 clipping＋通道位元寬，但通道級 activation 量化難部署）、OMSE（去通道級、最佳化 L2）、OCS（離群通道一分為二）、AdaRound/AdaQuant。ZSQ 零級：Level 1 無資料無微調；Level 2 無資料但可微調；合成資料路線：GAN 生成→BatchNorm 統計量→最小化內部統計 KL 散度→ZeroQ（合成資料做敏感度量測＋校準，支援混合精度與偵測任務，輸入圖當可訓練參數直接回傳）。"
+     },
+     {
+      "sec": "§III-H Stochastic Quantization",
+      "read": "Eq. 8–9",
+      "key": "Int(x) 以機率 ⌈x⌉−x 或 x−⌊x⌋ 決定往哪個方向舍入（Eq.8）；二值版用 sigmoid 機率（Eq.9）。直覺：確定性舍入會讓小幅參數更新永遠被吞掉，隨機舍入給網路「逃逸」機會。QuantNoise：每次前向隨機量化不同子集、無偏梯度。障礙：每個權重更新都要產生隨機數的開銷→尚未普及。"
+     },
+     {
+      "sec": "§IV-A Simulated vs Integer-only",
+      "read": "Figure 6–7",
+      "key": "模擬量化：參數存低精度但運算先反量化回浮點→只省記憶體、吃不到低精度邏輯紅利；integer-only：全程整數運算（INT4 權重×INT4 activation→INT32 累加→requantize）。Figure 7 關鍵數字：45nm 下 INT8 加法比 FP32 加法省 30× 能耗、省 116× 面積；8b Add 0.03pJ vs 32b FP Add 0.9pJ；32b DRAM Read 640pJ。integer-only 裡程碑：[154] BN 融合進卷積、[113] ResNet 整數化（皆限 ReLU）、[132] I-BERT 用整數逼近 GELU/Softmax/LayerNorm 扩展到 Transformer。Dyadic 量化（HAWQv3）：縮放用 2 的冪次→只剩整數加法/乘法/位移、無除法，且所有加法同 scale 使邏輯更簡單。Fake quantization 並非無用：bandwidth-bound 任務（如推薦系統）瓶頸在記憶體搬運而非計算。"
+     },
+     {
+      "sec": "§IV-B Mixed-Precision Quantization",
+      "read": "Figure 8",
+      "key": "一刀切到極低精度→精度崩；混合精度＝敏感層高精度、不敏感層低精度。搜尋空間隨層數指數成長。解法光譜：RL（HAQ，用硬體模擬器回饋）、可微 NAS（DNAS）——但两者都吃資源、對超參敏感；週期函數不正規化；HAWQ：用 Hessian 軌跡（二階）量測層敏感度（呼應 Optimal Brain Damage）；HAWQv2 扩展到 activation、比 RL 法快 100 倍以上；HAWQv3：整數線性規劃在應用約束（模型大小/延遲）下找最優位元，integer-only dyadic，實際部署 T4 GPU 上 INT4/INT8 混合比純 INT8 快達 50%。"
+     },
+     {
+      "sec": "§IV-C Hardware-Aware Quantization",
+      "read": "全節",
+      "key": "量化收益是硬體相依的：on-chip 記憶體、頻寬、cache 層級都影响加速比。HAQ 用延遲 lookup table 餵 RL agent（模擬延遲）；HAWQv3 直接把量化運算部署到硬體量測實際延遲——從「模擬」到「實測」是方法論上的關鍵進步。"
+     },
+     {
+      "sec": "§IV-D Distillation-Assisted Quantization",
+      "read": "Eq. 10–11",
+      "key": "蒸餾輔助量化：L = αH(y,σ(zs)) + βH(σ(zt,T),σ(zs,T))（Eq.10），溫度 T 的 soft 機率（Eq.11）含比 hard label 更多輸入資訊。知識來源光譜：logits（Hinton）、中間層（FitNet 系）、多 Teacher、自蒸餾。對你的意義：量化掉的精度可以用 Teacher 蒸回來，與 hinton-kd 直接相連。"
+     },
+     {
+      "sec": "§IV-E Extreme Quantization",
+      "read": "全節、Eq. 12",
+      "key": "二值化：記憶體省 32×；V100 上二值算術峰值是 INT8 的 8 倍。BinaryConnect：權重限制 ±1、實際保持實值只在 forward/backward 二值化＋STE。BNN：activation 也二值化→昂貴的浮點矩陣乘法換成 XNOR＋popcount。XNOR-Net/BWN：加縮放因子 α，W≈αB（Eq.12 最小化 ‖W−αB‖2）。三值化：{+1,0,−1}（很多學到權重接近零）、TBN（二值權重×三值 activation 最佳取捨）。救援三分法 [197]：(a) 誤差最小化——HORQ/ABC-Net 用多個二值矩陣線性組合、加寬網路再二值化；(b) 損失函數改進——loss-aware binarization/ternarization、蒸餾；(c) 訓練法改進——BNN+ 連續近似 sign 導數、Bi-Real Net 用 32-bit 恒等捷徑傳遞 activation、DoReFa-Net 連梯度也量化以加速訓練。NLP 延伸：BERT/RoBERTa/GPT 太大→極端量化是把它們带上邊緣的工具。"
+     },
+     {
+      "sec": "§IV-F Vector Quantization",
+      "read": "Eq. 13",
+      "key": "把權重分群、用群心（centroid）當量化值、存碼本（codebook）：min Σ‖wi−cj‖2（Eq.13）。k-means 即可把模型壓到 1/8 而精度不明顯掉；再搭配剪枝＋Huffman 可進一步壓縮；product quantization 把矩陣切子矩陣分别 VQ；[189] 對重要範圍用更多群。與 ML 量化的本質差異再次強調：ML 不在乎與原信號多接近，只在乎 loss 多小。"
+     },
+     {
+      "sec": "§V Quantization and Hardware Processors",
+      "read": "全節、Figure 9",
+      "key": "邊緣裝置三緊缺：算力、記憶體、功耗；很多微控制器根本無浮點運算。ARM Cortex-M/STM32：無 FPU→部署前必須量化；CMSIS-NN 用 power-of-two 縮放讓量化/反量化變成位元位移。GAP-8（RISC-V SoC＋專用 CNN 加速器）：只支援整數。Google Edge TPU（ASIC）：只支援 8 位元，模型必須先用 TF 的 QAT 或 PTQ 量化。Figure 9 商用邊緣晶片 Throughput 比較：Qualcomm Wear 4100+、Lattice CrossLink-NX-40、GreenWaves GAP9、Synaptics AS-371、Kneron KL720、Qualcomm XR2、Snapdragon 888、Mythic M1108、MobileEye Q5、FlexLogix Infer X1、Tesla FSD——近年邊緣算力大幅提升，量化＋低精度邏輯＋專用加速器是重要驅動力。非邊緣也受益：T4 的 Tensor Core 就是為低精度矩陣乘法生的。"
+     },
+     {
+      "sec": "§VI Future Directions",
+      "read": "全節",
+      "key": "四個開放問題：(1) 軟體——INT8 生態已成熟（TensorRT、TVM），但 sub-INT8 支援稀少：TensorRT 當時不支援、TVM 剛加入 INT4；(2) 軟硬/架構共設計——利用「量化後收斂到不同解也泛化」的自由度，邊量化邊調深度/宽度，FPGA 可探索不同 MAC 微架構；(3) 耦合壓縮——剪枝×量化等最佳組合几乎沒人研究；(4) 量化訓練——半精度訓練成功，但 INT8 訓練不穩定、易發散，需要大量調參或只在簡單任務有效；邊緣訓練是潜在應用。"
+     },
+     {
+      "sec": "§VII Summary and Conclusions",
+      "read": "全節",
+      "key": "三大理由總結：NN 計算密集→數值Representation 特別重要；過度參數化→降位元空間大；分層結構→混合精度。實測數字總汇（引用文獻）：TVM INT8 @GTX1080：ResNet50 3.89×、VGG-19 3.32×、InceptionV3 5.02×；INT4 ResNet50 @T4/RTX 再快 50–60%；HAWQv3 混合精度 ResNet50 比 INT8 快 23% 無精度损失；I-BERT 整數推理比 FP32 快 4.0×；INT8 @Intel Cascade Lake CPU 2.35×、@Raspberry Pi4 1.40×。"
+     }
+    ],
+    "glossary": [
+     {
+      "term": "量化（Quantization）",
+      "why": "把連續實數映射到有限離散格子的技術；NN 語境下就是把 FP32 權重/activation 壓成 INT8/INT4 整數。你的 UAV：機載晶片存不下也跑不動 FP32 策略網路，量化是上機的第一道關。"
+     },
+     {
+      "term": "縮放因子 S 與零點 Z",
+      "why": "Q(r)=Int(|r/S|)−Z 的兩個零件：S 决定刻度粗細（S=(β−α)/(2^b−1)）、Z 决定 0 落在哪。Z=0（對稱）時推理運算最省——你的 UAV 若用微控制器級晶片，這個細節直接影響延遲。"
+     },
+     {
+      "term": "PTQ（訓練後量化）",
+      "why": "訓練完成後才量化：用少量校準資料定範圍，零重訓、開銷可忽略，但低精度下精度較差。像幫跑順的舊車直接換輪胎——快、便宜、不必重練引擎。UAV 快速原型階段的首選。"
+     },
+     {
+      "term": "QAT（量化感知訓練）",
+      "why": "訓練時就讓模型「適應粗尺」：參數在每次梯度更新後做量化投影，需數百 epoch 重訓。像讓狗在噪音環境訓練→真正上場抗噪。UAV 若量化到 ≤4 bit 且模型要deploy 很久，這筆重訓投資才划算。"
+     },
+     {
+      "term": "STE（Straight-Through Estimator，直通估計器）",
+      "why": "舍入是分段平坦算子、梯度几乎處處為零，STE 假裝舍入不存在、用恒等函數把梯度直通過去。像單向閥門讓回傳訊號通過。QAT 能work 的幕後英雄；二值化時失效，所以 Bi-Real Net 才要加 32-bit 捷徑。"
+     },
+     {
+      "term": "Clipping Range 校準（calibration）",
+      "why": "决定尺要涵蓋多寬（[α,β]）：min/max 易被離群值撑大、浪費解析度；百分位數或最小化 KL 散度較穩。你的 UAV 感知模型若有罕見強光/雷達杂訊 outlier，直接用 min/max 校準會讓整張圖的解析度被一個像素拖垮。"
+     },
+     {
+      "term": "靜態 vs 動態量化",
+      "why": "動態：每筆輸入即時算 activation 範圍→最準但昂貴；靜態：校準資料預先固定→零推理開銷、實務主流。UAV 是即時控制回路，延遲預算死，几乎必然選靜態。"
+     },
+     {
+      "term": "Channelwise 量化（逐通道粒度）",
+      "why": "每個卷積核一組专屬縮放，避免分佈窄的通道被整層 max 拖垮——卷積核的業界標準。你的 UAV CNN：不同通道對不同物理量（氣壓、IMU、視覺）敏感，各用自己的尺才公平。"
+     },
+     {
+      "term": "混合精度量化（Mixed-Precision）",
+      "why": "敏感層留 8 bit、不敏感層壓到 4 bit；HAWQ 用 Hessian 軌跡量敏感度，HAWQv3 用整數線性規劃在延遲/大小約束下求解，T4 上比純 INT8 快 50%。你的 UAV：風場估計相關層與表觀分類層敏感度不同，不該一刀切。"
+     },
+     {
+      "term": "Integer-only 量化（純整數推理）",
+      "why": "全程整數運算、無任何浮點反量化；搭配 dyadic（2 的冪次縮放）連除法都省成位移。Cortex-M/STM32、GAP-8、Edge TPU 都沒有（或只有 8-bit）浮點能力——你的目標晶片若屬此類，這不是選項而是必答題。"
+     },
+     {
+      "term": "ZSQ（Zero-Shot Quantization，零資料量化）",
+      "why": "拿不到訓練資料（隱私/proprietary/太大）時的量化：合成假資料（GAN、BatchNorm 統計、KL 散度最小化、ZeroQ）替代校準。你的情境對應：若 UAV 廠商不給原始訓練集，只能拿模型本身生成合成資料校準。"
+     },
+     {
+      "term": "二值化 / XNOR-Net / BWN",
+      "why": "權重壓到 ±1（記憶體省 32×、V100 二值算術峰值是 INT8 的 8 倍），乘法變成 XNOR＋popcount；BWN 用 W≈αB 加縮放因子減緩精度崩。UAV 極端輕量化（MCU 級晶片）的天花板技術，但精度代價大，需蒸餾救援。"
+     },
+     {
+      "term": "向量量化（VQ）/ 碼本",
+      "why": "k-means 把權重分群、用群心當量化值、存 codebook 查表；k-means 即可壓到 1/8 大小而精度不明顯掉，搭配剪枝＋Huffman 更狠。像把整本樂譜壓成一張「常用和弦表」。與你的 Huffman coding 背景（deep-compression）直接接軌。"
+     },
+     {
+      "term": "蒸餾輔助量化",
+      "why": "Eq.10：量化後的 Student 用全精度 Teacher 的 soft 機率（溫度 T）引導，把量化掉的精度蒸回來。你的論文若做「輕量化 UAV 策略」，這是連接 hinton-kd 與量化實戰的橋。"
+     }
+    ],
+    "feynman_test": [
+     "為什麼「量化後的模型跟原模型差很遠，泛化居然一樣好」？請用「過度參數化→很多不同的解都能達到同樣的 loss」的邏輯，向學弟解釋 NN 量化跟傳統DSP量化（要求重建誤差最小）的本質區别。",
+     "為什麼精度更高的 non-uniform 量化沒有成為主流，反而 uniform 是 de facto 標準？請從「硬體能 efficiently 做什麼」而不是「演算法誰比較準」的角度回答。",
+     "請用「換尺」比喻一次講清 PTQ vs QAT vs ZSQ 三者的差異：各自需要什麼資源（重訓算力/原始資料）、各適合什麼情境，並指出你的 UAV 專案在「廠商不給訓練資料」時該走哪條路。"
+    ],
+    "integration": "連回你的論文：① 邊緣部署決策矩陣——先查目標 UAV 晶片的位元寬支援（無 FPU→只能 integer-only＋靜態＋channelwise），本文 §III/§V 就是選型 checklist；② 承接已讀論文——deep-compression（剪枝＋訓練量化＋Huffman 三件套原點）、hinton-kd（蒸餾，本文 §IV-D 的 Teacher-Student 救援）、mobilenetv2/v3 與 yolov3（你的輕骨幹候選，量化收益直接叠在骨幹上）；③ 承先——builds_on 的 qat-whitepaper 在 waiting 清單，是下一篇的自然接續；④ 啓後——本文 influenced「後續量化綜述與軟硬協同設計研究」，你的論文 related work 可引用本文作為「量化選型」的權威 framing，搭配 §VII 的加速數字支撑你的邊緣部署動機。",
+    "checklist": [
+     "能写出 Eq.2 Q(r)=Int(|r/S|)−Z 并解釋 S（縮放=(β−α)/(2^b−1)）與 Z（零點）各自的角色，以及為什麼 Z=0 的對稱量化推理較省",
+     "能比較 PTQ / QAT / ZSQ 三條路線：各自資源需求（重訓算力、原始資料、校準資料）與適用情境，並為你的 UAV 專案選出預設路線",
+     "能解釋 STE 為什麼存在（舍入算子梯度為零）以及它在二值化時為什麼失效",
+     "能背出至少三組實測數字：TVM INT8 在 GTX1080 的 3.89×/3.32×/5.02×；INT4 ResNet50 在 T4/RTX 再快 50–60%；I-BERT 整數推理比 FP32 快 4.0×",
+     "能說出混合精度的决策邏輯：HAWQ 用 Hessian 軌跡量層敏感度→敏感層多給 bit、不敏感層壓低，HAWQv3 再用 ILP 在延遲約束下求解"
+    ],
+    "my_notes": ""
+   },
+   "reading_notes": [
+    "【已完整讀過全文】33 頁 PDF、141,044 字元逐段讀完：§I–VII 全部正文、Figure 1–9 圖說、Eq. 1–13、References [1]–[291]。本論文為綜述，無原創實驗；所有性能數字均為引用文獻之實測，已逐筆在原文（§IV-A Figure 7、§IV-B HAWQ、§V Figure 9、§VII）核對，非憑記憶。",
+    "一句話：量化＝把「連續的尺」換成「有限刻度」，而 NN 的過度參數化讓「刻粗一點、模型照樣頭好壯壯」——這篇就是整張刻度地圖：uniform/symmetric/static/channelwise 是地基本功，PTQ/QAT/ZSQ 是三大流派，混合精度（HAWQ）與 integer-only 是部署實戰。",
+    "最深的一刀在 §II-A：NN 量化跟傳統 DSP 量化的本質區别——傳統方法要求重建誤差最小（well-posed problem），NN 只需 forward error metric（分類精度/perplexity）够好，過渡參數化讓「量化模型離原模型很遠但泛化一樣好」成為可能。這個觀點是理解所有後續方法的萬有引力。",
+    "對 Jason 的行動指引：(1) 先列目標 UAV 晶片的位元寬/FPU 支援表——沒有 FPU 就直接跳過模擬量化，只看 integer-only；(2) 校準用百分位數而非 min/max（UAV 感測資料有 outlier 的機率很高）；(3) 精度不够時的救援順序：AdaRound 自適應舍入→蒸餾輔助→QAT 重訓，成本遞增。",
+    "閱讀順序建議：本文 §III（基礎，每節都有 Summary 收尾，先讀這些）→ qat-whitepaper（waiting 清單，白皮書直接進實务）→ 回頭挑 §IV 你需要的進階節（混合精度 or 極端量化）。References 291 條是延伸書單，不用全讀，認明 HAWQ/LSQ/PACT/ZeroQ/BinaryConnect 系即可。",
+    " weaknesses 诚實標注：(1) 作者群同時是 HAWQ 系列作者，引用自家工作的數字（100× faster、50% speedup）带立場；(2) 2021 年後進展未涵蓋（LLM 量化、更低 bit 的新 SOTA）；(3) 作為 short survey 作者自承可能漏引。不影响其作為「量化選型入門地圖」的地位，但引用時建議搭配更新的综述交叉驗證。"
+   ]
   },
   {
    "pid": "saycan",
