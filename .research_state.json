@@ -42,7 +42,9 @@
   "deep-compression",
   "mobilenetv1",
   "filter-pruning",
-  "mobilenetv2"
- ],
- "last_run": "2026-12-12"
+  "mobilenetv2",
+  "mobilenetv3",
+  "yolov3"
+  ],
+  "last_run": "2026-12-15"
 }
