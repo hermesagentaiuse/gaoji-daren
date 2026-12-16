@@ -1,5 +1,5 @@
 {
- "updated_at": 1797245291,
+ "updated_at": 1797396151,
  "restaurants": [
   {
    "id": 10,
@@ -6006,6 +6006,36 @@
      "url": "",
      "label": "",
      "evidence": "1883年創立的百年老茶行，除了茶葉也賣手搖飲，Threads 小眾飲料店合輯推薦"
+    }
+   ]
+  },
+  {
+   "id": 257,
+   "name": "台南肉燥飯 無刺虱目魚專賣店",
+   "city": "新北市",
+   "district": "板橋區",
+   "address": "220新北市板橋區幸福里新海路97號",
+   "lat": 25.021899599999998,
+   "lng": 121.4615949,
+   "place_id": "ChIJtQhIIxGoQjQRNnQyky8ZCCI",
+   "cuisines": [
+    "銅板小吃"
+   ],
+   "signature": [
+    "鍋燒意麵",
+    "魚肉麵線",
+    "肉燥飯",
+    "無刺虱目魚肚",
+    "魯虱目魚肚"
+   ],
+   "price_min": 1,
+   "price_max": 200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "使用者補充：板橋最強虱目魚店，最推他們家的鍋燒意麵，貼文當天吃魚肉麵線。"
     }
    ]
   }
