@@ -46,7 +46,8 @@
   "mobilenetv3",
   "yolov3",
   "quant-survey",
-  "saycan"
+  "saycan",
+  "rt-1"
  ],
- "last_run": "2026-12-17"
+ "last_run": "2026-12-18"
 }
