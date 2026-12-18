@@ -1,5 +1,5 @@
 {
- "updated_at": 1797573552,
+ "updated_at": 1797590950,
  "restaurants": [
   {
    "id": 10,
@@ -6060,6 +6060,36 @@
      "url": "https://maps.app.goo.gl/THpDkZw4EM9Lus419?g_st=ic",
      "label": "投稿：Jason",
      "evidence": "Google Maps 店家連結：Tea Sommmelier Ximen Main Shop, No. 108號, Kunming St, Ximen Village, Wanhua District, Taipei City, 108"
+    }
+   ]
+  },
+  {
+   "id": 259,
+   "name": "有有1969",
+   "city": "台北市",
+   "district": "中山區",
+   "address": "104台北市中山區力行里遼寧街48號",
+   "lat": 25.048974599999998,
+   "lng": 121.5420743,
+   "place_id": "ChIJUVfSk46rQjQRjSYEdTmKW8Q",
+   "cuisines": [
+    "台菜/熱炒"
+   ],
+   "signature": [
+    "冠軍滷肉飯配半熟蛋",
+    "惹娘燒蛋",
+    "老皮嫩肉",
+    "百花油條",
+    "剝皮辣椒雞湯"
+   ],
+   "price_min": 400,
+   "price_max": 600,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "台北台式熱炒，米其林必比登推薦。冠軍滷肉飯配半熟蛋必點，惹娘燒蛋、老皮嫩肉、百花油條（包蝦漿）好吃，剝皮辣椒雞湯湯頭爆甜。"
     }
    ]
   }
