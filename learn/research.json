@@ -8795,7 +8795,165 @@
     "後續 LLM-to-policy 系統"
    ],
    "why_for_reader": "展示 LLM 生成控制邏輯的範式，對 UAV 任務層（航點/巡邏邏輯）的高層策略生成有直接借鏡。",
-   "verified": true
+   "verified": true,
+   "easy_read": [
+    {
+     "sec": "🎯 目標",
+     "body": "你想像教一個新進員工做事：過去訓練機器人的方式是『每一種新任務都要重新教一遍』——請 3 萬次示範、用模仿學習（看範例學動作，像看師傅做一遍就照做）訓練出一套動作，換一個指令、換一個顏色、換一個位置就gg。Google 這篇論文問的是：能不能讓機器人像人一樣『聽懂人話就隨機應變』？你講『把可樂罐放到水果中間』，它不用重新訓練就能寫出一段程式去執行。關鍵轉念：不要讓 LLM（大型語言模型，就是 ChatGPT 背後的那種模型）直接『想動作』，而是讓它『寫程式』——把感知 API（偵測物體位置的現成工具）和控制 API（移動、夾取的現成指令）組起來，寫成 Python 程式碼當作機器人的策略。程式碼比動作序列強在哪？因為程式有 if/else、有迴圈、有數學——這些結構就是機器人的『隨機應變能力』。"
+    },
+    {
+     "sec": "🔑 方法核心",
+     "body": "核心比喻：LLM 不是robot的大腦，而是robot的『程式設計師』。你用few-shot prompting（少樣本提示：先在prompt裡放幾個『指令→對應程式碼』的示範，像給新人看幾個範例檔）告訴它格式，然後下新指令，它就寫出新程式。三個巧思：(1) 指令寫成註解（# 把積木疊到空碗上），LLM 自動補上呼叫感知與控制 API 的程式碼；(2) 借第三方圖示庫做空間推理——像用計算機算『離藍碗最近的積木是哪一個』，LLM 會直接 call NumPy 的 np.argmin()，不用自己刻幾何演算法；(3) 階層式程式生成（hierarchical code-gen）：LLM 寫到一半遇到『還沒定義的函式』，就再叫另一個 LLM 把那個函式定義出來， recursively（遞迴地）一層層長出來——就像主管寫企劃時寫到『請財務部估個數字』，再找財務部把數字算出來。模糊描述也能變成精確數字：你說『快一點』，LLM 依上下文把 velocity 填成 -0.2 而不是 0.1——這是訓練資料裡幾十億行程式碼和註解學來的『行為常識』。執行前還有安全檢查：不準有 import、不準有 exec/eval，確認安全才用 Python exec() 跑。"
+    },
+    {
+     "sec": "🛠️實際跑起來",
+     "body": "作者用三個真實機器人平台驗證，每個平台只換 API、不換訓練（這是重點：零額外訓練）：(1) UR5e 機械臂＋吸盤夾爪＋Intel RealSense Depth 相機，做桌面抓取——感知用 MDETR（開放式詞彙偵測器：你用文字描述它就能找物體，說『方塊』比說『block』偵測得更準，所以 prompt 也要為視覺模型調校）；(2) 同一支機械臂拿白板筆畫圖——口頭說『畫一個五公分六角形』『把兩個圖形都放大』『再畫一座小一點的金字塔』，它用 Shapely（圖形函式庫）算座標，跟著航點畫出來；(3) Everyday Robots 行動機器人（移動底座＋7 自由度手臂）在真實辦公室廚房裡導航＋抓取，感知換成 ViLD，指令像是『沿著椅子走 3 公尺×2 公尺的矩形，繞幾圈都行，看到香蕉才停』——這就是 while 迴圈寫出來的反應式策略。模型全部用 OpenAI Codex code-davinci-002、temperature 0（貪心解碼：每次都選機率最高的字，不random，因為機器人不能每次執行都不一樣）。附錄還秀了零樣本生成 PD 控制器（P 控制＋D 控制：看錯誤多大就推多大力、看錯誤變化多快就預判補一下，像騎車時自動修正龍頭）讓 CartPole 不倒、以及阻抗控制（力柔順控制，像拿湯匙不捏碎豆腐）。"
+    },
+    {
+     "sec": "📊實驗",
+     "body": "三組數字看贏在哪：(1) 程式碼生成基準——自製 RoboCodeGen（37 題機器人主題：空間推理、幾何、PD 控制）：階層式 vs 平面式在 Codex davinci 上 95% vs 81% 通過率，全面勝出；標準 HumanEval 上 P@1 從 34.9% 升到 39.8%（當時 SOTA 級）；(2) 與模仿學習的 CLIPort 比（3 萬筆示範訓練的 supervised baseline）：『看不見屬性＋看不見指令』的最難場景，CLIPort 成功率 0.7%，CaP 71%——端到端學習遇到沒訓練過的組合就崩潰，而寫程式的方法照樣推理；(3) 用程式推理 vs 用自然語言推理：問『離藍碗最近的積木』，直接問 LLM 39% 對、Chain-of-Thought（逐步推理提示）68% 對、寫成程式 96% 對——位置選擇更誇張：30% / 48% / 100%。結論很白話：LLM 用嘴算數會錯，用 Python 算就不會錯。但代價是：它只能動用『已有的感知 API 能描述的』東西，指令太長太複雜、或感知模型偵測不準，就會失敗（作者誠實標註：真實失敗很多來自偵測不準）。"
+    },
+    {
+     "sec": "🔗跟你論文的關聯",
+     "body": "對你的 UAV 論文有三個直接借鏡點：(1) 任務層策略生成——你的多機協同論文現在用 RL 學低層飛行策略（抗風、通訊延遲下的協調），CaP 示範了『高層任務邏輯可以不用訓練』：航點巡邏邏輯、包圍幾何、區域覆蓋路徑，這類東西本質是空間幾何推理，正好是 LLM 寫程式最強、RL 最貴的部分。把『看到目標物才下降』寫成 while 迴圈，比用 RL 學一個終止條件便宜太多。(2) MAPPO baseline 的對照組意義——你的仿真環境如果引入『LLM 寫航點程式』當高層、MAPPO 學低層避障，就是 CaP 的『高層程式＋低層控制』分層架構的 UAV 版；Table III 的分層數字（長時程任務 CaP 97.2% vs 模仿學習 36.8%）可以當你的動機引用。(3) 抗風場景的啟示——CaP 的 while 迴圈本質是『感知→決策→反饋』迴路，跟你的抗風控制一樣靠即時回饋；差別在 CaP 每圈都呼叫 LLM（延遲高），你的風場擾動是 100Hz 等級——所以正確用法是：LLM 生成的『戰術腳本』（先巡邏A區、發現目標轉B區）執行時，低層 still 靠 RL/控制器扛風。這也解釋了為什麼 LLM-to-policy 至今進不了即時控制回路：paper 自己承認無法調增益、需要 domain-specific code 的大型模型。"
+    },
+    {
+     "sec": "🧭之後的路線",
+     "body": "今天不用翻原文，讀兩段就夠：第一段 §III Method 開頭到 Fig.1 附近（第 3 頁）——看懂『指令是註解、輸出是程式碼、感知與控制是 API』這三個角色；第二段 §IV-D＋Table III（第 6 頁）——看unseen 任務上 CLIPort 崩潰、CaP 撐住的對比數字，這是全文最核心的證據。明天為什麼會更簡單：讀完 Table III 你已經掌握『分層＝高層寫程式＋低層學動作』的邏輯，接下來任何 LLM-to-policy 論文（RT-2、Inner Monologue、Inner Monologue 的 feedback 重規劃）都只是把『低層』換成不同的網路，骨裡還是這篇的骨架。順著 builds_on 你已經讀過 SayCan（用 LLM 排技能清單，但技能要事先 Train 好）——CaP 的突破就是把『事先 Train 技能』這個負擔也拿掉了；而它 influenced 的後續系統（RT-2、Code-as-Policies 系的 code-gen 策略）你之後會一路遇到。下一篇如果接 π0 或 RT-2，先回頭看一眼 Fig.1 那三段註解式指令，你會立刻認出它們的血統。"
+    }
+   ],
+   "study_kit": {
+    "source_verified": {
+     "method": "research_cli fetch 下載 arXiv 2209.07753v4 全文至 /opt/data/research_build/work/code-as-policies.txt，read_file 從第 1 行讀到第 1667 行（結尾）",
+     "read_at": "2026-12-18",
+     "pages": 16,
+     "chars": 86761,
+     "note": "已完整讀過全文 16 頁：正文 §1-5（Introduction/Related Work/Method/Experiments/Discussion and Limitations）、References、附錄 A-M 全部（prompt engineering、各 domain prompts、Reasoning with Code vs NL、HumanEval 附加結果、RoboCodeGen 題目與泛化分析、CartPole/阻抗控制、VLM 說明、白板繪圖、桌面操作、行動機器人、仿真評估細表 Table VI、非英語與 emoji、跨具身範例）、Table I-VI、Fig.1-7 圖說、附錄 K 的 seen/unseen 指令與屬性完整清單、附錄 I/J 的全部操作指令列表"
+    },
+    "pre_read_questions": [
+     "讀前猜測：LLM 輸出文字很慢（一個 token 一個 token 生），機器人控制卻要求即時回饋——你猜讓 LLM 寫『一整段程式』而不是『每一步輸出一個動作』，對延遲問題是有幫助還是更糟？（提示：想想寫好的程式可以重複執行 vs 每一步都要問 LLM）",
+     "如果只用 3 萬筆示範訓練模仿學習（behavioral cloning），模型在『看過的指令＋看過的物體』應該很強，但遇到沒看過的指令組合會怎樣？你猜端到端學習和『寫程式的方法』在泛化上的分界線在哪裡？",
+     "『快一點』這種模糊描述，機器人系統要怎麼變成精確的 velocity 數字？你猜預訓練 LLM 讀過幾十億行註解之後，能不能自己補出合理數字？"
+    ],
+    "pass1_five_c": {
+     "category": "方法＋實證論文（systems + benchmark）：提出 Code as Policies（CaP）——用 code-writing LLM 將自然語言指令直接轉譯為機器人策略程式碼（LMP），含階層式程式生成、新 RoboCodeGen 基準、仿真對比實驗與多平台真機驗證",
+     "context": "2022 年 SayCan/Inner Monologue/Socratic Models 已證明 LLM 可做高層任務規劃，但全部依賴『預先 Train 好的技能庫』——新技能還是要收資料重訓。CaP 的反轉：LLM 直接寫調用感知/控制 API 的程式，用 if/while/NumPy/Shapely 表達反應式邏輯與空間幾何，技能依賴從『預 Train 技能』降為『現成 API』",
+     "correctness": "論證大致嚴謹但有限制自承：定量實驗只在仿真桌面操作（§IV-D，14 任務×50 trials）；作者明說真機展示『不做定量評估』因為開放式任務難比；失敗案例多歸因於開詞彙偵測器不準（ViLD/MDETR）而非 LLM 本身；跨具身能力被標註為 brittle",
+     "contributions": "(1) code as policies 範式：指令為註解、輸出可執行 Python、感知控制皆 API；(2) 階層式程式生成（遞迴定義未定義函式）同時改善機器人域與通用域——HumanEval P@1 39.8%（flat 34.9%）；(3) RoboCodeGen 37 題機器人主題基準＋五類泛化分析；(4) 仿真消融：unseen 任務上 CaP 71% vs CLIPort 0.7%；(5) 程式化推理 vs 自然語言推理：空間幾何推理 96-100% vs CoT 58-68%",
+     "clarity": "組織清晰：§III 用逐步升級的 LMP 範例（純 Python→三方庫→一方庫→while 迴圈→巢狀組合→階層函式）堆疊出能力全景；附錄 B-M 收錄全部 prompt 與指令清單可重現；Table I-VI 各自回答一個問題；限制章節誠實列出適用層與脆弱點"
+    },
+    "pass2_sections": [
+     {
+      "sec": "§1 Introduction",
+      "read": "全節",
+      "key": "核心問題：LLM 能否超越『排技能清單』直接影響感知-動作回饋回路？三個 grounding 難題：泛化共享感知/行動的反饋模式、表達控制常識（『快一點』『推用力一點』）、理解空間關係（『往左移一點』）。Fig.1 給出典範：指令寫成註解，LLM 產出呼叫 detect_objects/stack_objects 的策略程式，可遞迴定義 is_empty 等未定義函式。四項貢獻列於此"
+     },
+     {
+      "sec": "§2 Related Work",
+      "read": "全節",
+      "key": "定位：與 SayCan/Inner Monologue 等 LLM planner 的關鍵差異——後者假設每個步驟都有預定義技能（『把可樂罐往右移一點』需要先 Train 一個 place_a_bit_right 技能）；CaP 直接生成巢狀在策略裡的程式碼，用 while 迴圈＋位置偏移實作，免除技能收集與訓練。程序合成prior work（畫圖、2D 任務） lacking 三方庫推理與階層生成"
+     },
+     {
+      "sec": "§3 Method（含 A-D 小節）",
+      "read": "全節",
+      "key": "LMP＝LLM 生成並在系統上執行的程式。Prompt 兩要素：Hints（import 與型別提示）＋Examples（指令-程式碼對，指令寫成註解）。執行安全檢查：無 import、無 __ 前綴變數、無 exec/eval 呼叫，才用 Python exec() 跑。階層式生成：解析 AST 找未定義函式→再叫一個 LMP 寫它→深度優先遞迴；可視為 chain-of-thought 的函式式變體。函式可隨 session 累積再利用。全部實驗用 Codex code-davinci-002、temperature 0"
+     },
+     {
+      "sec": "§4.A 階層 LMP 的程式碼生成基準",
+      "read": "全節",
+      "key": "RoboCodeGen：37 題、機器人主題（空間/幾何/控制）、鼓勵用 NumPy、函式頭無 docstring 與型別提示、允許呼叫未定義函式。Table I：flat vs hierarchical 在 GPT-3 6.7B 3→5、175B 68→84、cushman 54→57、davinci 81→95。關鍵發現：hierarchical 只在davinci 等級模型上有大幅紅利（Productivity 泛化提升最多），cushman 反而某些泛化類型下降——『要先到達一定程式生成能力，階層生成才有進一步改善』。Table II：HumanEval Greedy 53.0 vs 45.7、P@1 39.8 vs 34.9、P@100 95.7 vs 90.9，高於近期工作（但注意用的是 code-davinci-002，前人多用 001）"
+     },
+     {
+      "sec": "§4.B-D 繪圖/桌面操作/仿真評估",
+      "read": "全節",
+      "key": "真機三域：UR5e＋MDETR 感知＋軌跡跟隨 API 畫幾何圖形（可從語言命令生成全新圖形）；UR5e＋吸盤＋手內 RealSense D435 做 pick & place（支持『undo that』『最小的』『最右邊』等歷史上下文與幾何描述）。仿真評估：10 塊 10 碗、8 個既有長時程任務＋6 個新空間幾何任務，指令/屬性分 seen/unseen。Table III 核心數字：SA+SI 上 CaP 94.3 vs CLIPort(oracle) 85.8；UA+SI 97.6 vs 36.8（長時程）；UA+UI 最難場景 CaP 71.0 vs CLIPort 0.7 vs NL Planner 64.0——模仿學習對未見組合崩潰，LLM 方法維持，且 CaP 勝過純 NL 規劃（NL planner 做不了精確數值空間幾何任務，標 N/A）"
+     },
+     {
+      "sec": "§4.E＋§5 行動機器人與討論限制",
+      "read": "全節",
+      "key": "Everyday Robots 行動平台：ViLD 感知＋goto_pos/pick_obj/place_at_pos API，執行『3m×2m 矩形繞椅』『看到香蕉才停』等長時程反應式命令。§5 限制：CaP 只在『語言→感知輸出→低維控制參數』這一層泛化；受限於感知 API 能描述的範圍（沒有 VLM 能說軌道『抖不抖』）；可用控制原語數量有限（太多會塞爆 prompt）；假設指令皆可行、無法預判正確性；非英語與 emoji 可解析（附錄 L）；跨具身能力脆弱（附錄 M）"
+     },
+     {
+      "sec": "附錄 A-F（prompt 工程/程式vsNL推理/HumanEval 細節/基準題型/玩具控制器）",
+      "read": "全節",
+      "key": "附錄 A 經驗法則：prompt 內的程式碼必須零 bug（bug 會傳染）；模糊變數名要用一致的型別慣例（_np 後綴）；get_/set_ 命名誘導正確用法；import 陳述可省但加上更可靠。附錄 C Table IV：空間幾何推理 object selection 39(vanilla)/68(CoT)/96(LMP)、position selection 30/48/100——CoT 能推理相對關係但精確多步數值計算會錯，程式不會。附錄 F：零樣本生成 CartPole PD 控制器與 UR5e 末端阻抗控制（τ=Jᵀ(K·x_err+D·ẋ_err)），但增益無法靠執行回饋調整——LMP 尚不支援參數調優"
+     },
+     {
+      "sec": "附錄 G-K（VLM/白板/真機桌面/行動機器人/仿真細表）",
+      "read": "全節",
+      "key": "附錄 G：MDETR 用『square』比『block』偵測準——視覺語言模型也要 prompt 工程；真實世界失敗多歸因於偵測不準。附錄 H-J 列全三域指令（白板：10 條含『畫太陽』『火山爆發』的創意命令；桌面：含『把碗想成火山森林海洋』的想像式命令；行動：導航＋分類回收）。附錄 K Table VI 細項：SA+SI 總分 CaP 94.3、CLIPort(oracle) 85.8；UA+UI CaP 71.0、NL 64.0、CLIPort 0.7/0.0——『疊全部積木』unseen 屬性下 CLIPort 96%→0%、CaP 維持 100%，是泛化差異最戲劇性的單列"
+     },
+     {
+      "sec": "附錄 L-M（非英語/emoji/跨具身）",
+      "read": "全節",
+      "key": "LMP  inherits LLM 本體能力：可解析非英語命令與 emoji（Fig.7）。跨具身：同一『畫 U 形』命令，全向機器人給 move_up/right/back API、單向機器人給 turn_left/move_forward API，生成的程式各自適配——但作者標註此能力 brittle，無法可靠適配差異太大的 API，需要 domain-specific code 訓練的更大模型"
+     }
+    ],
+    "glossary": [
+     {
+      "term": "Language Model Programs（LMP，語言模型程式）",
+      "why": "任何由 LLM 生成、並在系統上實際執行的程式。你的 UAV 場景：若用 GPT 生成『沿包絡線巡邏、偵測到入侵者則轉點跟監』的 Python 任務腳本，該腳本就是 LMP——關鍵是『生成後真的跑在系統上』，不是只當文字看"
+     },
+     {
+      "term": "Few-shot prompting（少樣本提示）",
+      "why": "prompt 裡先放幾個『指令→對應輸出』示範再下新指令，像給新人看三個範例檔。CaP 的指令寫成註解、輸出是程式碼；你做 LLM-based UAV 任務規劃時，同樣用『指令-動作對』示範餵格式"
+     },
+     {
+      "term": "Hierarchical code generation（階層式程式生成）",
+      "why": "寫到未定義函式就再派一個 LLM 去定義它，遞迴長出整個程式碼樹。對應你的多機任務：高層『分組包圍』呼叫低層『去座標 (x,y)』，各層可獨立生成與重用——HumanEval 39.8% vs 34.9% 就靠這個"
+     },
+     {
+      "term": "Perception / control API（感知/控制 API）",
+      "why": "把現成感知器（MDETR 找物體）與控制原語（set_velocity、pick_place）包成函式讓 LLM 呼叫。你的 UAV：把飛控包成 goto_waypoint()/set_speed()/hover()，LLM 就能寫巡邏邏輯——API 設計得好壞直接決定 CaP 上限"
+     },
+     {
+      "term": "Open-vocabulary object detection（開放式詞彙物體偵測）",
+      "why": "用文字描述就能找物體的偵測器（MDETR/ViLD），不需要預先列舉物品種類。對你：空中場景『找到那個紅屋頂』不用重新 Train 偵測器；但 paper 承認偵測不準是真實失敗主因——空拍視角下更嚴重"
+     },
+     {
+      "term": "Behavioral cloning / Imitation learning（行為複製/模仿學習）",
+      "why": "看專家示範學動作，CLIPort 用 3 萬筆遥操作示範訓練。Table III 的對照組：seen 任務 85.8% 不差，unseen 組合 0.7% 崩潰——你的 RL baseline 思維可類比：RL 靠試錯探索本質上比純模仿有泛化餘裕，但需要環境模型"
+     },
+     {
+      "term": "Chain-of-Thought（CoT，思維鏈提示）",
+      "why": "叫 LLM 一步一步寫出推理過程再給答案。CaP 的對比實驗：CoT 在空間幾何推理只有 68%，寫成程式 96%——教訓：涉及精確數值（座標、距離、角度）時，讓模型『算』而不是『說』。你的論文若有座標計算，同理"
+     },
+     {
+      "term": "RoboCodeGen（機器人程式碼生成基準）",
+      "why": "本文新出的 37 題基準：機器人主題、無 docstring、允許未定義函式、鼓勵三方庫。配套五類泛化分析（systematicity/productivity/substitutivity/localism/overgeneralization）——你 future work 若要評『LLM 生成 UAV 任務碼』，這是可直接借用的評測框架"
+     },
+     {
+      "term": "Impedance control（阻抗控制）",
+      "why": "附錄 F 的反應式控制器範例：τ=Jᵀ(K·位置誤差+D·速度誤差)，像手腕彈簧——接觸軟物體不捏壞。跟你的抗風控制同屬低層：CaP 證明 LLM 能零樣本寫出這種控制器，但無法調增益——即時抗風仍需 RL/自適應控制"
+     },
+     {
+      "term": "exec() 沙箱安全檢查",
+      "why": "執行 LLM 程式前檢查：無 import 語句、無 __ 前綴、無 exec/eval 呼叫，才用 Python exec() 在受限 scope 跑。你若要真的在 UAV 上跑 LLM 生成程式，這是最低限度的安全設計模板——生成程式永遠當作不可信輸入"
+     }
+    ],
+    "feynman_test": [
+     "用一句不含術語的話解釋：為什麼『讓 LLM 寫程式當機器人策略』比『讓 LLM 直接選動作』更能處理『把積木疊到空碗上』這種新指令？（提示：想想 if/for 迴圈和『先找空碗』這種條件邏輯，用嘴說 vs 用程式寫差在哪）",
+     "為什麼 CLIPort 在『看過的指令＋看過的物體』拿到 85.8%，換成沒看過的屬性和指令就掉到 0.7%？用『背題庫 vs 會解題』的比喻解釋，並說明 CaP 的 71% 從哪來",
+     "CaP 的高層（LLM 寫任務碼）和你論文的低層（RL 抗風飛行）各管什麼？為什麼不能反過來——用 LLM 每秒鐘決定一次姿態？用延遲和反應頻率兩個理由回答"
+    ],
+    "integration": "連回你的論文：① 譜系定位——你已讀的 SayCan 是『LLM 排技能清單、技能預先 Train』，CaP 是『LLM 直接寫控制邏輯、技能依赖降為現成 API』，下一篇 RT-2 會把兩條路合流（VLA 端到端）；三篇構成 LLM-to-policy 的完整光譜。② 對照組意義——你的 MAPPO baseline 是低層協同策略；CaP 的仿真證據（unseen 71% vs 0.7%）說明『高層用生成式、低層用學習式』的分層是當前性價比最高的架構，這正是你 UAV 任務層可以借鑑的：航點/覆蓋/交接邏輯用 LLM 生成，避障/抗風/通訊補償留給 MAPPO。③ 承先啟後——CaP 的已知弱點（即時性差、增益無法調、依賴感知 API 品質）就是你未來工作可以切的縫：把 CaP 式任務碼跑在 1Hz 任務層、下面接你的抗風低層，並用 Table IV 的『程式化推理』設計你的幾何任務評測。",
+    "checklist": [
+     "能畫出 CaP 的資料流：自然語言指令（註解形式）→ few-shot prompt（Hints+Examples）→ Codex 生成 Python → 安全檢查 → exec() 執行 → 呼叫感知 API（MDETR/ViLD）與控制 API（put_first_on_second/set_velocity）",
+     "能背出三組關鍵數字：RoboCodeGen davinci 95% vs 81%、HumanEval P@1 39.8% vs 34.9%、仿真 unseen UA+UI 71% vs CLIPort 0.7% vs NL Planner 64%",
+     "能解釋階層式程式生成的機制：解析 AST 找未定義函式→派第二個 LMP 定義→深度優先遞迴；以及它為何在 Productivity 泛化上紅利最大、為何 cushman 等級模型吃不到",
+     "能說明程式化推理 vs 自然語言/CoT 的差距（96/100% vs 68/48%）及其原因：CoT 處理相對關係可以、精確多步數值計算會錯，程式直接用 NumPy 算",
+     "能列出 CaP 的三層限制：泛化只發生在『語言→感知輸出→低維控制參數』層、受感知 API 描述範圍與 prompt 長度約束、假設指令可行且無法預判正確性"
+    ],
+    "my_notes": ""
+   },
+   "reading_notes": [
+    "【已完整讀過全文】16 頁 PDF、86,761 字元逐段讀完（第 1 行到第 1667 行）：正文 §1-5、References 60 條、附錄 A-M 全部、Table I-VI、Fig.1-7、附錄 B/I/J/K/H 的完整 prompt 與指令清單、附錄 K 的 seen/unseen 指令與屬性完整列表",
+    "一句話：CaP = 『LLM 不是機器人的大脑，而是機器人的程式設計師』——指令寫成註解、輸出是可執行 Python、感知控制全是 API；階層式生成遞迴補齊未定義函式；unseen 任務 71% vs 模仿學習 0.7% 證明『會解題』赢『背題庫』",
+    "最重要的一張表是 Table IV（附錄 C）：同一個空間幾何問題，直接問 LLM 39%、CoT 68%、寫成程式 96%——『讓模型算而不是說』是本文對所有 LLM-application 論文最可遷移的教訓",
+    "誠實標註的兩處：(1) 定量比較只在仿真桌面操作，真機展示（白板/廚房/繪圖）無定量評估，作者明說因為開放式任務缺可比基準；(2) HumanEval 39.8% 用的是 code-davinci-002，前人報的是 001——絕對數字不能直接跨模型比較，但 hierarchical vs flat 的相對提升各模型一致",
+    "對 Jason 的 UAV 論文最有用的三個可遷移設計：① 任務層用『指令-程式碼對』few-shot 生成巡邏/覆蓋邏輯，低層留給 MAPPO；② 評測借用 RoboCodeGen 五類泛化分類（systematicity/productivity/substitutivity/localism/overgeneralization）設計『LLM 生成 UAV 任務碼』基準；③ 安全執行模板（無 import/無 exec-eval/受限 scope）是 UAV 上跑生成程式的最低門檻",
+    "與已讀論文接線：SayCan（讀過）→ CaP 拿掉『預 Train 技能』負擔；RT-1（讀過）代表相反路線（端到端 VLA）；下一篇若接 RT-2/π0，用 Fig.1 的註解式指令認血統——VLA 譜系裡 CaP 是『符號/程式派』的極點，RT 系是『/connectionist 派』的極點"
+   ]
   },
   {
    "pid": "rt-1",
