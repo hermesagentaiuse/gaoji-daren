@@ -1,5 +1,5 @@
 {
- "updated_at": 1797597338,
+ "updated_at": 1797830046,
  "restaurants": [
   {
    "id": 10,
@@ -6149,6 +6149,35 @@
      "url": "",
      "label": "",
      "evidence": "湯底是雞湯熬20小時，蔬菜有23種都超新鮮，人均600左右。"
+    }
+   ]
+  },
+  {
+   "id": 262,
+   "name": "萬里小料理",
+   "city": "新竹市",
+   "district": "東區",
+   "address": "300051新竹市東區新莊里新莊街179號",
+   "lat": 24.7882183,
+   "lng": 121.0176098,
+   "place_id": "ChIJ7XyudEk3aDQREjMwrbdTgLE",
+   "cuisines": [
+    "日式料理"
+   ],
+   "signature": [
+    "盛合刺身",
+    "炙燒壽司",
+    "昭和烤布丁",
+    "秋刀魚"
+   ],
+   "price_min": 600,
+   "price_max": 1200,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "新竹東區巷弄中的台日小料理，主廚來自米其林餐廳。盛合刺身、炙燒壽司、昭和烤布丁都好吃。連骨頭都能吃的秋刀魚尤其出色。"
     }
    ]
   }
