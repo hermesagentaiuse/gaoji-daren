@@ -52,7 +52,8 @@
   "rt-2",
   "act-aloha",
   "openvla",
-  "pi0"
+  "pi0",
+  "pl-marl-sparse-2026"
  ],
- "last_run": "2026-12-23"
+ "last_run": "2026-12-24"
 }
