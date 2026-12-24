@@ -1,5 +1,5 @@
 {
- "updated_at": 1798088055,
+ "updated_at": 1798118892,
  "restaurants": [
   {
    "id": 10,
@@ -6207,6 +6207,33 @@
      "url": "",
      "label": "",
      "evidence": "新竹關新路上的平價鐵板燒，青龍炒牛筋是MVP會想為它回訪，松阪豬和牛小排火候剛好不會過硬，甜點推銅鑼燒。"
+    }
+   ]
+  },
+  {
+   "id": 264,
+   "name": "一晚",
+   "city": "新竹市",
+   "district": "東區",
+   "address": "30042新竹市東區中興里世界街154號",
+   "lat": 24.8071777,
+   "lng": 120.9665239,
+   "place_id": "ChIJnyvSIjc1aDQRCMhIBW3D7xs",
+   "cuisines": [
+    "日式料理",
+    "酒吧/餐酒館"
+   ],
+   "signature": [
+    "海鮮烏龍麵"
+   ],
+   "price_min": 400,
+   "price_max": 600,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "新竹東區新開幕的日式昭和風深夜食堂，由人氣名店「一碗」與「橋下餐酒館」聯手打造。海鲜乌龙麵熱呼呼好幸福，營業到凌晨1點。"
     }
    ]
   }
