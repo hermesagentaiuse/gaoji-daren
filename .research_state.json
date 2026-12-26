@@ -54,7 +54,8 @@
   "openvla",
   "pi0",
   "pl-marl-sparse-2026",
-  "st-attention-limited-comm-2026"
+  "st-attention-limited-comm-2026",
+  "delay-aware-triangulation-cuas-2026"
  ],
- "last_run": "2026-12-25"
+ "last_run": "2026-12-26"
 }
