@@ -10978,6 +10978,213 @@
     "譜系定位：骨幹就是你讀過的 MAPPO（ref[12]），衰落模型是 Fisher-Snedecor F（ref[11]）；與 uav-deploy-marl 構成『通訊感知 UAV×MAPPO』的兩根柱子。下一步對照 delay-aware-triangulation-cuas-2026（不確定性驅動探索）與 slim-bandwidth-decoupling-2026（通訊與政策解耦），看三種處理『不確定性/延遲/頻寬』的路線差異。",
     "閱讀提醒：①兩個 likelihood 分布 p(z|E) 的校準程序本文未給，屬於假設『已校準』；②模擬只有固定 scene pool＋3 seeds，統計強度有限；③真實中斷事件僅訓練期供 centralized critic 使用、執行時 actor 不可得（Eq.23 與 §III 首段）——這是 CTDE 標準做法，不是資訊外洩。"
    ]
+  },
+  {
+   "pid": "contract-shielding-safe-marl-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "Contract-enabled Communication for Safe Multi-Agent Reinforcement Learning",
+   "arxiv_id": "2612.00538",
+   "year": 2026,
+   "venue": "arXiv 2026-11（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "研究具共享無限時域安全目標與嚴格團隊通訊預算的合作式 Dec-POMDP 安全學習。提出「通訊感知契約護欄」（communication-aware contract shielding）：分散式兩階段護欄先遮罩各代理獨立選出的廣播，使任何聯合組合都滿足預算約束並保留安全續行，再以 episode 選定的 assume-guarantee 契約遮罩實體動作；每個代理的遮罩只讀取有限本地歷史摘要，並刻畫何時有限護欄能保留最佳安全回傳。以「最壞情況 token 用量」量化護欄與政策的通訊成本。實驗涵蓋 18 個演算法變體、7 個通訊敏感環境、最多 10 個代理。",
+   "builds_on": [
+    "cbf-theory",
+    "dacom"
+   ],
+   "influenced": [],
+   "why_for_reader": "正好站在你論文兩條主軸的交會點——「通訊預算×安全包絡」：把團隊通訊預算寫成硬約束、兩階段護欄（先遮通訊再遮動作）給你「安全前提下怎麼花通訊預算」的設計模板；assume-guarantee 契約與有限記憶護欄理論，讓你的通訊受限政策有可引用的安全論證骨架。",
+   "verified": true,
+   "easy_read": [
+    {
+     "sec": "🎯 目標",
+     "body": "想像你帶三架救災無人機在火場附近搜救，電臺頻寬小得可憐——全隊每回合只能說「一句短話」（論文稱之為團隊通訊預算：全隊上限 ℬ 個 token，每個非沉默訊息算 1 token）。每架無人機只看得見自己周邊（部分可觀察），但「能不能前進」往往取決於隊友知道什麼、承諾了什麼。兩條老路都有致命傷：完全不管通訊→訊息爆炸、頻寬塞爆；讓每架飛機配一個「安全護衛」（shield）只擋危險動作→護衛太保守，因為不敢信任隊友的承諾，最後最安全的策略居然是「大家動都不動」（分數掉到零甚至負的）。這篇論文問：在「通訊預算嚴格有限」＋「安全絕對不能違反」雙重限制下，還能不能拿到接近最優的團隊分數？答案是能——關鍵是讓無人機互相「簽契約」。"
+    },
+    {
+     "sec": "🔑 方法核心",
+     "body": "核心機制叫「契約護欄」（contract shielding），分兩階段。第一階段顧嘴巴：每架飛機廣播前，護欄先檢查——如果大家都講想講的，token 加總會不會超過剩餘預算？而且就算大家都講了，團隊還能不能安全地繼續下去？只有「講得出來」的訊息被保留，確保任何組合都合法（每個人都付得起≠集體付得起，所以要檢查所有組合的笛卡爾積）。第二階段顧手：每回合開始時，第一次公開廣播用來「投票」選出一個契約（從預先認證過的契約庫裡選，像大家當面說好『你先讓、我先過』或『重貨先走、輕貨讓路』），這個契約整回合固定；之後每架飛機的實體動作只能在該契約允許的遮罩內選。兩個巧妙設計：(1) 每架飛機的護欄只讀自己歷史的「有限摘要」（資訊狀態），不是完整記憶——所以跑得動在機載小晶片上；(2) 論文證明（Theorem 2）：只要契約選成最優策略的「最小遮罩」，護欄就不會拖低團隊分數——安全和成績兼得。另外 Theorem 3 給出記帳工具：最差情況 token 用量＝預算減掉最小可達餘額；Theorem 4 則能算出「這個任務最少需要講幾個字」（ℬ*_α），離線可算（最壞情況 2-EXPTIME）。"
+    },
+    {
+     "sec": "🛠️ 實際跑起來",
+     "body": "實驗平台是 7 個格線小遊戲（附錄 C 有完整規則）：Airlock 淨化（3 架、25 回合、預算 1 字——外門操作員、內門操作員、跑者各握一半資訊）、Daycare 保衛（2 架、20 回合、預算 16 字——小孩要香蕉、家長只看得見蘋果，必須溝通才能正確交付）、Forklift 堆高機（2–10 架、8 回合、預算 1 字——堆高機每回合要承諾走 Route A 還是 B，工人聽到承諾前不能進入）、Bridge 橋樑承重（2 架、20 回合、預算 2 字——橋承載量 3，兩個重貨不能同時上）、Junction 交岔口（2 架、12 回合、預算 6 字——火車路口預約）、Coverage 走廊巡蓋（2 架、6 回合、預算 3 字）、Rescue 救援（3 架、8 回合、預算 10 字——火勢回報＋傷患位置專屬進入）。演算法用 IPPO 和 IQL（配 RIAL 風格的獨立遞迴通訊/動作雙頭），對照組是 Factorised-shielded（每個人的護衛只保證「不管隊友做什麼，我都安全」——最保守）和 B*_α-min MAPPO（預算壓到理論最小值）。每個演算法在 CPU（AMD EPYC 7742 單核）上訓練 100 萬步、5 個隨機種子、GRU 寬度 64、PPO 參數 γ=0.99、GAE λ=0.95、clip 0.2。契約庫離線合成一次：多數環境產生 9 個文法分配、4 個認證契約檔案、3 個額外義務；Forklift 的合成花約 5 小時（17,892 秒），其他環境 70–4,628 秒不等。"
+    },
+    {
+     "sec": "📊 實驗",
+     "body": "結論一句話：契約護欄做到「零違規」而且「分數不掉（甚至上升）」，Factorised 護欄安全但分數被壓死。看數字（Table 10–16，訓練末段 25% 的平均分／違規總數）：Forklift（10 架）Contract-IPPO 72.75 vs Shielded-IPPO 7.20——差 10 倍，兩者都零違規；Junction 9.40 vs 0.38；Rescue 12.93 vs 1.98（無護欄的 MAPPO 只有 1.77 分還 violates 5,914,894 次）；Daycare 11.98 vs 3.92；Coverage 6.35 vs −0.30（factorised 版兩臺機器人都凍在家裡不動）；Bridge 6.95 vs 6.05。「完全沒護欄」的 IPPO 分數一樣高（Airlock 14.76）但違規 684,951 次——就是綠燈闖紅燈。最精彩的是規模化（Table 17）：Forklift 從 4 架加到 10 架，Contract-IPPO 分數隨隊規模幾乎線性成長（24.75→40.73→56.71→72.75），Shielded-IPPO 只能可憐地爬（2.40→4.00→5.60→7.20）——護衛越保守，隊越大越被掐死；契約版反而「越長越大」。另外 Theorem 4 的計算顯示：7 個環境裡 6 個的理論最小通訊 ℬ*_α = 0（任務本身根本不需要任何通訊），只有 Rescue 至少要 1 字——所以瓶頸不是「要講幾個字」，而是「怎麼講」。"
+    },
+    {
+     "sec": "🔗 跟你論文的關聯",
+     "body": "你的論文是「強風／通訊延遲受限下的多無人機 MARL 控制，MAPPO baseline」——這篇直接就是「通訊限制×安全」主線的直接搭檔，而且它還引用了你已經讀過的頻寬解耦論文（Canesse et al. 2026，參考文獻 [12]，就是你函式庫裡的 slim-bandwidth-decoupling-2026）。三個可以直接用的點：(1) 你的 MAPPO baseline 面臨「頻寬下要傳什麼」——這篇的兩階段護欄（先限通訊、再限動作）是現成的設計模板，它的「契約＝承諾義務」框架可以引用為「為什麼這種通訊模式是安全的」理論骨架；(2) 雙時間尺度論文（2612.20422，也剛入庫）處理「廣播要送達」的工程面，WAND（2610.11809）處理風擾動估計，這篇處理「預算怎麼花＋安全認證」的理論面——三篇串成完整鏈；(3) 它的「護欄只讀有限摘要」設計正是延遲通訊機載部署需要的：遮罩不需要完整記憶，只需要有限資訊狀態，跑得動在資源受限的無人機上。差距也很清楚：所有實驗都是格線模擬，沒有風場、沒有真實無線通道、沒有封包遺失/延遲——這正是你論文要補的空間（風場×延遲×真實硬體×MAPPO）。"
+    },
+    {
+     "sec": "🧭 之後的路線",
+     "body": "今天不用翻原文，讀兩處就好：(1) Section 4.3＋Definition 12（Two-Phase Shield）——配合 Figure 1 流程圖，看懂「第一階段顧嘴巴（預算＋安全續行）、第二階段顧手（契約遮罩）」；(2) Table 10（Airlock 結果）和 Table 14（Forklift 結果）——看 Contract vs Factorised vs 無護欄的「分數／違規／訓練時間」三欄對比。明天為什麼會更簡單：一旦你理解「factorised 護欄不能信任隊友承諾→保守→分數低」和「契約＝公開承諾義務→護欄可以更大方」，剩下的 Theorem 1–4 只是把這兩句話形式化；而實驗只是同一個故事在 7 個環境重講。下次讀通訊限制 MARL 論文，先問三個問題：預算硬還是軟？護欄保守還是承諾型？安全是約束還是獎勵？"
+    }
+   ],
+   "study_kit": {
+    "source_verified": {
+     "method": "arXiv PDF 全文逐頁擷取（pypdf），surrogate 字元以 replace 處理",
+     "read_at": "2026-12-29",
+     "pages": 26,
+     "chars": 127405,
+     "note": "從標題頁讀到附錄 G 最後一行（2,624 行），含全部 17 張表與 Figure 1–6；所有數字取自全文 Table 1、4–17 與內文"
+    },
+    "pre_read_questions": [
+     "在團隊通訊預算嚴格限制下，分散式護欄怎麼同時保證無限時域安全與團隊分數不崩？",
+     "為什麼「每人護衛只保證自己安全」（factorised shield）會太保守？通訊＋契約能不能讓護欄更大方？",
+     "「任務最少需要多少通訊」能不能離線算出來？計算代價多大？"
+    ],
+    "pass1_five_c": {
+     "category": "安全 MARL×通訊限制×形式方法（shielding/契約式設計）；cs.LG，arXiv:2612.00538，2026-11-30",
+     "context": " 延伸作者前作 contract-based compositional shielding（EUMAS 2026，ref [2]）到 communicative Dec-POMDP：加入嚴格共用預算與兩階段廣播/動作遮罩；接續 factorised shield（ElSayed-Aly 2021，ref [21]）、RIAL（Foerster 2016）、頻寬限制 MARL（Canesse 2026，ref [12]）",
+     "correctness": "理論與實驗自洽：Theorem 1 健全性（在定性抽象上認證⇒具體環境安全＋預算內）、Theorem 2 最優保持的充要條件、Theorem 3 精確記帳、Theorem 4 最小通訊可計算；18 變體×7 環境×5 seeds，Table 10–17 全部數字可從本文驗證，程式碼開源（github.com/nightly/contract-shielding）",
+     "contributions": "(i) 將契約 shielding 擴展到 communicative Dec-POMDP（有限局部歷史抽象）；(ii) 兩階段護欄認證＋最優保持特徵化；(iii) 最差情況與最小可表示通訊記帳；(iv) 18 變體/7 環境/最多 10 agents 實證",
+     "clarity": "寫作緊湊但結構清晰：Figure 1 流程圖區分離線認證與線上學習；定義連號（Def 1–18）；證明全部放附錄；小缺點是 Theorem 2 的充要條件敘述較長，需搭配 Appendix B.5 閱讀"
+    },
+    "pass2_sections": [
+     {
+      "sec": "Abstract＋§1 Introduction",
+      "read": true,
+      "key": "問題：合作式 Dec-POMDP＋共用無限時域安全目標＋嚴格團隊通訊預算；貢獻四點；Bridge Capacity Example 1 顯示兩重載都可能時 factorised 遮罩必須容許 (enter, enter)——通訊是排除該情況的唯一途徑"
+     },
+     {
+      "sec": "§2 Related Work",
+      "read": true,
+      "key": "三條線：分散式/部分可觀察 shielding（Alshiekh 2018; ElSayed-Aly 2021 factorised; Carr/Junges belief-support）、assume-guarantee 與契約 shielding（Brorholt 2025; Adalat 2026 ref [2]）、MARL 通訊（RIAL、intention sharing、通訊排程、NDQ、Soudijani & Dimitrova 2025）。本文差異：兩階段遮罩在學習與部署全程保證無限時域安全＋嚴格累積預算"
+     },
+     {
+      "sec": "§3 Preliminaries",
+      "read": true,
+      "key": "communicative Dec-POMDP 形式化：每步 s→o→c→a（同步、可靠、可選廣播，允許沉默 ε，len(ε)=0）；最差情況用量 Uwc＝所有 π-consistent 路徑上累積 token 的上確界（Def 4）；LTL_safe 安全片段（X next、W weak until、G φ＝φ W ⊥）；Deterministic safety automaton（Def 5）；定性環境抽象（Def 7，無獎勵無機率，只含支援轉移）；問題陳述：max J s.t. M,π⊨Φ_safe 且 Uwc≤ℬ"
+     },
+     {
+      "sec": "§4 Contract Shielding",
+      "read": true,
+      "key": "契約＝局部義務元組 ⟨φᵢ⟩（bounded-depth 文法自動產生，非人工）；選擇規則 β：初始公開廣播 c0 上 plurality 投票、平手隨機、全沉默→base 契約，選擇不耗 token 且整回合固定（Def 10）；Prop 1：確定性選擇不損失最優；兩階段護欄（Def 12）：pre-communication 遮罩依賴（資訊狀態, 剩餘餘額），post-communication 遮罩依賴（資訊狀態, 餘額, 選定契約）；零餘額時只允許全 ε 廣播；認證＝有限乘積圖上的最大不動點向後可達（Def 13–15）；Theorem 1：在抽象上認證⇒具體執行滿足全域安全＋選定契約＋預算"
+     },
+     {
+      "sec": "§5 Optimality and Communication Minimality",
+      "read": true,
+      "key": "Prop 2：確定性安全最優存在（隨機化沒有幫助）；Def 17 最小遮罩＝最優策略在相同遮罩輸入下的選擇支撐聯集；Theorem 2：護欄可認證且保持 V̂_B＝V*_B 若且唯若存在確定性最優策略 π 其最小遮罩可一起認證；Theorem 3：最差情況用量＝ℬ−最小可達餘額（可達性搜尋）；Def 18 確定性表；Theorem 4：ℬ*_α(ℳ̂)≥ℬ*_α 可計算，精確時相等；窮舉合成至多 d^N 張表；Cor 1：離線 2-EXPTIME"
+     },
+     {
+      "sec": "§6 Empirical Evaluation",
+      "read": true,
+      "key": "18 變體×7 環境×最多 10 agents；Contract-IPPO/IQL（完整認證函式庫）vs Factorised-shielded IPPO/IQL/MAPPO/PQN-VDN＋B*_α-min MAPPO（預算＝精確最小值 ℬ*_α，除 Rescue=1 外皆 0）＋無護欄/無通訊/Lagrangian/ICPO 消融；RIAL 風格獨立遞迴通訊/動作頭；所有 contract-shielded 變體零違規且在 7 個環境全部recover factorised 損失的分數；Coverage：factorised 兩機器人都凍結（−0.300），契約版一個留守一個巡蓋（6.348）；Forklift 10 agents：Contract-IPPO 72.748 vs Shielded-IPPO 7.200，皆零違規；規模化（Table 17）：Contract-IPPO 24.749/40.725/56.710/72.748（n=4/6/8/10）vs Shielded-IPPO 2.400/4.000/5.600/7.200"
+     },
+     {
+      "sec": "§7 Concluding Remarks＋附錄",
+      "read": true,
+      "key": "結論：無限時域 LTL_safe 保證＋嚴格共用預算＋部分可觀察下，同時屏蔽廣播與實體動作；通訊精化局部資訊＋建立承諾→護欄可更大方→reward-optimal 安全協作＋零違規。Future work：不可靠通訊、期望預算、機率義務、回合中切換契約、組合式憑證、對稱約簡。附錄：C 環境規則（Budgets 1–16 tokens）、D 超參數（10^6 transitions、128-step rollouts、5 seeds、GRU 64、γ=0.99、λ=0.95、clip 0.2、Adam lr 2.5e-4）、E 合成規模（Forklift 17,891.66s/44.68GiB、Daycare 4,627.72s、Rescue 最小通訊搜尋 169,064,746 nodes/62.93s+723.04s）、F Algorithm 1 兩階段訓練迴圈、G 技術備註（episode 終止、least-communication baseline、契約函式庫語意、學習式通訊約束、recency-weighted option actor）"
+     }
+    ],
+    "glossary": [
+     {
+      "term": "Dec-POMDP（分散式部分可觀察馬爾可夫決策過程）",
+      "why": "多無人機協作的標準數學模型：每架飛機只看得見區域狀態、各自決策。你的論文場景（多 UAV 各自感測風場/位置）就是 Dec-POMDP；這篇額外加了「通訊符號空間」與「預算」兩個維度。"
+     },
+     {
+      "term": "Shield（護欄／屏蔽）",
+      "why": "即時把不安全動作「遮罩掉」的機制——像幫無人機裝一個只允許安全動作的開關。ElSayed-Aly 2021 的 factorised shield 是本文主要對照組：每個人的開關只保證「不管別人在幹嘛，我自己安全」，因此極度保守。"
+     },
+     {
+      "term": "Contract（契約）＝局部義務元組 ⟨φᵢ⟩",
+      "why": "每架飛機各簽一份「我承諾做到 φᵢ」的任務備忘錄，例如「聽到 Route A 廣播後我才進入」。契約庫離線認證過：只要大家都守約，全域安全自動保證——這就是「承諾型」 vs 「保守型」護欄的差別，也是你論文中可以引用的安全論證骨架。"
+     },
+     {
+      "term": "兩階段護欄（Two-Phase Shield）",
+      "why": "第一階段遮罩廣播（檢查所有組合的 token 加總≤剩餘預算＋安全續行存在），第二階段遮罩實體動作（用選定契約的 automaton 狀態）。對應你的場景：先管「頻寬下傳什麼」、再管「收到訊息後做什麼」——延遲受限 MARL 的標準分解。"
+     },
+     {
+      "term": "LTL_safe（線性時空邏輯安全片段）",
+      "why": "描述「永遠不要發生壞事」的邏輯語言，如 G¬(兩臺重貨同時上橋)。安全性質的形式化標準；本文用它定義 Φ_safe，再轉成 deterministic automaton 讓護欄即時檢查。"
+     },
+     {
+      "term": "資訊狀態／局部歷史抽象（Def 6）",
+      "why": "護欄只記「目前抽象觀察＋最近廣播」等有限摘要，不記完整歷史。對機載部署至關重要：你的無人機運算資源有限，遮罩若需完整記憶就跑不動；這篇證明有限摘要夠用（在抽象上認證）。"
+     },
+     {
+      "term": "定性環境抽象（Def 7）",
+      "why": "把真實環境濃縮成「只含可能轉移、不含機率與獎勵」的有限非確定性模型——認證因此不需要數值引理，只需檢查「有沒有可能出錯」。對你不確定性環境（風場擾動）下的安全保證有參考價值。"
+     },
+     {
+      "term": "最差情況通訊用量 Uwc（Def 4）",
+      "why": "所有可能路徑上累積 token 的上確界——比「平均用量」嚴格得多。你的論文若聲稱「預算內操作」，用 worst-case 保證才說得硬；Theorem 3 給出精確計算：ℬ−最小可達餘額。"
+     },
+     {
+      "term": "ℬ*_α（最小可表示通訊）",
+      "why": "在護欄記憶下，安全確定性策略所需的最少 token。實驗顯示 7 環境中 6 個 =0、Rescue=1——說明「任務本質需要多少通訊」往往遠小於配置的預算；對你的頻寬設計是實用的量測工具。"
+     },
+     {
+      "term": "Factorised shield（分解式護欄）",
+      "why": "每個人的遮罩只對「隊友任意動作」保證安全（最壞情況推理），不能依賴隊友的遮罩或承諾。結果：Coverage 兩機器人都凍結、Forklift 10 架只剩 7.2 分。教訓：不信任隊友的安全，代價是整個團隊癱瘓。"
+     },
+     {
+      "term": "B*_α-min MAPPO（最小通訊基線）",
+      "why": "把預算壓到理論最小值 ℬ*_α 的 MAPPO 變體——用來驗證「預算不是瓶頸」。Except Rescue（ℬ*_α=1）外所有環境 ℬ*_α=0，該基線分數與 factorised 同低——證明問題出在「怎麼用預算」而非「預算多寡」。"
+     },
+     {
+      "term": "契約選擇規則 β（Def 10）",
+      "why": "初始公開廣播上的投票函數：plurality 投票選契約、平手隨機、全沉默用 base 契約；不耗 token、整回合固定。Prop 1 證明確定性選擇（j0=g(c0)）不損失最優——對你的多 UAV 協議設計：投票式契約選擇是可實作的。"
+     }
+    ],
+    "feynman_test": [
+     "用一句話說明：為什麼 factorised shield 在 Coverage 環境會讓兩臺機器人都動彈不得，而契約護欄不會？（提示：信任模型差別）",
+     "Theorem 2 說「護欄保持最優若且唯若最小遮罩可認證」——如果護欄記憶比最優策略的記憶還少，會發生什麼事？用你自己的話解釋。",
+     "為什麼 Theorem 4 的最小通訊計算要放到離線（2-EXPTIME），而不是線上即時算？對你的機載部署有什麼含義？"
+    ],
+    "integration": "連回你的論文（強風/延遲受限多 UAV MARL，MAPPO baseline）：這篇補上「通訊預算×安全認證」的理論骨架——你的 MAPPO baseline 若要在頻寬限制下操作，兩階段護欄（先限通訊、再限動作）是現成模板；「護欄只讀有限摘要」對機載部署關鍵。承先：ElSayed-Aly 2021 factorised shield（ref [21]，你階段 4 的 cbf-theory/safe-hetero-comm 附近）、Adalat 2026 前作（ref [2]）、Foerster 2016 RIAL（你階段 2 的 commnet/dial 相鄰）。啟後：雙時間尺度論文（2612.20422，剛入庫，處理廣播送達的工程面）、WAND（2610.11809，風擾動估計）、以及你已讀的 slim-bandwidth-decoupling-2026（Canesse 2026，本文 ref [12]）——三篇串成「通訊延遲×安全×風場」完整鏈。Future work 點名不可靠通訊與回合中切換契約，正是你論文（延遲+風場）可切入的缺口。",
+    "checklist": [
+     "能否畫出 Figure 1 流程圖並區分「離線認證」與「線上學習」兩階段？",
+     "能否解釋 factorised shield 為何保守（不能依賴隊友承諾）及其在 Coverage/Forklift 的後果？",
+     "Theorem 1–4 各自保證什麼？（健全性/最優保持/記帳/最小通訊）",
+     "Table 10/14/17 的關鍵數字：Contract vs Shielded vs 無護欄的分數、違規、規模化趨勢",
+     "ℬ*_α 在 7 環境的值（6 個 0、Rescue 1）說明什麼？對預算設計有何含義？"
+    ],
+    "my_notes": ""
+   },
+   "reading_notes": [
+    "【已完整讀過全文】arXiv PDF 26 頁、127,405 字元、2,624 行，從標題頁（PAGE 1）讀到附錄 G 最後一行（PAGE 26），含全部 17 張表（Table 1–17）與 Figure 1–6；正文 §1–§7＋附錄 A–G 全部讀完，無跳段。",
+    "核心貢獻：將契約 shielding 擴展到 communicative Dec-POMDP，提出兩階段分散式護欄（先遮罩廣播確保預算＋安全續行，再遮罩動作確保選定契約），並證明最優保持（Thm 2）、精確記帳（Thm 3）、最小通訊可計算（Thm 4）；18 演算法變體×7 環境×最多 10 agents 實證，所有 contract-shielded 變體零違規。",
+    "最大洞見：factorised shield 的保守來自「不能信任隊友承諾」——Coverage 兩機器人都凍結（−0.300）、Forklift 10 架只有 7.200 分；契約＝公開承諾義務，讓護欄可以更大方（Forklift 72.748、Junction 9.397、Rescue 12.925），且規模化時分數隨隊規模線性成長（24.75→72.75，n=4→10）。",
+    "理論代價：離線認證 2-EXPTIME（Cor 1）；Forklift 契約庫合成 17,891.66 秒/44.68 GiB、最小通訊搜尋 9,004.81+495.90 秒/12.21 GiB（Table 5–8）——大環境離線成本顯著，但線上遮罩只讀有限摘要，機載可行。",
+    "對照組設計精準：B*_α-min MAPPO（預算＝精確最小值）與 factorised 同低，證明瓶頸是「怎麼用預算」而非「預算多寡」；無護欄 IPPO 分數高但違規數百萬次（Airlock 684,951、Rescue 6,556,968）——安全必須是硬約束。",
+    "限制與缺口：所有實驗為格線模擬，無風場、無真實無線通道、無封包遺失/延遲；Future work 點名不可靠通訊、期望預算、機率義務、回合中切換契約、組合式憑證、對稱約簡——這些正是「強風/延遲受限多 UAV」論文可切入的研究空間。"
+   ]
+  },
+  {
+   "pid": "dual-timescale-uav-comms-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "Dual-Timescale Constrained Reinforcement Learning for Reliable Multi-UAV Communications",
+   "arxiv_id": "2612.20422",
+   "year": 2026,
+   "venue": "arXiv 2026-12（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "共享頻譜 UAV 機群要在間距與電池約束下，維持酬載上行並把安全廣播送達每個指定接收端；無線電控制與移動控制 operates on different time scales（時間尺度不同），獨立選擇的動作可能共同造成廣播漏收（危及避碰/遠端識別）或間距違規。提出 DT-QP-MADQN：雙時間尺度二次懲罰多代理深度 Q 網路——slotwise radio returns 與折扣式移動間隔 returns 把吞吐與約束回饋分給對應決策；二次代價即使執行護欄修正動作，仍保留「修復前」接收損失與移動衝突的回饋。執行層由實體護欄篩移動、通訊護欄在提案漏收時搜尋修復。實驗：關閉修復時二次回饋即改善廣播接收；雙護欄下所有必要廣播送達、無間距違規；二次回饋把平均修復率從 100% 降到 0%（連續測試）/6.18%（獨立重置），通訊護欄處理時間降 62%（1.950→0.743 ms/slot）。",
+   "builds_on": [
+    "connectivity-marl",
+    "uav-deploy-marl"
+   ],
+   "influenced": [],
+   "why_for_reader": "直接對上你論文的「通訊退化→安全廣播必達」工程層：雙時間尺度設計（快 radio 決策、慢移動決策）與執行護欄（實體＋通訊修復）是完整模板；「二次懲罰保留修復前回饋」是防止護欄掩蓋學習信號的實用技巧，你的延遲感知訓練可以直接借。",
+   "verified": true
+  },
+  {
+   "pid": "wand-wind-navigation-2026",
+   "topic": "無人機sim-to-real與風場控制",
+   "title": "WAND: Learning Robust Navigation under Complex Wind Disturbances and Dense Obstacles for Quadrotors",
+   "arxiv_id": "2610.11809",
+   "year": 2026,
+   "venue": "arXiv 2026-10（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "針對時變風擾下密集障礙場的四軸飛行器導航，提出 WAND（Wind-Aware Navigation with Disturbance Estimation）：用時間卷積網路（TCN）從歷史本體感測狀態估計風致擾動加速度；估計值經零初始化殘差模組 WindAdapter 接入政策，同時對低層控制提供前饋補償——估計的雙重使用把「擾動條件化導航」與「前饋擾動抑制」耦合成一體。12 個風擾動模擬設定中，WAND 平均比純前饋補償提升觀測成功率 8.3 個百分點；受控反向側風實驗顯示風向依賴的軌跡適應；室內風扇誘導實飛 20 次成功 18 次，證明即時機上導航可行。",
+   "builds_on": [
+    "wind-aware-ppo-2026",
+    "gustpilot-drl-indi-2026"
+   ],
+   "influenced": [],
+   "why_for_reader": "你抗風線的新座標：wind-aware-ppo-2026 與 gustpilot 把風當要抑制的擾動，WAND 則顯式估計擾動加速度並同時注入政策殘差與低層前饋——「估計-補償」雙通道設計與你的機上風估計想法直接可比；18/20 實飛成功率給 sim-to-real 落地一個具體參考點。",
+   "verified": true
   }
  ],
  "roadmap": [
@@ -11022,7 +11229,9 @@
     "st-attention-limited-comm-2026",
     "delay-aware-triangulation-cuas-2026",
     "slim-bandwidth-decoupling-2026",
-    "reliability-map-ua-mappo-2026"
+    "reliability-map-ua-mappo-2026",
+    "contract-shielding-safe-marl-2026",
+    "dual-timescale-uav-comms-2026"
    ]
   },
   {
@@ -11056,7 +11265,8 @@
     "gustpilot-drl-indi-2026",
     "harl-maritime-2026",
     "learning-on-the-fly-2025",
-    "scale-aware-drl-2025"
+    "scale-aware-drl-2025",
+    "wand-wind-navigation-2026"
    ]
   },
   {
@@ -11090,5 +11300,5 @@
    ]
   }
  ],
- "updated": "2026-12-26"
+ "updated": "2026-12-28"
 }
