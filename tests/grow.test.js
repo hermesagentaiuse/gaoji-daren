@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-["core", "data-leetcode", "data-english", "data-interview", "data-samples"].forEach(function (f) { require("../grow/" + f + ".js"); });
+["core", "data-leetcode", "data-english", "data-interview", "data-samples", "sync", "qr"].forEach(function (f) { require("../grow/" + f + ".js"); });
 const C = globalThis.GROW_CORE;
 const cat = C.catalog(globalThis.GROW_LEETCODE.list, globalThis.GROW_ENGLISH.list, globalThis.GROW_INTERVIEW.list);
 
@@ -226,6 +226,157 @@ test("備份：壞資料不會進來", () => {
   assert.equal(s.settings.hours, 40);
   assert.deepEqual(s.settings.breaks, []);
   assert.equal(C.fold([ev(START, "lc", "lc-nope")], cat).xp, 0);
+});
+
+test("取消的紀錄：另一台合併後也會消失，不會跑回來", () => {
+  const e = ev("2027-01-04", "lc", core[0].id, { how: "self" });
+  const pc = fresh([e]), phone = fresh([e, ev("2027-01-05", "lc", core[1].id, { how: "self" })]);
+  C.drop(pc, (x) => x.i === e.i);
+  for (const m of [C.merge(pc, phone), C.merge(phone, pc)]) assert.deepEqual(m.events.map((x) => x.id), [core[1].id]);
+  assert.equal(C.clean({ ...phone, gone: [e.i] }, START).events.length, 1);
+});
+
+test("設定：兩台都改過時用比較晚改的，順序無關", () => {
+  const a = fresh([ev("2027-01-04", "rest")], { hours: 10, at: 5 }), b = fresh([], { hours: 20, at: 9 });
+  assert.equal(C.merge(a, b).settings.hours, 20);
+  assert.equal(C.merge(b, a).settings.hours, 20);
+  const x = fresh([], { hours: 3 }), y = fresh([], { hours: 4 });
+  assert.deepEqual(C.merge(x, y).settings, C.merge(y, x).settings);
+});
+
+test("單字：記得越隔越久，模糊退一步，忘了明天再問", () => {
+  const lesson = cat.enList[0].id, id = Object.keys(cat.words).find((k) => k.startsWith(lesson + ":"));
+  const s = fresh([ev("2027-01-04", "en", lesson)]);
+  const word = () => C.fold(s.events, cat).words[id];
+  const answer = (d, g) => { s.events.push(ev(d, "wd", id, { g })); return word().due; };
+  assert.equal(answer("2027-01-04", 2), "2027-01-05");
+  assert.equal(answer("2027-01-04", 2), "2027-01-05", "還沒到期，重複記不算");
+  assert.equal(answer("2027-01-05", 2), "2027-01-08");
+  assert.equal(answer("2027-01-08", 2), "2027-01-15");
+  assert.equal(answer("2027-01-15", 1), "2027-01-18");
+  assert.equal(answer("2027-01-18", 0), "2027-01-19");
+  assert.equal(C.fold(s.events, cat).xp, C.XP.en, "單字不算分");
+  assert.ok(Object.keys(cat.words).length === 240 && Object.keys(cat.words).every((k) => k.length <= 40));
+  assert.deepEqual(C.clean(JSON.parse(JSON.stringify(s)), START).events, s.events);
+});
+
+test("單字：每天做一課，半年下來每天最多 20 個，不會越積越多", () => {
+  const rand = rng(7), s = fresh();
+  let late = 0, most = 0;
+  for (let i = 0, d = START; i < 180; i++, d = C.addDays(d, 1)) {
+    if (cat.enList[i]) s.events.push(ev(d, "en", cat.enList[i].id));
+    const ids = C.dueWords(C.fold(s.events, cat), cat, d);
+    most = Math.max(most, ids.length);
+    ids.forEach((id) => s.events.push(ev(d, "wd", id, { g: rand() < 0.75 ? 2 : rand() < 0.5 ? 1 : 0 })));
+    const f = C.fold(s.events, cat);
+    assert.equal(C.dueWords(f, cat, d).length, Math.min(C.WORDS_PER_DAY - ids.length, 0) || 0);
+    late = Object.values(f.words).filter((w) => C.diffDays(w.due, d) > 7).length;
+  }
+  const f = C.fold(s.events, cat);
+  assert.ok(most <= 20 && late === 0, `${most} ${late}`);
+  assert.equal(Object.keys(f.words).length, 240);
+});
+
+// 假的 GitHub：只實作同步用到的三個網址，行為照官方文件
+function github({ repoPrivate = true, big = false } = {}) {
+  const g = { file: null, sha: 0, puts: 0, before: null, fail: null, history: [] };
+  const reply = (status, data, headers = {}) => ({ status, ok: status < 300, headers: { get: (k) => headers[k] || null }, json: async () => data });
+  g.fetch = async (url, o = {}) => {
+    if (g.fail) return g.fail();
+    assert.equal(o.headers.Authorization, "Bearer " + "t".repeat(40));
+    const p = url.replace("https://api.github.com/repos/me/gaoji-progress", "");
+    if (p === url) return reply(404, {});
+    if (p === "") return reply(200, { private: repoPrivate, full_name: "me/gaoji-progress" });
+    const wrap = (x) => x.replace(/.{60}/g, "$&\n");
+    if (p.startsWith("/git/blobs/")) return reply(200, { sha: String(g.sha), encoding: "base64", content: wrap(g.file) });
+    if (o.method !== "PUT") return g.file === null ? reply(404, {}) : reply(200, { sha: String(g.sha), encoding: big ? "none" : "base64", content: big ? "" : wrap(g.file) });
+    if (g.before) { const f = g.before; g.before = null; await f(); }
+    const b = JSON.parse(o.body);
+    if ((b.sha || null) !== (g.file === null ? null : String(g.sha))) return reply(409, {});
+    g.file = b.content; g.sha++; g.puts++;
+    return reply(200, {});
+  };
+  g.read = () => JSON.parse(globalThis.GROW_SYNC.decode(g.file));
+  return g;
+}
+function device(server, events = []) {
+  const box = new Map(), me = { state: fresh(events) };
+  me.sync = globalThis.GROW_SYNC.create({
+    fetch: server.fetch,
+    storage: { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) },
+    take: (raw) => {
+      const theirs = raw && C.clean(raw, START);
+      if (raw && !theirs) return null;
+      me.state = C.clean(JSON.parse(JSON.stringify(theirs ? C.merge(me.state, theirs) : me.state)), START);
+      const text = JSON.stringify(me.state);
+      return { text, changed: !theirs || text !== JSON.stringify(theirs) };
+    },
+    onStatus: () => {},
+  });
+  me.join = () => me.sync.connect("https://github.com/me/gaoji-progress.git", " " + "t".repeat(40) + "\n");
+  return me;
+}
+const ids = (s) => s.events.map((e) => e.i).sort();
+
+for (const big of [false, true]) test("同步：兩台都有紀錄，同步後一樣，沒變就不再寫入" + (big ? "（檔案超過 1 MB）" : ""), async () => {
+  const g = github({ big }), a = ev("2027-01-04", "lc", core[0].id, { how: "self", say: "中文也要正常 é 🎤" }), b = ev("2027-01-04", "wd", Object.keys(cat.words)[0], { g: 2 });
+  const pc = device(g, [a]), phone = device(g, [b]);
+  assert.ok(await pc.join() && await phone.join() && await pc.sync.now());
+  assert.deepEqual(ids(pc.state), [a.i, b.i].sort());
+  assert.deepEqual(pc.state, phone.state);
+  assert.deepEqual(g.read(), pc.state);
+  const puts = g.puts;
+  await pc.sync.now(); await phone.sync.now(); await pc.sync.now();
+  assert.equal(g.puts, puts, "沒有新東西就不寫");
+});
+
+test("同步：兩台同時寫入，誰都不會蓋掉誰；取消的也會同步", async () => {
+  const g = github(), pc = device(g, [ev("2027-01-04", "rest")]), phone = device(g);
+  await pc.join(); await phone.join();
+  const x = ev("2027-01-05", "rest"), y = ev("2027-01-06", "rest");
+  pc.state.events.push(x); phone.state.events.push(y);
+  g.before = () => phone.sync.now();
+  assert.ok(await pc.sync.now());
+  await phone.sync.now();
+  assert.equal(g.read().events.length, 3);
+  assert.deepEqual(pc.state, phone.state);
+  C.drop(phone.state, (e) => e.i === x.i);
+  await phone.sync.now(); await pc.sync.now(); await phone.sync.now();
+  assert.ok(!ids(pc.state).includes(x.i) && !ids(g.read()).includes(x.i));
+});
+
+test("同步：倉庫公開、鑰匙過期、斷網、雲端檔案壞掉，都講清楚而且不丟資料", async () => {
+  await assert.rejects(device(github({ repoPrivate: false })).join(), /公開/);
+  const g = github(), pc = device(g, [ev("2027-01-04", "rest")]);
+  await assert.rejects(pc.sync.connect("沒有斜線", "t".repeat(40)), /帳號/);
+  await assert.rejects(pc.sync.connect("me/other", "t".repeat(40)), /找不到/);
+  await assert.rejects(pc.sync.connect("me/gaoji-progress", "短"), /不完整/);
+  await pc.join();
+  const reply = (status, h = {}) => () => ({ status, ok: false, headers: { get: (k) => h[k] || null }, json: async () => ({}) });
+  for (const [fail, word] of [[reply(401), /過期/], [reply(403), /寫入/], [reply(403, { "x-ratelimit-remaining": "0" }), /頻繁/], [reply(502), /502/], [() => { throw new TypeError("network"); }, /網路/]]) {
+    g.fail = fail;
+    assert.equal(await pc.sync.now(), false);
+    assert.match(pc.sync.status().error, word);
+    assert.equal(pc.state.events.length, 1);
+  }
+  g.fail = null;
+  for (const broken of ["不是 JSON", '{"v":9}', '{"v":1']) {
+    g.file = globalThis.GROW_SYNC.encode(broken);
+    const puts = g.puts;
+    assert.equal(await pc.sync.now(), false);
+    assert.match(pc.sync.status().error, /不覆蓋/);
+    assert.equal(g.puts, puts);
+  }
+});
+
+test("同步：QR 碼內容帶得過去，圖的大小正確", () => {
+  const S = globalThis.GROW_SYNC.create({ storage: { getItem: () => JSON.stringify({ repo: "me/gaoji.pro_x-1", token: "github_pat_" + "A1_".repeat(27) }) }, onStatus() {} });
+  assert.deepEqual(S.open(S.pass()), { repo: "me/gaoji.pro_x-1", token: "github_pat_" + "A1_".repeat(27) });
+  assert.ok(!S.pass().includes("/"));
+  assert.equal(S.open("亂寫"), null);
+  const g = globalThis.GROW_QR.make("x".repeat(200));
+  assert.equal(g.length, 9 * 4 + 17);
+  assert.ok(g.every((row) => row.every((c) => c === 0 || c === 1)));
 });
 
 test("卡住的題型：三題以上、四成卡過才列出，複習忘記也算", function () {

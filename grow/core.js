@@ -10,7 +10,9 @@
   const MAX_NEW_LC_PER_DAY = 2;
   const maxReviews = function (hours) { return Math.max(3, Math.floor(hours / 2)); }; // 一天最多複習幾題
   const DAYS_PER_WEEK = 5;
-  const KINDS = ["lc", "rv", "en", "rt", "iv", "st", "rest", "say"];
+  const KINDS = ["lc", "rv", "en", "rt", "iv", "st", "rest", "say", "wd"];
+  const WORD_STEPS = [1, 3, 7, 16, 35, 60]; // 單字連續記得幾次後，隔幾天再問
+  const WORDS_PER_DAY = 20;
   const RANKS = [[0, "見習大人"], [1000, "靠譜大人"], [2400, "沉穩大人"], [4200, "高級大人"]];
 
   // ---- 日期：一律用當地日期字串 YYYY-MM-DD ----
@@ -35,6 +37,7 @@
       v: 1,
       settings: { start: today, contentBy: "2027-05-30", target: "2027-06-30", hours: 6, breaks: [["2027-02-05", "2027-02-11"]] },
       events: [],
+      gone: [], // 取消過的紀錄代號，合併時才不會從另一台裝置跑回來
     };
   }
 
@@ -43,7 +46,7 @@
     return events.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.i < b.i ? -1 : a.i > b.i ? 1 : 0; });
   }
   function fold(events, cat) {
-    const s = { xp: 0, skill: { lc: 0, en: 0, iv: 0, st: 0 }, lc: {}, en: {}, iv: {}, days: {}, gained: {} };
+    const s = { xp: 0, skill: { lc: 0, en: 0, iv: 0, st: 0 }, lc: {}, en: {}, iv: {}, words: {}, days: {}, gained: {} };
     const add = function (e, skill, x) { s.xp += x; s.skill[skill] += x; s.gained[e.i] = x; };
     ordered(events).forEach(function (e) {
       const day = s.days[e.d] || (s.days[e.d] = { n: 0, st: 0, rest: false });
@@ -75,6 +78,12 @@
       } else if (e.k === "st") {
         if (day.st < MAX_STEPS_PER_DAY) add(e, "st", XP.st);
         day.st++;
+      } else if (e.k === "wd") {
+        const w = s.words[e.id];
+        if (!cat.words[e.id] || (w && e.d < w.due)) return;
+        const step = w ? w.step : 0;
+        const next = e.g === 2 ? Math.min(step + 1, WORD_STEPS.length) : e.g === 1 ? Math.max(step - 1, 1) : 0;
+        s.words[e.id] = { step: next, due: addDays(e.d, WORD_STEPS[Math.max(next - 1, 0)]), last: e.d };
       } else if (e.k === "rest") {
         day.rest = true;
         return;
@@ -92,7 +101,9 @@
 
   function catalog(leetcode, english, interview) {
     const by = function (list) { const m = {}; list.forEach(function (x) { m[x.id] = x; }); return m; };
-    return { lc: by(leetcode), en: by(english), iv: by(interview), lcList: leetcode, enList: english, ivList: interview };
+    const words = {};
+    english.forEach(function (l) { l.vocab.forEach(function (v) { const id = l.id + ":" + v[0]; words[id] = { id: id, lesson: l, word: v[0], means: v[1] }; }); });
+    return { lc: by(leetcode), en: by(english), iv: by(interview), words: words, lcList: leetcode, enList: english, ivList: interview };
   }
 
   // ---- 還剩多少 ----
@@ -216,6 +227,15 @@
     }
     return null;
   }
+  // 今天要複習的單字：到期的先問，再加讀過但還沒問過的，一天最多 20 個
+  function dueWords(s, cat, today) {
+    const ids = Object.keys(cat.words).filter(function (id) { return s.en[cat.words[id].lesson.id]; });
+    const doneToday = ids.filter(function (id) { return s.words[id] && s.words[id].last === today; }).length;
+    const due = ids.filter(function (id) { return s.words[id] && s.words[id].due <= today; })
+      .sort(function (a, b) { return s.words[a].due < s.words[b].due ? -1 : s.words[a].due > s.words[b].due ? 1 : s.words[a].step - s.words[b].step; });
+    const fresh = ids.filter(function (id) { return !s.words[id]; });
+    return due.concat(fresh).slice(0, Math.max(0, WORDS_PER_DAY - doneToday));
+  }
   function minutes(t, cat) {
     if (t.kind === "iv" || t.k === "iv") return cat.iv[t.id].mock ? MIN.mock : MIN.iv;
     return MIN[{ rt: "en" }[t.kind || t.k] || t.kind || t.k] || 0;
@@ -275,12 +295,13 @@
   function cleanEvent(e) {
     if (!e || typeof e !== "object" || typeof e.i !== "string" || !e.i || !isDate(e.d) || KINDS.indexOf(e.k) === -1) return null;
     const o = { i: e.i.slice(0, 40), d: e.d, k: e.k };
-    if (["lc", "rv", "en", "rt", "iv"].indexOf(e.k) !== -1) {
+    if (["lc", "rv", "en", "rt", "iv", "wd"].indexOf(e.k) !== -1) {
       if (typeof e.id !== "string") return null;
       o.id = e.id.slice(0, 40);
     }
     if (e.k === "lc") { o.how = ["self", "hint", "answer"].indexOf(e.how) === -1 ? "self" : e.how; if (e.say) o.say = text(e.say, 2000); }
     if (e.k === "rv") o.ok = !!e.ok;
+    if (e.k === "wd") o.g = [0, 1, 2].indexOf(e.g) === -1 ? 0 : e.g;
     if (e.k === "iv") {
       if (Array.isArray(e.r)) o.r = e.r.slice(0, 8).map(function (x) { return Math.max(0, Math.min(4, +x || 0)); });
       if (Number.isFinite(e.sec)) o.sec = Math.max(0, Math.round(e.sec));
@@ -297,7 +318,10 @@
     if (Number.isFinite(c.hours)) s.settings.hours = Math.max(1, Math.min(40, c.hours));
     if (Array.isArray(c.breaks)) s.settings.breaks = c.breaks.filter(function (b) { return Array.isArray(b) && isDate(b[0]) && isDate(b[1]) && b[0] <= b[1]; }).map(function (b) { return [b[0], b[1]]; });
     if (Number.isFinite(c.hair)) s.settings.hair = Math.abs(Math.round(c.hair)) % 3;
+    if (Number.isFinite(c.at)) s.settings.at = c.at;
+    if (Array.isArray(raw.gone)) s.gone = raw.gone.filter(function (i) { return typeof i === "string"; }).map(function (i) { return i.slice(0, 40); });
     const seen = {};
+    s.gone.forEach(function (i) { seen[i] = true; });
     raw.events.forEach(function (e) {
       const o = cleanEvent(e);
       if (o && !seen[o.i]) { seen[o.i] = true; s.events.push(o); }
@@ -305,16 +329,24 @@
     return s;
   }
   function merge(mine, theirs) {
-    const have = {};
-    mine.events.forEach(function (e) { have[e.i] = true; });
-    const extra = theirs.events.filter(function (e) { return !have[e.i]; });
-    return { v: 1, settings: mine.events.length ? mine.settings : theirs.settings, events: ordered(mine.events.concat(extra)) };
+    const gone = Array.from(new Set(mine.gone.concat(theirs.gone))).sort(), seen = {};
+    gone.forEach(function (i) { seen[i] = true; });
+    const events = ordered(mine.events.concat(theirs.events)).filter(function (e) { const had = seen[e.i]; seen[e.i] = true; return !had; });
+    const a = mine.settings.at || 0, b = theirs.settings.at || 0;
+    // 設定用比較晚改的；都沒改過就用紀錄多的那台，兩台算出來的結果才會一樣
+    const order = a - b || mine.events.length - theirs.events.length || (JSON.stringify(mine.settings) < JSON.stringify(theirs.settings) ? 1 : -1);
+    const settings = order > 0 ? mine.settings : theirs.settings;
+    return { v: 1, settings: settings, events: events, gone: gone };
+  }
+  function drop(state, test) {
+    state.events.filter(test).forEach(function (e) { state.gone.push(e.i); });
+    state.events = state.events.filter(function (e) { return !test(e); });
   }
   let seq = 0;
   function newId(now) { return now.getTime().toString(36).padStart(9, "0") + (seq++ % 1296).toString(36).padStart(2, "0") + Math.random().toString(36).slice(2, 6); }
 
   root.GROW_CORE = {
-    cloze: cloze,
+    cloze: cloze, dueWords: dueWords, drop: drop, WORD_STEPS: WORD_STEPS, WORDS_PER_DAY: WORDS_PER_DAY,
     XP: XP, MIN: MIN, REVIEW_STEPS: REVIEW_STEPS, RETELL_AFTER: RETELL_AFTER, LEVEL_XP: LEVEL_XP, RANKS: RANKS,
     isoLocal: isoLocal, addDays: addDays, diffDays: diffDays, weekday: weekday, weekStart: weekStart, isDate: isDate, activeDays: activeDays,
     defaults: defaults, fold: fold, level: level, catalog: catalog, remaining: remaining, weekPlan: weekPlan,

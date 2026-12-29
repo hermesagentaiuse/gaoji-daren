@@ -40,7 +40,7 @@
 
 | 檔案 | 內容 |
 | --- | --- |
-| `grow/core.js` | 計算核心：分數、等級、複習日期、從目標日倒推每週份量、備份合併。不碰畫面 |
+| `grow/core.js` | 計算核心：分數、等級、複習日期、從目標日倒推每週份量、單字複習排程、備份合併。不碰畫面 |
 | `grow/data-leetcode.js` | 題單 300 題：必做 75、衝 Google 50、補滿 300 的 175。只放題號、題名、難度、連結和自己寫的提示 |
 | `grow/data-patterns.js` | 每個題型的辨認線索：看到什麼，先想哪一招 |
 | `grow/data-english.js` | 60 篇面試短文 |
@@ -48,9 +48,12 @@
 | `grow/data-samples.js` | 面試練習和每日英文口說題的英文範例回答（故事是編的） |
 | `grow/lab.js`、`grow/run/` | 題目的解答教學，以及在網頁裡執行自己的 Python／JavaScript 並對答案 |
 | `grow/solutions/lc*.json` | 每題的說明、測資、四種語言的解答。**由工具產生，不要直接改** |
+| `grow/sync.js` | 跨裝置同步：抓下來、合併、有不同才寫回使用者自己的 GitHub 私人倉庫 |
+| `grow/qr.js` | 產生 QR 碼，讓另一台裝置掃了就接上同步 |
 | `grow/room.js`、`grow/ui.js`、`grow/grow.css` | 房間插圖、畫面、樣式 |
 
 - 進度是一串事件紀錄，存在 localStorage 的 `gaoji-daren-grow`，分數和等級都由它算出來。題目的代號（例如 `lc1`、`en-sre2`、`iv-b1`）會寫進紀錄，**上線後不要改代號，也不要調換英文短文在主題裡的順序**。
+- 同步用的倉庫名稱和鑰匙只存在使用者自己裝置的 localStorage `gaoji-daren-grow-sync`，**不可以寫進這個公開倉庫**。取消的紀錄會留代號在 `gone`，合併時才不會跑回來。
 - 錄音存在 IndexedDB 的 `gaoji-daren-grow-audio`，不會上傳，也不在備份裡。
 - `grow/` 由 `app.js` 載入，不經過 `index.html`，因為論文排程每天會改 `index.html` 的版本號。改了 `grow/` 裡的檔案，要一起改 `app.js` 的 `GROW_VERSION`。
 - 在網頁執行 Python 用的是 Pyodide（從 jsDelivr 下載，約 10 MB），程式碼不會送出瀏覽器。Java 和 C++ 只提供解答，不能在網頁執行。
@@ -63,6 +66,7 @@
 
 ```
 python tools/solutions.py check          # 兩種解法互相比對，加上隨機測資
+python tools/examples.py                 # 下載 LeetCode 官方範例來對答案
 python tools/translate.py make js        # 補缺的翻譯並實際執行（java、cpp 也一樣，加 --agy 改用 Gemini）
 python tools/translate.py check java     # 只驗證
 python tools/talk.py                     # 檢查英文講解的長度和複雜度

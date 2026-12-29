@@ -1,6 +1,6 @@
 // 養成系統的畫面：首頁養成區、#/career 計畫、#/leetcode、#/english、#/interview
 (function () {
-  const C = window.GROW_CORE, LC = window.GROW_LEETCODE, EN = window.GROW_ENGLISH, IV = window.GROW_INTERVIEW, ROOM = window.GROW_ROOM, LAB = window.GROW_LAB;
+  const C = window.GROW_CORE, LC = window.GROW_LEETCODE, EN = window.GROW_ENGLISH, IV = window.GROW_INTERVIEW, ROOM = window.GROW_ROOM, LAB = window.GROW_LAB, QR = window.GROW_QR;
   const VERSION = new URL(document.currentScript.src).searchParams.get("v");
   const cat = C.catalog(LC.list, EN.list, IV.list);
   const KEY = "gaoji-daren-grow", BACKUP_KEY = "gaoji-daren-grow-backup";
@@ -26,11 +26,19 @@
     try { localStorage.setItem(KEY, JSON.stringify(next)); storageOk = true; } catch (e) { storageOk = false; }
     state = next;
   }
-  function change(fn) {
+  // 改進度的唯一入口；不重畫畫面
+  function save(fn) {
     if (storageOk) state = load(); // 另一個分頁可能剛寫過
-    const before = fold().xp;
+    const old = JSON.stringify(state.settings);
     fn(state);
+    if (JSON.stringify(state.settings) !== old) state.settings.at = Date.now(); // 兩台都改過設定時，用比較晚改的
     write(state);
+    SYNC.changed();
+  }
+  function change(fn) {
+    if (storageOk) state = load();
+    const before = fold().xp;
+    save(fn);
     const after = fold().xp;
     const reached = ROOM.REWARDS.filter(function (r) { return r[0] > before && r[0] <= after; }).pop();
     const up = C.level(after).n > C.level(before).n;
@@ -40,9 +48,33 @@
     fresh = null;
     if (gift) toast(gift);
   }
-  const record = function (k, id, extra) { change(function (s) { s.events.push(Object.assign({ i: C.newId(new Date()), d: today(), k: k }, id ? { id: id } : {}, extra)); }); };
+  const entry = function (k, id, extra) { return Object.assign({ i: C.newId(new Date()), d: today(), k: k }, id ? { id: id } : {}, extra); };
+  const record = function (k, id, extra) { change(function (s) { s.events.push(entry(k, id, extra)); }); };
   const fold = function () { return C.fold(state.events, cat); };
-  window.addEventListener("storage", function (e) { if (e.key !== KEY) return; state = load(); if (!document.querySelector(".page textarea")) redraw(); });
+  // 別的分頁或別台裝置帶來新進度：正在打字、複習單字時先不重畫
+  const refresh = function () { if (!document.querySelector(".page textarea, .g-word")) redraw(); };
+  window.addEventListener("storage", function (e) { if (e.key !== KEY) return; state = load(); refresh(); });
+
+  // ---- 同步 ----
+  const SYNC = window.GROW_SYNC.create({
+    fetch: function (url, o) { return fetch(url, o); },
+    storage: { getItem: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, setItem: function (k, v) { localStorage.setItem(k, v); }, removeItem: function (k) { localStorage.removeItem(k); } },
+    take: function (raw) {
+      const theirs = raw && C.clean(raw, today());
+      if (raw && !theirs) return null;
+      if (storageOk) state = load();
+      const before = JSON.stringify(state), next = theirs ? C.merge(state, theirs) : state, text = JSON.stringify(next);
+      if (text !== before) { write(next); refresh(); }
+      return { text: text, changed: !theirs || text !== JSON.stringify(theirs) };
+    },
+    onStatus: function () { const el = document.getElementById("g-syncnow"); if (el) el.textContent = syncText(); },
+  });
+  function syncText() {
+    const x = SYNC.status();
+    return x.busy ? "同步中…" : x.error ? x.error : x.at ? "已同步，" + new Date(x.at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" }) : "還沒同步過";
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) SYNC.leaving(); else SYNC.back(); });
+  window.addEventListener("online", function () { SYNC.now(); });
 
   function toast(msg) {
     let t = document.getElementById("g-toast");
@@ -72,11 +104,11 @@
   }
   const BACKUP_DAYS = 14;
   function backupNote(d) {
-    if (state.events.length < 20) return "";
+    if (state.events.length < 20 || (SYNC.repo() && !SYNC.status().error)) return "";
     let last = null;
     try { last = localStorage.getItem(BACKUP_KEY); } catch (e) { return ""; }
     if (last && C.diffDays(last, d) < BACKUP_DAYS) return "";
-    return '<p class="g-note">' + (last ? "上次備份是 " + md(last) : "進度還沒備份過") + '，清掉瀏覽器資料就會不見。<a class="g-link" href="#/career">去備份</a></p>';
+    return '<p class="g-note">' + (last ? "上次備份是 " + md(last) : "進度還沒備份過") + '，清掉瀏覽器資料就會不見。<a class="g-link" href="#/career">去設定同步或備份</a></p>';
   }
   const warn = function () { return storageOk ? "" : '<p class="g-note g-warn">這個瀏覽器現在不能存檔，關掉分頁紀錄就會消失。</p>'; };
   const taskInfo = function (t) {
@@ -137,6 +169,7 @@
       (gift ? '<p class="g-gift">' + esc(gift) + "</p>" : "") +
       '<ul class="g-tasks">' + t.todo.map(row).join("") + t.done.map(row).join("") + "</ul>" +
       (t.todo.length ? '<p class="g-note">大約 ' + total + " 分鐘。做一件也算數，沒做完會自動重新分配。</p>" : "") +
+      (wordCount(s).due ? wordsLink(s) : "") +
       (day.rest && !day.n ? '<p class="g-box">今天休息。不扣分，明天再來。 <button type="button" data-act="unrest">還是想做</button></p>' :
         showSmall ? '<div class="g-box"><b>那就做一件 2 分鐘的：</b><p class="g-small">' + esc(small) + '</p><div class="g-row"><button type="button" class="g-main" data-act="small">做完了</button><button type="button" data-act="swap">換一件</button><button type="button" data-act="rest">今天休息</button></div></div>' :
           '<div class="g-row"><button type="button" data-act="tired">今天沒力氣</button><a class="g-link" href="#/career">看整個計畫</a></div>') +
@@ -153,12 +186,47 @@
       if (act === "swap") { smallSkip++; redraw(); }
       if (act === "small") { showSmall = false; record("st", null, { t: small }); }
       if (act === "rest") { showSmall = false; record("rest"); }
-      if (act === "unrest") change(function (st) { st.events = st.events.filter(function (x) { return !(x.k === "rest" && x.d === d); }); });
+      if (act === "unrest") change(function (st) { C.drop(st, function (x) { return x.k === "rest" && x.d === d; }); });
       if (act === "hair") change(function (st) { st.settings.hair = ((st.settings.hair || 0) + 1) % 3; });
     };
   }
 
   // ---- 計畫頁 ----
+  let scanned = ""; // 從另一台的 QR 碼帶進來、還沒按「接上」的鑰匙
+  const NEW_REPO = "https://github.com/new?name=gaoji-progress&visibility=private&description=" + encodeURIComponent("自我修養網站的進度");
+  const NEW_TOKEN = "https://github.com/settings/personal-access-tokens/new?name=gaoji-progress&expires_in=366&contents=write&description=" + encodeURIComponent("只給自我修養網站同步進度用");
+  function syncHtml() {
+    const repo = SYNC.repo(), got = scanned && SYNC.open(scanned);
+    if (got) return '<section class="g-card" id="g-sync"><h3>要把這台接上同步嗎？</h3><p>進度會存到 <b>' + esc(got.repo) + "</b>。這台原本的紀錄會合併進去，不會不見。不認得這個名稱就不要接。</p><div class=\"g-row\"><button type=\"button\" class=\"g-main\" data-sync=\"accept\">接上</button><button type=\"button\" data-sync=\"refuse\">不要</button><span id=\"g-syncmsg\" role=\"status\"></span></div></section>";
+    if (repo) return '<section class="g-card" id="g-sync"><h3>手機和電腦同步</h3><p><span id="g-syncnow" role="status">' + esc(syncText()) + '</span></p><p class="g-note">存在你的私人倉庫 ' + esc(repo) + '。打開網站和記下進度時會自動同步。</p><div class="g-row"><button type="button" class="g-main" data-sync="show">接上另一台裝置</button><button type="button" data-sync="now">立刻同步</button><button type="button" data-sync="stop">這台停止同步</button></div><div id="g-qr"></div></section>';
+    return '<section class="g-card" id="g-sync"><h3>手機和電腦同步</h3><p>設定一次大約 3 分鐘，之後兩邊會自動同步。進度存在你自己的 GitHub 私人倉庫，別人看不到。</p><ol class="g-setup">' +
+      '<li><a href="' + NEW_REPO + '" target="_blank" rel="noopener">建立私人倉庫 ↗</a><small>名稱已經填好。確認選的是 Private，再按 Create repository。</small></li>' +
+      '<li><a href="' + NEW_TOKEN + '" target="_blank" rel="noopener">建立鑰匙 ↗</a><small>Repository access 選 Only select repositories，再選 gaoji-progress。權限已經填好，按 Generate token，然後複製那串字。</small></li>' +
+      '<li>貼到這裡<form id="g-syncform" class="g-form"><label>倉庫（帳號/倉庫名稱）<input id="g-repo" placeholder="你的帳號/gaoji-progress" autocapitalize="off" autocomplete="off" spellcheck="false" required></label><label>鑰匙<input id="g-token" type="password" autocomplete="off" placeholder="github_pat_…" required></label><div class="g-row"><button class="g-main">接上</button><span id="g-syncmsg" role="status"></span></div></form></li></ol>' +
+      '<p class="g-note">鑰匙只存在這台裝置，而且只能動這一個倉庫。電腦接好後，手機掃一下就能接上，不用再打一次。</p></section>';
+  }
+  function mountSync(box) {
+    const el = box.querySelector("#g-sync"), got = scanned && SYNC.open(scanned);
+    const drawSync = function () { scanned = ""; el.outerHTML = syncHtml(); mountSync(box); };
+    const link = function (repo, token) {
+      const msg = el.querySelector("#g-syncmsg");
+      msg.textContent = "連線中…";
+      SYNC.connect(repo, token).then(function (ok) { toast(ok ? "接上了，進度已經同步。" : SYNC.status().error); drawSync(); }, function (e) { if (!e.plain) console.error(e); msg.textContent = e.plain ? e.message : "沒有接上，再試一次。"; });
+    };
+    const form = el.querySelector("form");
+    if (form) form.onsubmit = function (e) { e.preventDefault(); link(el.querySelector("#g-repo").value, el.querySelector("#g-token").value); };
+    el.onclick = function (e) {
+      const act = e.target.dataset && e.target.dataset.sync;
+      if (act === "accept") link(got.repo, got.token);
+      if (act === "refuse") drawSync();
+      if (act === "now") SYNC.now();
+      if (act === "stop" && confirm("這台不再同步。這台和倉庫裡的紀錄都會留著。確定嗎？")) { SYNC.stop(); drawSync(); }
+      if (act === "show") {
+        const at = el.querySelector("#g-qr");
+        at.innerHTML = at.innerHTML ? "" : '<div class="g-qr">' + QR.svg(location.origin + location.pathname + "#/career/k-" + SYNC.pass()) + "</div><p>用另一台的相機掃這張圖，打開後按「接上」。</p><p class=\"g-note g-warn\">這張圖等於鑰匙，不要截圖或傳給別人。</p>";
+      }
+    };
+  }
   function renderCareer(box) {
     const s = fold(), p = C.weekPlan(state, cat, today()), c = state.settings, L = C.level(s.xp);
     let last = null;
@@ -174,7 +242,8 @@
       '<div class="g-row"><input type="date" id="g-b1" aria-label="休息開始"><span>到</span><input type="date" id="g-b2" aria-label="休息結束"><button type="button" id="g-badd">加入</button></div></fieldset>' +
       '<div class="g-row"><button class="g-main">儲存並重新分配</button><span id="g-setmsg" role="status"></span></div></form></section>' +
       '<section class="g-card"><h3>等級怎麼算</h3><p>現在是等級 ' + L.n + "「" + L.rank + "」，共 " + s.xp + ' 分。每 200 分升一級，漏掉不扣分。</p><table class="g-table"><tr><th>做什麼</th><th>得分</th></tr><tr><td>LeetCode 新題（Easy／Medium／Hard）</td><td>10／20／30</td></tr><tr><td>同一題用英文寫下解法</td><td>5</td></tr><tr><td>到期的複習</td><td>5</td></tr><tr><td>每日英文、一週後重講</td><td>各 10</td></tr><tr><td>英文面試分項練習</td><td>15</td></tr><tr><td>完整模擬面試</td><td>40</td></tr><tr><td>2 分鐘小步（一天最多算兩次）</td><td>10</td></tr></table><p class="g-note">稱號：' + C.RANKS.map(function (r) { return r[1] + " " + r[0] + " 分"; }).join("、") + "。兩條線都照計畫做完，剛好會升上高級大人。</p></section>" +
-      '<section class="g-card"><h3>備份，或搬到另一台裝置</h3><p>進度只存在這個瀏覽器，手機和電腦不會自動同步。在另一台匯入備份時會<b>合併</b>，兩邊做過的都會留著。錄音不在備份裡。</p><div class="g-row"><button type="button" id="g-dl" class="g-main">下載備份檔</button><button type="button" id="g-copy">複製進度碼</button><label class="g-file">匯入備份檔<input type="file" id="g-up" accept=".json,application/json"></label></div><textarea id="g-code" rows="3" aria-label="進度碼" placeholder="也可以把進度碼貼在這裡"></textarea><div class="g-row"><button type="button" id="g-load">匯入上面的進度碼</button><span id="g-bmsg" role="status">' + (last ? "上次備份：" + esc(last) : "還沒有備份過") + '</span></div><p class="g-note">iPhone 的 Safari 可能會清掉很久沒打開的網站紀錄，建議每兩週備份一次。</p></section></div>';
+      '' + syncHtml() + '<section class="g-card"><h3>手動備份</h3><p>不想用同步，也可以自己下載備份，再到另一台匯入。匯入時會<b>合併</b>，兩邊做過的都會留著。錄音和寫到一半的程式不會同步，也不在備份裡。</p><div class="g-row"><button type="button" id="g-dl" class="g-main">下載備份檔</button><button type="button" id="g-copy">複製進度碼</button><label class="g-file">匯入備份檔<input type="file" id="g-up" accept=".json,application/json"></label></div><textarea id="g-code" rows="3" aria-label="進度碼" placeholder="也可以把進度碼貼在這裡"></textarea><div class="g-row"><button type="button" id="g-load">匯入上面的進度碼</button><span id="g-bmsg" role="status">' + (last ? "上次備份：" + esc(last) : "還沒有備份過") + '</span></div><p class="g-note">iPhone 的 Safari 可能會清掉很久沒打開的網站紀錄，沒有接同步的話，建議每兩週備份一次。</p></section></div>';
+    mountSync(box);
     const $ = function (id) { return document.getElementById(id); };
     $("g-set").onsubmit = function (e) {
       e.preventDefault();
@@ -195,11 +264,10 @@
       try { next = C.clean(JSON.parse(textValue), today()); } catch (e) { next = null; }
       if (!next) { $("g-bmsg").textContent = "這份備份讀不出來，原本的紀錄沒有變。"; return; }
       const n = state.events.length;
-      change(function (st) { const m = C.merge(st, next); st.events = m.events; st.settings = m.settings; });
+      change(function (st) { const m = C.merge(st, next); Object.assign(st, m); });
       toast("匯入完成，多了 " + (state.events.length - n) + " 筆紀錄。");
     };
-    const encode = function (x) { return btoa(Array.from(new TextEncoder().encode(x), function (b) { return String.fromCharCode(b); }).join("")); };
-    const decode = function (x) { return new TextDecoder().decode(Uint8Array.from(atob(x.trim()), function (ch) { return ch.charCodeAt(0); })); };
+    const encode = window.GROW_SYNC.encode, decode = window.GROW_SYNC.decode;
     $("g-dl").onclick = function () {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: "application/json" }));
@@ -325,7 +393,7 @@
   function undo(id) {
     const e = state.events.find(function (x) { return x.i === id; });
     if (!e || ((e.t || e.say) && !confirm("這筆有你寫的內容，取消後會一起刪掉。確定嗎？"))) return;
-    change(function (st) { st.events = st.events.filter(function (x) { return x.i !== id; }); });
+    change(function (st) { C.drop(st, function (x) { return x.i === id; }); });
     toast("已取消。");
   }
 
@@ -423,34 +491,47 @@
   const sayRow = function (of) { return '<div class="g-row"><button type="button" data-of="' + of + '" data-say="1">▶ 聽範例</button><button type="button" data-of="' + of + '" data-say="0.75">▶ 慢一點</button><button type="button" data-of="' + of + '" data-say="0">■ 停</button></div>'; };
 
   // ---- 每日英文 ----
-  const WORDS_PER_ROUND = 8;
-  function wordRound(s) {
-    const all = [];
-    EN.list.forEach(function (l) { if (s.en[l.id]) l.vocab.forEach(function (v) { all.push({ lesson: l, word: v[0], means: v[1] }); }); });
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = all[i]; all[i] = all[j]; all[j] = x; }
-    return all.slice(0, WORDS_PER_ROUND);
+  const GRADES = [[2, "記得", "g-main"], [1, "有點模糊", ""], [0, "忘了", ""]];
+  let round = null; // 這一輪：{ day, queue, total, asked }，切到別頁再回來會接著做
+  function wordCount(s) {
+    const known = Object.keys(s.words).filter(function (id) { return s.words[id].step >= 4; }).length;
+    return { due: C.dueWords(s, cat, today()).length, known: known, read: Object.keys(s.en).length * 4 };
   }
   function renderWords(box) {
-    const queue = wordRound(fold()), total = queue.length;
+    const d = today();
+    if (!round || round.day !== d || !round.queue.length) { const ids = C.dueWords(fold(), cat, d); round = { day: d, queue: ids, total: ids.length, asked: {} }; }
+    const finished = function () {
+      const s = fold(), n = wordCount(s), next = Object.keys(s.words).map(function (id) { return s.words[id].due; }).sort()[0];
+      if (!n.read) return '<section class="g-card"><p>先讀完一篇每日英文，單字就會出現在這裡。</p><p><a class="btn" href="#/english">去讀今天的短文</a></p></section>';
+      return '<section class="g-card"><h3>今天的單字複習完了</h3><p>讀過 ' + n.read + " 個字，已經記牢 " + n.known + " 個。" + (next > d ? "下次複習：" + md(next) + "。" : "其他的明天再問。") + '</p><p><a class="btn" href="#/english">回每日英文</a></p></section>';
+    };
     const draw = function (shown) {
-      const w = queue[0], c = w && C.cloze(w.lesson, w.word);
-      box.innerHTML = '<div class="page">' + head("🔤 單字快閃", "從你讀過的短文挑字，想一下空格裡是什麼，再看答案。", ["#/english", "每日英文"]) +
-        (!total ? '<section class="g-card"><p>先讀完一篇每日英文，單字就會出現在這裡。</p><p><a class="btn" href="#/english">去讀今天的短文</a></p></section>' :
-          !w ? '<section class="g-card"><h3>這輪 ' + total + ' 個字都記得了</h3><div class="g-row"><button type="button" class="g-main" data-word="again">再來一輪</button></div></section>' :
-            '<section class="g-card g-word"><p class="g-note">還剩 ' + queue.length + " 個</p><h3>" + esc(w.means) + '</h3><p class="g-ask" lang="en">' + esc(c.before) + " " + (shown ? "<mark>" + esc(c.word) + "</mark>" : '<span class="g-blank" role="img" aria-label="空格"></span>') + (/^\w/.test(c.after) ? " " : "") + esc(c.after) + "</p>" +
-            (shown ? '<p lang="en"><b>' + esc(w.word) + '</b></p><div class="g-row"><button type="button" class="g-main" data-word="yes">記得</button><button type="button" data-word="no">不熟，等一下再問</button><button type="button" data-word="hear">▶ 聽整句</button></div>' : '<div class="g-row"><button type="button" class="g-main" data-word="show">看答案</button></div>') + "</section>") + "</div>";
+      const w = cat.words[round.queue[0]], c = w && C.cloze(w.lesson, w.word);
+      box.innerHTML = '<div class="page">' + head("🔤 單字快閃", "想一下空格裡是什麼，再看答案。記得的會越隔越久才問，忘了的明天再問。", ["#/english", "每日英文"]) + warn() +
+        (!w ? finished() :
+          '<section class="g-card g-word"><p class="g-note">還剩 ' + round.queue.length + " 個</p><h3>" + esc(w.means) + '</h3><p class="g-ask" lang="en">' + esc(c.before) + " " + (shown ? "<mark>" + esc(c.word) + "</mark>" : '<span class="g-blank" role="img" aria-label="空格"></span>') + (/^\w/.test(c.after) ? " " : "") + esc(c.after) + "</p>" +
+            (shown ? '<p lang="en"><b>' + esc(w.word) + '</b></p><div class="g-row">' + GRADES.map(function (g) { return '<button type="button" class="' + g[2] + '" data-grade="' + g[0] + '">' + g[1] + "</button>"; }).join("") + '<button type="button" data-word="hear">▶ 聽整句</button></div>' : '<div class="g-row"><button type="button" class="g-main" data-word="show">看答案</button></div>') + "</section>") + "</div>";
       const main = box.querySelector("button.g-main");
       if (main && shown !== undefined) main.focus({ preventScroll: true });
     };
     box.onclick = function (e) {
-      const b = e.target.closest("button"), act = b && b.dataset.word, w = queue[0];
-      if (act === "again") { renderWords(box); return; }
+      const b = e.target.closest("button"), act = b && b.dataset.word, id = round.queue[0];
       if (act === "show") draw(true);
-      if (act === "yes") { queue.shift(); draw(false); }
-      if (act === "no") { queue.push(queue.shift()); draw(false); }
-      if (act === "hear") { const c = C.cloze(w.lesson, w.word); speak(c.before + " " + c.word + " " + c.after); }
+      if (act === "hear") { const w = cat.words[id], c = C.cloze(w.lesson, w.word); speak(c.before + " " + c.word + " " + c.after); }
+      if (b && b.dataset.grade !== undefined) {
+        const g = +b.dataset.grade;
+        if (!round.asked[id]) save(function (s) { s.events.push(entry("wd", id, { g: g })); }); // 同一輪再問到不重複記
+        round.asked[id] = true;
+        round.queue.shift();
+        if (g === 0) round.queue.push(id);
+        draw(false);
+      }
     };
     draw();
+  }
+  function wordsLink(s) {
+    const n = wordCount(s);
+    return n.read ? '<p class="g-words-link"><a class="g-link" href="#/english/words">🔤 單字快閃：' + (n.due ? "今天有 " + n.due + " 個字要複習" : "今天複習完了，記牢 " + n.known + " 個") + "</a></p>" : "";
   }
   function renderEnglish(box, id) {
     if (id === "words") { renderWords(box); return; }
@@ -460,7 +541,7 @@
       const doneToday = state.events.some(function (e) { return e.d === d && s.gained[e.i] && (e.k === "en" || e.k === "rt"); });
       box.innerHTML = '<div class="page">' + head("🗣️ 每日英文", "每天一篇面試用得到的短文：聽、讀、開口講。一週後不看文章，用自己的話再講一次。") + warn() +
         (next ? '<section class="g-card g-cta"><div><small>' + (doneToday ? "今天做完了，想多做就繼續" : next.kind === "rt" ? "今天：重講" : "今天的短文") + "</small><h3>" + esc(cat.en[next.id].title) + '</h3></div><a class="btn" href="#/english/' + next.id + '">開始，約 10 分鐘</a></section>' : '<section class="g-card">60 篇都做完了。</section>') +
-        (Object.keys(s.en).length ? '<p class="g-words-link"><a class="g-link" href="#/english/words">🔤 單字快閃：從讀過的 ' + Object.keys(s.en).length * 4 + " 個字抽幾個來複習，約 2 分鐘</a></p>" : "") +
+        wordsLink(s) +
         EN.groups.map(function (g) {
           const items = EN.list.filter(function (x) { return x.group === g.id; });
           return '<details class="g-topic"><summary>' + g.name + "<span>" + items.filter(function (x) { return s.en[x.id]; }).length + " / " + items.length + "</span></summary><ul>" + items.map(function (x) {
@@ -561,9 +642,15 @@
     fn();
   }
   window.addEventListener("hashchange", stopAll, true);
+  SYNC.now();
+
   window.GROW = {
     home: function (box) { show(box, function () { renderHome(box); }); },
     page: function (box, name, id) {
+      if (name === "career" && /^k-/.test(id)) {
+        scanned = id.slice(2);
+        history.replaceState(null, "", location.pathname + location.search + "#/career"); // 鑰匙不留在網址列
+      }
       box.innerHTML = "";
       const wrap = document.createElement("div");
       box.appendChild(wrap);
