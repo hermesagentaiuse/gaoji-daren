@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-["core", "data-leetcode", "data-english", "data-interview", "data-samples", "sync", "qr"].forEach(function (f) { require("../grow/" + f + ".js"); });
+["core", "data-leetcode", "data-english", "data-interview", "data-samples", "data-words", "sync", "qr"].forEach(function (f) { require("../grow/" + f + ".js"); });
 const C = globalThis.GROW_CORE;
 const cat = C.catalog(globalThis.GROW_LEETCODE.list, globalThis.GROW_ENGLISH.list, globalThis.GROW_INTERVIEW.list);
 
@@ -53,11 +53,26 @@ test("內容：每日英文長度適中，單字真的出現在文章裡", () =>
 
 test("單字快閃：240 個字都能從原句挖空，拼回去就是原句", () => {
   for (const l of cat.enList) for (const [w] of l.vocab) {
-    const c = C.cloze(l, w);
+    const c = C.cloze(l.text, w);
     assert.ok(c && c.word.length >= 2, l.id + " " + w);
     const flat = (t) => t.replace(/\s+/g, "");
     assert.ok(flat(l.text).includes(flat(c.before + c.word + c.after)), l.id + " " + w);
     assert.ok(c.word.toLowerCase().startsWith(w.toLowerCase().split(" ")[0].slice(0, 4)), l.id + " " + w + " → " + c.word);
+  }
+});
+
+test("單字例句：每個字都有原句中文、一句新例句和它的中文，空格挖的是整個字", () => {
+  const W = globalThis.GROW_WORDS;
+  assert.deepEqual(Object.keys(W).sort(), Object.keys(cat.words).sort());
+  for (const [id, x] of Object.entries(W)) {
+    const w = cat.words[id];
+    assert.match(x.more, /^[\x20-\x7E]+[.?]$/, id);
+    assert.ok(x.more.split(" ").length <= 17, id);
+    for (const zh of [x.zh, x.moreZh]) assert.match(zh, /[\u4e00-\u9fff].*[。？]$/, id);
+    for (const text of [w.lesson.text, x.more]) {
+      const c = C.cloze(text, w.word);
+      assert.ok(c && text.includes((c.before + " " + c.word).trim()), `${id} 挖到別的字中間`);
+    }
   }
 });
 

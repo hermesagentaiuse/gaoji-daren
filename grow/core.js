@@ -83,7 +83,7 @@
         if (!cat.words[e.id] || (w && e.d < w.due)) return;
         const step = w ? w.step : 0;
         const next = e.g === 2 ? Math.min(step + 1, WORD_STEPS.length) : e.g === 1 ? Math.max(step - 1, 1) : 0;
-        s.words[e.id] = { step: next, due: addDays(e.d, WORD_STEPS[Math.max(next - 1, 0)]), last: e.d };
+        s.words[e.id] = { n: (w ? w.n : 0) + 1, step: next, due: addDays(e.d, WORD_STEPS[Math.max(next - 1, 0)]), last: e.d };
       } else if (e.k === "rest") {
         day.rest = true;
         return;
@@ -216,11 +216,11 @@
     if (due.length && (!fresh.length || newCount - retold > RETELL_AFTER)) return { kind: "rt", id: due[0].id };
     return fresh.length ? { kind: "en", id: fresh[0].id } : null;
   }
-  // 把單字從文章原句挖掉；變化形（deploys、deployed）也要挖得到
-  function cloze(lesson, word) {
+  // 把單字從句子裡挖掉；變化形（deploys、deployed、gets stuck）也要挖得到
+  function cloze(text, word) {
     const esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
-    const sentences = lesson.text.match(/.+?[.?!](?=\s|$)/g);
-    const tries = [esc(word) + "\\w*", "\\b" + esc(word.split(" ")[0].slice(0, 4)) + "\\w*"];
+    const sentences = text.match(/.+?[.?!](?=\s|$)/g), parts = word.split(" "), rest = parts.slice(1).map(function (x) { return "\\s+" + esc(x); }).join("");
+    const tries = ["\\b" + esc(word) + "\\w*", "\\b" + esc(parts[0].slice(0, 4)) + "\\w*" + rest];
     for (const t of tries) {
       const re = new RegExp(t, "i"), hit = sentences.find(function (x) { return re.test(x); });
       if (hit) return { before: hit.slice(0, hit.search(re)).trim(), word: hit.match(re)[0], after: hit.slice(hit.search(re) + hit.match(re)[0].length).trim() };

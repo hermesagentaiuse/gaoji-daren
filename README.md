@@ -44,6 +44,7 @@
 | `grow/data-leetcode.js` | 題單 300 題：必做 75、衝 Google 50、補滿 300 的 175。只放題號、題名、難度、連結和自己寫的提示 |
 | `grow/data-patterns.js` | 每個題型的辨認線索：看到什麼，先想哪一招 |
 | `grow/data-english.js` | 60 篇面試短文 |
+| `grow/data-words.js` | 240 個單字複習用的句子：原句的中文、另一句例句和中文 |
 | `grow/data-interview.js` | 36 個分項練習、6 場模擬面試 |
 | `grow/data-samples.js` | 面試練習和每日英文口說題的英文範例回答（故事是編的） |
 | `grow/lab.js`、`grow/run/` | 題目的解答教學，以及在網頁裡執行自己的 Python／JavaScript 並對答案 |

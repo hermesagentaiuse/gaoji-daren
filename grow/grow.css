@@ -230,3 +230,8 @@
 .g-setup small { display: block; color: var(--ink-soft); }
 .g-qr { width: min(300px, 100%); margin: 14px 0; }
 .g-qr svg { display: block; width: 100%; }
+.g-pair { display: grid; gap: 4px; justify-items: start; }
+.g-row + .g-pair { border-top: 1px solid var(--line); padding-top: 12px; }
+.g-pair > small, .g-pair > p:not(.g-ask) { color: var(--ink-soft); }
+.g-vocab dd p { color: var(--ink); margin-top: 2px; }
+.g-vocab dd small { color: var(--ink-soft); }

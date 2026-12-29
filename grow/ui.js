@@ -4,7 +4,7 @@
   const VERSION = new URL(document.currentScript.src).searchParams.get("v");
   const cat = C.catalog(LC.list, EN.list, IV.list);
   const KEY = "gaoji-daren-grow", BACKUP_KEY = "gaoji-daren-grow-backup";
-  const SAMPLES = window.GROW_SAMPLES, SAMPLES_EN = window.GROW_SAMPLES_EN, PATTERNS = window.GROW_PATTERNS;
+  const SAMPLES = window.GROW_SAMPLES, SAMPLES_EN = window.GROW_SAMPLES_EN, WORDS = window.GROW_WORDS, PATTERNS = window.GROW_PATTERNS;
   const DIFF = { E: "Easy", M: "Medium", H: "Hard" };
   const diffTag = function (p) { return '<i class="g-diff g-d' + p.diff + '">' + DIFF[p.diff] + "</i>"; };
   const HOW = { self: "自己解出來", hint: "看了提示", answer: "看了解答" };
@@ -497,27 +497,41 @@
     const known = Object.keys(s.words).filter(function (id) { return s.words[id].step >= 4; }).length;
     return { due: C.dueWords(s, cat, today()).length, known: known, read: Object.keys(s.en).length * 4 };
   }
+  // 每個字兩句：短文原句和另一句例句。第 1、3、5… 次問原句，其他次問例句
+  function sentences(w, asked) {
+    const both = [{ c: C.cloze(w.lesson.text, w.word), zh: WORDS[w.id].zh }, { c: C.cloze(WORDS[w.id].more, w.word), zh: WORDS[w.id].moreZh }];
+    return asked % 2 ? both.reverse() : both;
+  }
+  function sentenceHtml(c, shown) {
+    return '<p class="g-ask" lang="en">' + esc(c.before) + " " + (shown ? "<mark>" + esc(c.word) + "</mark>" : '<span class="g-blank" role="img" aria-label="空格"></span>') + (/^\w/.test(c.after) ? " " : "") + esc(c.after) + "</p>";
+  }
+  function pairHtml(x, i) {
+    return '<div class="g-pair">' + (i ? "<small>另一句</small>" : "") + sentenceHtml(x.c, true) + "<p>" + esc(x.zh) + '</p><button type="button" data-word="hear" data-n="' + i + '">▶ 聽這句</button></div>';
+  }
   function renderWords(box) {
     const d = today();
-    if (!round || round.day !== d || !round.queue.length) { const ids = C.dueWords(fold(), cat, d); round = { day: d, queue: ids, total: ids.length, asked: {} }; }
+    if (!round || round.day !== d || !round.queue.length) { const s = fold(), ids = C.dueWords(s, cat, d), first = {}; ids.forEach(function (id) { first[id] = s.words[id] ? s.words[id].n : 0; }); round = { first: first, day: d, queue: ids, total: ids.length, asked: {} }; }
+    const pair = function () { const w = cat.words[round.queue[0]]; return w && sentences(w, round.first[w.id]); };
     const finished = function () {
       const s = fold(), n = wordCount(s), next = Object.keys(s.words).map(function (id) { return s.words[id].due; }).sort()[0];
       if (!n.read) return '<section class="g-card"><p>先讀完一篇每日英文，單字就會出現在這裡。</p><p><a class="btn" href="#/english">去讀今天的短文</a></p></section>';
       return '<section class="g-card"><h3>今天的單字複習完了</h3><p>讀過 ' + n.read + " 個字，已經記牢 " + n.known + " 個。" + (next > d ? "下次複習：" + md(next) + "。" : "其他的明天再問。") + '</p><p><a class="btn" href="#/english">回每日英文</a></p></section>';
     };
     const draw = function (shown) {
-      const w = cat.words[round.queue[0]], c = w && C.cloze(w.lesson, w.word);
-      box.innerHTML = '<div class="page">' + head("🔤 單字快閃", "想一下空格裡是什麼，再看答案。記得的會越隔越久才問，忘了的明天再問。", ["#/english", "每日英文"]) + warn() +
+      const w = cat.words[round.queue[0]], two = pair();
+      box.innerHTML = '<div class="page">' + head("🔤 單字快閃", "看句子想一下空格裡是什麼，再看答案。記得的會越隔越久才問，忘了的明天再問。", ["#/english", "每日英文"]) + warn() +
         (!w ? finished() :
-          '<section class="g-card g-word"><p class="g-note">還剩 ' + round.queue.length + " 個</p><h3>" + esc(w.means) + '</h3><p class="g-ask" lang="en">' + esc(c.before) + " " + (shown ? "<mark>" + esc(c.word) + "</mark>" : '<span class="g-blank" role="img" aria-label="空格"></span>') + (/^\w/.test(c.after) ? " " : "") + esc(c.after) + "</p>" +
-            (shown ? '<p lang="en"><b>' + esc(w.word) + '</b></p><div class="g-row">' + GRADES.map(function (g) { return '<button type="button" class="' + g[2] + '" data-grade="' + g[0] + '">' + g[1] + "</button>"; }).join("") + '<button type="button" data-word="hear">▶ 聽整句</button></div>' : '<div class="g-row"><button type="button" class="g-main" data-word="show">看答案</button></div>') + "</section>") + "</div>";
+          '<section class="g-card g-word"><p class="g-note">還剩 ' + round.queue.length + " 個</p><h3>" + esc(w.means) + (shown ? '　<b lang="en">' + esc(w.word) + "</b>" : "") + "</h3>" +
+            (shown ? pairHtml(two[0], 0) + '<div class="g-row">' + GRADES.map(function (g) { return '<button type="button" class="' + g[2] + '" data-grade="' + g[0] + '">' + g[1] + "</button>"; }).join("") + "</div>" + pairHtml(two[1], 1) :
+              sentenceHtml(two[0].c, false) + '<div class="g-row"><button type="button" class="g-main" data-word="show">看答案</button></div>') + "</section>") + "</div>";
+      if (shown !== undefined) box.querySelector(".page").style.animation = "none"; // 換字時不要整頁重新淡入
       const main = box.querySelector("button.g-main");
       if (main && shown !== undefined) main.focus({ preventScroll: true });
     };
     box.onclick = function (e) {
       const b = e.target.closest("button"), act = b && b.dataset.word, id = round.queue[0];
       if (act === "show") draw(true);
-      if (act === "hear") { const w = cat.words[id], c = C.cloze(w.lesson, w.word); speak(c.before + " " + c.word + " " + c.after); }
+      if (act === "hear") { const c = pair()[+b.dataset.n].c; speak(c.before + " " + c.word + " " + c.after); }
       if (b && b.dataset.grade !== undefined) {
         const g = +b.dataset.grade;
         if (!round.asked[id]) save(function (s) { s.events.push(entry("wd", id, { g: g })); }); // 同一輪再問到不重複記
@@ -558,7 +572,7 @@
     box.innerHTML = '<div class="page">' + head(esc(l.title), "第 " + l.no + " 篇 · " + l.groupName, ["#/english", "每日英文"]) + warn() +
       (retell ? '<section class="g-card"><h3>1. 先不看文章，用這幾個字重講一遍</h3><p class="g-words" lang="en">' + l.vocab.map(function (v) { return "<b>" + esc(v[0]) + "</b>"; }).join("") + '</p><details><summary>真的想不起來，看文章</summary>' + article + "</details></section>" :
         '<section class="g-card"><h3>1. 聽一遍，再跟著唸</h3>' + article + "</section>") +
-      '<section class="g-card"><h3>2. 這篇的字和句型</h3><dl class="g-vocab">' + l.vocab.map(function (v) { return '<div><dt lang="en">' + esc(v[0]) + "</dt><dd>" + esc(v[1]) + "</dd></div>"; }).join("") + '</dl><p class="g-frame"><b lang="en">' + esc(l.frame[0]) + "</b><small>" + esc(l.frame[1]) + "</small></p></section>" +
+      '<section class="g-card"><h3>2. 這篇的字和句型</h3><dl class="g-vocab">' + l.vocab.map(function (v) { return '<div><dt lang="en">' + esc(v[0]) + "</dt><dd>" + esc(v[1]) + '<p lang="en">' + esc(WORDS[l.id + ":" + v[0]].more) + "</p><small>" + esc(WORDS[l.id + ":" + v[0]].moreZh) + "</small></dd></div>"; }).join("") + '</dl><p class="g-frame"><b lang="en">' + esc(l.frame[0]) + "</b><small>" + esc(l.frame[1]) + "</small></p></section>" +
       '<section class="g-card"><h3>3. 開口講 1 到 2 分鐘</h3><p class="g-ask" lang="en">' + esc(l.ask) + "</p>" + recorderHtml + '<details><summary>講完再看範例回答</summary><div class="g-sample"><p class="g-note">故事是編的，換成你自己的經歷。</p><p lang="en">' + esc(SAMPLES_EN[l.id]) + "</p>" + sayRow("sample") + "</div></details></section>" +
       '<section class="g-card"><h3>4. 寫下你剛剛講的（選填）</h3><textarea id="g-text" rows="4" maxlength="6000" lang="en" aria-label="你的回答"></textarea><div class="g-row">' +
       (!r || retell ? '<button type="button" class="g-main" id="g-done">' + (retell ? "重講完了" : "今天這篇完成") + "</button>" : '<span class="g-note">' + (r.retold ? "這篇已經講過兩次了。" : md(C.addDays(r.d, C.RETELL_AFTER)) + " 之後可以回來重講。") + "</span>") +
