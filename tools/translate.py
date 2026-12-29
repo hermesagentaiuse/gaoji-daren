@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import solutions
@@ -28,19 +28,22 @@ NAMES = {"js": "JavaScript", "java": "Java", "cpp": "C++"}
 
 JAVA = {"int": "int", "int[]": "int[]", "int[][]": "int[][]", "string": "String", "string[]": "String[]",
         "char[]": "char[]", "char[][]": "char[][]", "bool": "boolean", "void": "void", "double": "double",
-        "double[]": "double[]", "ListNode": "ListNode", "ListNode[]": "ListNode[]", "CycleList": "ListNode",
+        "double[]": "double[]", "ListNode": "ListNode", "ListNode[]": "ListNode[]", "CycleList": "ListNode", "ListVal": "ListNode",
         "TreeNode": "TreeNode", "NodeOf": "TreeNode", "NodeVal": "TreeNode", "RandomList": "Node", "GraphNode": "Node",
         "string[][]": "List<List<String>>"}
 CPP = {"int": "int", "int[]": "vector<int>", "int[][]": "vector<vector<int>>", "string": "string",
        "string[]": "vector<string>", "char[]": "vector<char>", "char[][]": "vector<vector<char>>", "bool": "bool",
        "void": "void", "double": "double", "double[]": "vector<double>", "ListNode": "ListNode*",
-       "ListNode[]": "vector<ListNode*>", "CycleList": "ListNode*", "TreeNode": "TreeNode*", "NodeOf": "TreeNode*",
+       "ListNode[]": "vector<ListNode*>", "CycleList": "ListNode*", "ListVal": "ListNode*", "TreeNode": "TreeNode*", "NodeOf": "TreeNode*",
        "NodeVal": "TreeNode*", "RandomList": "Node*", "GraphNode": "Node*", "string[][]": "vector<vector<string>>"}
 # LeetCode 的 Java 版在這些題目用 List，不是陣列
-JAVA_RETURN = {15: "List<List<Integer>>", 102: "List<List<Integer>>", 417: "List<List<Integer>>", 78: "List<List<Integer>>",
-               46: "List<List<Integer>>", 39: "List<List<Integer>>", 199: "List<Integer>", 54: "List<Integer>",
-               17: "List<String>", 22: "List<String>", 212: "List<String>"}
-JAVA_PARAM = {(139, "wordDict"): "List<String>", (127, "wordList"): "List<String>"}
+JAVA_RETURN = {**{n: "List<List<Integer>>" for n in (15, 18, 39, 40, 46, 47, 77, 78, 90, 102, 103, 113, 118, 216, 417, 797, 987, 1192)},
+               **{n: "List<Integer>" for n in (54, 94, 144, 145, 199, 315, 438, 658, 763, 802, 863)},
+               **{n: "List<String>" for n in (17, 22, 93, 140, 212, 282, 332, 692)}}
+JAVA_PARAM = {(139, "wordDict"): "List<String>", (127, "wordList"): "List<String>", (140, "wordDict"): "List<String>",
+              (648, "dictionary"): "List<String>", (120, "triangle"): "List<List<Integer>>", (632, "nums"): "List<List<Integer>>",
+              (841, "rooms"): "List<List<Integer>>", (1192, "connections"): "List<List<Integer>>"}
+JAVA_METHOD = {(355, "getNewsFeed"): "List<Integer>"}
 
 
 def signature(p, lang):
@@ -57,7 +60,8 @@ def signature(p, lang):
         public = "public " if lang == "java" else ""
         parts = ["%s%s(%s);" % (public, name, ", ".join(kind[k] + ("& " if lang == "cpp" and "[]" in k else " ") + "x%d" % i for i, k in enumerate(spec["ctor"])))]
         for m, kinds, out in spec["methods"]:
-            parts.append("%s%s %s(%s);" % (public, kind[out], m, ", ".join("%s x%d" % (kind[k], i) for i, k in enumerate(kinds))))
+            ret = JAVA_METHOD.get((p["num"], m), kind[out]) if lang == "java" else kind[out]
+            parts.append("%s%s %s(%s);" % (public, ret, m, ", ".join("%s x%d" % (kind[k], i) for i, k in enumerate(kinds))))
         return "class %s { %s%s }" % (name, "public: " if lang == "cpp" else "", " ".join(parts))
     names = [n for n, _ in spec["params"]]
     if lang == "js":
@@ -78,10 +82,10 @@ RULES = {
     "java": "Java 17 (4-space indent). java.util.* is already imported, so write no imports and no package. Do not declare ListNode, TreeNode or the "
             "Node class of copied graphs/random lists; they exist with public fields and constructors ListNode(int), TreeNode(int), Node(int). "
             "Helper classes such as TrieNode must be nested inside the main class as private static classes. Nested Python functions become private methods with fields. "
-            "Compare strings and boxed Integers with equals.",
+            "Compare strings and boxed Integers with equals. Use long where a sum or product could exceed int under the LeetCode limits.",
     "cpp": "C++17 (4-space indent). <bits/stdc++.h> and using namespace std are already there, so write no includes. Do not declare ListNode, TreeNode or the "
            "Node struct of copied graphs/random lists; they exist with constructors ListNode(int), TreeNode(int), Node(int). "
-           "Helper structs such as TrieNode go inside the class. Nested Python functions become private methods with members, or std::function lambdas.",
+           "Helper structs such as TrieNode go inside the class. Nested Python functions become private methods with members, or std::function lambdas. Use long long where a sum or product could exceed int under the LeetCode limits.",
 }
 
 
@@ -140,9 +144,13 @@ def translate_batch(items, lang):
 
 def translate_all(by_num, lang, code, todo, use_agy):
     if not use_agy:
-        with ThreadPoolExecutor(4) as pool:
-            work = {k: pool.submit(translate, by_num[k[0]], k[1], lang, code.get(k), why) for k, why in todo.items()}
-        return {k: f.result() for k, f in work.items()}
+        out = {}
+        with ThreadPoolExecutor(3) as pool:
+            work = {pool.submit(translate, by_num[k[0]], k[1], lang, code.get(k), why): k for k, why in todo.items()}
+            for f in as_completed(work):
+                out[work[f]] = f.result()
+                write_code(lang, {**code, **out})
+        return out
     items = [(by_num[k[0]], k[1], code.get(k), why) for k, why in todo.items()]
     size = 14
     out = {}
@@ -238,8 +246,8 @@ def cpp_main(p):
         call = "Solution().%s(%s)" % (spec["name"], ", ".join("a%d" % i for i in range(len(spec["params"]))))
         if spec["ret"] == "void":
             lines.append("%s; out = dump(a0);" % call)
-        elif spec["ret"] == "NodeVal":
-            lines.append("out = to_string(%s->val);" % call)
+        elif spec["ret"] in ("NodeVal", "ListVal"):
+            lines.append('auto r = %s; out = r ? to_string(r->val) : "null";' % call)
         else:
             lines.append("auto r = %s; out = dump(r);" % call)
     elif spec["kind"] == "codec":
@@ -288,7 +296,12 @@ def run_cpp(jobs):
             found = re.search(r"(error: .*|runtime error: .*|ERROR: .*)", err)
             out[(p["num"], w)] = (found.group(1) if found else err[-300:]) or "no output"
         else:
-            out[(p["num"], w)] = judge(p, json.loads(text))
+            try:
+                answers = json.loads(text)
+            except json.JSONDecodeError:
+                out[(p["num"], w)] = "output is not valid: " + text[:200]
+                continue
+            out[(p["num"], w)] = judge(p, answers)
     return out
 
 
@@ -372,6 +385,7 @@ def starters(p):
 def build():
     problems = load_tested()
     code = {lang: read_code(lang) for lang in NAMES}
+    talks = dict(line.split("|", 1) for line in (SRC / "talk.txt").read_text("utf-8").splitlines())
     out = ROOT / "grow/solutions"
     out.mkdir(exist_ok=True)
     for p in problems:
@@ -379,7 +393,7 @@ def build():
         for w, way in enumerate(p["ways"]):
             ways.append({k: way[k] for k in ("name", "time", "space", "idea", "steps", "trap")})
             ways[-1]["code"] = {"py": way["py"], **{lang: code[lang][(p["num"], w)] for lang in NAMES}}
-        lesson = {"ask": p["ask"], "say": p["say"], "spec": p["spec"], "tests": p["tests"], "start": starters(p), "ways": ways}
+        lesson = {"ask": p["ask"], "say": p["say"], "talk": talks[str(p["num"])], "spec": p["spec"], "tests": p["tests"], "start": starters(p), "ways": ways}
         (out / ("lc%d.json" % p["num"])).write_text(json.dumps(lesson, ensure_ascii=False, separators=(",", ":")), "utf-8", newline="\n")
     print("寫好", len(problems), "題")
 

@@ -41,9 +41,11 @@
 | 檔案 | 內容 |
 | --- | --- |
 | `grow/core.js` | 計算核心：分數、等級、複習日期、從目標日倒推每週份量、備份合併。不碰畫面 |
-| `grow/data-leetcode.js` | 題單：必做 75 題、衝 Google 50 題。只放題號、題名、連結和自己寫的提示 |
+| `grow/data-leetcode.js` | 題單 300 題：必做 75、衝 Google 50、補滿 300 的 175。只放題號、題名、難度、連結和自己寫的提示 |
+| `grow/data-patterns.js` | 每個題型的辨認線索：看到什麼，先想哪一招 |
 | `grow/data-english.js` | 60 篇面試短文 |
 | `grow/data-interview.js` | 36 個分項練習、6 場模擬面試 |
+| `grow/data-samples.js` | 面試練習和每日英文口說題的英文範例回答（故事是編的） |
 | `grow/lab.js`、`grow/run/` | 題目的解答教學，以及在網頁裡執行自己的 Python／JavaScript 並對答案 |
 | `grow/solutions/lc*.json` | 每題的說明、測資、四種語言的解答。**由工具產生，不要直接改** |
 | `grow/room.js`、`grow/ui.js`、`grow/grow.css` | 房間插圖、畫面、樣式 |
@@ -57,16 +59,17 @@
 
 ### 改 LeetCode 解答
 
-原稿在 `solutions-src/`：`1-*.txt` 到 `5-*.txt` 是說明、測資和 Python 版，`0-asks.txt` 是題目一句話說明，`code-*.txt` 是另外三種語言。
+原稿在 `solutions-src/`：`1-*.txt` 到 `9-*.txt` 是說明、測資和 Python 版，`0-asks.txt` 是題目一句話說明，`code-*.txt` 是另外三種語言，`talk.txt` 是用英文講解法的範例。
 
 ```
 python tools/solutions.py check          # 兩種解法互相比對，加上隨機測資
 python tools/translate.py make js        # 補缺的翻譯並實際執行（java、cpp 也一樣，加 --agy 改用 Gemini）
 python tools/translate.py check java     # 只驗證
+python tools/talk.py                     # 檢查英文講解的長度和複雜度
 python tools/translate.py build          # 產生 grow/solutions/
 ```
 
-改了 Python 版的演算法，要把 `code-*.txt` 裡同一題的段落刪掉再重翻。C++ 用 ssh 送到 `CPP_HOST` 指定的電腦編譯執行，Java 需要本機的 JDK 17，用 Qwen 翻譯要設 `QWEN_BASE_URL`。
+改了 Python 版的演算法，要把 `code-*.txt` 裡同一題的段落刪掉再重翻，`talk.txt` 也要一起改。C++ 用 ssh 送到 `CPP_HOST` 指定的電腦編譯執行，Java 需要本機的 JDK 17，用 Qwen 翻譯要設 `QWEN_BASE_URL`。
 
 ## 部署
 

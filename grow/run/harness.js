@@ -137,6 +137,7 @@
       return graphNodes(node).sort(function (a, b) { return a.val - b.val; }).map(function (n) { return n.neighbors.map(function (o) { return o.val; }); });
     },
     "NodeVal": function (node) { return node ? node.val : null; },
+    "ListVal": function (node) { return node ? node.val : null; },
   };
 
   const text = JSON.stringify;

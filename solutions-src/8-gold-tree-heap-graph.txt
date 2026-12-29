@@ -1,0 +1,2278 @@
+@94 inorderTraversal | root:TreeNode | int[] | exact
+= [[1,null,2,3]] -> [1,3,2]
+= [[]] -> []
+= [[1]] -> [1]
+% [T(9,-9,9)]
+# 遞迴 | n | h
+照順序：先左邊，再自己，再右邊。h 是樹的高度。
+~~~
+def inorderTraversal(self, root):
+    result = []
+    def go(node):
+        if not node:
+            return
+        go(node.left)
+        result.append(node.val)
+        go(node.right)
+    go(root)
+    return result
+# 自己拿堆疊 | n | h
+面試常會追問「不用遞迴呢」。一路往左走並放進堆疊，走到底再拿出來。
+- 有節點就放進去，往左
+- 沒路了就拿出一個，記下值
+- 接著走它的右邊
+! 迴圈條件是「還有節點，或堆疊還有東西」，少一個都會提早停。
+~~~
+def inorderTraversal(self, root):
+    result = []
+    stack = []
+    node = root
+    while node or stack:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        result.append(node.val)
+        node = node.right
+    return result
+> I go left as far as possible, then pop, visit, and move right.
+
+@144 preorderTraversal | root:TreeNode | int[] | exact
+= [[1,null,2,3]] -> [1,2,3]
+= [[]] -> []
+= [[1,2,3]] -> [1,2,3]
+% [T(9,-9,9)]
+# 遞迴 | n | h
+先自己，再左邊，再右邊。h 是樹的高度。
+~~~
+def preorderTraversal(self, root):
+    result = []
+    def go(node):
+        if not node:
+            return
+        result.append(node.val)
+        go(node.left)
+        go(node.right)
+    go(root)
+    return result
+# 自己拿堆疊 | n | h
+堆疊是後放的先出來，所以要先放右邊，再放左邊。
+- 拿出一個，記下值
+- 先放右邊
+- 再放左邊
+! 左右順序放反了，結果就會變成「自己、右、左」。
+~~~
+def preorderTraversal(self, root):
+    if not root:
+        return []
+    result = []
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        result.append(node.val)
+        if node.right:
+            stack.append(node.right)
+        if node.left:
+            stack.append(node.left)
+    return result
+> I push the right child first, so the left child comes out first.
+
+@145 postorderTraversal | root:TreeNode | int[] | exact
+= [[1,null,2,3]] -> [3,2,1]
+= [[]] -> []
+= [[1,2,3]] -> [2,3,1]
+% [T(9,-9,9)]
+# 遞迴 | n | h
+先左邊，再右邊，最後自己。h 是樹的高度。
+~~~
+def postorderTraversal(self, root):
+    result = []
+    def go(node):
+        if not node:
+            return
+        go(node.left)
+        go(node.right)
+        result.append(node.val)
+    go(root)
+    return result
+# 倒過來想 | n | n
+「左、右、自己」整個倒過來就是「自己、右、左」，跟前序很像，做完再反轉。
+- 像前序一樣用堆疊
+- 先放左邊，再放右邊
+- 最後把結果反過來
+! 跟前序的差別只有放的順序相反，以及最後要反轉。
+~~~
+def postorderTraversal(self, root):
+    if not root:
+        return []
+    result = []
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        result.append(node.val)
+        if node.left:
+            stack.append(node.left)
+        if node.right:
+            stack.append(node.right)
+    result.reverse()
+    return result
+> Postorder is the reverse of node, right, left, so I collect that and flip it.
+
+@101 isSymmetric | root:TreeNode | bool | exact
+= [[1,2,2,3,4,4,3]] -> true
+= [[1,2,2,null,3,null,3]] -> false
+= [[1]] -> true
+% [C([T(5,1,2,1),W(lambda k: [1,2,2,k[0],k[1],k[1],k[0]],L(2,2,1,3))])]
+# 一層一層比 | n | n
+把每一層的值列出來（空的也要記），看正著讀和倒著讀一不一樣。
+~~~
+def isSymmetric(self, root):
+    level = [root]
+    while level:
+        values = []
+        following = []
+        for node in level:
+            if node:
+                values.append(node.val)
+                following.append(node.left)
+                following.append(node.right)
+            else:
+                values.append(1000)
+        i = 0
+        j = len(values) - 1
+        while i < j:
+            if values[i] != values[j]:
+                return False
+            i += 1
+            j -= 1
+        level = following
+    return True
+# 兩邊同時走 | n | h
+一個往左、一個往右，像照鏡子一樣同時比。h 是樹的高度。
+- 兩個都空：一樣
+- 只有一個空，或值不同：不一樣
+- 左的左配右的右，左的右配右的左
+! 是「外側比外側、內側比內側」，不是左跟左比。
+~~~
+def isSymmetric(self, root):
+    def mirror(a, b):
+        if not a and not b:
+            return True
+        if not a or not b or a.val != b.val:
+            return False
+        return mirror(a.left, b.right) and mirror(a.right, b.left)
+    return mirror(root.left, root.right)
+> I compare the outer children with each other and the inner children with each other.
+
+@111 minDepth | root:TreeNode | int | exact
+= [[3,9,20,null,null,15,7]] -> 2
+= [[2,null,3,null,4,null,5,null,6]] -> 5
+= [[]] -> 0
+% [T(10,0,9)]
+# 遞迴 | n | h
+左右各算最小深度取小的。只有一邊有小孩時，只能走那一邊。
+~~~
+def minDepth(self, root):
+    if not root:
+        return 0
+    if not root.left:
+        return self.minDepth(root.right) + 1
+    if not root.right:
+        return self.minDepth(root.left) + 1
+    return min(self.minDepth(root.left), self.minDepth(root.right)) + 1
+# 一層一層走 | n | n
+第一個遇到的葉子一定最淺，馬上就能停，不用走完整棵樹。
+- 用佇列一層一層走
+- 遇到沒有小孩的節點，回傳現在的深度
+- 沒遇到就往下一層
+! 葉子是「左右都沒有」。只少一邊的不算。
+~~~
+def minDepth(self, root):
+    if not root:
+        return 0
+    queue = deque([root])
+    depth = 1
+    while queue:
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            if not node.left and not node.right:
+                return depth
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        depth += 1
+    return depth
+> Breadth-first search can stop at the first leaf it sees.
+
+@112 hasPathSum | root:TreeNode, targetSum:int | bool | exact
+= [[5,4,8,11,null,13,4,7,2,null,null,null,1],22] -> true
+= [[1,2,3],5] -> false
+= [[],0] -> false
+= [[1,2],1] -> false
+% [T(8,-3,5),R(-2,10)]
+# 記下所有路的總和 | n | n
+走完整棵樹，把每條「根到葉子」的總和都存起來再找。
+~~~
+def hasPathSum(self, root, targetSum):
+    sums = []
+    def go(node, total):
+        if not node:
+            return
+        total += node.val
+        if not node.left and not node.right:
+            sums.append(total)
+        go(node.left, total)
+        go(node.right, total)
+    go(root, 0)
+    return targetSum in sums
+# 一路往下扣 | n | h
+把目標減掉自己，再問小孩「剩下的湊得到嗎」。找到就能提早停。
+- 空的：不行
+- 是葉子：看剩下的是不是剛好等於自己
+- 不是葉子：問左邊或右邊
+! 一定要走到葉子才算，走到一半剛好夠不算。
+~~~
+def hasPathSum(self, root, targetSum):
+    if not root:
+        return False
+    if not root.left and not root.right:
+        return root.val == targetSum
+    rest = targetSum - root.val
+    return self.hasPathSum(root.left, rest) or self.hasPathSum(root.right, rest)
+> I subtract each value on the way down and check the remainder at the leaves.
+
+@222 countNodes | root:TreeNode | int | exact
+= [[1,2,3,4,5,6]] -> 6
+= [[]] -> 0
+= [[1]] -> 1
+% [list(range(1,R(1,25)))]
+# 全部數一遍 | n | h
+自己加左邊加右邊。沒有用到「這是一棵完全二元樹」。
+~~~
+def countNodes(self, root):
+    if not root:
+        return 0
+    return 1 + self.countNodes(root.left) + self.countNodes(root.right)
+# 滿的就用公式 | log² n | log n
+一直往左的高度和一直往右的高度一樣，這棵就是滿的，節點數是 2 的高度次方減一。
+- 量左邊的高度和右邊的高度
+- 一樣：直接用公式
+- 不一樣：自己加上左右兩邊各自去算
+! 左右兩邊至少有一邊是滿的，所以每一層只有一邊要繼續往下算。
+~~~
+def countNodes(self, root):
+    left = 0
+    node = root
+    while node:
+        left += 1
+        node = node.left
+    right = 0
+    node = root
+    while node:
+        right += 1
+        node = node.right
+    if left == right:
+        return (1 << left) - 1
+    return 1 + self.countNodes(root.left) + self.countNodes(root.right)
+> If the left and right heights match, the tree is full and I can use a formula.
+
+@617 mergeTrees | root1:TreeNode, root2:TreeNode | TreeNode | exact
+= [[1,3,2,5],[2,1,3,null,4,null,7]] -> [3,4,5,5,4,null,7]
+= [[1],[1,2]] -> [2,2]
+= [[],[]] -> []
+% [T(7,0,9),T(7,0,9)]
+# 建一棵新的 | m + n | m + n
+每個位置都建新節點，原本的兩棵樹都不動。
+~~~
+def mergeTrees(self, root1, root2):
+    if not root1 and not root2:
+        return None
+    value = 0
+    if root1:
+        value += root1.val
+    if root2:
+        value += root2.val
+    node = TreeNode(value)
+    node.left = self.mergeTrees(root1.left if root1 else None, root2.left if root2 else None)
+    node.right = self.mergeTrees(root1.right if root1 else None, root2.right if root2 else None)
+    return node
+# 直接用第一棵 | min(m, n) | h
+只有一邊有節點時，整個子樹直接接過來，不用再往下走。
+- 一邊是空的：回傳另一邊
+- 都有：加到第一棵，左右再各自合併
+! 這樣會改到原本的樹，面試時要先問能不能改。
+~~~
+def mergeTrees(self, root1, root2):
+    if not root1:
+        return root2
+    if not root2:
+        return root1
+    root1.val += root2.val
+    root1.left = self.mergeTrees(root1.left, root2.left)
+    root1.right = self.mergeTrees(root1.right, root2.right)
+    return root1
+> If one side is missing, I can reuse the other subtree as it is.
+
+@103 zigzagLevelOrder | root:TreeNode | int[][] | exact
+= [[3,9,20,null,null,15,7]] -> [[3],[20,9],[15,7]]
+= [[1]] -> [[1]]
+= [[]] -> []
+% [T(12,0,9)]
+# 遞迴分層再反轉 | n | n
+先照深度分好，再把奇數層反過來。
+~~~
+def zigzagLevelOrder(self, root):
+    levels = []
+    def go(node, depth):
+        if not node:
+            return
+        if depth == len(levels):
+            levels.append([])
+        levels[depth].append(node.val)
+        go(node.left, depth + 1)
+        go(node.right, depth + 1)
+    go(root, 0)
+    for depth in range(1, len(levels), 2):
+        levels[depth].reverse()
+    return levels
+# 一層一層放到對的位置 | n | n
+用佇列照層走。先知道這層有幾個，就能直接算出每個值該放第幾格，不用再反轉。
+- 這層有 size 個，先開好 size 格
+- 由左到右：放第 i 格
+- 由右到左：放第 size - 1 - i 格
+! 佇列的順序不用變，永遠由左到右，只改放的位置。
+~~~
+def zigzagLevelOrder(self, root):
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    forward = True
+    while queue:
+        size = len(queue)
+        level = [0] * size
+        for i in range(size):
+            node = queue.popleft()
+            level[i if forward else size - 1 - i] = node.val
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        result.append(level)
+        forward = not forward
+    return result
+> It's a normal level-order traversal, and I only change where each value is written.
+
+@113 pathSum | root:TreeNode, targetSum:int | int[][] | set
+= [[5,4,8,11,null,13,4,7,2,null,null,5,1],22] -> [[5,4,11,2],[5,8,4,5]]
+= [[1,2,3],5] -> []
+= [[],0] -> []
+% [T(9,-2,4),R(-2,8)]
+# 每一步都複製路線 | n × h | n × h
+每往下走一步，就複製一份新的路線帶著走。好寫，但一直在複製。
+~~~
+def pathSum(self, root, targetSum):
+    result = []
+    def go(node, rest, path):
+        if not node:
+            return
+        path = path + [node.val]
+        if not node.left and not node.right and node.val == rest:
+            result.append(path)
+        go(node.left, rest - node.val, path)
+        go(node.right, rest - node.val, path)
+    go(root, targetSum, [])
+    return result
+# 共用一條路線 | n × h | h
+只有一份路線，走進去就加上，離開就擦掉。找到答案時才複製。
+- 把自己加到路線
+- 是葉子而且剛好扣完：複製一份存起來
+- 走左右
+- 離開前把自己擦掉
+! 存答案時一定要複製，不然後面會被改掉。
+~~~
+def pathSum(self, root, targetSum):
+    result = []
+    path = []
+    def go(node, rest):
+        if not node:
+            return
+        path.append(node.val)
+        if not node.left and not node.right and node.val == rest:
+            result.append(path[:])
+        go(node.left, rest - node.val)
+        go(node.right, rest - node.val)
+        path.pop()
+    go(root, targetSum)
+    return result
+> I share one path, add on the way down, and remove on the way back.
+
+@114 flatten | root:TreeNode | void | exact
+= [[1,2,5,3,4,null,6]] -> [1,null,2,null,3,null,4,null,5,null,6]
+= [[]] -> []
+= [[0]] -> [0]
+% [T(9,0,9)]
+# 先照前序存起來 | n | n
+用前序把節點放進陣列，再一個一個接到右邊。
+~~~
+def flatten(self, root):
+    nodes = []
+    def go(node):
+        if not node:
+            return
+        nodes.append(node)
+        go(node.left)
+        go(node.right)
+    go(root)
+    for i in range(len(nodes)):
+        nodes[i].left = None
+        nodes[i].right = nodes[i + 1] if i + 1 < len(nodes) else None
+# 把右邊接到左邊的最後 | n | 1
+前序裡，左子樹走完才會走右子樹，所以右子樹要接在左子樹最右邊那個的後面。
+- 有左子樹：找它最右邊的節點
+- 那個節點的右邊接上原本的右子樹
+- 左子樹搬到右邊，左邊清空
+- 往右走一步
+! 左邊一定要設成 None，不然不是串列。
+~~~
+def flatten(self, root):
+    node = root
+    while node:
+        if node.left:
+            last = node.left
+            while last.right:
+                last = last.right
+            last.right = node.right
+            node.right = node.left
+            node.left = None
+        node = node.right
+> The right subtree belongs after the last node of the left subtree, so I attach it there.
+
+@129 sumNumbers | root:TreeNode | int | exact
+= [[1,2,3]] -> 25
+= [[4,9,0,5,1]] -> 1026
+= [[0]] -> 0
+% [T(9,0,9,1)]
+# 記下每條路的數字 | n × h | n × h
+把每條路的數字存成陣列，到葉子再換成數字，最後加起來。
+~~~
+def sumNumbers(self, root):
+    total = 0
+    stack = [(root, [root.val])]
+    while stack:
+        node, digits = stack.pop()
+        if not node.left and not node.right:
+            number = 0
+            for d in digits:
+                number = number * 10 + d
+            total += number
+        if node.left:
+            stack.append((node.left, digits + [node.left.val]))
+        if node.right:
+            stack.append((node.right, digits + [node.right.val]))
+    return total
+# 邊走邊算數字 | n | h
+每往下一層，數字乘 10 再加自己，到葉子就是完整的數字。
+- 空的：回傳 0
+- 數字＝上面的 × 10 + 自己
+- 是葉子就回傳，不然回傳左右相加
+! 只有葉子才算一個完整的數字。
+~~~
+def sumNumbers(self, root):
+    def go(node, number):
+        if not node:
+            return 0
+        number = number * 10 + node.val
+        if not node.left and not node.right:
+            return number
+        return go(node.left, number) + go(node.right, number)
+    return go(root, 0)
+> Each step down multiplies the number by ten and adds the digit.
+
+@337 rob | root:TreeNode | int | exact
+= [[3,2,3,null,3,null,1]] -> 7
+= [[3,4,5,1,3,null,1]] -> 9
+= [[4]] -> 4
+% [T(10,0,9,1)]
+# 搶或不搶都試 | 2ⁿ | h
+搶自己，就只能跳去問孫子；不搶，就問兩個小孩。同一個節點會重算很多次。
+~~~
+def rob(self, root):
+    if not root:
+        return 0
+    take = root.val
+    if root.left:
+        take += self.rob(root.left.left) + self.rob(root.left.right)
+    if root.right:
+        take += self.rob(root.right.left) + self.rob(root.right.right)
+    skip = self.rob(root.left) + self.rob(root.right)
+    return max(take, skip)
+# 一次回報兩個答案 | n | h
+每個節點都回報「搶自己」和「不搶自己」各能拿多少，上面就不用再重算。
+- 搶自己：自己＋左右都不搶
+- 不搶：左右各取比較好的
+- 回傳這兩個數
+! 不搶自己時，小孩可以搶也可以不搶，要取大的，不是一定搶。
+~~~
+def rob(self, root):
+    def go(node):
+        if not node:
+            return [0, 0]
+        left = go(node.left)
+        right = go(node.right)
+        take = node.val + left[1] + right[1]
+        skip = max(left[0], left[1]) + max(right[0], right[1])
+        return [take, skip]
+    best = go(root)
+    return max(best[0], best[1])
+> Each node returns two values: the best if I rob it, and the best if I don't.
+
+@437 pathSum | root:TreeNode, targetSum:int | int | exact
+= [[10,5,-3,3,2,null,11,3,-2,null,1],8] -> 3
+= [[5,4,8,11,null,13,4,7,2,null,null,5,1],22] -> 3
+= [[],0] -> 0
+= [[1000000000, 1000000000, null, 294967296, null, 1000000000, null, 1000000000, null, 1000000000], 0] -> 0
+% [T(10,-3,4),R(-3,6)]
+# 每個節點都當起點 | n² | h
+從每個節點往下走一次，數有幾條加起來剛好。
+~~~
+def pathSum(self, root, targetSum):
+    def start(node, rest):
+        if not node:
+            return 0
+        found = 1 if node.val == rest else 0
+        return found + start(node.left, rest - node.val) + start(node.right, rest - node.val)
+    if not root:
+        return 0
+    return start(root, targetSum) + self.pathSum(root.left, targetSum) + self.pathSum(root.right, targetSum)
+# 前綴和搬到樹上 | n | n
+跟第 560 題一樣：現在的總和減掉目標，看之前出現過幾次。
+- 記住這條路上每個總和出現幾次
+- 查「總和 - 目標」有幾次
+- 走完左右後，把自己的總和拿掉
+! 離開時一定要拿掉，不然會算到別條路。Java 和 C++ 的總和可能超過 int，要用 long。
+~~~
+def pathSum(self, root, targetSum):
+    count = {0: 1}
+    def go(node, total):
+        if not node:
+            return 0
+        total += node.val
+        found = count.get(total - targetSum, 0)
+        count[total] = count.get(total, 0) + 1
+        found += go(node.left, total)
+        found += go(node.right, total)
+        count[total] -= 1
+        return found
+    return go(root, 0)
+> It's the prefix sum idea on a tree, and I undo each count when I leave a node.
+
+@106 buildTree | inorder:int[], postorder:int[] | TreeNode | exact
+= [[9,3,15,20,7],[9,15,7,20,3]] -> [3,9,20,null,null,15,7]
+= [[-1],[-1]] -> [-1]
+% W(lambda t: [walk(t,"in"),walk(t,"post")], B(9,1))
+# 切陣列遞迴 | n² | n²
+後序最後一個是根。在中序找到它，左邊是左子樹、右邊是右子樹，切開再做一次。
+~~~
+def buildTree(self, inorder, postorder):
+    if not inorder:
+        return None
+    value = postorder[-1]
+    at = inorder.index(value)
+    root = TreeNode(value)
+    root.left = self.buildTree(inorder[:at], postorder[:at])
+    root.right = self.buildTree(inorder[at + 1:], postorder[at:-1])
+    return root
+# 先記位置，從後面拿 | n | n
+用雜湊表記中序的位置，後序從最後面一個一個拿，就不用切陣列。
+- 從後序最後面拿根
+- 先做右子樹，再做左子樹
+- 用範圍 low 到 high 表示現在這棵
+! 後序倒著看是「自己、右、左」，所以一定要先做右邊。
+~~~
+def buildTree(self, inorder, postorder):
+    where = {}
+    for i in range(len(inorder)):
+        where[inorder[i]] = i
+    at = [len(postorder) - 1]
+    def go(low, high):
+        if low > high:
+            return None
+        value = postorder[at[0]]
+        at[0] -= 1
+        root = TreeNode(value)
+        root.right = go(where[value] + 1, high)
+        root.left = go(low, where[value] - 1)
+        return root
+    return go(0, len(inorder) - 1)
+> Reading postorder backwards gives the root, then the right side, so I build the right subtree first.
+
+@662 widthOfBinaryTree | root:TreeNode | int | exact
+= [[1,3,2,5,3,null,9]] -> 4
+= [[1,3,2,5,null,null,9,6,null,7]] -> 7
+= [[1,3,2,5]] -> 2
+% [T(12,0,9,1)]
+# 遞迴記每層最左邊 | n | n
+幫每個位置編號：左小孩是 2i，右小孩是 2i + 1。每層記住第一個遇到的編號。
+~~~
+def widthOfBinaryTree(self, root):
+    first = []
+    best = [0]
+    def go(node, depth, i):
+        if not node:
+            return
+        if depth == len(first):
+            first.append(i)
+        i -= first[depth]
+        best[0] = max(best[0], i + 1)
+        go(node.left, depth + 1, 2 * i)
+        go(node.right, depth + 1, 2 * i + 1)
+    first.append(0)
+    go(root, 0, 0)
+    return best[0]
+# 一層一層看頭尾 | n | n
+佇列裡放（節點，編號），每層最後一個編號減第一個再加一，就是寬度。
+- 每層開始先記第一個的編號
+- 小孩的編號：2i 和 2i + 1
+- 每層都把編號減掉第一個，才不會越來越大
+! 樹很深時編號會爆掉，所以每層都要從 0 重新開始編。
+~~~
+def widthOfBinaryTree(self, root):
+    best = 0
+    queue = deque([(root, 0)])
+    while queue:
+        start = queue[0][1]
+        last = 0
+        for _ in range(len(queue)):
+            node, i = queue.popleft()
+            i -= start
+            last = i
+            if node.left:
+                queue.append((node.left, 2 * i))
+            if node.right:
+                queue.append((node.right, 2 * i + 1))
+        best = max(best, last + 1)
+    return best
+> I number the positions like a heap and compare the first and last in each level.
+
+@863 distanceK | root:TreeNode, target:NodeOf, k:int | int[] | set
+= [[3,5,1,6,2,0,8,null,null,7,4],5,2] -> [7,4,1]
+= [[1],1,3] -> []
+% W(lambda t: [t,C([x for x in t if x is not None]),R(0,4)], B(10,1))
+# 記住父節點再擴散 | n | n
+樹只能往下走，所以先記每個節點的父親，就能從目標往左、右、上三個方向走 k 步。
+~~~
+def distanceK(self, root, target, k):
+    parent = {}
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.left:
+            parent[node.left.val] = node
+            stack.append(node.left)
+        if node.right:
+            parent[node.right.val] = node
+            stack.append(node.right)
+    seen = {target.val}
+    level = [target]
+    for _ in range(k):
+        following = []
+        for node in level:
+            for other in [node.left, node.right, parent.get(node.val)]:
+                if other and other.val not in seen:
+                    seen.add(other.val)
+                    following.append(other)
+        level = following
+    return [node.val for node in level]
+# 遞迴回報距離 | n | h
+每個節點回報「目標在我底下幾層」，知道距離後，就能直接去另一邊找剩下的步數。
+- 找到目標：往下找 k 層的節點
+- 小孩回報距離 d：自己離目標 d + 1
+- 剛好 k 就是自己，不然去另一邊往下找 k - d - 2 層
+! 去另一邊時，已經多走了一步，所以是減 2。
+~~~
+def distanceK(self, root, target, k):
+    result = []
+    def collect(node, steps):
+        if not node or steps < 0:
+            return
+        if steps == 0:
+            result.append(node.val)
+            return
+        collect(node.left, steps - 1)
+        collect(node.right, steps - 1)
+    def find(node):
+        if not node:
+            return -1
+        if node.val == target.val:
+            collect(node, k)
+            return 0
+        left = find(node.left)
+        if left >= 0:
+            if left + 1 == k:
+                result.append(node.val)
+            else:
+                collect(node.right, k - left - 2)
+            return left + 1
+        right = find(node.right)
+        if right >= 0:
+            if right + 1 == k:
+                result.append(node.val)
+            else:
+                collect(node.left, k - right - 2)
+            return right + 1
+        return -1
+    find(root)
+    return result
+> Each call returns the distance to the target, so I know how far to search on the other side.
+
+@987 verticalTraversal | root:TreeNode | int[][] | exact
+= [[3,9,20,null,null,15,7]] -> [[9],[3,15],[20],[7]]
+= [[1,2,3,4,5,6,7]] -> [[4],[2],[1,5,6],[3],[7]]
+= [[1,2,3,4,6,5,7]] -> [[4],[2],[1,5,6],[3],[7]]
+% [T(10,0,9,1)]
+# 每一行都走一次樹 | n × w | n
+先找最左和最右是第幾行，每一行都把整棵樹走一遍挑出來。w 是行數。
+~~~
+def verticalTraversal(self, root):
+    edge = [0, 0]
+    def measure(node, col):
+        if not node:
+            return
+        edge[0] = min(edge[0], col)
+        edge[1] = max(edge[1], col)
+        measure(node.left, col - 1)
+        measure(node.right, col + 1)
+    measure(root, 0)
+    result = []
+    for want in range(edge[0], edge[1] + 1):
+        found = []
+        def pick(node, row, col):
+            if not node:
+                return
+            if col == want:
+                found.append((row, node.val))
+            pick(node.left, row + 1, col - 1)
+            pick(node.right, row + 1, col + 1)
+        pick(root, 0, 0)
+        found.sort()
+        result.append([value for row, value in found])
+    return result
+# 全部記下來一次排序 | n log n | n
+每個節點記（行，列，值），排序一次，順序就全部對了。
+- 左邊是行減一，右邊是行加一，往下列加一
+- 照行、列、值排序
+- 行換了就開新的一組
+! 同一行、同一列時，要照值由小到大，不是照左右。
+~~~
+def verticalTraversal(self, root):
+    places = []
+    def go(node, row, col):
+        if not node:
+            return
+        places.append((col, row, node.val))
+        go(node.left, row + 1, col - 1)
+        go(node.right, row + 1, col + 1)
+    go(root, 0, 0)
+    places.sort()
+    result = []
+    for i in range(len(places)):
+        if i == 0 or places[i][0] != places[i - 1][0]:
+            result.append([])
+        result[-1].append(places[i][2])
+    return result
+> I record column, row, and value for every node, and one sort puts everything in order.
+
+@968 minCameraCover | root:TreeNode | int | exact
+= [[0,0,null,0,0]] -> 1
+= [[0,0,null,0,null,0,null,null,0]] -> 2
+= [[0]] -> 1
+% [T(12,0,0,1)]
+# 三種狀態各算一次 | n | h
+每個節點算三個數：自己放相機、自己被小孩看到、自己還沒被看到，各最少要幾台。
+~~~
+def minCameraCover(self, root):
+    big = 100000
+    def go(node):
+        if not node:
+            return [big, 0, 0]
+        left = go(node.left)
+        right = go(node.right)
+        camera = 1 + min(left[0], left[1], left[2]) + min(right[0], right[1], right[2])
+        seen = min(left[0] + min(right[0], right[1]), right[0] + min(left[0], left[1]))
+        hidden = left[1] + right[1]
+        return [camera, seen, hidden]
+    best = go(root)
+    return min(best[0], best[1])
+# 從葉子往上，盡量晚放 | n | h
+相機放在葉子上最浪費，放在它的父節點可以多看好幾個，所以小孩真的沒人看才放。
+- 0：還沒被看到，1：有相機，2：被看到了
+- 有小孩是 0：自己一定要放
+- 有小孩是 1：自己被看到
+- 其他：自己還沒被看到，等父節點
+! 最後根如果還沒被看到，要多放一台。空的當成「被看到了」。
+~~~
+def minCameraCover(self, root):
+    cameras = [0]
+    def go(node):
+        if not node:
+            return 2
+        left = go(node.left)
+        right = go(node.right)
+        if left == 0 or right == 0:
+            cameras[0] += 1
+            return 1
+        if left == 1 or right == 1:
+            return 2
+        return 0
+    if go(root) == 0:
+        cameras[0] += 1
+    return cameras[0]
+> A camera on a leaf is wasteful, so I place one only when a child isn't covered.
+
+@264 nthUglyNumber | n:int | int | exact
+= [10] -> 12
+= [1] -> 1
+= [15] -> 24
+% [R(1,150)]
+# 堆積一個一個拿 | n log n | n
+拿出最小的，把它乘 2、3、5 放回去。同一個數會重複出現，要用集合擋掉。
+~~~
+def nthUglyNumber(self, n):
+    heap = [1]
+    seen = {1}
+    value = 1
+    for _ in range(n):
+        value = heapq.heappop(heap)
+        for factor in [2, 3, 5]:
+            if value * factor not in seen:
+                seen.add(value * factor)
+                heapq.heappush(heap, value * factor)
+    return value
+# 三個指標 | n | n
+每個醜數都是前面某個醜數乘 2、3 或 5。三個指標各記「下一個該乘誰」。
+- 三個候選人取最小的
+- 是誰給的，那個指標就往前
+- 重複 n 次
+! 6 可以是 2 × 3 也可以是 3 × 2，所以兩個指標都要往前，不能用 else。
+~~~
+def nthUglyNumber(self, n):
+    ugly = [1]
+    a = 0
+    b = 0
+    c = 0
+    while len(ugly) < n:
+        value = min(ugly[a] * 2, ugly[b] * 3, ugly[c] * 5)
+        ugly.append(value)
+        if value == ugly[a] * 2:
+            a += 1
+        if value == ugly[b] * 3:
+            b += 1
+        if value == ugly[c] * 5:
+            c += 1
+    return ugly[n - 1]
+> Every ugly number is an earlier one times two, three, or five, so three pointers are enough.
+
+@692 topKFrequent | words:string[], k:int | string[] | exact
+= [["i","love","leetcode","i","love","coding"],2] -> ["i","love"]
+= [["the","day","is","sunny","the","the","the","sunny","is","is"],4] -> ["the","is","sunny","day"]
+% W(lambda w: [w,R(1,len(set(w)))], [C(["a","b","ab","ba","c"]) for _ in range(R(1,10))])
+# 數完全部排序 | n log n | n
+數出現次數，照「次數多的在前、一樣就照字母」排序，拿前 k 個。
+~~~
+def topKFrequent(self, words, k):
+    count = {}
+    for word in words:
+        count[word] = count.get(word, 0) + 1
+    ordered = sorted(count.keys(), key=lambda word: (-count[word], word))
+    return ordered[:k]
+# 堆積只拿 k 個 | n + k log n | n
+不用全部排好。整批放進堆積，拿 k 次就好。
+- 數次數
+- 放進堆積，次數多的優先，一樣照字母
+- 拿 k 次
+! 次數一樣要照字母順序，比較的規則要寫兩層。
+~~~
+def topKFrequent(self, words, k):
+    count = {}
+    for word in words:
+        count[word] = count.get(word, 0) + 1
+    heap = []
+    for word in count:
+        heap.append((-count[word], word))
+    heapq.heapify(heap)
+    result = []
+    for _ in range(k):
+        result.append(heapq.heappop(heap)[1])
+    return result
+> I only need the top k, so I use a heap instead of sorting everything.
+
+@1834 getOrder | tasks:int[][] | int[] | exact
+= [[[1,2],[2,4],[3,2],[4,1]]] -> [0,2,3,1]
+= [[[7,10],[7,12],[7,5],[7,4],[7,2]]] -> [4,3,2,0,1]
+= [[[1, 1000000000], [1, 1000000000], [1, 1000000000], [1000000000, 1]]] -> [0, 3, 1, 2]
+% [[[R(1,12),R(1,5)] for _ in range(R(1,8))]]
+# 每次都全部看一遍 | n² | n
+每做完一個，就從頭找已經到了、時間最短的下一個。
+~~~
+def getOrder(self, tasks):
+    n = len(tasks)
+    finished = [False] * n
+    order = []
+    time = 0
+    while len(order) < n:
+        best = -1
+        earliest = 1000000000
+        for i in range(n):
+            if finished[i]:
+                continue
+            earliest = min(earliest, tasks[i][0])
+            if tasks[i][0] <= time and (best == -1 or tasks[i][1] < tasks[best][1]):
+                best = i
+        if best == -1:
+            time = earliest
+            continue
+        finished[best] = True
+        order.append(best)
+        time += tasks[best][1]
+    return order
+# 排序加堆積 | n log n | n
+照到達時間排好，已經到的放進堆積，每次拿最短的。
+- 把現在時間以前到的都放進堆積
+- 堆積空的：時間直接跳到下一個到達
+- 拿最短的來做，時間往前
+! 時間一樣短要做編號小的，所以堆積裡放（長度，編號）。Java 和 C++ 的時間要用 long。
+~~~
+def getOrder(self, tasks):
+    n = len(tasks)
+    arrival = sorted(range(n), key=lambda i: tasks[i][0])
+    heap = []
+    order = []
+    time = 0
+    at = 0
+    while len(order) < n:
+        if not heap and time < tasks[arrival[at]][0]:
+            time = tasks[arrival[at]][0]
+        while at < n and tasks[arrival[at]][0] <= time:
+            i = arrival[at]
+            heapq.heappush(heap, (tasks[i][1], i))
+            at += 1
+        length, i = heapq.heappop(heap)
+        time += length
+        order.append(i)
+    return order
+> I add tasks to a heap as they arrive and always run the shortest one.
+
+@355 class Twitter | postTweet:int,int>void, getNewsFeed:int>int[], follow:int,int>void, unfollow:int,int>void | design | exact
+= [["Twitter"],["postTweet",1,5],["getNewsFeed",1],["follow",1,2],["postTweet",2,6],["getNewsFeed",1],["unfollow",1,2],["getNewsFeed",1]] -> [null,null,[5],null,null,[6,5],null,[5]]
+= [["Twitter"],["getNewsFeed",1],["follow",1,1],["postTweet",1,3],["getNewsFeed",1],["unfollow",2,1],["getNewsFeed",2]] -> [null,[],null,null,[3],null,[]]
+% [["Twitter"]]+[C([["postTweet",R(1,3),100+i],["postTweet",R(1,3),100+i],["getNewsFeed",R(1,3)],W(lambda p: ["follow",p[0],p[1]],random.sample([1,2,3],2)),W(lambda p: ["unfollow",p[0],p[1]],random.sample([1,2,3],2))]) for i in range(22)]
+# 所有貼文放一起 | n | n
+所有貼文照時間排成一列，看動態時從最新的往回找，是追蹤對象的就拿，拿滿 10 則。時間是每次看動態的。
+~~~
+class Twitter:
+    def __init__(self):
+        self.tweets = []
+        self.following = {}
+
+    def postTweet(self, userId, tweetId):
+        self.tweets.append([userId, tweetId])
+
+    def getNewsFeed(self, userId):
+        friends = self.following.get(userId, set())
+        result = []
+        for i in range(len(self.tweets) - 1, -1, -1):
+            if len(result) == 10:
+                break
+            author = self.tweets[i][0]
+            if author == userId or author in friends:
+                result.append(self.tweets[i][1])
+        return result
+
+    def follow(self, followerId, followeeId):
+        if followerId not in self.following:
+            self.following[followerId] = set()
+        self.following[followerId].add(followeeId)
+
+    def unfollow(self, followerId, followeeId):
+        if followerId in self.following:
+            self.following[followerId].discard(followeeId)
+# 每個人一份，用堆積合併 | f log f | n
+每個人的貼文本來就照時間排好，就像合併好幾條排好的串列。f 是追蹤幾個人，時間是每次看動態的。
+- 每個人的最新一則放進堆積
+- 拿出最新的，再放那個人的上一則
+- 拿滿 10 則就停
+! 自己的貼文也要看得到，但不用真的追蹤自己。
+~~~
+class Twitter:
+    def __init__(self):
+        self.clock = 0
+        self.tweets = {}
+        self.following = {}
+
+    def postTweet(self, userId, tweetId):
+        if userId not in self.tweets:
+            self.tweets[userId] = []
+        self.clock += 1
+        self.tweets[userId].append([self.clock, tweetId])
+
+    def getNewsFeed(self, userId):
+        people = [userId]
+        for friend in self.following.get(userId, set()):
+            if friend != userId:
+                people.append(friend)
+        heap = []
+        for person in people:
+            posts = self.tweets.get(person, [])
+            if posts:
+                last = len(posts) - 1
+                heapq.heappush(heap, (-posts[last][0], person, last))
+        result = []
+        while heap and len(result) < 10:
+            time, person, i = heapq.heappop(heap)
+            result.append(self.tweets[person][i][1])
+            if i > 0:
+                heapq.heappush(heap, (-self.tweets[person][i - 1][0], person, i - 1))
+        return result
+
+    def follow(self, followerId, followeeId):
+        if followerId not in self.following:
+            self.following[followerId] = set()
+        self.following[followerId].add(followeeId)
+
+    def unfollow(self, followerId, followeeId):
+        if followerId in self.following:
+            self.following[followerId].discard(followeeId)
+> Each user's posts are already in time order, so the feed is a merge of sorted lists.
+
+@1642 furthestBuilding | heights:int[], bricks:int, ladders:int | int | exact
+= [[4,2,7,6,9,14,12],5,1] -> 4
+= [[4,12,2,7,3,18,20,3,19],10,2] -> 7
+= [[14,3,19,3],17,0] -> 3
+% [L(1,10,1,15),R(0,15),R(0,3)]
+# 對答案二分 | n log² n | n
+猜能到哪一棟，把要爬的高度排好，最高的幾次用梯子，其他用磚塊，看夠不夠。
+~~~
+def furthestBuilding(self, heights, bricks, ladders):
+    def reachable(last):
+        climbs = []
+        for i in range(1, last + 1):
+            if heights[i] > heights[i - 1]:
+                climbs.append(heights[i] - heights[i - 1])
+        climbs.sort()
+        need = 0
+        for i in range(len(climbs) - ladders):
+            need += climbs[i]
+        return need <= bricks
+    low = 0
+    high = len(heights) - 1
+    while low < high:
+        mid = (low + high + 1) // 2
+        if reachable(mid):
+            low = mid
+        else:
+            high = mid - 1
+    return low
+# 梯子先用，不夠再換 | n log L | L
+先都用梯子。梯子用超過了，就把爬最少的那次改成磚塊。L 是梯子數。
+- 要爬就把高度放進堆積
+- 堆積裡的次數超過梯子數：拿出最小的，改用磚塊
+- 磚塊變成負的，就停在前一棟
+! 往下跳或一樣高不用花任何東西。
+~~~
+def furthestBuilding(self, heights, bricks, ladders):
+    heap = []
+    for i in range(1, len(heights)):
+        climb = heights[i] - heights[i - 1]
+        if climb <= 0:
+            continue
+        heapq.heappush(heap, climb)
+        if len(heap) > ladders:
+            bricks -= heapq.heappop(heap)
+            if bricks < 0:
+                return i - 1
+    return len(heights) - 1
+> Ladders should cover the biggest climbs, so I keep those in a heap and use bricks for the rest.
+
+@502 findMaximizedCapital | k:int, w:int, profits:int[], capital:int[] | int | exact
+= [2,0,[1,2,3],[0,1,1]] -> 4
+= [3,0,[1,2,3],[0,1,2]] -> 6
+= [1,0,[5],[1]] -> 0
+% W(lambda n: [R(1,5),R(0,3),L(n,n,0,6),L(n,n,0,8)], R(1,8))
+# 每次都全部看一遍 | k × n | n
+每一輪從買得起、還沒做過的案子裡，挑賺最多的。
+~~~
+def findMaximizedCapital(self, k, w, profits, capital):
+    n = len(profits)
+    done = [False] * n
+    for _ in range(k):
+        best = -1
+        for i in range(n):
+            if not done[i] and capital[i] <= w and (best == -1 or profits[i] > profits[best]):
+                best = i
+        if best == -1:
+            break
+        done[best] = True
+        w += profits[best]
+    return w
+# 排序加堆積 | n log n + k log n | n
+錢只會變多，所以買得起的案子也只會變多。照門檻排好，買得起的放進堆積。
+- 照需要的本金排序
+- 現在買得起的都放進堆積
+- 拿賺最多的，錢變多，再繼續
+! 堆積空了就是都買不起，要提早停。
+~~~
+def findMaximizedCapital(self, k, w, profits, capital):
+    n = len(profits)
+    order = sorted(range(n), key=lambda i: capital[i])
+    heap = []
+    at = 0
+    for _ in range(k):
+        while at < n and capital[order[at]] <= w:
+            heapq.heappush(heap, -profits[order[at]])
+            at += 1
+        if not heap:
+            break
+        w += -heapq.heappop(heap)
+    return w
+> My capital only grows, so affordable projects go into a heap and I take the best one each time.
+
+@632 smallestRange | nums:int[][] | int[] | exact
+= [[[4,10,15,24,26],[0,9,12,20],[5,18,22,30]]] -> [20,24]
+= [[[1,2,3],[1,2,3],[1,2,3]]] -> [1,1]
+% [[sorted(L(1,5,-5,15)) for _ in range(R(1,4))]]
+# 全部排好再用視窗 | N log N | N
+所有數字混在一起排好，記得各自是哪一條的，找最短的一段包含每一條。N 是所有數字的個數。
+~~~
+def smallestRange(self, nums):
+    points = []
+    for i in range(len(nums)):
+        for x in nums[i]:
+            points.append((x, i))
+    points.sort()
+    count = [0] * len(nums)
+    missing = len(nums)
+    best = [points[0][0], points[-1][0]]
+    left = 0
+    for value, i in points:
+        if count[i] == 0:
+            missing -= 1
+        count[i] += 1
+        while missing == 0:
+            start, j = points[left]
+            if value - start < best[1] - best[0]:
+                best = [start, value]
+            count[j] -= 1
+            if count[j] == 0:
+                missing += 1
+            left += 1
+    return best
+# 每條各拿一個 | N log k | k
+手上永遠有每條各一個數，範圍就是最小到最大。想縮小，只能把最小的往前推。k 是有幾條。
+- 每條的第一個放進堆積，記住最大的
+- 拿出最小的，更新答案
+- 放那一條的下一個，更新最大的
+- 有一條走完就停
+! 推進別條只會讓最大值變大，所以一定要推最小的那條。
+~~~
+def smallestRange(self, nums):
+    heap = []
+    largest = nums[0][0]
+    for i in range(len(nums)):
+        heapq.heappush(heap, (nums[i][0], i, 0))
+        largest = max(largest, nums[i][0])
+    best = [heap[0][0], largest]
+    while True:
+        value, i, j = heapq.heappop(heap)
+        if largest - value < best[1] - best[0]:
+            best = [value, largest]
+        if j + 1 == len(nums[i]):
+            return best
+        following = nums[i][j + 1]
+        largest = max(largest, following)
+        heapq.heappush(heap, (following, i, j + 1))
+> I hold one number from each list, and only moving the smallest can shrink the range.
+
+@480 medianSlidingWindow | nums:int[], k:int | double[] | exact
+= [[1,3,-1,-3,5,3,6,7],3] -> [1.0,-1.0,-1.0,3.0,5.0,6.0]
+= [[1,2,3,4],2] -> [1.5,2.5,3.5]
+= [[5],1] -> [5.0]
+= [[2147483647, 2147483647, -2147483648, -2147483648], 2] -> [2147483647.0, -0.5, -2147483648.0]
+% W(lambda a: [a,R(1,len(a))], L(1,10,-9,9))
+# 每個視窗都排序 | n × k log k | k
+每次切一段排好，拿中間的。
+~~~
+def medianSlidingWindow(self, nums, k):
+    result = []
+    for i in range(len(nums) - k + 1):
+        window = sorted(nums[i:i + k])
+        if k % 2 == 1:
+            result.append(window[k // 2] / 1.0)
+        else:
+            result.append((window[k // 2 - 1] + window[k // 2]) / 2)
+    return result
+# 兩個堆積，晚點再刪 | n log n | n
+小的一半放最大堆積、大的一半放最小堆積。離開視窗的先不刪，等它跑到最上面再丟。
+- 堆積裡放（值，位置），看位置就知道過期沒
+- 新的進來、舊的出去，只算兩邊「有效個數」的差
+- 差太多就搬一個過去
+- 最上面過期的就丟掉
+! 算數量時要用有效的個數，不能用堆積的長度，因為裡面有過期的。
+~~~
+def medianSlidingWindow(self, nums, k):
+    small = []
+    large = []
+    in_small = [False] * len(nums)
+    result = []
+    balance = 0
+    for i in range(len(nums)):
+        if small and nums[i] <= -small[0][0]:
+            heapq.heappush(small, (-nums[i], i))
+            in_small[i] = True
+            balance += 1
+        else:
+            heapq.heappush(large, (nums[i], i))
+            balance -= 1
+        if i >= k:
+            balance += -1 if in_small[i - k] else 1
+        while small and small[0][1] <= i - k:
+            heapq.heappop(small)
+        while large and large[0][1] <= i - k:
+            heapq.heappop(large)
+        while balance < 0:
+            value, at = heapq.heappop(large)
+            heapq.heappush(small, (-value, at))
+            in_small[at] = True
+            balance += 2
+            while large and large[0][1] <= i - k:
+                heapq.heappop(large)
+        while balance > 1:
+            value, at = heapq.heappop(small)
+            heapq.heappush(large, (-value, at))
+            in_small[at] = False
+            balance -= 2
+            while small and small[0][1] <= i - k:
+                heapq.heappop(small)
+        if i >= k - 1:
+            if k % 2 == 1:
+                result.append(-small[0][0] / 1.0)
+            else:
+                result.append((-small[0][0] + large[0][0]) / 2)
+    return result
+> Two heaps hold the halves, and expired numbers are removed only when they reach the top.
+
+@463 islandPerimeter | grid:int[][] | int | exact
+= [[[0,1,0,0],[1,1,1,0],[0,1,0,0],[1,1,0,0]]] -> 16
+= [[[1]]] -> 4
+= [[[1,0]]] -> 4
+% [M(R(1,5),R(1,5),0,1)]
+# 每格看四個邊 | m × n | 1
+陸地的四個方向，外面是水或出界，就算一段周長。
+~~~
+def islandPerimeter(self, grid):
+    m = len(grid)
+    n = len(grid[0])
+    total = 0
+    for r in range(m):
+        for c in range(n):
+            if grid[r][c] == 0:
+                continue
+            for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                a = r + dr
+                b = c + dc
+                if a < 0 or b < 0 or a == m or b == n or grid[a][b] == 0:
+                    total += 1
+    return total
+# 先加四，再扣相鄰 | m × n | 1
+每格先算四個邊，兩格相鄰就會少兩個邊。只要看左邊和上面，檢查次數少一半。
+- 是陸地：加 4
+- 上面也是陸地：減 2
+- 左邊也是陸地：減 2
+! 只看左和上，每一對相鄰才不會扣兩次。
+~~~
+def islandPerimeter(self, grid):
+    total = 0
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == 1:
+                total += 4
+                if r > 0 and grid[r - 1][c] == 1:
+                    total -= 2
+                if c > 0 and grid[r][c - 1] == 1:
+                    total -= 2
+    return total
+> Each land cell adds four sides, and each pair of neighbors removes two.
+
+@997 findJudge | n:int, trust:int[][] | int | exact
+= [2,[[1,2]]] -> 2
+= [3,[[1,3],[2,3]]] -> 3
+= [3,[[1,3],[2,3],[3,1]]] -> -1
+= [1,[]] -> 1
+% W(lambda n: [n,[[a,b] for a in range(1,n+1) for b in range(1,n+1) if a!=b and (b==n or R(0,3)==0) and (a!=n or R(0,3)==0)]], R(1,5))
+# 每個人都檢查一次 | n × t | n
+對每個人，看他有沒有信任別人，以及是不是其他人都信任他。t 是信任關係的數量。
+~~~
+def findJudge(self, n, trust):
+    for person in range(1, n + 1):
+        fans = 0
+        trusts = False
+        for a, b in trust:
+            if a == person:
+                trusts = True
+            if b == person:
+                fans += 1
+        if not trusts and fans == n - 1:
+            return person
+    return -1
+# 算分數 | n + t | n
+信任別人扣一分，被信任加一分。法官剛好會是 n - 1 分。
+- 走一遍信任關係，加減分
+- 找 n - 1 分的人
+! 只要信任過別人就會被扣分，最多只有 n - 2 分，所以不會誤判。
+~~~
+def findJudge(self, n, trust):
+    score = [0] * (n + 1)
+    for a, b in trust:
+        score[a] -= 1
+        score[b] += 1
+    for person in range(1, n + 1):
+        if score[person] == n - 1:
+            return person
+    return -1
+> The judge gains a point from everyone and never loses one, so the score is n minus one.
+
+@1971 validPath | n:int, edges:int[][], source:int, destination:int | bool | exact
+= [3,[[0,1],[1,2],[2,0]],0,2] -> true
+= [6,[[0,1],[0,2],[3,5],[5,4],[4,3]],0,5] -> false
+= [1,[],0,0] -> true
+% W(lambda n: [n,[[a,b] for a in range(n) for b in range(a) if R(0,2)==0],0,n-1], R(1,7))
+# 一直掃邊 | n × e | n
+一邊到得了，另一邊就到得了。重複掃所有的邊，直到沒有新的。
+~~~
+def validPath(self, n, edges, source, destination):
+    reached = [False] * n
+    reached[source] = True
+    changed = True
+    while changed:
+        changed = False
+        for a, b in edges:
+            if reached[a] != reached[b]:
+                reached[a] = True
+                reached[b] = True
+                changed = True
+    return reached[destination]
+# 從起點走 | n + e | n + e
+先整理每個點的鄰居，再從起點一路走過去。
+- 建鄰居表，兩個方向都要加
+- 用佇列走，走過的做記號
+- 看終點有沒有被走到
+! 沒有方向的邊，要在兩邊的鄰居表都加。
+~~~
+def validPath(self, n, edges, source, destination):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    seen = [False] * n
+    seen[source] = True
+    queue = deque([source])
+    while queue:
+        node = queue.popleft()
+        if node == destination:
+            return True
+        for other in graph[node]:
+            if not seen[other]:
+                seen[other] = True
+                queue.append(other)
+    return False
+> I build an adjacency list and run a breadth-first search from the source.
+
+@130 solve | board:char[][] | void | exact
+= [[["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]] -> [["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]
+= [[["X"]]] -> [["X"]]
+= [[["O","O"],["O","O"]]] -> [["O","O"],["O","O"]]
+% W(lambda n: [[[C("XXO") for _ in range(n)] for _ in range(R(1,5))]], R(1,5))
+# 每一塊都走一次再決定 | m × n | m × n
+遇到一塊 O 就全部走完，記住有沒有碰到邊邊，沒碰到才改成 X。
+~~~
+def solve(self, board):
+    m = len(board)
+    n = len(board[0])
+    seen = [[False] * n for _ in range(m)]
+    for r in range(m):
+        for c in range(n):
+            if board[r][c] != "O" or seen[r][c]:
+                continue
+            seen[r][c] = True
+            region = [(r, c)]
+            edge = False
+            at = 0
+            while at < len(region):
+                a, b = region[at]
+                at += 1
+                if a == 0 or b == 0 or a == m - 1 or b == n - 1:
+                    edge = True
+                for x, y in [(a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)]:
+                    if 0 <= x < m and 0 <= y < n and board[x][y] == "O" and not seen[x][y]:
+                        seen[x][y] = True
+                        region.append((x, y))
+            if not edge:
+                for a, b in region:
+                    board[a][b] = "X"
+# 從邊邊開始保護 | m × n | m × n
+反過來想：連到邊邊的 O 才不會被吃掉。先把它們標記起來，剩下的全部改掉。
+- 從四周的 O 開始走，標成 S
+- 還是 O 的：改成 X
+- S 改回 O
+! 不用另外記誰被圍住，標記完剩下的就是。
+~~~
+def solve(self, board):
+    m = len(board)
+    n = len(board[0])
+    stack = []
+    for r in range(m):
+        for c in range(n):
+            if (r == 0 or c == 0 or r == m - 1 or c == n - 1) and board[r][c] == "O":
+                stack.append((r, c))
+    while stack:
+        r, c = stack.pop()
+        if r < 0 or c < 0 or r == m or c == n or board[r][c] != "O":
+            continue
+        board[r][c] = "S"
+        stack.append((r + 1, c))
+        stack.append((r - 1, c))
+        stack.append((r, c + 1))
+        stack.append((r, c - 1))
+    for r in range(m):
+        for c in range(n):
+            board[r][c] = "O" if board[r][c] == "S" else "X"
+> Only regions touching the border survive, so I mark those first and flip everything else.
+
+@547 findCircleNum | isConnected:int[][] | int | exact
+= [[[1,1,0],[1,1,0],[0,0,1]]] -> 2
+= [[[1,0,0],[0,1,0],[0,0,1]]] -> 3
+= [[[1]]] -> 1
+% W(lambda n: W(lambda m: [[[1 if i==j else m[max(i,j)][min(i,j)] for j in range(n)] for i in range(n)]], [[C([0,0,1]) for _ in range(n)] for _ in range(n)]), R(1,6))
+# 合併組別 | n³ | n
+一開始每個城市自己一組，有連接就把其中一組全部改成另一組。
+~~~
+def findCircleNum(self, isConnected):
+    n = len(isConnected)
+    group = list(range(n))
+    count = n
+    for i in range(n):
+        for j in range(i):
+            if isConnected[i][j] == 1 and group[i] != group[j]:
+                old = group[i]
+                for k in range(n):
+                    if group[k] == old:
+                        group[k] = group[j]
+                count -= 1
+    return count
+# 走過就做記號 | n² | n
+從一個沒走過的城市開始，把連得到的都走完，就是一個省份。
+- 沒走過：省份加一，從它開始走
+- 走到的都做記號
+- 換下一個沒走過的
+! 這題給的是矩陣，看一個城市的鄰居要走一整列。
+~~~
+def findCircleNum(self, isConnected):
+    n = len(isConnected)
+    seen = [False] * n
+    count = 0
+    for i in range(n):
+        if seen[i]:
+            continue
+        count += 1
+        seen[i] = True
+        stack = [i]
+        while stack:
+            city = stack.pop()
+            for other in range(n):
+                if isConnected[city][other] == 1 and not seen[other]:
+                    seen[other] = True
+                    stack.append(other)
+    return count
+> Each search from an unvisited city covers exactly one province.
+
+@802 eventualSafeNodes | graph:int[][] | int[] | exact
+= [[[1,2],[2,3],[5],[0],[5],[],[]]] -> [2,4,5,6]
+= [[[1,2,3,4],[1,2],[3,4],[0,4],[]]] -> [4]
+% W(lambda n: [[[b for b in range(n) if R(0,3)==0] for _ in range(n)]], R(1,6))
+# 每個點都找一次環 | n × (n + e) | n
+從每個點走一遍，看會不會走到「能繞回自己」的地方。先算誰在環上，再看誰走得到。
+~~~
+def eventualSafeNodes(self, graph):
+    n = len(graph)
+    def reach(start):
+        found = [False] * n
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            for other in graph[node]:
+                if not found[other]:
+                    found[other] = True
+                    stack.append(other)
+        return found
+    can = [reach(i) for i in range(n)]
+    result = []
+    for i in range(n):
+        safe = not can[i][i]
+        for j in range(n):
+            if can[i][j] and can[j][j]:
+                safe = False
+        if safe:
+            result.append(i)
+    return result
+# 從終點往回推 | n + e | n + e
+沒有出口的點一定安全。一個點的出口全部都安全，它就安全。這就是反過來的拓撲排序。
+- 記每個點還有幾個出口沒確定
+- 沒有出口的先放進佇列
+- 往回推，出口數減到 0 的也放進去
+! 要用「反過來」的邊，知道誰指向我。
+~~~
+def eventualSafeNodes(self, graph):
+    n = len(graph)
+    before = [[] for _ in range(n)]
+    left = [0] * n
+    queue = deque()
+    for i in range(n):
+        left[i] = len(graph[i])
+        for other in graph[i]:
+            before[other].append(i)
+        if left[i] == 0:
+            queue.append(i)
+    safe = [False] * n
+    while queue:
+        node = queue.popleft()
+        safe[node] = True
+        for other in before[node]:
+            left[other] -= 1
+            if left[other] == 0:
+                queue.append(other)
+    return [i for i in range(n) if safe[i]]
+> Nodes with no way out are safe, and I work backwards from them.
+
+@841 canVisitAllRooms | rooms:int[][] | bool | exact
+= [[[1],[2],[3],[]]] -> true
+= [[[1,3],[3,0,1],[2],[0]]] -> false
+% W(lambda n: [[[b for b in range(n) if b!=a and R(0,2)==0] for a in range(n)]], R(2,6))
+# 一直掃所有房間 | n × (n + k) | n
+進得去的房間，裡面的鑰匙就能用。重複掃到沒有新的房間為止。k 是鑰匙總數。
+~~~
+def canVisitAllRooms(self, rooms):
+    n = len(rooms)
+    opened = [False] * n
+    opened[0] = True
+    changed = True
+    while changed:
+        changed = False
+        for i in range(n):
+            if opened[i]:
+                for key in rooms[i]:
+                    if not opened[key]:
+                        opened[key] = True
+                        changed = True
+    for ok in opened:
+        if not ok:
+            return False
+    return True
+# 拿到鑰匙就去開 | n + k | n
+房間是點、鑰匙是邊，從 0 號房走一遍，數走到幾間。
+- 堆疊放接下來要去的房間
+- 沒去過的才放
+- 走到的數量等於 n 就是全部
+! 放進堆疊時就做記號，不然同一間會放好幾次。
+~~~
+def canVisitAllRooms(self, rooms):
+    seen = [False] * len(rooms)
+    seen[0] = True
+    stack = [0]
+    count = 1
+    while stack:
+        room = stack.pop()
+        for key in rooms[room]:
+            if not seen[key]:
+                seen[key] = True
+                count += 1
+                stack.append(key)
+    return count == len(rooms)
+> Rooms are nodes and keys are edges, so I check whether room zero reaches everything.
+
+@542 updateMatrix | mat:int[][] | int[][] | exact
+= [[[0,0,0],[0,1,0],[0,0,0]]] -> [[0,0,0],[0,1,0],[0,0,0]]
+= [[[0,0,0],[0,1,0],[1,1,1]]] -> [[0,0,0],[0,1,0],[1,2,1]]
+% W(lambda m: [[[0 if (i,j)==(0,0) else m[i][j] for j in range(len(m[0]))] for i in range(len(m))]], M(R(1,5),R(1,5),0,1))
+# 每格都去比所有的 0 | m² × n² | 1
+對每一格，算跟每個 0 的距離，取最小的。
+~~~
+def updateMatrix(self, mat):
+    m = len(mat)
+    n = len(mat[0])
+    result = [[m + n] * n for _ in range(m)]
+    for r in range(m):
+        for c in range(n):
+            for a in range(m):
+                for b in range(n):
+                    if mat[a][b] == 0:
+                        result[r][c] = min(result[r][c], abs(a - r) + abs(b - c))
+    return result
+# 所有的 0 同時出發 | m × n | m × n
+不要從 1 找 0，反過來讓所有的 0 一起往外走，第一次走到的步數就是最短的。
+- 所有 0 一開始就放進佇列
+- 每次往四個方向走一步
+- 沒走過的格子，距離是自己加一
+! 一定要全部的 0 都先放好再開始，不能一個一個做。
+~~~
+def updateMatrix(self, mat):
+    m = len(mat)
+    n = len(mat[0])
+    result = [[-1] * n for _ in range(m)]
+    queue = deque()
+    for r in range(m):
+        for c in range(n):
+            if mat[r][c] == 0:
+                result[r][c] = 0
+                queue.append((r, c))
+    while queue:
+        r, c = queue.popleft()
+        for a, b in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+            if 0 <= a < m and 0 <= b < n and result[a][b] == -1:
+                result[a][b] = result[r][c] + 1
+                queue.append((a, b))
+    return result
+> All zeros start at the same time, so the first visit to a cell is the shortest distance.
+
+@1091 shortestPathBinaryMatrix | grid:int[][] | int | exact
+= [[[0,1],[1,0]]] -> 2
+= [[[0,0,0],[1,1,0],[1,1,0]]] -> 4
+= [[[1,0,0],[1,1,0],[1,1,0]]] -> -1
+= [[[0]]] -> 1
+% W(lambda n: [[[C([0,0,1]) for _ in range(n)] for _ in range(n)]], R(1,5))
+# 一直更新到不變 | n⁴ | n²
+每一格的步數等於鄰居最少的加一，重複掃整張圖，直到沒有變化。
+~~~
+def shortestPathBinaryMatrix(self, grid):
+    n = len(grid)
+    if grid[0][0] == 1:
+        return -1
+    far = n * n + 1
+    steps = [[far] * n for _ in range(n)]
+    steps[0][0] = 1
+    changed = True
+    while changed:
+        changed = False
+        for r in range(n):
+            for c in range(n):
+                if grid[r][c] == 1:
+                    continue
+                for a in range(max(0, r - 1), min(n, r + 2)):
+                    for b in range(max(0, c - 1), min(n, c + 2)):
+                        if steps[a][b] + 1 < steps[r][c]:
+                            steps[r][c] = steps[a][b] + 1
+                            changed = True
+    return -1 if steps[n - 1][n - 1] == far else steps[n - 1][n - 1]
+# 八個方向的廣度優先 | n² | n²
+每一步的代價一樣，一層一層往外走，第一次到終點就是最短。
+- 起點是 1 就直接回傳 -1
+- 走過的格子改成 1，就不會再走
+- 到右下角就回傳步數
+! 題目算的是走過幾格，所以起點就算 1 步。
+~~~
+def shortestPathBinaryMatrix(self, grid):
+    n = len(grid)
+    if grid[0][0] == 1:
+        return -1
+    queue = deque([(0, 0, 1)])
+    grid[0][0] = 1
+    while queue:
+        r, c, steps = queue.popleft()
+        if r == n - 1 and c == n - 1:
+            return steps
+        for a in range(max(0, r - 1), min(n, r + 2)):
+            for b in range(max(0, c - 1), min(n, c + 2)):
+                if grid[a][b] == 0:
+                    grid[a][b] = 1
+                    queue.append((a, b, steps + 1))
+    return -1
+> Every move costs the same, so the first time BFS reaches the end is the shortest path.
+
+@752 openLock | deadends:string[], target:string | int | exact
+= [["0201","0101","0102","1212","2002"],"0202"] -> 6
+= [["8888"],"0009"] -> 1
+= [["8887","8889","8878","8898","8788","8988","7888","9888"],"8888"] -> -1
+= [["0000"],"8888"] -> -1
+# 從 0000 一層一層走 | 10⁴ | 10⁴
+每個密碼是一個點，每個點有 8 個鄰居。走到目標時的步數就是答案。最多一萬種密碼。
+~~~
+def openLock(self, deadends, target):
+    seen = set(deadends)
+    if "0000" in seen:
+        return -1
+    seen.add("0000")
+    queue = deque([("0000", 0)])
+    while queue:
+        code, steps = queue.popleft()
+        if code == target:
+            return steps
+        for i in range(4):
+            digit = int(code[i])
+            for turn in [1, 9]:
+                other = code[:i] + str((digit + turn) % 10) + code[i + 1:]
+                if other not in seen:
+                    seen.add(other)
+                    queue.append((other, steps + 1))
+    return -1
+# 兩邊同時走 | 10⁴ | 10⁴
+起點和終點一起往中間走，每次走人比較少的那邊，碰到就結束。上限一樣，但實際看的密碼少很多。
+- 兩邊各有一個集合
+- 每次擴張比較小的那個
+- 新的密碼在對面集合裡，就是碰到了
+! 轉到 9 再往上是 0，用 +9 取餘數就等於 -1。目標剛好是 0000 時要先處理。
+~~~
+def openLock(self, deadends, target):
+    seen = set(deadends)
+    if "0000" in seen or target in seen:
+        return -1
+    if target == "0000":
+        return 0
+    front = {"0000"}
+    back = {target}
+    seen.add("0000")
+    seen.add(target)
+    steps = 0
+    while front and back:
+        if len(front) > len(back):
+            front, back = back, front
+        steps += 1
+        following = set()
+        for code in front:
+            for i in range(4):
+                digit = int(code[i])
+                for turn in [1, 9]:
+                    other = code[:i] + str((digit + turn) % 10) + code[i + 1:]
+                    if other in back:
+                        return steps
+                    if other not in seen:
+                        seen.add(other)
+                        following.add(other)
+        front = following
+    return -1
+> I search from both ends at once and always expand the smaller side.
+
+@785 isBipartite | graph:int[][] | bool | exact
+= [[[1,2,3],[0,2],[0,1,3],[0,2]]] -> false
+= [[[1,3],[0,2],[1,3],[0,2]]] -> true
+= [[[]]] -> true
+% W(lambda n: W(lambda m: [[[j for j in range(n) if j!=i and m[max(i,j)][min(i,j)]==1] for i in range(n)]], [[C([0,0,1]) for _ in range(n)] for _ in range(n)]), R(1,6))
+# 合併敵人的敵人 | n × e | n
+一個點的鄰居都要在另一組，所以把它們合在一起。發現自己跟鄰居同一組就不行。
+~~~
+def isBipartite(self, graph):
+    group = list(range(len(graph)))
+    for i in range(len(graph)):
+        for other in graph[i]:
+            if group[other] == group[i]:
+                return False
+            old = group[other]
+            new = group[graph[i][0]]
+            for k in range(len(group)):
+                if group[k] == old:
+                    group[k] = new
+    return True
+# 塗兩種顏色 | n + e | n
+鄰居一定要塗不同顏色。塗到一半發現鄰居跟自己同色，就不行。
+- 還沒塗的點，塗 1，開始往外走
+- 鄰居沒塗：塗相反的
+- 鄰居同色：回傳 false
+! 圖可能分成好幾塊，每一塊都要檢查。
+~~~
+def isBipartite(self, graph):
+    color = [0] * len(graph)
+    for start in range(len(graph)):
+        if color[start] != 0:
+            continue
+        color[start] = 1
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            for other in graph[node]:
+                if color[other] == 0:
+                    color[other] = -color[node]
+                    stack.append(other)
+                elif color[other] == color[node]:
+                    return False
+    return True
+> I try to color the graph with two colors, and a conflict means it's not bipartite.
+
+@797 allPathsSourceTarget | graph:int[][] | int[][] | set
+= [[[1,2],[3],[3],[]]] -> [[0,1,3],[0,2,3]]
+= [[[4,3,1],[3,2,4],[3],[4],[]]] -> [[0,4],[0,3,4],[0,1,3,4],[0,1,2,3,4],[0,1,4]]
+% W(lambda n: [[[b for b in range(a+1,n) if R(0,1)] for a in range(n)]], R(2,6))
+# 佇列裡放整條路 | 2ⁿ × n | 2ⁿ × n
+每次拿出一條路，接上所有下一個點再放回去，到終點就存起來。
+~~~
+def allPathsSourceTarget(self, graph):
+    result = []
+    queue = deque([[0]])
+    while queue:
+        path = queue.popleft()
+        last = path[-1]
+        if last == len(graph) - 1:
+            result.append(path)
+            continue
+        for other in graph[last]:
+            queue.append(path + [other])
+    return result
+# 共用一條路 | 2ⁿ × n | n
+沒有環，所以不用擔心繞圈。一條路走到底，回來時把最後一站擦掉。空間不算答案。
+- 到終點：複製一份存起來
+- 還沒到：每個鄰居都走
+- 回來時擦掉
+! 題目保證沒有環，才可以不記走過哪裡。
+~~~
+def allPathsSourceTarget(self, graph):
+    result = []
+    path = [0]
+    def go(node):
+        if node == len(graph) - 1:
+            result.append(path[:])
+            return
+        for other in graph[node]:
+            path.append(other)
+            go(other)
+            path.pop()
+    go(0)
+    return result
+> The graph has no cycles, so plain backtracking with one shared path is enough.
+
+@909 snakesAndLadders | board:int[][] | int | exact
+= [[[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,35,-1,-1,13,-1],[-1,-1,-1,-1,-1,-1],[-1,15,-1,-1,-1,-1]]] -> 4
+= [[[-1,-1],[-1,3]]] -> 1
+% W(lambda n: W(lambda b: [[[-1 if (i,j) in ((n-1,0),(0,0) if n%2==0 else (0,n-1)) else b[i][j] for j in range(n)] for i in range(n)]], [[C([-1,-1,-1,R(1,n*n)]) for _ in range(n)] for _ in range(n)]), R(2,5))
+# 一直更新到不變 | n⁴ | n²
+每個編號記最少要丟幾次，從每一格往後看 6 格，重複到沒有變化。
+~~~
+def snakesAndLadders(self, board):
+    n = len(board)
+    jump = [0]
+    for row in range(n):
+        for i in range(n):
+            col = i if row % 2 == 0 else n - 1 - i
+            jump.append(board[n - 1 - row][col])
+    last = n * n
+    rolls = [last + 1] * (last + 1)
+    rolls[1] = 0
+    changed = True
+    while changed:
+        changed = False
+        for here in range(1, last):
+            for there in range(here + 1, min(last, here + 6) + 1):
+                goal = there if jump[there] == -1 else jump[there]
+                if rolls[here] + 1 < rolls[goal]:
+                    rolls[goal] = rolls[here] + 1
+                    changed = True
+    return -1 if rolls[last] > last else rolls[last]
+# 一層一層走 | n² | n²
+每丟一次骰子是一步，編號是點。難的是把編號換成格子。
+- 從下面數第幾列：(編號 - 1) // n
+- 偶數列由左到右，奇數列由右到左
+- 往後 1 到 6 格，有蛇或梯子就跳過去
+! 跳完之後不能再連續跳，就算落點又是一個梯子。
+~~~
+def snakesAndLadders(self, board):
+    n = len(board)
+    last = n * n
+    seen = [False] * (last + 1)
+    seen[1] = True
+    queue = deque([(1, 0)])
+    while queue:
+        here, rolls = queue.popleft()
+        if here == last:
+            return rolls
+        for there in range(here + 1, min(last, here + 6) + 1):
+            row = (there - 1) // n
+            col = (there - 1) % n
+            if row % 2 == 1:
+                col = n - 1 - col
+            goal = board[n - 1 - row][col]
+            if goal == -1:
+                goal = there
+            if not seen[goal]:
+                seen[goal] = True
+                queue.append((goal, rolls + 1))
+    return -1
+> The hard part is mapping a number to a cell, and the rest is a plain BFS.
+
+@990 equationsPossible | equations:string[] | bool | exact
+= [["a==b","b!=a"]] -> false
+= [["b==a","a==b"]] -> true
+= [["a==b","b!=c","c==a"]] -> false
+= [["a!=a"]] -> false
+% [[C("abcd")+C(["==","!="])+C("abcd") for _ in range(R(1,5))]]
+# 算誰跟誰相等 | n + 26³ | 26²
+用表格記兩個字母相不相等，再透過中間的字母一直推，最後檢查不等的。
+~~~
+def equationsPossible(self, equations):
+    same = [[i == j for j in range(26)] for i in range(26)]
+    for e in equations:
+        if e[1] == "=":
+            a = ord(e[0]) - ord('a')
+            b = ord(e[3]) - ord('a')
+            same[a][b] = True
+            same[b][a] = True
+    for k in range(26):
+        for i in range(26):
+            for j in range(26):
+                if same[i][k] and same[k][j]:
+                    same[i][j] = True
+    for e in equations:
+        if e[1] == "!" and same[ord(e[0]) - ord('a')][ord(e[3]) - ord('a')]:
+            return False
+    return True
+# 併查集 | n | 1
+相等的字母合成一組，再看不等的兩個有沒有在同一組。只有 26 個字母，空間是常數。
+- 先處理所有的 ==，合併
+- 再檢查所有的 !=
+- 同一組就矛盾
+! 一定要先做完全部的 ==，才能檢查 !=，順序不能混。
+~~~
+def equationsPossible(self, equations):
+    parent = list(range(26))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for e in equations:
+        if e[1] == "=":
+            parent[find(ord(e[0]) - ord('a'))] = find(ord(e[3]) - ord('a'))
+    for e in equations:
+        if e[1] == "!" and find(ord(e[0]) - ord('a')) == find(ord(e[3]) - ord('a')):
+            return False
+    return True
+> I union all the equal pairs first, then check that no unequal pair shares a group.
+
+@1631 minimumEffortPath | heights:int[][] | int | exact
+= [[[1,2,2],[3,8,2],[5,3,5]]] -> 2
+= [[[1,2,3],[3,8,4],[5,3,5]]] -> 1
+= [[[3]]] -> 0
+% [M(R(1,5),R(1,5),1,9)]
+# 猜答案再走走看 | m × n × log H | m × n
+猜一個上限，只走高度差不超過它的路，看到不到得了。H 是最大的高度差。
+~~~
+def minimumEffortPath(self, heights):
+    m = len(heights)
+    n = len(heights[0])
+    def reachable(limit):
+        seen = [[False] * n for _ in range(m)]
+        seen[0][0] = True
+        stack = [(0, 0)]
+        while stack:
+            r, c = stack.pop()
+            for a, b in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+                if 0 <= a < m and 0 <= b < n and not seen[a][b] and abs(heights[a][b] - heights[r][c]) <= limit:
+                    seen[a][b] = True
+                    stack.append((a, b))
+        return seen[m - 1][n - 1]
+    low = 0
+    high = 1000000
+    while low < high:
+        mid = (low + high) // 2
+        if reachable(mid):
+            high = mid
+        else:
+            low = mid + 1
+    return low
+# 每次走最輕鬆的 | m × n × log(m × n) | m × n
+跟最短路一樣用堆積，只是路的代價不是加起來，而是「最大的那一步」。
+- 拿出目前最輕鬆的格子
+- 走到鄰居的代價＝目前的和這一步取大的
+- 第一次拿出終點就是答案
+! 拿出來時才算確定，放進去時還可能有更好的路。
+~~~
+def minimumEffortPath(self, heights):
+    m = len(heights)
+    n = len(heights[0])
+    best = [[1000000] * n for _ in range(m)]
+    best[0][0] = 0
+    heap = [(0, 0, 0)]
+    while heap:
+        effort, r, c = heapq.heappop(heap)
+        if r == m - 1 and c == n - 1:
+            return effort
+        if effort > best[r][c]:
+            continue
+        for a, b in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+            if 0 <= a < m and 0 <= b < n:
+                cost = max(effort, abs(heights[a][b] - heights[r][c]))
+                if cost < best[a][b]:
+                    best[a][b] = cost
+                    heapq.heappush(heap, (cost, a, b))
+    return 0
+> It's Dijkstra, except the cost of a path is its largest step instead of the sum.
+
+@332 findItinerary | tickets:string[][] | string[] | exact
+= [[["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]] -> ["JFK","MUC","LHR","SFO","SJC"]
+= [[["JFK","SFO"],["JFK","ATL"],["SFO","ATL"],["ATL","JFK"],["ATL","SFO"]]] -> ["JFK","ATL","JFK","SFO","ATL","SFO"]
+= [[["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]] -> ["JFK","NRT","JFK","KUL"]
+% W(lambda p: [random.sample([[a,b] for a,b in zip(["JFK"]+p,p)],len(p))], [C(["JFK","ATL","SFO","NRT"]) for _ in range(R(1,7))])
+# 照字母順序一條一條試 | n! | n
+機票先排好，每次選字母最前面、還沒用過的，走不通就退回來換下一張。n 是機票數。
+~~~
+def findItinerary(self, tickets):
+    ordered = sorted(tickets)
+    used = [False] * len(ordered)
+    path = ["JFK"]
+    def go():
+        if len(path) == len(ordered) + 1:
+            return True
+        for i in range(len(ordered)):
+            if used[i] or ordered[i][0] != path[-1]:
+                continue
+            used[i] = True
+            path.append(ordered[i][1])
+            if go():
+                return True
+            path.pop()
+            used[i] = False
+        return False
+    go()
+    return path
+# 走到沒路才記 | n log n | n
+題目保證一定能用完所有機票。先一路走，走到沒路的那站一定是終點，倒著記回來。
+- 每個機場的目的地用堆積放，先拿字母小的
+- 還有票就繼續飛
+- 沒票了就把這站記下來，往回退
+- 最後整個倒過來
+! 走進死路沒關係，因為它會先被記下來，倒過來後就在最後面。
+~~~
+def findItinerary(self, tickets):
+    flights = {}
+    for start, end in tickets:
+        if start not in flights:
+            flights[start] = []
+        heapq.heappush(flights[start], end)
+    stack = ["JFK"]
+    route = []
+    while stack:
+        here = stack[-1]
+        if here in flights and flights[here]:
+            stack.append(heapq.heappop(flights[here]))
+        else:
+            route.append(stack.pop())
+    route.reverse()
+    return route
+> I add an airport only when it has no flights left, then reverse the route.
+
+@815 numBusesToDestination | routes:int[][], source:int, target:int | int | exact
+= [[[1,2,7],[3,6,7]],1,6] -> 2
+= [[[7,12],[4,5,15],[6],[15,19],[9,12,13]],15,12] -> -1
+= [[[1,2]],5,5] -> 0
+% [[random.sample(range(1,10),R(1,4)) for _ in range(R(1,5))],R(1,9),R(1,9)]
+# 公車兩兩比較 | r² × s | r²
+公車當成點，有共同車站就能換車。先兩兩比較建圖，再一層一層走。r 是公車數、s 是站數。
+~~~
+def numBusesToDestination(self, routes, source, target):
+    if source == target:
+        return 0
+    r = len(routes)
+    stops = [set(route) for route in routes]
+    seen = [False] * r
+    level = []
+    for i in range(r):
+        if source in stops[i]:
+            seen[i] = True
+            level.append(i)
+    buses = 1
+    while level:
+        following = []
+        for i in level:
+            if target in stops[i]:
+                return buses
+            for j in range(r):
+                if seen[j]:
+                    continue
+                shared = False
+                for stop in routes[i]:
+                    if stop in stops[j]:
+                        shared = True
+                        break
+                if shared:
+                    seen[j] = True
+                    following.append(j)
+        level = following
+        buses += 1
+    return -1
+# 記每站有哪些公車 | N | N
+先記每個車站有哪些公車。每輛公車只搭一次、每個站只看一次。N 是所有路線的站數總和。
+- 從起點的公車開始
+- 每搭一輛，走過它所有的站
+- 到了目標就回傳搭了幾輛
+! 起點就是目標時要回傳 0，不用搭車。
+~~~
+def numBusesToDestination(self, routes, source, target):
+    if source == target:
+        return 0
+    buses_at = {}
+    for i in range(len(routes)):
+        for stop in routes[i]:
+            if stop not in buses_at:
+                buses_at[stop] = []
+            buses_at[stop].append(i)
+    ridden = [False] * len(routes)
+    seen = {source}
+    queue = deque([(source, 0)])
+    while queue:
+        here, buses = queue.popleft()
+        for i in buses_at.get(here, []):
+            if ridden[i]:
+                continue
+            ridden[i] = True
+            for stop in routes[i]:
+                if stop == target:
+                    return buses + 1
+                if stop not in seen:
+                    seen.add(stop)
+                    queue.append((stop, buses + 1))
+    return -1
+> I count buses, not stops, and each route is expanded only once.
+
+@827 largestIsland | grid:int[][] | int | exact
+= [[[1,0],[0,1]]] -> 3
+= [[[1,1],[1,0]]] -> 4
+= [[[1,1],[1,1]]] -> 4
+= [[[0]]] -> 1
+% W(lambda n: [M(n,n,0,1)], R(1,5))
+# 每個 0 都改改看 | n⁴ | n²
+把一個 0 改成 1，從它開始數島有多大，再改回來。
+~~~
+def largestIsland(self, grid):
+    n = len(grid)
+    def size(r, c):
+        seen = [[False] * n for _ in range(n)]
+        seen[r][c] = True
+        stack = [(r, c)]
+        count = 0
+        while stack:
+            x, y = stack.pop()
+            count += 1
+            for a, b in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]:
+                if 0 <= a < n and 0 <= b < n and grid[a][b] == 1 and not seen[a][b]:
+                    seen[a][b] = True
+                    stack.append((a, b))
+        return count
+    best = 0
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] == 0:
+                grid[r][c] = 1
+                best = max(best, size(r, c))
+                grid[r][c] = 0
+    return best if best > 0 else n * n
+# 先幫島編號 | n² | n²
+每座島只數一次，記住編號和大小。之後每個 0 只要看旁邊四格是哪幾座島。
+- 每座島給一個編號（從 2 開始），記大小
+- 每個 0：把旁邊不同的島加起來，再加 1
+- 都沒有 0，答案就是整張圖
+! 旁邊可能兩格都是同一座島，要用集合避免加兩次。
+~~~
+def largestIsland(self, grid):
+    n = len(grid)
+    size = [0, 0]
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] != 1:
+                continue
+            name = len(size)
+            count = 0
+            grid[r][c] = name
+            stack = [(r, c)]
+            while stack:
+                x, y = stack.pop()
+                count += 1
+                for a, b in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]:
+                    if 0 <= a < n and 0 <= b < n and grid[a][b] == 1:
+                        grid[a][b] = name
+                        stack.append((a, b))
+            size.append(count)
+    best = 0
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] != 0:
+                continue
+            near = set()
+            total = 1
+            for a, b in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+                if 0 <= a < n and 0 <= b < n and grid[a][b] not in near:
+                    near.add(grid[a][b])
+                    total += size[grid[a][b]]
+            best = max(best, total)
+    return best if best > 0 else n * n
+> I label each island with its size first, so every zero only looks at its four neighbors.
+
+@1192 criticalConnections | n:int, connections:int[][] | int[][] | setset
+= [4,[[0,1],[1,2],[2,0],[1,3]]] -> [[1,3]]
+= [2,[[0,1]]] -> [[0,1]]
+% W(lambda n: W(lambda t: [n,t+[[a,b] for a in range(n) for b in range(a+1,n) if [a,b] not in t and R(0,4)==0]], [[R(0,b-1),b] for b in range(1,n)]), R(2,7))
+# 每條線都剪剪看 | e × (n + e) | n + e
+拿掉一條線，看是不是還全部連得到，連不到就是關鍵的線。
+~~~
+def criticalConnections(self, n, connections):
+    graph = [[] for _ in range(n)]
+    for a, b in connections:
+        graph[a].append(b)
+        graph[b].append(a)
+    result = []
+    for a, b in connections:
+        seen = [False] * n
+        seen[0] = True
+        stack = [0]
+        count = 1
+        while stack:
+            node = stack.pop()
+            for other in graph[node]:
+                if (node == a and other == b) or (node == b and other == a):
+                    continue
+                if not seen[other]:
+                    seen[other] = True
+                    count += 1
+                    stack.append(other)
+        if count < n:
+            result.append([a, b])
+    return result
+# 記最早能繞回哪裡 | n + e | n + e
+照走到的順序編號，再算每個點「不走來的那條線，最早能繞回幾號」。繞不回來，那條線就是關鍵。
+- 走到一個點，先給它編號
+- 鄰居沒走過：走進去，回來後更新自己能繞到的最早編號
+- 鄰居走過了：用它的編號更新
+- 小孩最早只能繞到自己後面：這條線是關鍵
+! 不能從來的那條線直接走回去，所以要記住父節點。
+~~~
+def criticalConnections(self, n, connections):
+    graph = [[] for _ in range(n)]
+    for a, b in connections:
+        graph[a].append(b)
+        graph[b].append(a)
+    order = [-1] * n
+    low = [0] * n
+    clock = [0]
+    result = []
+    def go(node, parent):
+        order[node] = clock[0]
+        low[node] = clock[0]
+        clock[0] += 1
+        for other in graph[node]:
+            if other == parent:
+                continue
+            if order[other] == -1:
+                go(other, node)
+                low[node] = min(low[node], low[other])
+                if low[other] > order[node]:
+                    result.append([node, other])
+            else:
+                low[node] = min(low[node], order[other])
+    go(0, -1)
+    return result
+> If a child can't reach back above its parent, the edge between them is critical.

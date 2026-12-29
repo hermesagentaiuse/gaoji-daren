@@ -23,6 +23,61 @@ function twoSum(nums, target) {
     return [];
 }
 
+@@ 2 0
+function addTwoNumbers(l1, l2) {
+    const a = [];
+    while (l1) {
+        a.push(l1.val);
+        l1 = l1.next;
+    }
+    const b = [];
+    while (l2) {
+        b.push(l2.val);
+        l2 = l2.next;
+    }
+    while (a.length < b.length) {
+        a.push(0);
+    }
+    while (b.length < a.length) {
+        b.push(0);
+    }
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    let carry = 0;
+    for (let i = 0; i < a.length; i++) {
+        const total = a[i] + b[i] + carry;
+        tail.next = new ListNode(total % 10);
+        tail = tail.next;
+        carry = Math.floor(total / 10);
+    }
+    if (carry > 0) {
+        tail.next = new ListNode(carry);
+    }
+    return dummy.next;
+}
+
+@@ 2 1
+function addTwoNumbers(l1, l2) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    let carry = 0;
+    while (l1 || l2 || carry > 0) {
+        let total = carry;
+        if (l1) {
+            total += l1.val;
+            l1 = l1.next;
+        }
+        if (l2) {
+            total += l2.val;
+            l2 = l2.next;
+        }
+        tail.next = new ListNode(total % 10);
+        tail = tail.next;
+        carry = Math.floor(total / 10);
+    }
+    return dummy.next;
+}
+
 @@ 3 0
 function lengthOfLongestSubstring(s) {
     let best = 0;
@@ -152,6 +207,37 @@ function longestPalindrome(s) {
     return s.slice(bestStart, bestStart + bestLen);
 }
 
+@@ 7 0
+function reverse(x) {
+    const sign = x < 0 ? -1 : 1;
+    const digits = String(x).replace("-", "");
+    let value = 0;
+    for (let i = digits.length - 1; i >= 0; i--) {
+        if (value > Math.floor((2147483647 - parseInt(digits[i])) / 10)) {
+            return 0;
+        }
+        value = value * 10 + parseInt(digits[i]);
+    }
+    return sign * value;
+}
+
+@@ 7 1
+function reverse(x) {
+    const limit = 2147483647;
+    const sign = x < 0 ? -1 : 1;
+    let rest = Math.abs(x);
+    let result = 0;
+    while (rest > 0) {
+        const digit = rest % 10;
+        if (result > Math.floor((limit - digit) / 10)) {
+            return 0;
+        }
+        result = result * 10 + digit;
+        rest = Math.floor(rest / 10);
+    }
+    return sign * result;
+}
+
 @@ 10 0
 function isMatch(s, p) {
     function match(i, j) {
@@ -213,6 +299,60 @@ function maxArea(height) {
     return best;
 }
 
+@@ 13 0
+function romanToInt(s) {
+    const pairs = [["IV", "IIII"], ["IX", "VIIII"], ["XL", "XXXX"], ["XC", "LXXXX"], ["CD", "CCCC"], ["CM", "DCCCC"]];
+    for (const [old, newStr] of pairs) {
+        s = s.split(old).join(newStr);
+    }
+    const value = { "I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000 };
+    let total = 0;
+    for (const ch of s) {
+        total += value[ch];
+    }
+    return total;
+}
+
+@@ 13 1
+function romanToInt(s) {
+    const value = { "I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000 };
+    let total = 0;
+    for (let i = 0; i < s.length; i++) {
+        const now = value[s[i]];
+        if (i + 1 < s.length && now < value[s[i + 1]]) {
+            total -= now;
+        } else {
+            total += now;
+        }
+    }
+    return total;
+}
+
+@@ 14 0
+function longestCommonPrefix(strs) {
+    const ordered = [...strs].sort();
+    const first = ordered[0];
+    const last = ordered[ordered.length - 1];
+    let i = 0;
+    while (i < first.length && i < last.length && first[i] === last[i]) {
+        i++;
+    }
+    return first.slice(0, i);
+}
+
+@@ 14 1
+function longestCommonPrefix(strs) {
+    const first = strs[0];
+    for (let i = 0; i < first.length; i++) {
+        for (const word of strs) {
+            if (i >= word.length || word[i] !== first[i]) {
+                return first.slice(0, i);
+            }
+        }
+    }
+    return first;
+}
+
 @@ 15 0
 function threeSum(nums) {
     const ordered = [...nums].sort((a, b) => a - b);
@@ -268,6 +408,49 @@ function threeSum(nums) {
     return result;
 }
 
+@@ 16 0
+function threeSumClosest(nums, target) {
+    const n = nums.length;
+    let best = nums[0] + nums[1] + nums[2];
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+            for (let k = j + 1; k < n; k++) {
+                const total = nums[i] + nums[j] + nums[k];
+                if (Math.abs(total - target) < Math.abs(best - target)) {
+                    best = total;
+                }
+            }
+        }
+    }
+    return best;
+}
+
+@@ 16 1
+function threeSumClosest(nums, target) {
+    nums = nums.slice().sort((a, b) => a - b);
+    const n = nums.length;
+    let best = nums[0] + nums[1] + nums[2];
+    for (let i = 0; i < n - 2; i++) {
+        let left = i + 1;
+        let right = n - 1;
+        while (left < right) {
+            const total = nums[i] + nums[left] + nums[right];
+            if (Math.abs(total - target) < Math.abs(best - target)) {
+                best = total;
+            }
+            if (total === target) {
+                return total;
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+    }
+    return best;
+}
+
 @@ 17 0
 function letterCombinations(digits) {
     if (digits === "") {
@@ -305,6 +488,72 @@ function letterCombinations(digits) {
     }
     if (digits.length > 0) {
         build(0);
+    }
+    return result;
+}
+
+@@ 18 0
+function fourSum(nums, target) {
+    nums = nums.slice().sort((a, b) => a - b);
+    const n = nums.length;
+    const result = [];
+    for (let a = 0; a < n; a++) {
+        if (a > 0 && nums[a] === nums[a - 1]) {
+            continue;
+        }
+        for (let b = a + 1; b < n; b++) {
+            if (b > a + 1 && nums[b] === nums[b - 1]) {
+                continue;
+            }
+            for (let c = b + 1; c < n; c++) {
+                if (c > b + 1 && nums[c] === nums[c - 1]) {
+                    continue;
+                }
+                for (let d = c + 1; d < n; d++) {
+                    if (d > c + 1 && nums[d] === nums[d - 1]) {
+                        continue;
+                    }
+                    if (nums[a] + nums[b] + nums[c] + nums[d] === target) {
+                        result.push([nums[a], nums[b], nums[c], nums[d]]);
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
+@@ 18 1
+function fourSum(nums, target) {
+    nums = nums.slice().sort((a, b) => a - b);
+    const n = nums.length;
+    const result = [];
+    for (let a = 0; a < n - 3; a++) {
+        if (a > 0 && nums[a] === nums[a - 1]) {
+            continue;
+        }
+        for (let b = a + 1; b < n - 2; b++) {
+            if (b > a + 1 && nums[b] === nums[b - 1]) {
+                continue;
+            }
+            let left = b + 1;
+            let right = n - 1;
+            while (left < right) {
+                const total = nums[a] + nums[b] + nums[left] + nums[right];
+                if (total < target) {
+                    left += 1;
+                } else if (total > target) {
+                    right -= 1;
+                } else {
+                    result.push([nums[a], nums[b], nums[left], nums[right]]);
+                    left += 1;
+                    while (left < right && nums[left] === nums[left - 1]) {
+                        left += 1;
+                    }
+                    right -= 1;
+                }
+            }
+        }
     }
     return result;
 }
@@ -498,6 +747,33 @@ function mergeKLists(lists) {
     return dummy.next;
 }
 
+@@ 24 0
+function swapPairs(head) {
+    if (!head || !head.next) {
+        return head;
+    }
+    const second = head.next;
+    head.next = swapPairs(second.next);
+    second.next = head;
+    return second;
+}
+
+@@ 24 1
+function swapPairs(head) {
+    const dummy = new ListNode(0);
+    dummy.next = head;
+    let before = dummy;
+    while (before.next && before.next.next) {
+        const first = before.next;
+        const second = first.next;
+        first.next = second.next;
+        second.next = first;
+        before.next = second;
+        before = first;
+    }
+    return dummy.next;
+}
+
 @@ 25 0
 function reverseKGroup(head, k) {
     const values = [];
@@ -551,6 +827,101 @@ function reverseKGroup(head, k) {
         before.next = last;
         before = first;
     }
+}
+
+@@ 31 0
+function nextPermutation(nums) {
+    const ordered = [...nums].sort((a, b) => a - b);
+    const n = nums.length;
+    const everything = [];
+    const used = new Array(n).fill(false);
+    const path = [];
+    function build() {
+        if (path.length === n) {
+            everything.push([...path]);
+            return;
+        }
+        for (let i = 0; i < n; i++) {
+            if (used[i] || (i > 0 && ordered[i] === ordered[i - 1] && !used[i - 1])) {
+                continue;
+            }
+            used[i] = true;
+            path.push(ordered[i]);
+            build();
+            path.pop();
+            used[i] = false;
+        }
+    }
+    build();
+    let at = 0;
+    for (let i = 0; i < everything.length; i++) {
+        if (everything[i].every((val, idx) => val === nums[idx])) {
+            at = i;
+        }
+    }
+    const following = everything[(at + 1) % everything.length];
+    for (let i = 0; i < n; i++) {
+        nums[i] = following[i];
+    }
+}
+
+@@ 31 1
+function nextPermutation(nums) {
+    let i = nums.length - 2;
+    while (i >= 0 && nums[i] >= nums[i + 1]) {
+        i -= 1;
+    }
+    if (i >= 0) {
+        let j = nums.length - 1;
+        while (nums[j] <= nums[i]) {
+            j -= 1;
+        }
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    let left = i + 1;
+    let right = nums.length - 1;
+    while (left < right) {
+        [nums[left], nums[right]] = [nums[right], nums[left]];
+        left += 1;
+        right -= 1;
+    }
+}
+
+@@ 32 0
+function longestValidParentheses(s) {
+    let best = 0;
+    for (let i = 0; i < s.length; i++) {
+        let depth = 0;
+        for (let j = i; j < s.length; j++) {
+            depth += s[j] === "(" ? 1 : -1;
+            if (depth < 0) {
+                break;
+            }
+            if (depth === 0) {
+                best = Math.max(best, j - i + 1);
+            }
+        }
+    }
+    return best;
+}
+
+@@ 32 1
+function longestValidParentheses(s) {
+    let stack = [-1];
+    let best = 0;
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] === "(") {
+            stack.push(i);
+        } else {
+            stack.pop();
+            if (stack.length === 0) {
+                stack.push(i);
+            } else {
+                best = Math.max(best, i - stack[stack.length - 1]);
+            }
+        }
+    }
+    return best;
 }
 
 @@ 33 0
@@ -696,6 +1067,104 @@ function isValidSudoku(board) {
     return true;
 }
 
+@@ 37 0
+function solveSudoku(board) {
+    function fits(r, c, d) {
+        for (let i = 0; i < 9; i++) {
+            if (board[r][i] === d || board[i][c] === d) {
+                return false;
+            }
+            if (board[Math.floor(r / 3) * 3 + Math.floor(i / 3)][Math.floor(c / 3) * 3 + i % 3] === d) {
+                return false;
+            }
+        }
+        return true;
+    }
+    function go(at) {
+        while (at < 81 && board[Math.floor(at / 9)][at % 9] !== ".") {
+            at += 1;
+        }
+        if (at === 81) {
+            return true;
+        }
+        const r = Math.floor(at / 9);
+        const c = at % 9;
+        for (const d of "123456789") {
+            if (fits(r, c, d)) {
+                board[r][c] = d;
+                if (go(at + 1)) {
+                    return true;
+                }
+                board[r][c] = ".";
+            }
+        }
+        return false;
+    }
+    go(0);
+}
+
+@@ 37 1
+function solveSudoku(board) {
+    const rows = Array.from({ length: 9 }, () => Array(9).fill(false));
+    const cols = Array.from({ length: 9 }, () => Array(9).fill(false));
+    const boxes = Array.from({ length: 9 }, () => Array(9).fill(false));
+    const empty = [];
+    for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+            if (board[r][c] === ".") {
+                empty.push([r, c]);
+            } else {
+                const d = parseInt(board[r][c]) - 1;
+                rows[r][d] = true;
+                cols[c][d] = true;
+                boxes[Math.floor(r / 3) * 3 + Math.floor(c / 3)][d] = true;
+            }
+        }
+    }
+    function go(done) {
+        if (done === empty.length) {
+            return true;
+        }
+        let fewest = 10;
+        let best = done;
+        for (let i = done; i < empty.length; i++) {
+            const [r, c] = empty[i];
+            let count = 0;
+            for (let d = 0; d < 9; d++) {
+                if (!rows[r][d] && !cols[c][d] && !boxes[Math.floor(r / 3) * 3 + Math.floor(c / 3)][d]) {
+                    count++;
+                }
+            }
+            if (count < fewest) {
+                fewest = count;
+                best = i;
+            }
+        }
+        [empty[done], empty[best]] = [empty[best], empty[done]];
+        const [r, c] = empty[done];
+        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        for (let d = 0; d < 9; d++) {
+            if (rows[r][d] || cols[c][d] || boxes[b][d]) {
+                continue;
+            }
+            rows[r][d] = true;
+            cols[c][d] = true;
+            boxes[b][d] = true;
+            board[r][c] = String(d + 1);
+            if (go(done + 1)) {
+                return true;
+            }
+            rows[r][d] = false;
+            cols[c][d] = false;
+            boxes[b][d] = false;
+            board[r][c] = ".";
+        }
+        [empty[done], empty[best]] = [empty[best], empty[done]];
+        return false;
+    }
+    go(0);
+}
+
 @@ 39 0
 function combinationSum(candidates, target) {
     const result = [];
@@ -737,6 +1206,59 @@ function combinationSum(candidates, target) {
         }
     }
     build(0, target);
+    return result;
+}
+
+@@ 40 0
+function combinationSum2(candidates, target) {
+    const nums = [...candidates].sort((a, b) => a - b);
+    const seen = new Set();
+    const result = [];
+    const path = [];
+    function go(i, rest) {
+        if (rest === 0) {
+            const key = path.map(x => String(x)).join(",");
+            if (!seen.has(key)) {
+                seen.add(key);
+                result.push([...path]);
+            }
+            return;
+        }
+        if (i === nums.length || rest < 0) {
+            return;
+        }
+        path.push(nums[i]);
+        go(i + 1, rest - nums[i]);
+        path.pop();
+        go(i + 1, rest);
+    }
+    go(0, target);
+    return result;
+}
+
+@@ 40 1
+function combinationSum2(candidates, target) {
+    const nums = [...candidates].sort((a, b) => a - b);
+    const result = [];
+    const path = [];
+    function go(start, rest) {
+        if (rest === 0) {
+            result.push([...path]);
+            return;
+        }
+        for (let i = start; i < nums.length; i++) {
+            if (nums[i] > rest) {
+                break;
+            }
+            if (i > start && nums[i] === nums[i - 1]) {
+                continue;
+            }
+            path.push(nums[i]);
+            go(i + 1, rest - nums[i]);
+            path.pop();
+        }
+    }
+    go(0, target);
     return result;
 }
 
@@ -808,6 +1330,147 @@ function trap(height) {
     return total;
 }
 
+@@ 43 0
+function multiply(num1, num2) {
+    function add(a, b) {
+        let i = a.length - 1;
+        let j = b.length - 1;
+        let carry = 0;
+        let digits = [];
+        while (i >= 0 || j >= 0 || carry > 0) {
+            let total = carry;
+            if (i >= 0) {
+                total += parseInt(a[i]);
+                i -= 1;
+            }
+            if (j >= 0) {
+                total += parseInt(b[j]);
+                j -= 1;
+            }
+            digits.push(String(total % 10));
+            carry = Math.floor(total / 10);
+        }
+        digits.reverse();
+        return digits.join("");
+    }
+    if (num1 === "0" || num2 === "0") {
+        return "0";
+    }
+    let result = "0";
+    for (let k = 0; k < num2.length; k++) {
+        let d = parseInt(num2[num2.length - 1 - k]);
+        let digits = new Array(k).fill("0");
+        let carry = 0;
+        for (let i = num1.length - 1; i >= 0; i--) {
+            let total = parseInt(num1[i]) * d + carry;
+            digits.push(String(total % 10));
+            carry = Math.floor(total / 10);
+        }
+        if (carry > 0) {
+            digits.push(String(carry));
+        }
+        digits.reverse();
+        result = add(result, digits.join(""));
+    }
+    return result;
+}
+
+@@ 43 1
+function multiply(num1, num2) {
+    if (num1 === "0" || num2 === "0") {
+        return "0";
+    }
+    const m = num1.length;
+    const n = num2.length;
+    const digits = new Array(m + n).fill(0);
+    for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+            const total = parseInt(num1[i]) * parseInt(num2[j]) + digits[i + j + 1];
+            digits[i + j + 1] = total % 10;
+            digits[i + j] += Math.floor(total / 10);
+        }
+    }
+    const start = digits[0] === 0 ? 1 : 0;
+    return digits.slice(start).map(d => String(d)).join("");
+}
+
+@@ 44 0
+function isMatch(s, p) {
+    const m = s.length;
+    const n = p.length;
+    const good = Array.from({ length: m + 1 }, () => Array(n + 1).fill(false));
+    good[0][0] = true;
+    for (let j = 1; j <= n; j++) {
+        good[0][j] = p[j - 1] === "*" && good[0][j - 1];
+    }
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (p[j - 1] === "*") {
+                good[i][j] = good[i][j - 1] || good[i - 1][j];
+            } else if (p[j - 1] === "?" || p[j - 1] === s[i - 1]) {
+                good[i][j] = good[i - 1][j - 1];
+            }
+        }
+    }
+    return good[m][n];
+}
+
+@@ 44 1
+function isMatch(s, p) {
+    let i = 0;
+    let j = 0;
+    let star = -1;
+    let eaten = 0;
+    while (i < s.length) {
+        if (j < p.length && p[j] === "*") {
+            star = j;
+            eaten = i;
+            j += 1;
+        } else if (j < p.length && (p[j] === "?" || p[j] === s[i])) {
+            i += 1;
+            j += 1;
+        } else if (star !== -1) {
+            eaten += 1;
+            i = eaten;
+            j = star + 1;
+        } else {
+            return false;
+        }
+    }
+    while (j < p.length && p[j] === "*") {
+        j += 1;
+    }
+    return j === p.length;
+}
+
+@@ 45 0
+function jump(nums) {
+    const n = nums.length;
+    const steps = new Array(n).fill(n);
+    steps[0] = 0;
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < Math.min(n, i + nums[i] + 1); j++) {
+            steps[j] = Math.min(steps[j], steps[i] + 1);
+        }
+    }
+    return steps[n - 1];
+}
+
+@@ 45 1
+function jump(nums) {
+    let steps = 0;
+    let end = 0;
+    let farthest = 0;
+    for (let i = 0; i < nums.length - 1; i++) {
+        farthest = Math.max(farthest, i + nums[i]);
+        if (i === end) {
+            steps++;
+            end = farthest;
+        }
+    }
+    return steps;
+}
+
 @@ 46 0
 function permute(nums) {
     const result = [];
@@ -848,6 +1511,65 @@ function permute(nums) {
         }
     }
     build(0);
+    return result;
+}
+
+@@ 47 0
+function permuteUnique(nums) {
+    const seen = new Set();
+    const result = [];
+    const path = [];
+    const used = new Array(nums.length).fill(false);
+    function go() {
+        if (path.length === nums.length) {
+            const key = path.map(x => String(x)).join(",");
+            if (!seen.has(key)) {
+                seen.add(key);
+                result.push(path.slice());
+            }
+            return;
+        }
+        for (let i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+            used[i] = true;
+            path.push(nums[i]);
+            go();
+            path.pop();
+            used[i] = false;
+        }
+    }
+    go();
+    return result;
+}
+
+@@ 47 1
+function permuteUnique(nums) {
+    const count = new Map();
+    for (const x of nums) {
+        count.set(x, (count.get(x) || 0) + 1);
+    }
+    const kinds = [...count.keys()];
+    const result = [];
+    const path = [];
+    function go() {
+        if (path.length === nums.length) {
+            result.push([...path]);
+            return;
+        }
+        for (const x of kinds) {
+            if (count.get(x) === 0) {
+                continue;
+            }
+            count.set(x, count.get(x) - 1);
+            path.push(x);
+            go();
+            path.pop();
+            count.set(x, count.get(x) + 1);
+        }
+    }
+    go();
     return result;
 }
 
@@ -909,6 +1631,29 @@ function groupAnagrams(strs) {
         groups.get(key).push(word);
     }
     return Array.from(groups.values());
+}
+
+@@ 50 0
+function myPow(x, n) {
+    let result = 1.0;
+    for (let _ = 0; _ < Math.abs(n); _++) {
+        result *= x;
+    }
+    return n < 0 ? 1 / result : result;
+}
+
+@@ 50 1
+function myPow(x, n) {
+    let power = Math.abs(n);
+    let result = 1.0;
+    while (power > 0) {
+        if (power % 2 === 1) {
+            result *= x;
+        }
+        x *= x;
+        power = Math.floor(power / 2);
+    }
+    return n < 0 ? 1 / result : result;
 }
 
 @@ 51 0
@@ -1050,6 +1795,33 @@ function spiralOrder(matrix) {
     return result;
 }
 
+@@ 55 0
+function canJump(nums) {
+    const n = nums.length;
+    const reached = new Array(n).fill(false);
+    reached[0] = true;
+    for (let i = 0; i < n; i++) {
+        if (reached[i]) {
+            for (let j = i + 1; j < Math.min(n, i + nums[i] + 1); j++) {
+                reached[j] = true;
+            }
+        }
+    }
+    return reached[n - 1];
+}
+
+@@ 55 1
+function canJump(nums) {
+    let farthest = 0;
+    for (let i = 0; i < nums.length; i++) {
+        if (i > farthest) {
+            return false;
+        }
+        farthest = Math.max(farthest, i + nums[i]);
+    }
+    return true;
+}
+
 @@ 56 0
 function merge(intervals) {
     let result = [];
@@ -1122,6 +1894,50 @@ function insert(intervals, newInterval) {
     return result;
 }
 
+@@ 61 0
+function rotateRight(head, k) {
+    if (!head || !head.next) {
+        return head;
+    }
+    let length = 0;
+    let node = head;
+    while (node) {
+        length += 1;
+        node = node.next;
+    }
+    for (let _ = 0; _ < k % length; _++) {
+        node = head;
+        while (node.next.next) {
+            node = node.next;
+        }
+        const last = node.next;
+        node.next = null;
+        last.next = head;
+        head = last;
+    }
+    return head;
+}
+
+@@ 61 1
+function rotateRight(head, k) {
+    if (!head) {
+        return null;
+    }
+    let length = 1;
+    let tail = head;
+    while (tail.next) {
+        tail = tail.next;
+        length += 1;
+    }
+    tail.next = head;
+    for (let _ = 0; _ < length - k % length; _++) {
+        tail = tail.next;
+    }
+    const result = tail.next;
+    tail.next = null;
+    return result;
+}
+
 @@ 62 0
 function uniquePaths(m, n) {
     if (m === 1 || n === 1) {
@@ -1141,6 +1957,133 @@ function uniquePaths(m, n) {
     return row[n - 1];
 }
 
+@@ 63 0
+function uniquePathsWithObstacles(obstacleGrid) {
+    const m = obstacleGrid.length;
+    const n = obstacleGrid[0].length;
+    function go(r, c) {
+        if (r === m || c === n || obstacleGrid[r][c] === 1) {
+            return 0;
+        }
+        if (r === m - 1 && c === n - 1) {
+            return 1;
+        }
+        return go(r + 1, c) + go(r, c + 1);
+    }
+    return go(0, 0);
+}
+
+@@ 63 1
+function uniquePathsWithObstacles(obstacleGrid) {
+    const n = obstacleGrid[0].length;
+    const ways = new Array(n).fill(0);
+    ways[0] = 1;
+    for (const row of obstacleGrid) {
+        for (let c = 0; c < n; c++) {
+            if (row[c] === 1) {
+                ways[c] = 0;
+            } else if (c > 0) {
+                ways[c] += ways[c - 1];
+            }
+        }
+    }
+    return ways[n - 1];
+}
+
+@@ 64 0
+function minPathSum(grid) {
+    const m = grid.length;
+    const n = grid[0].length;
+    function go(r, c) {
+        if (r === m - 1 && c === n - 1) {
+            return grid[r][c];
+        }
+        let best = 1000000;
+        if (r + 1 < m) {
+            best = Math.min(best, go(r + 1, c));
+        }
+        if (c + 1 < n) {
+            best = Math.min(best, go(r, c + 1));
+        }
+        return grid[r][c] + best;
+    }
+    return go(0, 0);
+}
+
+@@ 64 1
+function minPathSum(grid) {
+    const n = grid[0].length;
+    const best = new Array(n).fill(0);
+    for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < n; c++) {
+            if (r === 0 && c === 0) {
+                best[c] = grid[r][c];
+            } else if (r === 0) {
+                best[c] = best[c - 1] + grid[r][c];
+            } else if (c === 0) {
+                best[c] = best[c] + grid[r][c];
+            } else {
+                best[c] = Math.min(best[c], best[c - 1]) + grid[r][c];
+            }
+        }
+    }
+    return best[n - 1];
+}
+
+@@ 66 0
+function plusOne(digits) {
+    const result = [];
+    let carry = 1;
+    for (let i = digits.length - 1; i >= 0; i--) {
+        const total = digits[i] + carry;
+        result.push(total % 10);
+        carry = Math.floor(total / 10);
+    }
+    if (carry > 0) {
+        result.push(carry);
+    }
+    result.reverse();
+    return result;
+}
+
+@@ 66 1
+function plusOne(digits) {
+    for (let i = digits.length - 1; i >= 0; i--) {
+        if (digits[i] < 9) {
+            digits[i] += 1;
+            return digits;
+        }
+        digits[i] = 0;
+    }
+    return [1, ...digits];
+}
+
+@@ 69 0
+function mySqrt(x) {
+    let root = 0;
+    while ((root + 1) * (root + 1) <= x) {
+        root += 1;
+    }
+    return root;
+}
+
+@@ 69 1
+function mySqrt(x) {
+    let low = 1;
+    let high = x;
+    let best = 0;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (mid <= Math.floor(x / mid)) {
+            best = mid;
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return best;
+}
+
 @@ 70 0
 function climbStairs(n) {
     if (n <= 2) {
@@ -1157,6 +2100,46 @@ function climbStairs(n) {
         [previous, current] = [current, previous + current];
     }
     return current;
+}
+
+@@ 71 0
+function simplifyPath(path) {
+    const parts = path.split("/");
+    const kept = [];
+    let skip = 0;
+    for (let i = parts.length - 1; i >= 0; i--) {
+        const part = parts[i];
+        if (part === "" || part === ".") {
+            continue;
+        }
+        if (part === "..") {
+            skip += 1;
+        } else if (skip > 0) {
+            skip -= 1;
+        } else {
+            kept.push(part);
+        }
+    }
+    kept.reverse();
+    return "/" + kept.join("/");
+}
+
+@@ 71 1
+function simplifyPath(path) {
+    const stack = [];
+    for (const part of path.split("/")) {
+        if (part === "" || part === ".") {
+            continue;
+        }
+        if (part === "..") {
+            if (stack.length > 0) {
+                stack.pop();
+            }
+        } else {
+            stack.push(part);
+        }
+    }
+    return "/" + stack.join("/");
 }
 
 @@ 72 0
@@ -1195,6 +2178,55 @@ function minDistance(word1, word2) {
     return previous[n];
 }
 
+@@ 73 0
+function setZeroes(matrix) {
+    const rows = new Set();
+    const cols = new Set();
+    for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[0].length; c++) {
+            if (matrix[r][c] === 0) {
+                rows.add(r);
+                cols.add(c);
+            }
+        }
+    }
+    for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[0].length; c++) {
+            if (rows.has(r) || cols.has(c)) {
+                matrix[r][c] = 0;
+            }
+        }
+    }
+}
+
+@@ 73 1
+function setZeroes(matrix) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+    let firstCol = false;
+    for (let r = 0; r < m; r++) {
+        if (matrix[r][0] === 0) {
+            firstCol = true;
+        }
+        for (let c = 1; c < n; c++) {
+            if (matrix[r][c] === 0) {
+                matrix[r][0] = 0;
+                matrix[0][c] = 0;
+            }
+        }
+    }
+    for (let r = m - 1; r >= 0; r--) {
+        for (let c = n - 1; c > 0; c--) {
+            if (matrix[r][0] === 0 || matrix[0][c] === 0) {
+                matrix[r][c] = 0;
+            }
+        }
+        if (firstCol) {
+            matrix[r][0] = 0;
+        }
+    }
+}
+
 @@ 74 0
 function searchMatrix(matrix, target) {
     let r = 0;
@@ -1231,6 +2263,40 @@ function searchMatrix(matrix, target) {
         }
     }
     return false;
+}
+
+@@ 75 0
+function sortColors(nums) {
+    const count = [0, 0, 0];
+    for (const x of nums) {
+        count[x] += 1;
+    }
+    let at = 0;
+    for (let color = 0; color < 3; color++) {
+        for (let i = 0; i < count[color]; i++) {
+            nums[at] = color;
+            at += 1;
+        }
+    }
+}
+
+@@ 75 1
+function sortColors(nums) {
+    let low = 0;
+    let i = 0;
+    let high = nums.length - 1;
+    while (i <= high) {
+        if (nums[i] === 0) {
+            [nums[i], nums[low]] = [nums[low], nums[i]];
+            low += 1;
+            i += 1;
+        } else if (nums[i] === 2) {
+            [nums[i], nums[high]] = [nums[high], nums[i]];
+            high -= 1;
+        } else {
+            i += 1;
+        }
+    }
 }
 
 @@ 76 0
@@ -1298,6 +2364,43 @@ function minWindow(s, t) {
         return "";
     }
     return s.slice(bestStart, bestStart + bestLen);
+}
+
+@@ 77 0
+function combine(n, k) {
+    const result = [];
+    for (let mask = 0; mask < (1 << n); mask++) {
+        const chosen = [];
+        for (let i = 0; i < n; i++) {
+            if ((mask >> i) & 1) {
+                chosen.push(i + 1);
+            }
+        }
+        if (chosen.length === k) {
+            result.push(chosen);
+        }
+    }
+    return result;
+}
+
+@@ 77 1
+function combine(n, k) {
+    const result = [];
+    const path = [];
+    function go(start) {
+        if (path.length === k) {
+            result.push(path.slice());
+            return;
+        }
+        const need = k - path.length;
+        for (let x = start; x <= n - need + 1; x++) {
+            path.push(x);
+            go(x + 1);
+            path.pop();
+        }
+    }
+    go(1);
+    return result;
 }
 
 @@ 78 0
@@ -1397,6 +2500,111 @@ function exist(board, word) {
     return false;
 }
 
+@@ 81 0
+function search(nums, target) {
+    for (const x of nums) {
+        if (x === target) {
+            return true;
+        }
+    }
+    return false;
+}
+
+@@ 81 1
+function search(nums, target) {
+    let low = 0;
+    let high = nums.length - 1;
+    while (low <= high) {
+        let mid = Math.floor((low + high) / 2);
+        if (nums[mid] === target) {
+            return true;
+        }
+        if (nums[low] === nums[mid] && nums[mid] === nums[high]) {
+            low += 1;
+            high -= 1;
+        } else if (nums[low] <= nums[mid]) {
+            if (nums[low] <= target && target < nums[mid]) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        } else {
+            if (nums[mid] < target && target <= nums[high]) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+    }
+    return false;
+}
+
+@@ 82 0
+function deleteDuplicates(head) {
+    const count = new Map();
+    let node = head;
+    while (node) {
+        count.set(node.val, (count.get(node.val) || 0) + 1);
+        node = node.next;
+    }
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    node = head;
+    while (node) {
+        if (count.get(node.val) === 1) {
+            tail.next = new ListNode(node.val);
+            tail = tail.next;
+        }
+        node = node.next;
+    }
+    return dummy.next;
+}
+
+@@ 82 1
+function deleteDuplicates(head) {
+    const dummy = new ListNode(0);
+    dummy.next = head;
+    let before = dummy;
+    while (before.next && before.next.next) {
+        if (before.next.val === before.next.next.val) {
+            const value = before.next.val;
+            while (before.next && before.next.val === value) {
+                before.next = before.next.next;
+            }
+        } else {
+            before = before.next;
+        }
+    }
+    return dummy.next;
+}
+
+@@ 83 0
+function deleteDuplicates(head) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    while (head) {
+        if (tail === dummy || tail.val !== head.val) {
+            tail.next = new ListNode(head.val);
+            tail = tail.next;
+        }
+        head = head.next;
+    }
+    return dummy.next;
+}
+
+@@ 83 1
+function deleteDuplicates(head) {
+    let node = head;
+    while (node && node.next) {
+        if (node.next.val === node.val) {
+            node.next = node.next.next;
+        } else {
+            node = node.next;
+        }
+    }
+    return head;
+}
+
 @@ 84 0
 function largestRectangleArea(heights) {
     let best = 0;
@@ -1425,6 +2633,164 @@ function largestRectangleArea(heights) {
         stack.push(i);
     }
     return best;
+}
+
+@@ 85 0
+function maximalRectangle(matrix) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+    const width = Array.from({ length: m }, () => Array(n).fill(0));
+    let best = 0;
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            if (matrix[r][c] === "0") {
+                continue;
+            }
+            width[r][c] = 1 + (c > 0 ? width[r][c - 1] : 0);
+            let narrow = width[r][c];
+            for (let up = r; up >= 0; up--) {
+                narrow = Math.min(narrow, width[up][c]);
+                if (narrow === 0) {
+                    break;
+                }
+                best = Math.max(best, narrow * (r - up + 1));
+            }
+        }
+    }
+    return best;
+}
+
+@@ 85 1
+function maximalRectangle(matrix) {
+    const n = matrix[0].length;
+    const heights = new Array(n + 1).fill(0);
+    let best = 0;
+    for (const row of matrix) {
+        for (let c = 0; c < n; c++) {
+            heights[c] = heights[c] + 1;
+            if (row[c] !== "1") heights[c] = 0;
+        }
+        const stack = [];
+        for (let c = 0; c <= n; c++) {
+            while (stack.length > 0 && heights[stack[stack.length - 1]] >= heights[c]) {
+                const height = heights[stack.pop()];
+                const left = stack.length > 0 ? stack[stack.length - 1] : -1;
+                best = Math.max(best, height * (c - left - 1));
+            }
+            stack.push(c);
+        }
+    }
+    return best;
+}
+
+@@ 86 0
+function partition(head, x) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    let node = head;
+    while (node) {
+        if (node.val < x) {
+            tail.next = new ListNode(node.val);
+            tail = tail.next;
+        }
+        node = node.next;
+    }
+    node = head;
+    while (node) {
+        if (node.val >= x) {
+            tail.next = new ListNode(node.val);
+            tail = tail.next;
+        }
+        node = node.next;
+    }
+    return dummy.next;
+}
+
+@@ 86 1
+function partition(head, x) {
+    const small = new ListNode(0);
+    const large = new ListNode(0);
+    let smallTail = small;
+    let largeTail = large;
+    while (head) {
+        if (head.val < x) {
+            smallTail.next = head;
+            smallTail = head;
+        } else {
+            largeTail.next = head;
+            largeTail = head;
+        }
+        head = head.next;
+    }
+    largeTail.next = null;
+    smallTail.next = large.next;
+    return small.next;
+}
+
+@@ 88 0
+function merge(nums1, m, nums2, n) {
+    for (let i = 0; i < n; i++) {
+        nums1[m + i] = nums2[i];
+    }
+    nums1.sort((a, b) => a - b);
+}
+
+@@ 88 1
+function merge(nums1, m, nums2, n) {
+    let i = m - 1;
+    let j = n - 1;
+    let at = m + n - 1;
+    while (j >= 0) {
+        if (i >= 0 && nums1[i] > nums2[j]) {
+            nums1[at] = nums1[i];
+            i -= 1;
+        } else {
+            nums1[at] = nums2[j];
+            j -= 1;
+        }
+        at -= 1;
+    }
+}
+
+@@ 90 0
+function subsetsWithDup(nums) {
+    nums = [...nums].sort((a, b) => a - b);
+    const seen = new Set();
+    const result = [];
+    for (let mask = 0; mask < (1 << nums.length); mask++) {
+        const subset = [];
+        for (let i = 0; i < nums.length; i++) {
+            if ((mask >> i) & 1) {
+                subset.push(nums[i]);
+            }
+        }
+        const key = subset.map(x => String(x)).join(",");
+        if (!seen.has(key)) {
+            seen.add(key);
+            result.push(subset);
+        }
+    }
+    return result;
+}
+
+@@ 90 1
+function subsetsWithDup(nums) {
+    nums = nums.slice().sort((a, b) => a - b);
+    const result = [];
+    const path = [];
+    function go(start) {
+        result.push(path.slice());
+        for (let i = start; i < nums.length; i++) {
+            if (i > start && nums[i] === nums[i - 1]) {
+                continue;
+            }
+            path.push(nums[i]);
+            go(i + 1);
+            path.pop();
+        }
+    }
+    go(0);
+    return result;
 }
 
 @@ 91 0
@@ -1461,6 +2827,172 @@ function numDecodings(s) {
         current = total;
     }
     return current;
+}
+
+@@ 92 0
+function reverseBetween(head, left, right) {
+    const nodes = [];
+    let node = head;
+    while (node) {
+        nodes.push(node);
+        node = node.next;
+    }
+    let i = left - 1;
+    let j = right - 1;
+    while (i < j) {
+        const a = nodes[i].val;
+        nodes[i].val = nodes[j].val;
+        nodes[j].val = a;
+        i += 1;
+        j -= 1;
+    }
+    return head;
+}
+
+@@ 92 1
+function reverseBetween(head, left, right) {
+    const dummy = new ListNode(0);
+    dummy.next = head;
+    let before = dummy;
+    for (let i = 0; i < left - 1; i++) {
+        before = before.next;
+    }
+    let first = before.next;
+    for (let i = 0; i < right - left; i++) {
+        const moved = first.next;
+        first.next = moved.next;
+        moved.next = before.next;
+        before.next = moved;
+    }
+    return dummy.next;
+}
+
+@@ 93 0
+function restoreIpAddresses(s) {
+    function good(part) {
+        if (part === "" || part.length > 3) {
+            return false;
+        }
+        if (part[0] === "0" && part.length > 1) {
+            return false;
+        }
+        return parseInt(part) <= 255;
+    }
+    const n = s.length;
+    const result = [];
+    for (let a = 1; a < n; a++) {
+        for (let b = a + 1; b < n; b++) {
+            for (let c = b + 1; c < n; c++) {
+                const parts = [s.slice(0, a), s.slice(a, b), s.slice(b, c), s.slice(c)];
+                if (good(parts[0]) && good(parts[1]) && good(parts[2]) && good(parts[3])) {
+                    result.push(parts.join("."));
+                }
+            }
+        }
+    }
+    return result;
+}
+
+@@ 93 1
+function restoreIpAddresses(s) {
+    const result = [];
+    const parts = [];
+    function go(start) {
+        if (parts.length === 4) {
+            if (start === s.length) {
+                result.push(parts.join("."));
+            }
+            return;
+        }
+        for (let length = 1; length <= 3; length++) {
+            if (start + length > s.length) {
+                break;
+            }
+            const part = s.substring(start, start + length);
+            if (length > 1 && part[0] === "0") {
+                break;
+            }
+            if (parseInt(part) > 255) {
+                break;
+            }
+            parts.push(part);
+            go(start + length);
+            parts.pop();
+        }
+    }
+    go(0);
+    return result;
+}
+
+@@ 94 0
+function inorderTraversal(root) {
+    const result = [];
+    function go(node) {
+        if (!node) {
+            return;
+        }
+        go(node.left);
+        result.push(node.val);
+        go(node.right);
+    }
+    go(root);
+    return result;
+}
+
+@@ 94 1
+function inorderTraversal(root) {
+    const result = [];
+    const stack = [];
+    let node = root;
+    while (node || stack.length > 0) {
+        while (node) {
+            stack.push(node);
+            node = node.left;
+        }
+        node = stack.pop();
+        result.push(node.val);
+        node = node.right;
+    }
+    return result;
+}
+
+@@ 97 0
+function isInterleave(s1, s2, s3) {
+    if (s1.length + s2.length !== s3.length) {
+        return false;
+    }
+    function go(i, j) {
+        if (i + j === s3.length) {
+            return true;
+        }
+        if (i < s1.length && s1[i] === s3[i + j] && go(i + 1, j)) {
+            return true;
+        }
+        return j < s2.length && s2[j] === s3[i + j] && go(i, j + 1);
+    }
+    return go(0, 0);
+}
+
+@@ 97 1
+function isInterleave(s1, s2, s3) {
+    const m = s1.length;
+    const n = s2.length;
+    if (m + n !== s3.length) {
+        return false;
+    }
+    const good = new Array(n + 1).fill(false);
+    for (let i = 0; i <= m; i++) {
+        for (let j = 0; j <= n; j++) {
+            if (i === 0 && j === 0) {
+                good[j] = true;
+                continue;
+            }
+            const fromTop = i > 0 && good[j] && s1[i - 1] === s3[i + j - 1];
+            const fromLeft = j > 0 && good[j - 1] && s2[j - 1] === s3[i + j - 1];
+            good[j] = fromTop || fromLeft;
+        }
+    }
+    return good[n];
 }
 
 @@ 98 0
@@ -1532,6 +3064,49 @@ function isSameTree(p, q) {
     return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
 }
 
+@@ 101 0
+function isSymmetric(root) {
+    let level = [root];
+    while (level.length > 0) {
+        const values = [];
+        const following = [];
+        for (const node of level) {
+            if (node) {
+                values.push(node.val);
+                following.push(node.left);
+                following.push(node.right);
+            } else {
+                values.push(1000);
+            }
+        }
+        let i = 0;
+        let j = values.length - 1;
+        while (i < j) {
+            if (values[i] !== values[j]) {
+                return false;
+            }
+            i += 1;
+            j -= 1;
+        }
+        level = following;
+    }
+    return true;
+}
+
+@@ 101 1
+function isSymmetric(root) {
+    function mirror(a, b) {
+        if (!a && !b) {
+            return true;
+        }
+        if (!a || !b || a.val !== b.val) {
+            return false;
+        }
+        return mirror(a.left, b.right) && mirror(a.right, b.left);
+    }
+    return mirror(root.left, root.right);
+}
+
 @@ 102 0
 function levelOrder(root) {
     const result = [];
@@ -1572,6 +3147,55 @@ function levelOrder(root) {
             }
         }
         result.push(level);
+    }
+    return result;
+}
+
+@@ 103 0
+function zigzagLevelOrder(root) {
+    const levels = [];
+    function go(node, depth) {
+        if (!node) {
+            return;
+        }
+        if (depth === levels.length) {
+            levels.push([]);
+        }
+        levels[depth].push(node.val);
+        go(node.left, depth + 1);
+        go(node.right, depth + 1);
+    }
+    go(root, 0);
+    for (let depth = 1; depth < levels.length; depth += 2) {
+        levels[depth].reverse();
+    }
+    return levels;
+}
+
+@@ 103 1
+function zigzagLevelOrder(root) {
+    if (!root) {
+        return [];
+    }
+    const result = [];
+    const queue = [root];
+    let head = 0;
+    let forward = true;
+    while (head < queue.length) {
+        const size = queue.length - head;
+        const level = new Array(size).fill(0);
+        for (let i = 0; i < size; i++) {
+            const node = queue[head++];
+            level[forward ? i : size - 1 - i] = node.val;
+            if (node.left) {
+                queue.push(node.left);
+            }
+            if (node.right) {
+                queue.push(node.right);
+            }
+        }
+        result.push(level);
+        forward = !forward;
     }
     return result;
 }
@@ -1646,6 +3270,40 @@ function buildTree(preorder, inorder) {
     return build(0, inorder.length - 1);
 }
 
+@@ 106 0
+function buildTree(inorder, postorder) {
+    if (inorder.length === 0) {
+        return null;
+    }
+    const value = postorder[postorder.length - 1];
+    const at = inorder.indexOf(value);
+    const root = new TreeNode(value);
+    root.left = buildTree(inorder.slice(0, at), postorder.slice(0, at));
+    root.right = buildTree(inorder.slice(at + 1), postorder.slice(at, postorder.length - 1));
+    return root;
+}
+
+@@ 106 1
+function buildTree(inorder, postorder) {
+    const where = new Map();
+    for (let i = 0; i < inorder.length; i++) {
+        where.set(inorder[i], i);
+    }
+    const at = [postorder.length - 1];
+    function go(low, high) {
+        if (low > high) {
+            return null;
+        }
+        const value = postorder[at[0]];
+        at[0] -= 1;
+        const root = new TreeNode(value);
+        root.right = go(where.get(value) + 1, high);
+        root.left = go(low, where.get(value) - 1);
+        return root;
+    }
+    return go(0, inorder.length - 1);
+}
+
 @@ 110 0
 function isBalanced(root) {
     function height(node) {
@@ -1682,6 +3340,238 @@ function isBalanced(root) {
     return height(root) !== -1;
 }
 
+@@ 111 0
+function minDepth(root) {
+    if (!root) {
+        return 0;
+    }
+    if (!root.left) {
+        return minDepth(root.right) + 1;
+    }
+    if (!root.right) {
+        return minDepth(root.left) + 1;
+    }
+    return Math.min(minDepth(root.left), minDepth(root.right)) + 1;
+}
+
+@@ 111 1
+function minDepth(root) {
+    if (!root) {
+        return 0;
+    }
+    const queue = [root];
+    let head = 0;
+    let depth = 1;
+    while (head < queue.length) {
+        const levelSize = queue.length - head;
+        for (let i = 0; i < levelSize; i++) {
+            const node = queue[head++];
+            if (!node.left && !node.right) {
+                return depth;
+            }
+            if (node.left) {
+                queue.push(node.left);
+            }
+            if (node.right) {
+                queue.push(node.right);
+            }
+        }
+        depth++;
+    }
+    return depth;
+}
+
+@@ 112 0
+function hasPathSum(root, targetSum) {
+    const sums = [];
+    function go(node, total) {
+        if (!node) {
+            return;
+        }
+        total += node.val;
+        if (!node.left && !node.right) {
+            sums.push(total);
+        }
+        go(node.left, total);
+        go(node.right, total);
+    }
+    go(root, 0);
+    return sums.includes(targetSum);
+}
+
+@@ 112 1
+function hasPathSum(root, targetSum) {
+    if (!root) {
+        return false;
+    }
+    if (!root.left && !root.right) {
+        return root.val === targetSum;
+    }
+    const rest = targetSum - root.val;
+    return hasPathSum(root.left, rest) || hasPathSum(root.right, rest);
+}
+
+@@ 113 0
+function pathSum(root, targetSum) {
+    const result = [];
+    function go(node, rest, path) {
+        if (!node) {
+            return;
+        }
+        path = path.concat([node.val]);
+        if (!node.left && !node.right && node.val === rest) {
+            result.push(path);
+        }
+        go(node.left, rest - node.val, path);
+        go(node.right, rest - node.val, path);
+    }
+    go(root, targetSum, []);
+    return result;
+}
+
+@@ 113 1
+function pathSum(root, targetSum) {
+    const result = [];
+    const path = [];
+    function go(node, rest) {
+        if (!node) {
+            return;
+        }
+        path.push(node.val);
+        if (!node.left && !node.right && node.val === rest) {
+            result.push(path.slice());
+        }
+        go(node.left, rest - node.val);
+        go(node.right, rest - node.val);
+        path.pop();
+    }
+    go(root, targetSum);
+    return result;
+}
+
+@@ 114 0
+function flatten(root) {
+    const nodes = [];
+    function go(node) {
+        if (!node) {
+            return;
+        }
+        nodes.push(node);
+        go(node.left);
+        go(node.right);
+    }
+    go(root);
+    for (let i = 0; i < nodes.length; i++) {
+        nodes[i].left = null;
+        nodes[i].right = i + 1 < nodes.length ? nodes[i + 1] : null;
+    }
+}
+
+@@ 114 1
+function flatten(root) {
+    let node = root;
+    while (node) {
+        if (node.left) {
+            let last = node.left;
+            while (last.right) {
+                last = last.right;
+            }
+            last.right = node.right;
+            node.right = node.left;
+            node.left = null;
+        }
+        node = node.right;
+    }
+}
+
+@@ 115 0
+function numDistinct(s, t) {
+    function go(i, j) {
+        if (j === t.length) {
+            return 1;
+        }
+        if (i === s.length) {
+            return 0;
+        }
+        let total = go(i + 1, j);
+        if (s[i] === t[j]) {
+            total += go(i + 1, j + 1);
+        }
+        return total;
+    }
+    return go(0, 0);
+}
+
+@@ 115 1
+function numDistinct(s, t) {
+    const n = t.length;
+    const ways = new Array(n + 1).fill(0);
+    ways[0] = 1;
+    for (const ch of s) {
+        for (let j = n; j > 0; j--) {
+            if (t[j - 1] === ch) {
+                ways[j] += ways[j - 1];
+            }
+        }
+    }
+    return ways[n];
+}
+
+@@ 118 0
+function generate(numRows) {
+    function cell(r, c) {
+        if (c === 0 || c === r) {
+            return 1;
+        }
+        return cell(r - 1, c - 1) + cell(r - 1, c);
+    }
+    const result = [];
+    for (let r = 0; r < numRows; r++) {
+        const row = [];
+        for (let c = 0; c <= r; c++) {
+            row.push(cell(r, c));
+        }
+        result.push(row);
+    }
+    return result;
+}
+
+@@ 118 1
+function generate(numRows) {
+    const result = [];
+    for (let r = 0; r < numRows; r++) {
+        const row = new Array(r + 1).fill(1);
+        for (let c = 1; c < r; c++) {
+            row[c] = result[r - 1][c - 1] + result[r - 1][c];
+        }
+        result.push(row);
+    }
+    return result;
+}
+
+@@ 120 0
+function minimumTotal(triangle) {
+    function go(r, c) {
+        if (r === triangle.length) {
+            return 0;
+        }
+        return triangle[r][c] + Math.min(go(r + 1, c), go(r + 1, c + 1));
+    }
+    return go(0, 0);
+}
+
+@@ 120 1
+function minimumTotal(triangle) {
+    const n = triangle.length;
+    const best = new Array(n + 1).fill(0);
+    for (let r = n - 1; r >= 0; r--) {
+        for (let c = 0; c <= r; c++) {
+            best[c] = triangle[r][c] + Math.min(best[c], best[c + 1]);
+        }
+    }
+    return best[0];
+}
+
 @@ 121 0
 function maxProfit(prices) {
     let best = 0;
@@ -1702,6 +3592,34 @@ function maxProfit(prices) {
         best = Math.max(best, price - lowest);
     }
     return best;
+}
+
+@@ 122 0
+function maxProfit(prices) {
+    function go(day, holding) {
+        if (day === prices.length) {
+            return 0;
+        }
+        let best = go(day + 1, holding);
+        if (holding) {
+            best = Math.max(best, prices[day] + go(day + 1, false));
+        } else {
+            best = Math.max(best, -prices[day] + go(day + 1, true));
+        }
+        return best;
+    }
+    return go(0, false);
+}
+
+@@ 122 1
+function maxProfit(prices) {
+    let total = 0;
+    for (let i = 1; i < prices.length; i++) {
+        if (prices[i] > prices[i - 1]) {
+            total += prices[i] - prices[i - 1];
+        }
+    }
+    return total;
 }
 
 @@ 124 0
@@ -1872,6 +3790,110 @@ function longestConsecutive(nums) {
     return best;
 }
 
+@@ 129 0
+function sumNumbers(root) {
+    let total = 0;
+    let stack = [[root, [root.val]]];
+    while (stack.length > 0) {
+        let [node, digits] = stack.pop();
+        if (!node.left && !node.right) {
+            let number = 0;
+            for (let d of digits) {
+                number = number * 10 + d;
+            }
+            total += number;
+        }
+        if (node.left) {
+            stack.push([node.left, [...digits, node.left.val]]);
+        }
+        if (node.right) {
+            stack.push([node.right, [...digits, node.right.val]]);
+        }
+    }
+    return total;
+}
+
+@@ 129 1
+function sumNumbers(root) {
+    function go(node, number) {
+        if (!node) {
+            return 0;
+        }
+        number = number * 10 + node.val;
+        if (!node.left && !node.right) {
+            return number;
+        }
+        return go(node.left, number) + go(node.right, number);
+    }
+    return go(root, 0);
+}
+
+@@ 130 0
+function solve(board) {
+    const m = board.length;
+    const n = board[0].length;
+    const seen = Array.from({ length: m }, () => Array(n).fill(false));
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            if (board[r][c] !== "O" || seen[r][c]) {
+                continue;
+            }
+            seen[r][c] = true;
+            const region = [[r, c]];
+            let edge = false;
+            let at = 0;
+            while (at < region.length) {
+                const [a, b] = region[at];
+                at++;
+                if (a === 0 || b === 0 || a === m - 1 || b === n - 1) {
+                    edge = true;
+                }
+                for (const [x, y] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) {
+                    if (x >= 0 && x < m && y >= 0 && y < n && board[x][y] === "O" && !seen[x][y]) {
+                        seen[x][y] = true;
+                        region.push([x, y]);
+                    }
+                }
+            }
+            if (!edge) {
+                for (const [a, b] of region) {
+                    board[a][b] = "X";
+                }
+            }
+        }
+    }
+}
+
+@@ 130 1
+function solve(board) {
+    const m = board.length;
+    const n = board[0].length;
+    const stack = [];
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            if ((r === 0 || c === 0 || r === m - 1 || c === n - 1) && board[r][c] === "O") {
+                stack.push([r, c]);
+            }
+        }
+    }
+    while (stack.length > 0) {
+        const [r, c] = stack.pop();
+        if (r < 0 || c < 0 || r === m || c === n || board[r][c] !== "O") {
+            continue;
+        }
+        board[r][c] = "S";
+        stack.push([r + 1, c]);
+        stack.push([r - 1, c]);
+        stack.push([r, c + 1]);
+        stack.push([r, c - 1]);
+    }
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            board[r][c] = board[r][c] === "S" ? "O" : "X";
+        }
+    }
+}
+
 @@ 131 0
 function partition(s) {
     const result = [];
@@ -1977,6 +3999,81 @@ function cloneGraph(node) {
         return null;
     }
     return clone(node);
+}
+
+@@ 134 0
+function canCompleteCircuit(gas, cost) {
+    const n = gas.length;
+    for (let start = 0; start < n; start++) {
+        let tank = 0;
+        let done = true;
+        for (let step = 0; step < n; step++) {
+            const i = (start + step) % n;
+            tank += gas[i] - cost[i];
+            if (tank < 0) {
+                done = false;
+                break;
+            }
+        }
+        if (done) {
+            return start;
+        }
+    }
+    return -1;
+}
+
+@@ 134 1
+function canCompleteCircuit(gas, cost) {
+    let total = 0;
+    let tank = 0;
+    let start = 0;
+    for (let i = 0; i < gas.length; i++) {
+        total += gas[i] - cost[i];
+        tank += gas[i] - cost[i];
+        if (tank < 0) {
+            start = i + 1;
+            tank = 0;
+        }
+    }
+    return total >= 0 ? start : -1;
+}
+
+@@ 135 0
+function candy(ratings) {
+    const n = ratings.length;
+    const give = new Array(n).fill(1);
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (let i = 0; i < n; i++) {
+            if (i > 0 && ratings[i] > ratings[i - 1] && give[i] <= give[i - 1]) {
+                give[i] = give[i - 1] + 1;
+                changed = true;
+            }
+            if (i + 1 < n && ratings[i] > ratings[i + 1] && give[i] <= give[i + 1]) {
+                give[i] = give[i + 1] + 1;
+                changed = true;
+            }
+        }
+    }
+    return give.reduce((a, b) => a + b, 0);
+}
+
+@@ 135 1
+function candy(ratings) {
+    const n = ratings.length;
+    const give = new Array(n).fill(1);
+    for (let i = 1; i < n; i++) {
+        if (ratings[i] > ratings[i - 1]) {
+            give[i] = give[i - 1] + 1;
+        }
+    }
+    for (let i = n - 2; i >= 0; i--) {
+        if (ratings[i] > ratings[i + 1]) {
+            give[i] = Math.max(give[i], give[i + 1] + 1);
+        }
+    }
+    return give.reduce((a, b) => a + b, 0);
 }
 
 @@ 136 0
@@ -2090,6 +4187,55 @@ function wordBreak(s, wordDict) {
     return ok[s.length];
 }
 
+@@ 140 0
+function wordBreak(s, wordDict) {
+    const result = [];
+    const path = [];
+    function go(start) {
+        if (start === s.length) {
+            result.push(path.join(" "));
+            return;
+        }
+        for (const word of wordDict) {
+            if (s.startsWith(word, start)) {
+                path.push(word);
+                go(start + word.length);
+                path.pop();
+            }
+        }
+    }
+    go(0);
+    return result;
+}
+
+@@ 140 1
+function wordBreak(s, wordDict) {
+    const memo = new Map();
+    function go(start) {
+        if (start === s.length) {
+            return [""];
+        }
+        if (memo.has(start)) {
+            return memo.get(start);
+        }
+        const found = [];
+        for (const word of wordDict) {
+            if (s.startsWith(word, start)) {
+                for (const rest of go(start + word.length)) {
+                    if (rest === "") {
+                        found.push(word);
+                    } else {
+                        found.push(word + " " + rest);
+                    }
+                }
+            }
+        }
+        memo.set(start, found);
+        return found;
+    }
+    return go(0);
+}
+
 @@ 141 0
 function hasCycle(head) {
     const seen = new Set();
@@ -2116,6 +4262,39 @@ function hasCycle(head) {
         }
     }
     return false;
+}
+
+@@ 142 0
+function detectCycle(head) {
+    const seen = new Set();
+    let node = head;
+    while (node) {
+        if (seen.has(node)) {
+            return node;
+        }
+        seen.add(node);
+        node = node.next;
+    }
+    return null;
+}
+
+@@ 142 1
+function detectCycle(head) {
+    let slow = head;
+    let fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow === fast) {
+            slow = head;
+            while (slow !== fast) {
+                slow = slow.next;
+                fast = fast.next;
+            }
+            return slow;
+        }
+    }
+    return null;
 }
 
 @@ 143 0
@@ -2167,6 +4346,77 @@ function reorderList(head) {
         first = next1;
         second = next2;
     }
+}
+
+@@ 144 0
+function preorderTraversal(root) {
+    const result = [];
+    function go(node) {
+        if (!node) {
+            return;
+        }
+        result.push(node.val);
+        go(node.left);
+        go(node.right);
+    }
+    go(root);
+    return result;
+}
+
+@@ 144 1
+function preorderTraversal(root) {
+    if (!root) {
+        return [];
+    }
+    const result = [];
+    const stack = [root];
+    while (stack.length > 0) {
+        const node = stack.pop();
+        result.push(node.val);
+        if (node.right) {
+            stack.push(node.right);
+        }
+        if (node.left) {
+            stack.push(node.left);
+        }
+    }
+    return result;
+}
+
+@@ 145 0
+function postorderTraversal(root) {
+    const result = [];
+    function go(node) {
+        if (!node) {
+            return;
+        }
+        go(node.left);
+        go(node.right);
+        result.push(node.val);
+    }
+    go(root);
+    return result;
+}
+
+@@ 145 1
+function postorderTraversal(root) {
+    if (!root) {
+        return [];
+    }
+    let result = [];
+    let stack = [root];
+    while (stack.length > 0) {
+        let node = stack.pop();
+        result.push(node.val);
+        if (node.left) {
+            stack.push(node.left);
+        }
+        if (node.right) {
+            stack.push(node.right);
+        }
+    }
+    result.reverse();
+    return result;
 }
 
 @@ 146 0
@@ -2259,6 +4509,54 @@ class LRUCache {
         this.nodes.set(key, node);
         this.append(node);
     }
+}
+
+@@ 148 0
+function sortList(head) {
+    let values = [];
+    let node = head;
+    while (node) {
+        values.push(node.val);
+        node = node.next;
+    }
+    values.sort((a, b) => a - b);
+    node = head;
+    for (const x of values) {
+        node.val = x;
+        node = node.next;
+    }
+    return head;
+}
+
+@@ 148 1
+function sortList(head) {
+    if (!head || !head.next) {
+        return head;
+    }
+    let slow = head;
+    let fast = head.next;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    let right = slow.next;
+    slow.next = null;
+    let a = sortList(head);
+    let b = sortList(right);
+    let dummy = new ListNode(0);
+    let tail = dummy;
+    while (a && b) {
+        if (a.val <= b.val) {
+            tail.next = a;
+            a = a.next;
+        } else {
+            tail.next = b;
+            b = b.next;
+        }
+        tail = tail.next;
+    }
+    tail.next = a ? a : b;
+    return dummy.next;
 }
 
 @@ 150 0
@@ -2365,6 +4663,32 @@ function findMin(nums) {
     return nums[low];
 }
 
+@@ 154 0
+function findMin(nums) {
+    let smallest = nums[0];
+    for (const x of nums) {
+        smallest = Math.min(smallest, x);
+    }
+    return smallest;
+}
+
+@@ 154 1
+function findMin(nums) {
+    let low = 0;
+    let high = nums.length - 1;
+    while (low < high) {
+        let mid = Math.floor((low + high) / 2);
+        if (nums[mid] > nums[high]) {
+            low = mid + 1;
+        } else if (nums[mid] < nums[high]) {
+            high = mid;
+        } else {
+            high -= 1;
+        }
+    }
+    return nums[low];
+}
+
 @@ 155 0
 class MinStack {
     constructor() {
@@ -2422,6 +4746,31 @@ class MinStack {
     }
 }
 
+@@ 162 0
+function findPeakElement(nums) {
+    for (let i = 0; i < nums.length - 1; i++) {
+        if (nums[i] > nums[i + 1]) {
+            return i;
+        }
+    }
+    return nums.length - 1;
+}
+
+@@ 162 1
+function findPeakElement(nums) {
+    let low = 0;
+    let high = nums.length - 1;
+    while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (nums[mid] < nums[mid + 1]) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    return low;
+}
+
 @@ 167 0
 function twoSum(numbers, target) {
     const n = numbers.length;
@@ -2460,6 +4809,133 @@ function twoSum(numbers, target) {
         }
     }
     return [];
+}
+
+@@ 169 0
+function majorityElement(nums) {
+    const count = new Map();
+    for (const x of nums) {
+        count.set(x, (count.get(x) || 0) + 1);
+        if (count.get(x) > Math.floor(nums.length / 2)) {
+            return x;
+        }
+    }
+    return -1;
+}
+
+@@ 169 1
+function majorityElement(nums) {
+    let candidate = 0;
+    let votes = 0;
+    for (const x of nums) {
+        if (votes === 0) {
+            candidate = x;
+        }
+        votes += x === candidate ? 1 : -1;
+    }
+    return candidate;
+}
+
+@@ 188 0
+function maxProfit(k, prices) {
+    function go(day, holding, left) {
+        if (day === prices.length || left === 0) {
+            return 0;
+        }
+        let best = go(day + 1, holding, left);
+        if (holding) {
+            best = Math.max(best, prices[day] + go(day + 1, false, left - 1));
+        } else {
+            best = Math.max(best, -prices[day] + go(day + 1, true, left));
+        }
+        return best;
+    }
+    return go(0, false, k);
+}
+
+@@ 188 1
+function maxProfit(k, prices) {
+    const buy = new Array(k + 1).fill(-1000000);
+    const sell = new Array(k + 1).fill(0);
+    for (const price of prices) {
+        for (let t = k; t >= 1; t--) {
+            sell[t] = Math.max(sell[t], buy[t] + price);
+            buy[t] = Math.max(buy[t], sell[t - 1] - price);
+        }
+    }
+    return sell[k];
+}
+
+@@ 189 0
+function rotate(nums, k) {
+    const n = nums.length;
+    const result = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+        result[(i + k) % n] = nums[i];
+    }
+    for (let i = 0; i < n; i++) {
+        nums[i] = result[i];
+    }
+}
+
+@@ 189 1
+function rotate(nums, k) {
+    function flip(left, right) {
+        while (left < right) {
+            [nums[left], nums[right]] = [nums[right], nums[left]];
+            left += 1;
+            right -= 1;
+        }
+    }
+    const n = nums.length;
+    k = k % n;
+    flip(0, n - 1);
+    flip(0, k - 1);
+    flip(k, n - 1);
+}
+
+@@ 190 0
+function reverseBits(n) {
+    const bits = [];
+    for (let i = 0; i < 32; i++) {
+        bits.push(n % 2);
+        n = Math.floor(n / 2);
+    }
+    let result = 0;
+    for (const bit of bits) {
+        result = result * 2 + bit;
+    }
+    return result;
+}
+
+@@ 190 1
+function reverseBits(n) {
+    let result = 0;
+    for (let i = 0; i < 32; i++) {
+        result = (result << 1) | (n & 1);
+        n = Math.floor(n / 2);
+    }
+    return result;
+}
+
+@@ 191 0
+function hammingWeight(n) {
+    let count = 0;
+    while (n > 0) {
+        count += n & 1;
+        n >>>= 1;
+    }
+    return count;
+}
+
+@@ 191 1
+function hammingWeight(n) {
+    let count = 0;
+    while (n !== 0) {
+        n &= n - 1;
+        count += 1;
+    }
+    return count;
 }
 
 @@ 198 0
@@ -2579,6 +5055,142 @@ function numIslands(grid) {
         }
     }
     return count;
+}
+
+@@ 202 0
+function isHappy(n) {
+    function step(x) {
+        let total = 0;
+        while (x > 0) {
+            const digit = x % 10;
+            total += digit * digit;
+            x = Math.floor(x / 10);
+        }
+        return total;
+    }
+    const seen = new Set();
+    while (n !== 1 && !seen.has(n)) {
+        seen.add(n);
+        n = step(n);
+    }
+    return n === 1;
+}
+
+@@ 202 1
+function isHappy(n) {
+    function step(x) {
+        let total = 0;
+        while (x > 0) {
+            const digit = x % 10;
+            total += digit * digit;
+            x = Math.floor(x / 10);
+        }
+        return total;
+    }
+    let slow = n;
+    let fast = step(n);
+    while (fast !== 1 && slow !== fast) {
+        slow = step(slow);
+        fast = step(step(fast));
+    }
+    return fast === 1;
+}
+
+@@ 203 0
+function removeElements(head, val) {
+    if (!head) {
+        return null;
+    }
+    head.next = removeElements(head.next, val);
+    return head.val === val ? head.next : head;
+}
+
+@@ 203 1
+function removeElements(head, val) {
+    const dummy = new ListNode(0);
+    dummy.next = head;
+    let node = dummy;
+    while (node.next) {
+        if (node.next.val === val) {
+            node.next = node.next.next;
+        } else {
+            node = node.next;
+        }
+    }
+    return dummy.next;
+}
+
+@@ 204 0
+function countPrimes(n) {
+    let count = 0;
+    for (let x = 2; x < n; x++) {
+        let prime = true;
+        let d = 2;
+        while (d * d <= x) {
+            if (x % d === 0) {
+                prime = false;
+                break;
+            }
+            d++;
+        }
+        if (prime) {
+            count++;
+        }
+    }
+    return count;
+}
+
+@@ 204 1
+function countPrimes(n) {
+    if (n < 3) {
+        return 0;
+    }
+    const crossed = new Array(n).fill(false);
+    let p = 2;
+    while (p * p < n) {
+        if (!crossed[p]) {
+            for (let x = p * p; x < n; x += p) {
+                crossed[x] = true;
+            }
+        }
+        p += 1;
+    }
+    let count = 0;
+    for (let x = 2; x < n; x++) {
+        if (!crossed[x]) {
+            count += 1;
+        }
+    }
+    return count;
+}
+
+@@ 205 0
+function isIsomorphic(s, t) {
+    for (let i = 0; i < s.length; i++) {
+        if (s.indexOf(s[i]) !== t.indexOf(t[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 205 1
+function isIsomorphic(s, t) {
+    const forward = new Map();
+    const backward = new Map();
+    for (let i = 0; i < s.length; i++) {
+        const a = s[i];
+        const b = t[i];
+        if (forward.has(a) && forward.get(a) !== b) {
+            return false;
+        }
+        if (backward.has(b) && backward.get(b) !== a) {
+            return false;
+        }
+        forward.set(a, b);
+        backward.set(b, a);
+    }
+    return true;
 }
 
 @@ 206 0
@@ -2737,6 +5349,38 @@ class Trie {
     startsWith(prefix) {
         return this.walk(prefix) !== null;
     }
+}
+
+@@ 209 0
+function minSubArrayLen(target, nums) {
+    let best = nums.length + 1;
+    for (let i = 0; i < nums.length; i++) {
+        let total = 0;
+        for (let j = i; j < nums.length; j++) {
+            total += nums[j];
+            if (total >= target) {
+                best = Math.min(best, j - i + 1);
+                break;
+            }
+        }
+    }
+    return best > nums.length ? 0 : best;
+}
+
+@@ 209 1
+function minSubArrayLen(target, nums) {
+    let best = nums.length + 1;
+    let total = 0;
+    let left = 0;
+    for (let right = 0; right < nums.length; right++) {
+        total += nums[right];
+        while (total >= target) {
+            best = Math.min(best, right - left + 1);
+            total -= nums[left];
+            left++;
+        }
+    }
+    return best > nums.length ? 0 : best;
 }
 
 @@ 210 0
@@ -2966,6 +5610,38 @@ function findWords(board, words) {
     return result;
 }
 
+@@ 213 0
+function rob(nums) {
+    if (nums.length === 1) {
+        return nums[0];
+    }
+    function go(i, last) {
+        if (i > last) {
+            return 0;
+        }
+        return Math.max(nums[i] + go(i + 2, last), go(i + 1, last));
+    }
+    return Math.max(go(0, nums.length - 2), go(1, nums.length - 1));
+}
+
+@@ 213 1
+function rob(nums) {
+    if (nums.length === 1) {
+        return nums[0];
+    }
+    function line(first, last) {
+        let before = 0;
+        let now = 0;
+        for (let i = first; i <= last; i++) {
+            const following = Math.max(now, before + nums[i]);
+            before = now;
+            now = following;
+        }
+        return now;
+    }
+    return Math.max(line(0, nums.length - 2), line(1, nums.length - 1));
+}
+
 @@ 215 0
 function findKthLargest(nums, k) {
     const heap = new PriorityQueue((a, b) => a - b);
@@ -2997,6 +5673,49 @@ function findKthLargest(nums, k) {
     }
 }
 
+@@ 216 0
+function combinationSum3(k, n) {
+    const result = [];
+    for (let mask = 0; mask < 512; mask++) {
+        const chosen = [];
+        let total = 0;
+        for (let i = 0; i < 9; i++) {
+            if ((mask >> i) & 1) {
+                chosen.push(i + 1);
+                total += i + 1;
+            }
+        }
+        if (chosen.length === k && total === n) {
+            result.push(chosen);
+        }
+    }
+    return result;
+}
+
+@@ 216 1
+function combinationSum3(k, n) {
+    const result = [];
+    const path = [];
+    function go(start, rest) {
+        if (path.length === k) {
+            if (rest === 0) {
+                result.push(path.slice());
+            }
+            return;
+        }
+        for (let x = start; x < 10; x++) {
+            if (x > rest) {
+                break;
+            }
+            path.push(x);
+            go(x + 1, rest - x);
+            path.pop();
+        }
+    }
+    go(1, n);
+    return result;
+}
+
 @@ 217 0
 function containsDuplicate(nums) {
     const ordered = [...nums].sort((a, b) => a - b);
@@ -3018,6 +5737,226 @@ function containsDuplicate(nums) {
         seen.add(x);
     }
     return false;
+}
+
+@@ 219 0
+function containsNearbyDuplicate(nums, k) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < Math.min(nums.length, i + k + 1); j++) {
+            if (nums[i] === nums[j]) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+@@ 219 1
+function containsNearbyDuplicate(nums, k) {
+    let window = new Set();
+    for (let i = 0; i < nums.length; i++) {
+        if (window.has(nums[i])) {
+            return true;
+        }
+        window.add(nums[i]);
+        if (window.size > k) {
+            window.delete(nums[i - k]);
+        }
+    }
+    return false;
+}
+
+@@ 221 0
+function maximalSquare(matrix) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+    let best = 0;
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            let size = 0;
+            while (r + size < m && c + size < n) {
+                let good = true;
+                for (let k = 0; k <= size; k++) {
+                    if (matrix[r + size][c + k] === "0" || matrix[r + k][c + size] === "0") {
+                        good = false;
+                    }
+                }
+                if (!good) {
+                    break;
+                }
+                size++;
+            }
+            best = Math.max(best, size);
+        }
+    }
+    return best * best;
+}
+
+@@ 221 1
+function maximalSquare(matrix) {
+    const n = matrix[0].length;
+    const side = new Array(n + 1).fill(0);
+    let best = 0;
+    for (const row of matrix) {
+        let corner = 0;
+        for (let c = 1; c <= n; c++) {
+            const above = side[c];
+            if (row[c - 1] === "1") {
+                side[c] = Math.min(above, side[c - 1], corner) + 1;
+                best = Math.max(best, side[c]);
+            } else {
+                side[c] = 0;
+            }
+            corner = above;
+        }
+    }
+    return best * best;
+}
+
+@@ 222 0
+function countNodes(root) {
+    if (!root) {
+        return 0;
+    }
+    return 1 + countNodes(root.left) + countNodes(root.right);
+}
+
+@@ 222 1
+function countNodes(root) {
+    let left = 0;
+    let node = root;
+    while (node) {
+        left++;
+        node = node.left;
+    }
+    let right = 0;
+    node = root;
+    while (node) {
+        right++;
+        node = node.right;
+    }
+    if (left === right) {
+        return (1 << left) - 1;
+    }
+    return 1 + countNodes(root.left) + countNodes(root.right);
+}
+
+@@ 224 0
+function calculate(s) {
+    const at = [0];
+    function level() {
+        let total = 0;
+        let sign = 1;
+        let number = 0;
+        while (at[0] < s.length) {
+            const ch = s[at[0]];
+            at[0] += 1;
+            if (ch >= "0" && ch <= "9") {
+                number = number * 10 + parseInt(ch);
+            } else if (ch === "(") {
+                number = level();
+            } else if (ch === ")") {
+                break;
+            } else if (ch === "+" || ch === "-") {
+                total += sign * number;
+                number = 0;
+                sign = ch === "+" ? 1 : -1;
+            }
+        }
+        return total + sign * number;
+    }
+    return level();
+}
+
+@@ 224 1
+function calculate(s) {
+    const stack = [];
+    let total = 0;
+    let sign = 1;
+    let number = 0;
+    for (const ch of s) {
+        if (ch >= "0" && ch <= "9") {
+            number = number * 10 + parseInt(ch);
+        } else if (ch === "+" || ch === "-") {
+            total += sign * number;
+            number = 0;
+            sign = ch === "+" ? 1 : -1;
+        } else if (ch === "(") {
+            stack.push(total);
+            stack.push(sign);
+            total = 0;
+            sign = 1;
+        } else if (ch === ")") {
+            total += sign * number;
+            number = 0;
+            total = total * stack.pop();
+            total += stack.pop();
+        }
+    }
+    return total + sign * number;
+}
+
+@@ 225 0
+class MyStack {
+    constructor() {
+        this.main = [];
+        this.last = 0;
+    }
+
+    push(x) {
+        this.main.push(x);
+        this.last = x;
+    }
+
+    pop() {
+        const other = [];
+        let head = 0;
+        while (this.main.length - head > 1) {
+            this.last = this.main[head];
+            head++;
+            other.push(this.last);
+        }
+        const result = this.main[head];
+        this.main = other;
+        return result;
+    }
+
+    top() {
+        return this.last;
+    }
+
+    empty() {
+        return this.main.length === 0;
+    }
+}
+
+@@ 225 1
+class MyStack {
+    constructor() {
+        this.items = [];
+        this.head = 0;
+    }
+
+    push(x) {
+        const before = this.items.length - this.head;
+        this.items.push(x);
+        for (let i = 0; i < before; i++) {
+            this.items.push(this.items[this.head]);
+            this.head++;
+        }
+    }
+
+    pop() {
+        return this.items[this.head++];
+    }
+
+    top() {
+        return this.items[this.head];
+    }
+
+    empty() {
+        return this.items.length - this.head === 0;
+    }
 }
 
 @@ 226 0
@@ -3142,6 +6081,66 @@ function kthSmallest(root, k) {
         node = node.right;
     }
     return -1;
+}
+
+@@ 232 0
+class MyQueue {
+    constructor() {
+        this.main = [];
+        this.other = [];
+    }
+
+    push(x) {
+        while (this.main.length > 0) {
+            this.other.push(this.main.pop());
+        }
+        this.main.push(x);
+        while (this.other.length > 0) {
+            this.main.push(this.other.pop());
+        }
+    }
+
+    pop() {
+        return this.main.pop();
+    }
+
+    peek() {
+        return this.main[this.main.length - 1];
+    }
+
+    empty() {
+        return this.main.length === 0;
+    }
+}
+
+@@ 232 1
+class MyQueue {
+    constructor() {
+        this.inbox = [];
+        this.outbox = [];
+    }
+
+    push(x) {
+        this.inbox.push(x);
+    }
+
+    pop() {
+        this.peek();
+        return this.outbox.pop();
+    }
+
+    peek() {
+        if (this.outbox.length === 0) {
+            while (this.inbox.length > 0) {
+                this.outbox.push(this.inbox.pop());
+            }
+        }
+        return this.outbox[this.outbox.length - 1];
+    }
+
+    empty() {
+        return this.inbox.length === 0 && this.outbox.length === 0;
+    }
 }
 
 @@ 234 0
@@ -3341,6 +6340,43 @@ function maxSlidingWindow(nums, k) {
     return result;
 }
 
+@@ 240 0
+function searchMatrix(matrix, target) {
+    for (const row of matrix) {
+        let low = 0;
+        let high = row.length - 1;
+        while (low <= high) {
+            const mid = Math.floor((low + high) / 2);
+            if (row[mid] === target) {
+                return true;
+            }
+            if (row[mid] < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+    }
+    return false;
+}
+
+@@ 240 1
+function searchMatrix(matrix, target) {
+    let r = 0;
+    let c = matrix[0].length - 1;
+    while (r < matrix.length && c >= 0) {
+        if (matrix[r][c] === target) {
+            return true;
+        }
+        if (matrix[r][c] > target) {
+            c -= 1;
+        } else {
+            r += 1;
+        }
+    }
+    return false;
+}
+
 @@ 242 0
 function isAnagram(s, t) {
     return s.split("").sort().join("") === t.split("").sort().join("");
@@ -3364,6 +6400,182 @@ function isAnagram(s, t) {
     return true;
 }
 
+@@ 264 0
+function nthUglyNumber(n) {
+    const heap = new PriorityQueue((a, b) => a - b);
+    heap.enqueue(1);
+    const seen = new Set([1]);
+    let value = 1;
+    for (let i = 0; i < n; i++) {
+        value = heap.dequeue();
+        for (const factor of [2, 3, 5]) {
+            if (!seen.has(value * factor)) {
+                seen.add(value * factor);
+                heap.enqueue(value * factor);
+            }
+        }
+    }
+    return value;
+}
+
+@@ 264 1
+function nthUglyNumber(n) {
+    const ugly = [1];
+    let a = 0;
+    let b = 0;
+    let c = 0;
+    while (ugly.length < n) {
+        const value = Math.min(ugly[a] * 2, ugly[b] * 3, ugly[c] * 5);
+        ugly.push(value);
+        if (value === ugly[a] * 2) {
+            a++;
+        }
+        if (value === ugly[b] * 3) {
+            b++;
+        }
+        if (value === ugly[c] * 5) {
+            c++;
+        }
+    }
+    return ugly[n - 1];
+}
+
+@@ 268 0
+function missingNumber(nums) {
+    const seen = new Set(nums);
+    for (let x = 0; x <= nums.length; x++) {
+        if (!seen.has(x)) {
+            return x;
+        }
+    }
+    return -1;
+}
+
+@@ 268 1
+function missingNumber(nums) {
+    const n = nums.length;
+    let total = Math.floor(n * (n + 1) / 2);
+    for (const x of nums) {
+        total -= x;
+    }
+    return total;
+}
+
+@@ 279 0
+function numSquares(n) {
+    const best = new Array(n + 1).fill(0);
+    for (let x = 1; x <= n; x++) {
+        best[x] = x;
+        let k = 1;
+        while (k * k <= x) {
+            best[x] = Math.min(best[x], best[x - k * k] + 1);
+            k++;
+        }
+    }
+    return best[n];
+}
+
+@@ 279 1
+function numSquares(n) {
+    function isSquare(x) {
+        const root = Math.floor(Math.sqrt(x));
+        return root * root === x;
+    }
+    if (isSquare(n)) {
+        return 1;
+    }
+    let k = 1;
+    while (k * k <= n) {
+        if (isSquare(n - k * k)) {
+            return 2;
+        }
+        k += 1;
+    }
+    while (n % 4 === 0) {
+        n = Math.floor(n / 4);
+    }
+    return n % 8 === 7 ? 4 : 3;
+}
+
+@@ 282 0
+function addOperators(num, target) {
+    const result = [];
+    function value(numbers, signs) {
+        let total = 0;
+        let last = numbers[0];
+        for (let i = 0; i < signs.length; i++) {
+            if (signs[i] === "*") {
+                last *= numbers[i + 1];
+            } else {
+                total += last;
+                last = signs[i] === "+" ? numbers[i + 1] : -numbers[i + 1];
+            }
+        }
+        return total + last;
+    }
+    const numbers = [];
+    const signs = [];
+    function go(start) {
+        if (start === num.length) {
+            if (value(numbers, signs) === target) {
+                let text = String(numbers[0]);
+                for (let i = 0; i < signs.length; i++) {
+                    text += signs[i] + String(numbers[i + 1]);
+                }
+                result.push(text);
+            }
+            return;
+        }
+        for (let end = start + 1; end <= num.length; end++) {
+            if (end > start + 1 && num[start] === "0") {
+                break;
+            }
+            numbers.push(parseInt(num.slice(start, end)));
+            if (start === 0) {
+                go(end);
+            } else {
+                for (const sign of "+-*") {
+                    signs.push(sign);
+                    go(end);
+                    signs.pop();
+                }
+            }
+            numbers.pop();
+        }
+    }
+    go(0);
+    return result;
+}
+
+@@ 282 1
+function addOperators(num, target) {
+    const result = [];
+    function go(start, text, total, last) {
+        if (start === num.length) {
+            if (total === target) {
+                result.push(text);
+            }
+            return;
+        }
+        for (let end = start + 1; end <= num.length; end++) {
+            if (end > start + 1 && num[start] === "0") {
+                break;
+            }
+            const part = num.slice(start, end);
+            const x = parseInt(part, 10);
+            if (start === 0) {
+                go(end, part, x, x);
+            } else {
+                go(end, text + "+" + part, total + x, x);
+                go(end, text + "-" + part, total - x, -x);
+                go(end, text + "*" + part, total - last + last * x, last * x);
+            }
+        }
+    }
+    go(0, "", 0, 0);
+    return result;
+}
+
 @@ 283 0
 function moveZeroes(nums) {
     const kept = nums.filter((x) => x !== 0);
@@ -3383,6 +6595,93 @@ function moveZeroes(nums) {
         if (nums[fast] !== 0) {
             [nums[slow], nums[fast]] = [nums[fast], nums[slow]];
             slow++;
+        }
+    }
+}
+
+@@ 287 0
+function findDuplicate(nums) {
+    let low = 1;
+    let high = nums.length - 1;
+    while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        let count = 0;
+        for (const x of nums) {
+            if (x <= mid) {
+                count += 1;
+            }
+        }
+        if (count > mid) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return low;
+}
+
+@@ 287 1
+function findDuplicate(nums) {
+    let slow = nums[0];
+    let fast = nums[nums[0]];
+    while (slow !== fast) {
+        slow = nums[slow];
+        fast = nums[nums[fast]];
+    }
+    slow = 0;
+    while (slow !== fast) {
+        slow = nums[slow];
+        fast = nums[fast];
+    }
+    return slow;
+}
+
+@@ 289 0
+function gameOfLife(board) {
+    const m = board.length;
+    const n = board[0].length;
+    const old = board.map(row => [...row]);
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            let alive = 0;
+            for (let i = Math.max(0, r - 1); i < Math.min(m, r + 2); i++) {
+                for (let j = Math.max(0, c - 1); j < Math.min(n, c + 2); j++) {
+                    if (i !== r || j !== c) {
+                        alive += old[i][j];
+                    }
+                }
+            }
+            if (alive === 3 || (alive === 2 && old[r][c] === 1)) {
+                board[r][c] = 1;
+            } else {
+                board[r][c] = 0;
+            }
+        }
+    }
+}
+
+@@ 289 1
+function gameOfLife(board) {
+    const m = board.length;
+    const n = board[0].length;
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            let alive = 0;
+            for (let i = Math.max(0, r - 1); i < Math.min(m, r + 2); i++) {
+                for (let j = Math.max(0, c - 1); j < Math.min(n, c + 2); j++) {
+                    if (i !== r || j !== c) {
+                        alive += board[i][j] & 1;
+                    }
+                }
+            }
+            if (alive === 3 || (alive === 2 && board[r][c] === 1)) {
+                board[r][c] += 2;
+            }
+        }
+    }
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            board[r][c] >>= 1;
         }
     }
 }
@@ -3545,6 +6844,104 @@ function lengthOfLIS(nums) {
     return tails.length;
 }
 
+@@ 303 0
+class NumArray {
+    constructor(nums) {
+        this.nums = nums;
+    }
+
+    sumRange(left, right) {
+        let total = 0;
+        for (let i = left; i <= right; i++) {
+            total += this.nums[i];
+        }
+        return total;
+    }
+}
+
+@@ 303 1
+class NumArray {
+    constructor(nums) {
+        this.total = [0];
+        for (const x of nums) {
+            this.total.push(this.total[this.total.length - 1] + x);
+        }
+    }
+
+    sumRange(left, right) {
+        return this.total[right + 1] - this.total[left];
+    }
+}
+
+@@ 304 0
+class NumMatrix {
+    constructor(matrix) {
+        this.matrix = matrix;
+    }
+
+    sumRegion(row1, col1, row2, col2) {
+        let total = 0;
+        for (let r = row1; r <= row2; r++) {
+            for (let c = col1; c <= col2; c++) {
+                total += this.matrix[r][c];
+            }
+        }
+        return total;
+    }
+}
+
+@@ 304 1
+class NumMatrix {
+    constructor(matrix) {
+        const m = matrix.length;
+        const n = matrix[0].length;
+        this.total = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+        for (let r = 0; r < m; r++) {
+            for (let c = 0; c < n; c++) {
+                this.total[r + 1][c + 1] = matrix[r][c] + this.total[r][c + 1] + this.total[r + 1][c] - this.total[r][c];
+            }
+        }
+    }
+
+    sumRegion(row1, col1, row2, col2) {
+        const t = this.total;
+        return t[row2 + 1][col2 + 1] - t[row1][col2 + 1] - t[row2 + 1][col1] + t[row1][col1];
+    }
+}
+
+@@ 309 0
+function maxProfit(prices) {
+    function go(day, holding) {
+        if (day >= prices.length) {
+            return 0;
+        }
+        let best = go(day + 1, holding);
+        if (holding) {
+            best = Math.max(best, prices[day] + go(day + 2, false));
+        } else {
+            best = Math.max(best, -prices[day] + go(day + 1, true));
+        }
+        return best;
+    }
+    return go(0, false);
+}
+
+@@ 309 1
+function maxProfit(prices) {
+    let hold = -prices[0];
+    let sold = 0;
+    let rest = 0;
+    for (let i = 1; i < prices.length; i++) {
+        const newHold = Math.max(hold, rest - prices[i]);
+        const newSold = hold + prices[i];
+        const newRest = Math.max(rest, sold);
+        hold = newHold;
+        sold = newSold;
+        rest = newRest;
+    }
+    return Math.max(sold, rest);
+}
+
 @@ 312 0
 function maxCoins(nums) {
     if (nums.length === 0) {
@@ -3574,6 +6971,99 @@ function maxCoins(nums) {
         }
     }
     return best[0][n - 1];
+}
+
+@@ 315 0
+function countSmaller(nums) {
+    const result = [];
+    for (let i = 0; i < nums.length; i++) {
+        let count = 0;
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[j] < nums[i]) {
+                count++;
+            }
+        }
+        result.push(count);
+    }
+    return result;
+}
+
+@@ 315 1
+function countSmaller(nums) {
+    const n = nums.length;
+    const result = new Array(n).fill(0);
+    const order = Array.from({ length: n }, (_, i) => i);
+    function sort(low, high) {
+        if (high - low <= 1) {
+            return;
+        }
+        const mid = Math.floor((low + high) / 2);
+        sort(low, mid);
+        sort(mid, high);
+        const merged = [];
+        let i = low;
+        let j = mid;
+        while (i < mid || j < high) {
+            if (j === high || (i < mid && nums[order[i]] <= nums[order[j]])) {
+                result[order[i]] += j - mid;
+                merged.push(order[i]);
+                i++;
+            } else {
+                merged.push(order[j]);
+                j++;
+            }
+        }
+        for (let k = 0; k < merged.length; k++) {
+            order[low + k] = merged[k];
+        }
+    }
+    sort(0, n);
+    return result;
+}
+
+@@ 316 0
+function removeDuplicateLetters(s) {
+    if (s === "") {
+        return "";
+    }
+    const count = new Array(26).fill(0);
+    for (const ch of s) {
+        count[ch.charCodeAt(0) - 'a'.charCodeAt(0)] += 1;
+    }
+    let best = 0;
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] < s[best]) {
+            best = i;
+        }
+        count[s[i].charCodeAt(0) - 'a'.charCodeAt(0)] -= 1;
+        if (count[s[i].charCodeAt(0) - 'a'.charCodeAt(0)] === 0) {
+            break;
+        }
+    }
+    const rest = s.slice(best + 1).split(s[best]).join("");
+    return s[best] + removeDuplicateLetters(rest);
+}
+
+@@ 316 1
+function removeDuplicateLetters(s) {
+    const last = new Map();
+    for (let i = 0; i < s.length; i++) {
+        last.set(s[i], i);
+    }
+    const stack = [];
+    const inside = new Set();
+    for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (inside.has(ch)) {
+            continue;
+        }
+        while (stack.length > 0 && stack[stack.length - 1] > ch && last.get(stack[stack.length - 1]) > i) {
+            inside.delete(stack.pop());
+        }
+        stack.push(ch);
+        inside.add(ch);
+    }
+    return stack.join("");
 }
 
 @@ 322 0
@@ -3608,6 +7098,42 @@ function coinChange(coins, amount) {
         }
     }
     return fewest[amount] < impossible ? fewest[amount] : -1;
+}
+
+@@ 328 0
+function oddEvenList(head) {
+    const values = [];
+    let node = head;
+    while (node) {
+        values.push(node.val);
+        node = node.next;
+    }
+    node = head;
+    for (let start = 0; start < 2; start++) {
+        for (let i = start; i < values.length; i += 2) {
+            node.val = values[i];
+            node = node.next;
+        }
+    }
+    return head;
+}
+
+@@ 328 1
+function oddEvenList(head) {
+    if (!head) {
+        return null;
+    }
+    let odd = head;
+    let even = head.next;
+    const evenHead = even;
+    while (even && even.next) {
+        odd.next = even.next;
+        odd = odd.next;
+        even.next = odd.next;
+        even = even.next;
+    }
+    odd.next = evenHead;
+    return head;
 }
 
 @@ 329 0
@@ -3659,6 +7185,132 @@ function longestIncreasingPath(matrix) {
     return answer;
 }
 
+@@ 332 0
+function findItinerary(tickets) {
+    const ordered = [...tickets].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+    const used = new Array(ordered.length).fill(false);
+    const path = ["JFK"];
+    function go() {
+        if (path.length === ordered.length + 1) {
+            return true;
+        }
+        for (let i = 0; i < ordered.length; i++) {
+            if (used[i] || ordered[i][0] !== path[path.length - 1]) {
+                continue;
+            }
+            used[i] = true;
+            path.push(ordered[i][1]);
+            if (go()) {
+                return true;
+            }
+            path.pop();
+            used[i] = false;
+        }
+        return false;
+    }
+    go();
+    return path;
+}
+
+@@ 332 1
+function findItinerary(tickets) {
+    const flights = new Map();
+    for (const [start, end] of tickets) {
+        if (!flights.has(start)) {
+            flights.set(start, new PriorityQueue((a, b) => a < b ? -1 : a > b ? 1 : 0));
+        }
+        flights.get(start).enqueue(end);
+    }
+    const stack = ["JFK"];
+    const route = [];
+    while (stack.length > 0) {
+        const here = stack[stack.length - 1];
+        if (flights.has(here) && !flights.get(here).isEmpty()) {
+            stack.push(flights.get(here).dequeue());
+        } else {
+            route.push(stack.pop());
+        }
+    }
+    route.reverse();
+    return route;
+}
+
+@@ 337 0
+function rob(root) {
+    if (!root) {
+        return 0;
+    }
+    let take = root.val;
+    if (root.left) {
+        take += rob(root.left.left) + rob(root.left.right);
+    }
+    if (root.right) {
+        take += rob(root.right.left) + rob(root.right.right);
+    }
+    let skip = rob(root.left) + rob(root.right);
+    return Math.max(take, skip);
+}
+
+@@ 337 1
+function rob(root) {
+    function go(node) {
+        if (!node) {
+            return [0, 0];
+        }
+        const left = go(node.left);
+        const right = go(node.right);
+        const take = node.val + left[1] + right[1];
+        const skip = Math.max(left[0], left[1]) + Math.max(right[0], right[1]);
+        return [take, skip];
+    }
+    const best = go(root);
+    return Math.max(best[0], best[1]);
+}
+
+@@ 338 0
+function countBits(n) {
+    const result = [];
+    for (let x = 0; x <= n; x++) {
+        let count = 0;
+        let curr = x;
+        while (curr > 0) {
+            count += curr & 1;
+            curr >>= 1;
+        }
+        result.push(count);
+    }
+    return result;
+}
+
+@@ 338 1
+function countBits(n) {
+    const result = new Array(n + 1).fill(0);
+    for (let x = 1; x <= n; x++) {
+        result[x] = result[x >> 1] + (x & 1);
+    }
+    return result;
+}
+
+@@ 344 0
+function reverseString(s) {
+    const old = [...s];
+    const n = s.length;
+    for (let i = 0; i < n; i++) {
+        s[i] = old[n - 1 - i];
+    }
+}
+
+@@ 344 1
+function reverseString(s) {
+    let left = 0;
+    let right = s.length - 1;
+    while (left < right) {
+        [s[left], s[right]] = [s[right], s[left]];
+        left += 1;
+        right -= 1;
+    }
+}
+
 @@ 347 0
 function topKFrequent(nums, k) {
     const count = new Map();
@@ -3689,6 +7341,245 @@ function topKFrequent(nums, k) {
         }
     }
     return result;
+}
+
+@@ 354 0
+function maxEnvelopes(envelopes) {
+    const ordered = envelopes.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const best = new Array(ordered.length).fill(1);
+    let result = 0;
+    for (let i = 0; i < ordered.length; i++) {
+        for (let j = 0; j < i; j++) {
+            if (ordered[j][0] < ordered[i][0] && ordered[j][1] < ordered[i][1]) {
+                best[i] = Math.max(best[i], best[j] + 1);
+            }
+        }
+        result = Math.max(result, best[i]);
+    }
+    return result;
+}
+
+@@ 354 1
+function maxEnvelopes(envelopes) {
+    const ordered = envelopes.slice().sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+    const tails = [];
+    for (const [width, height] of ordered) {
+        let low = 0;
+        let high = tails.length;
+        while (low < high) {
+            const mid = Math.floor((low + high) / 2);
+            if (tails[mid] < height) {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        }
+        if (low === tails.length) {
+            tails.push(height);
+        } else {
+            tails[low] = height;
+        }
+    }
+    return tails.length;
+}
+
+@@ 355 0
+class Twitter {
+    constructor() {
+        this.tweets = [];
+        this.following = new Map();
+    }
+
+    postTweet(userId, tweetId) {
+        this.tweets.push([userId, tweetId]);
+    }
+
+    getNewsFeed(userId) {
+        const friends = this.following.get(userId) || new Set();
+        const result = [];
+        for (let i = this.tweets.length - 1; i >= 0; i--) {
+            if (result.length === 10) {
+                break;
+            }
+            const author = this.tweets[i][0];
+            if (author === userId || friends.has(author)) {
+                result.push(this.tweets[i][1]);
+            }
+        }
+        return result;
+    }
+
+    follow(followerId, followeeId) {
+        if (!this.following.has(followerId)) {
+            this.following.set(followerId, new Set());
+        }
+        this.following.get(followerId).add(followeeId);
+    }
+
+    unfollow(followerId, followeeId) {
+        if (this.following.has(followerId)) {
+            this.following.get(followerId).delete(followeeId);
+        }
+    }
+}
+
+@@ 355 1
+class Twitter {
+    constructor() {
+        this.clock = 0;
+        this.tweets = new Map();
+        this.following = new Map();
+    }
+
+    postTweet(userId, tweetId) {
+        if (!this.tweets.has(userId)) {
+            this.tweets.set(userId, []);
+        }
+        this.clock += 1;
+        this.tweets.get(userId).push([this.clock, tweetId]);
+    }
+
+    getNewsFeed(userId) {
+        let people = [userId];
+        let friendSet = this.following.get(userId) || new Set();
+        for (let friend of friendSet) {
+            if (friend !== userId) {
+                people.push(friend);
+            }
+        }
+        let heap = new PriorityQueue((a, b) => a[0] - b[0]);
+        for (let person of people) {
+            let posts = this.tweets.get(person) || [];
+            if (posts.length > 0) {
+                let last = posts.length - 1;
+                heap.enqueue([-posts[last][0], person, last]);
+            }
+        }
+        let result = [];
+        while (!heap.isEmpty() && result.length < 10) {
+            let [time, person, i] = heap.dequeue();
+            result.push(this.tweets.get(person)[i][1]);
+            if (i > 0) {
+                heap.enqueue([-this.tweets.get(person)[i - 1][0], person, i - 1]);
+            }
+        }
+        return result;
+    }
+
+    follow(followerId, followeeId) {
+        if (!this.following.has(followerId)) {
+            this.following.set(followerId, new Set());
+        }
+        this.following.get(followerId).add(followeeId);
+    }
+
+    unfollow(followerId, followeeId) {
+        if (this.following.has(followerId)) {
+            this.following.get(followerId).delete(followeeId);
+        }
+    }
+}
+
+@@ 371 0
+function getSum(a, b) {
+    let result = 0;
+    let carry = 0;
+    for (let i = 0; i < 32; i++) {
+        const x = (a >>> i) & 1;
+        const y = (b >>> i) & 1;
+        result |= (x ^ y ^ carry) << i;
+        carry = (x & y) | (x & carry) | (y & carry);
+    }
+    if ((result >>> 31) & 1) {
+        result = ~(result ^ 0xFFFFFFFF);
+    }
+    return result;
+}
+
+@@ 371 1
+function getSum(a, b) {
+    const mask = 0xFFFFFFFF;
+    a = (a & mask) >>> 0;
+    b = (b & mask) >>> 0;
+    while (b !== 0) {
+        const carry = (((a & b) << 1) & mask) >>> 0;
+        a = (a ^ b) >>> 0;
+        b = carry;
+    }
+    return a <= 0x7FFFFFFF ? a : ~(a ^ mask);
+}
+
+@@ 377 0
+function combinationSum4(nums, target) {
+    if (target === 0) {
+        return 1;
+    }
+    let total = 0;
+    for (const x of nums) {
+        if (x <= target) {
+            total += combinationSum4(nums, target - x);
+        }
+    }
+    return total;
+}
+
+@@ 377 1
+function combinationSum4(nums, target) {
+    const ways = new Array(target + 1).fill(0);
+    ways[0] = 1;
+    for (let t = 1; t <= target; t++) {
+        for (const x of nums) {
+            if (x <= t) {
+                ways[t] += ways[t - x];
+            }
+        }
+    }
+    return ways[target];
+}
+
+@@ 378 0
+function kthSmallest(matrix, k) {
+    const n = matrix.length;
+    const heap = new PriorityQueue((a, b) => a[0] - b[0]);
+    for (let r = 0; r < n; r++) {
+        heap.enqueue([matrix[r][0], r, 0]);
+    }
+    let value = 0;
+    for (let i = 0; i < k; i++) {
+        const [v, r, c] = heap.dequeue();
+        value = v;
+        if (c + 1 < n) {
+            heap.enqueue([matrix[r][c + 1], r, c + 1]);
+        }
+    }
+    return value;
+}
+
+@@ 378 1
+function kthSmallest(matrix, k) {
+    const n = matrix.length;
+    let low = matrix[0][0];
+    let high = matrix[n - 1][n - 1];
+    while (low < high) {
+        const mid = low + Math.floor((high - low) / 2);
+        let count = 0;
+        let r = n - 1;
+        let c = 0;
+        while (r >= 0 && c < n) {
+            if (matrix[r][c] <= mid) {
+                count += r + 1;
+                c += 1;
+            } else {
+                r -= 1;
+            }
+        }
+        if (count >= k) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return low;
 }
 
 @@ 380 0
@@ -3750,6 +7641,100 @@ class RandomizedSet {
     getRandom() {
         return this.items[Math.floor(Math.random() * this.items.length)];
     }
+}
+
+@@ 383 0
+function canConstruct(ransomNote, magazine) {
+    const used = new Array(magazine.length).fill(false);
+    for (const ch of ransomNote) {
+        let found = false;
+        for (let i = 0; i < magazine.length; i++) {
+            if (!used[i] && magazine[i] === ch) {
+                used[i] = true;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 383 1
+function canConstruct(ransomNote, magazine) {
+    const count = new Array(26).fill(0);
+    for (const ch of magazine) {
+        count[ch.charCodeAt(0) - 'a'.charCodeAt(0)] += 1;
+    }
+    for (const ch of ransomNote) {
+        const i = ch.charCodeAt(0) - 'a'.charCodeAt(0);
+        count[i] -= 1;
+        if (count[i] < 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 387 0
+function firstUniqChar(s) {
+    for (let i = 0; i < s.length; i++) {
+        let unique = true;
+        for (let j = 0; j < s.length; j++) {
+            if (i !== j && s[i] === s[j]) {
+                unique = false;
+                break;
+            }
+        }
+        if (unique) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+@@ 387 1
+function firstUniqChar(s) {
+    const count = new Array(26).fill(0);
+    for (const ch of s) {
+        count[ch.charCodeAt(0) - 'a'.charCodeAt(0)] += 1;
+    }
+    for (let i = 0; i < s.length; i++) {
+        if (count[s[i].charCodeAt(0) - 'a'.charCodeAt(0)] === 1) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+@@ 392 0
+function isSubsequence(s, t) {
+    const m = s.length;
+    const n = t.length;
+    const best = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            if (s[i - 1] === t[j - 1]) {
+                best[i][j] = best[i - 1][j - 1] + 1;
+            } else {
+                best[i][j] = Math.max(best[i - 1][j], best[i][j - 1]);
+            }
+        }
+    }
+    return best[m][n] === m;
+}
+
+@@ 392 1
+function isSubsequence(s, t) {
+    let i = 0;
+    for (const ch of t) {
+        if (i < s.length && s[i] === ch) {
+            i++;
+        }
+    }
+    return i === s.length;
 }
 
 @@ 394 0
@@ -3876,6 +7861,79 @@ function calcEquation(equations, values, queries) {
         } else {
             result.push(weight.get(a) / weight.get(b));
         }
+    }
+    return result;
+}
+
+@@ 402 0
+function removeKdigits(num, k) {
+    num = num.split("");
+    for (let _ = 0; _ < k; _++) {
+        let i = 0;
+        while (i + 1 < num.length && num[i] <= num[i + 1]) {
+            i++;
+        }
+        num = num.slice(0, i).concat(num.slice(i + 1));
+    }
+    let at = 0;
+    while (at < num.length && num[at] === "0") {
+        at++;
+    }
+    num = num.slice(at);
+    return num.length > 0 ? num.join("") : "0";
+}
+
+@@ 402 1
+function removeKdigits(num, k) {
+    const stack = [];
+    for (const ch of num) {
+        while (k > 0 && stack.length > 0 && stack[stack.length - 1] > ch) {
+            stack.pop();
+            k -= 1;
+        }
+        stack.push(ch);
+    }
+    while (k > 0) {
+        stack.pop();
+        k -= 1;
+    }
+    let at = 0;
+    while (at < stack.length && stack[at] === "0") {
+        at += 1;
+    }
+    const result = stack.slice(at).join("");
+    return result ? result : "0";
+}
+
+@@ 406 0
+function reconstructQueue(people) {
+    const n = people.length;
+    const ordered = [...people].sort((a, b) => a[0] !== b[0] ? a[0] - b[0] : b[1] - a[1]);
+    const result = Array.from({ length: n }, () => [-1, -1]);
+    for (const person of ordered) {
+        let empty = person[1];
+        for (let i = 0; i < n; i++) {
+            if (result[i][0] === -1) {
+                if (empty === 0) {
+                    result[i] = person;
+                    break;
+                }
+                empty -= 1;
+            }
+        }
+    }
+    return result;
+}
+
+@@ 406 1
+function reconstructQueue(people) {
+    const ordered = people.slice().sort((a, b) => {
+        if (a[0] !== b[0]) return b[0] - a[0];
+        return a[1] - b[1];
+    });
+    const result = [];
+    for (const person of ordered) {
+        result.splice(person[1], 0, person);
     }
     return result;
 }
@@ -4037,6 +8095,48 @@ function pacificAtlantic(heights) {
     return result;
 }
 
+@@ 421 0
+function findMaximumXOR(nums) {
+    let best = 0;
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i; j < nums.length; j++) {
+            best = Math.max(best, nums[i] ^ nums[j]);
+        }
+    }
+    return best;
+}
+
+@@ 421 1
+function findMaximumXOR(nums) {
+    const root = { child: [null, null] };
+    for (const x of nums) {
+        let node = root;
+        for (let i = 30; i >= 0; i--) {
+            const bit = (x >> i) & 1;
+            if (!node.child[bit]) {
+                node.child[bit] = { child: [null, null] };
+            }
+            node = node.child[bit];
+        }
+    }
+    let best = 0;
+    for (const x of nums) {
+        let node = root;
+        let value = 0;
+        for (let i = 30; i >= 0; i--) {
+            const bit = (x >> i) & 1;
+            if (node.child[1 - bit]) {
+                value |= 1 << i;
+                node = node.child[1 - bit];
+            } else {
+                node = node.child[bit];
+            }
+        }
+        best = Math.max(best, value);
+    }
+    return best;
+}
+
 @@ 424 0
 function characterReplacement(s, k) {
     let best = 0;
@@ -4102,6 +8202,329 @@ function eraseOverlapIntervals(intervals) {
     return removed;
 }
 
+@@ 437 0
+function pathSum(root, targetSum) {
+    function start(node, rest) {
+        if (!node) {
+            return 0;
+        }
+        let found = node.val === rest ? 1 : 0;
+        return found + start(node.left, rest - node.val) + start(node.right, rest - node.val);
+    }
+    if (!root) {
+        return 0;
+    }
+    return start(root, targetSum) + pathSum(root.left, targetSum) + pathSum(root.right, targetSum);
+}
+
+@@ 437 1
+function pathSum(root, targetSum) {
+    const count = new Map([[0, 1]]);
+    function go(node, total) {
+        if (!node) {
+            return 0;
+        }
+        total += node.val;
+        let found = count.get(total - targetSum) || 0;
+        count.set(total, (count.get(total) || 0) + 1);
+        found += go(node.left, total);
+        found += go(node.right, total);
+        count.set(total, count.get(total) - 1);
+        return found;
+    }
+    return go(root, 0);
+}
+
+@@ 438 0
+function findAnagrams(s, p) {
+    const want = p.split('').sort();
+    const k = p.length;
+    const result = [];
+    for (let i = 0; i <= s.length - k; i++) {
+        if (s.slice(i, i + k).split('').sort().join('') === want.join('')) {
+            result.push(i);
+        }
+    }
+    return result;
+}
+
+@@ 438 1
+function findAnagrams(s, p) {
+    const need = new Array(26).fill(0);
+    for (const ch of p) {
+        need[ch.charCodeAt(0) - 'a'.charCodeAt(0)] += 1;
+    }
+    const k = p.length;
+    let missing = k;
+    const result = [];
+    for (let i = 0; i < s.length; i++) {
+        const a = s[i].charCodeAt(0) - 'a'.charCodeAt(0);
+        if (need[a] > 0) {
+            missing -= 1;
+        }
+        need[a] -= 1;
+        if (i >= k) {
+            const b = s[i - k].charCodeAt(0) - 'a'.charCodeAt(0);
+            need[b] += 1;
+            if (need[b] > 0) {
+                missing += 1;
+            }
+        }
+        if (missing === 0) {
+            result.push(i - k + 1);
+        }
+    }
+    return result;
+}
+
+@@ 452 0
+function findMinArrowShots(points) {
+    const n = points.length;
+    const popped = new Array(n).fill(false);
+    let arrows = 0;
+    while (true) {
+        let first = -1;
+        for (let i = 0; i < n; i++) {
+            if (!popped[i] && (first === -1 || points[i][1] < points[first][1])) {
+                first = i;
+            }
+        }
+        if (first === -1) {
+            return arrows;
+        }
+        arrows++;
+        const x = points[first][1];
+        for (let i = 0; i < n; i++) {
+            if (points[i][0] <= x && x <= points[i][1]) {
+                popped[i] = true;
+            }
+        }
+    }
+}
+
+@@ 452 1
+function findMinArrowShots(points) {
+    const ordered = points.slice().sort((a, b) => a[1] - b[1]);
+    let arrows = 1;
+    let x = ordered[0][1];
+    for (const [start, end] of ordered) {
+        if (start > x) {
+            arrows++;
+            x = end;
+        }
+    }
+    return arrows;
+}
+
+@@ 460 0
+class LFUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.clock = 0;
+        this.data = new Map();
+    }
+
+    get(key) {
+        if (!this.data.has(key)) {
+            return -1;
+        }
+        this.clock += 1;
+        const item = this.data.get(key);
+        item[1] += 1;
+        item[2] = this.clock;
+        return item[0];
+    }
+
+    put(key, value) {
+        this.clock += 1;
+        if (this.data.has(key)) {
+            const item = this.data.get(key);
+            item[0] = value;
+            item[1] += 1;
+            item[2] = this.clock;
+            return;
+        }
+        if (this.data.size === this.capacity) {
+            let worst = -1;
+            for (const k of this.data.keys()) {
+                if (worst === -1) {
+                    worst = k;
+                    continue;
+                }
+                const a = this.data.get(k);
+                const b = this.data.get(worst);
+                if (a[1] < b[1] || (a[1] === b[1] && a[2] < b[2])) {
+                    worst = k;
+                }
+            }
+            this.data.delete(worst);
+        }
+        this.data.set(key, [value, 1, this.clock]);
+    }
+}
+
+@@ 460 1
+class LFUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.least = 0;
+        this.values = new Map();
+        this.times = new Map();
+        this.groups = new Map();
+    }
+
+    touch(key) {
+        const count = this.times.get(key);
+        this.times.set(key, count + 1);
+        this.groups.get(count).delete(key);
+        if (count === this.least && this.groups.get(count).size === 0) {
+            this.least += 1;
+        }
+        if (!this.groups.has(count + 1)) {
+            this.groups.set(count + 1, new Map());
+        }
+        this.groups.get(count + 1).set(key, true);
+    }
+
+    get(key) {
+        if (!this.values.has(key)) {
+            return -1;
+        }
+        this.touch(key);
+        return this.values.get(key);
+    }
+
+    put(key, value) {
+        if (this.values.has(key)) {
+            this.values.set(key, value);
+            this.touch(key);
+            return;
+        }
+        if (this.values.size === this.capacity) {
+            const old = this.groups.get(this.least).keys().next().value;
+            this.groups.get(this.least).delete(old);
+            this.values.delete(old);
+            this.times.delete(old);
+        }
+        this.values.set(key, value);
+        this.times.set(key, 1);
+        if (!this.groups.has(1)) {
+            this.groups.set(1, new Map());
+        }
+        this.groups.get(1).set(key, true);
+        this.least = 1;
+    }
+}
+
+@@ 463 0
+function islandPerimeter(grid) {
+    const m = grid.length;
+    const n = grid[0].length;
+    let total = 0;
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            if (grid[r][c] === 0) {
+                continue;
+            }
+            for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const a = r + dr;
+                const b = c + dc;
+                if (a < 0 || b < 0 || a === m || b === n || grid[a][b] === 0) {
+                    total += 1;
+                }
+            }
+        }
+    }
+    return total;
+}
+
+@@ 463 1
+function islandPerimeter(grid) {
+    let total = 0;
+    for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[0].length; c++) {
+            if (grid[r][c] === 1) {
+                total += 4;
+                if (r > 0 && grid[r - 1][c] === 1) {
+                    total -= 2;
+                }
+                if (c > 0 && grid[r][c - 1] === 1) {
+                    total -= 2;
+                }
+            }
+        }
+    }
+    return total;
+}
+
+@@ 480 0
+function medianSlidingWindow(nums, k) {
+    const result = [];
+    for (let i = 0; i <= nums.length - k; i++) {
+        const window = nums.slice(i, i + k).sort((a, b) => a - b);
+        if (k % 2 === 1) {
+            result.push(window[Math.floor(k / 2)] / 1.0);
+        } else {
+            result.push((window[Math.floor(k / 2) - 1] + window[Math.floor(k / 2)]) / 2);
+        }
+    }
+    return result;
+}
+
+@@ 480 1
+function medianSlidingWindow(nums, k) {
+    const small = new PriorityQueue((a, b) => a[0] - b[0]);
+    const large = new PriorityQueue((a, b) => a[0] - b[0]);
+    const inSmall = new Array(nums.length).fill(false);
+    const result = [];
+    let balance = 0;
+    for (let i = 0; i < nums.length; i++) {
+        if (!small.isEmpty() && nums[i] <= -small.front()[0]) {
+            small.enqueue([-nums[i], i]);
+            inSmall[i] = true;
+            balance += 1;
+        } else {
+            large.enqueue([nums[i], i]);
+            balance -= 1;
+        }
+        if (i >= k) {
+            balance += inSmall[i - k] ? -1 : 1;
+        }
+        while (!small.isEmpty() && small.front()[1] <= i - k) {
+            small.dequeue();
+        }
+        while (!large.isEmpty() && large.front()[1] <= i - k) {
+            large.dequeue();
+        }
+        while (balance < 0) {
+            const [value, at] = large.dequeue();
+            small.enqueue([-value, at]);
+            inSmall[at] = true;
+            balance += 2;
+            while (!large.isEmpty() && large.front()[1] <= i - k) {
+                large.dequeue();
+            }
+        }
+        while (balance > 1) {
+            const [value, at] = small.dequeue();
+            large.enqueue([-value, at]);
+            inSmall[at] = false;
+            balance -= 2;
+            while (!small.isEmpty() && small.front()[1] <= i - k) {
+                small.dequeue();
+            }
+        }
+        if (i >= k - 1) {
+            if (k % 2 === 1) {
+                result.push(-small.front()[0] / 1.0);
+            } else {
+                result.push((-small.front()[0] + large.front()[0]) / 2);
+            }
+        }
+    }
+    return result;
+}
+
 @@ 494 0
 function findTargetSumWays(nums, target) {
     function ways(i, total) {
@@ -4128,6 +8551,241 @@ function findTargetSumWays(nums, target) {
         }
     }
     return ways[goal];
+}
+
+@@ 496 0
+function nextGreaterElement(nums1, nums2) {
+    const result = [];
+    for (const x of nums1) {
+        const at = nums2.indexOf(x);
+        let answer = -1;
+        for (let j = at + 1; j < nums2.length; j++) {
+            if (nums2[j] > x) {
+                answer = nums2[j];
+                break;
+            }
+        }
+        result.push(answer);
+    }
+    return result;
+}
+
+@@ 496 1
+function nextGreaterElement(nums1, nums2) {
+    const bigger = new Map();
+    const stack = [];
+    for (const x of nums2) {
+        while (stack.length > 0 && stack[stack.length - 1] < x) {
+            bigger.set(stack.pop(), x);
+        }
+        stack.push(x);
+    }
+    const result = [];
+    for (const x of nums1) {
+        result.push(bigger.has(x) ? bigger.get(x) : -1);
+    }
+    return result;
+}
+
+@@ 502 0
+function findMaximizedCapital(k, w, profits, capital) {
+    const n = profits.length;
+    const done = new Array(n).fill(false);
+    for (let _ = 0; _ < k; _++) {
+        let best = -1;
+        for (let i = 0; i < n; i++) {
+            if (!done[i] && capital[i] <= w && (best === -1 || profits[i] > profits[best])) {
+                best = i;
+            }
+        }
+        if (best === -1) {
+            break;
+        }
+        done[best] = true;
+        w += profits[best];
+    }
+    return w;
+}
+
+@@ 502 1
+function findMaximizedCapital(k, w, profits, capital) {
+    const n = profits.length;
+    const order = Array.from({length: n}, (_, i) => i).sort((a, b) => capital[a] - capital[b]);
+    const heap = new PriorityQueue((a, b) => a - b);
+    let at = 0;
+    for (let i = 0; i < k; i++) {
+        while (at < n && capital[order[at]] <= w) {
+            heap.enqueue(-profits[order[at]]);
+            at++;
+        }
+        if (heap.isEmpty()) {
+            break;
+        }
+        w += -heap.dequeue();
+    }
+    return w;
+}
+
+@@ 503 0
+function nextGreaterElements(nums) {
+    const n = nums.length;
+    const result = new Array(n).fill(-1);
+    for (let i = 0; i < n; i++) {
+        for (let step = 1; step < n; step++) {
+            if (nums[(i + step) % n] > nums[i]) {
+                result[i] = nums[(i + step) % n];
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+@@ 503 1
+function nextGreaterElements(nums) {
+    const n = nums.length;
+    const result = new Array(n).fill(-1);
+    const stack = [];
+    for (let i = 0; i < 2 * n; i++) {
+        const x = nums[i % n];
+        while (stack.length > 0 && nums[stack[stack.length - 1]] < x) {
+            result[stack.pop()] = x;
+        }
+        if (i < n) {
+            stack.push(i);
+        }
+    }
+    return result;
+}
+
+@@ 518 0
+function change(amount, coins) {
+    function go(i, rest) {
+        if (rest === 0) {
+            return 1;
+        }
+        if (rest < 0 || i === coins.length) {
+            return 0;
+        }
+        return go(i, rest - coins[i]) + go(i + 1, rest);
+    }
+    return go(0, amount);
+}
+
+@@ 518 1
+function change(amount, coins) {
+    const ways = new Array(amount + 1).fill(0);
+    ways[0] = 1;
+    for (const coin of coins) {
+        for (let x = coin; x <= amount; x++) {
+            ways[x] += ways[x - coin];
+        }
+    }
+    return ways[amount];
+}
+
+@@ 525 0
+function findMaxLength(nums) {
+    let best = 0;
+    for (let i = 0; i < nums.length; i++) {
+        let balance = 0;
+        for (let j = i; j < nums.length; j++) {
+            balance += nums[j] === 1 ? 1 : -1;
+            if (balance === 0) {
+                best = Math.max(best, j - i + 1);
+            }
+        }
+    }
+    return best;
+}
+
+@@ 525 1
+function findMaxLength(nums) {
+    const first = new Map([[0, -1]]);
+    let balance = 0;
+    let best = 0;
+    for (let i = 0; i < nums.length; i++) {
+        balance += nums[i] === 1 ? 1 : -1;
+        if (first.has(balance)) {
+            best = Math.max(best, i - first.get(balance));
+        } else {
+            first.set(balance, i);
+        }
+    }
+    return best;
+}
+
+@@ 540 0
+function singleNonDuplicate(nums) {
+    let result = 0;
+    for (const x of nums) {
+        result ^= x;
+    }
+    return result;
+}
+
+@@ 540 1
+function singleNonDuplicate(nums) {
+    let low = 0;
+    let high = nums.length - 1;
+    while (low < high) {
+        let mid = Math.floor((low + high) / 2);
+        if (mid % 2 === 1) {
+            mid -= 1;
+        }
+        if (nums[mid] === nums[mid + 1]) {
+            low = mid + 2;
+        } else {
+            high = mid;
+        }
+    }
+    return nums[low];
+}
+
+@@ 542 0
+function updateMatrix(mat) {
+    const m = mat.length;
+    const n = mat[0].length;
+    const result = Array.from({ length: m }, () => Array(n).fill(m + n));
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            for (let a = 0; a < m; a++) {
+                for (let b = 0; b < n; b++) {
+                    if (mat[a][b] === 0) {
+                        result[r][c] = Math.min(result[r][c], Math.abs(a - r) + Math.abs(b - c));
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
+@@ 542 1
+function updateMatrix(mat) {
+    const m = mat.length;
+    const n = mat[0].length;
+    const result = Array.from({ length: m }, () => Array(n).fill(-1));
+    const queue = [];
+    let head = 0;
+    for (let r = 0; r < m; r++) {
+        for (let c = 0; c < n; c++) {
+            if (mat[r][c] === 0) {
+                result[r][c] = 0;
+                queue.push([r, c]);
+            }
+        }
+    }
+    while (head < queue.length) {
+        const [r, c] = queue[head++];
+        for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (a >= 0 && a < m && b >= 0 && b < n && result[a][b] === -1) {
+                result[a][b] = result[r][c] + 1;
+                queue.push([a, b]);
+            }
+        }
+    }
+    return result;
 }
 
 @@ 543 0
@@ -4160,6 +8818,52 @@ function diameterOfBinaryTree(root) {
     }
     depth(root);
     return best;
+}
+
+@@ 547 0
+function findCircleNum(isConnected) {
+    const n = isConnected.length;
+    const group = Array.from({ length: n }, (_, i) => i);
+    let count = n;
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < i; j++) {
+            if (isConnected[i][j] === 1 && group[i] !== group[j]) {
+                const old = group[i];
+                for (let k = 0; k < n; k++) {
+                    if (group[k] === old) {
+                        group[k] = group[j];
+                    }
+                }
+                count -= 1;
+            }
+        }
+    }
+    return count;
+}
+
+@@ 547 1
+function findCircleNum(isConnected) {
+    const n = isConnected.length;
+    const seen = new Array(n).fill(false);
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+        if (seen[i]) {
+            continue;
+        }
+        count += 1;
+        seen[i] = true;
+        const stack = [i];
+        while (stack.length > 0) {
+            const city = stack.pop();
+            for (let other = 0; other < n; other++) {
+                if (isConnected[city][other] === 1 && !seen[other]) {
+                    seen[other] = true;
+                    stack.push(other);
+                }
+            }
+        }
+    }
+    return count;
 }
 
 @@ 560 0
@@ -4294,6 +8998,38 @@ function isSubtree(root, subRoot) {
     return false;
 }
 
+@@ 617 0
+function mergeTrees(root1, root2) {
+    if (!root1 && !root2) {
+        return null;
+    }
+    let value = 0;
+    if (root1) {
+        value += root1.val;
+    }
+    if (root2) {
+        value += root2.val;
+    }
+    const node = new TreeNode(value);
+    node.left = mergeTrees(root1 ? root1.left : null, root2 ? root2.left : null);
+    node.right = mergeTrees(root1 ? root1.right : null, root2 ? root2.right : null);
+    return node;
+}
+
+@@ 617 1
+function mergeTrees(root1, root2) {
+    if (!root1) {
+        return root2;
+    }
+    if (!root2) {
+        return root1;
+    }
+    root1.val += root2.val;
+    root1.left = mergeTrees(root1.left, root2.left);
+    root1.right = mergeTrees(root1.right, root2.right);
+    return root1;
+}
+
 @@ 621 0
 function leastInterval(tasks, n) {
     const count = new Array(26).fill(0);
@@ -4332,6 +9068,450 @@ function leastInterval(tasks, n) {
         }
     }
     return Math.max(tasks.length, (most - 1) * (n + 1) + ties);
+}
+
+@@ 632 0
+function smallestRange(nums) {
+    const points = [];
+    for (let i = 0; i < nums.length; i++) {
+        for (const x of nums[i]) {
+            points.push([x, i]);
+        }
+    }
+    points.sort((a, b) => a[0] - b[0]);
+    const count = new Array(nums.length).fill(0);
+    let missing = nums.length;
+    let best = [points[0][0], points[points.length - 1][0]];
+    let left = 0;
+    for (const [value, i] of points) {
+        if (count[i] === 0) {
+            missing -= 1;
+        }
+        count[i] += 1;
+        while (missing === 0) {
+            const [start, j] = points[left];
+            if (value - start < best[1] - best[0]) {
+                best = [start, value];
+            }
+            count[j] -= 1;
+            if (count[j] === 0) {
+                missing += 1;
+            }
+            left += 1;
+        }
+    }
+    return best;
+}
+
+@@ 632 1
+function smallestRange(nums) {
+    const heap = new PriorityQueue((a, b) => a[0] - b[0]);
+    let largest = nums[0][0];
+    for (let i = 0; i < nums.length; i++) {
+        heap.enqueue([nums[i][0], i, 0]);
+        largest = Math.max(largest, nums[i][0]);
+    }
+    const best = [heap.front()[0], largest];
+    while (true) {
+        const [value, i, j] = heap.dequeue();
+        if (largest - value < best[1] - best[0]) {
+            best[0] = value;
+            best[1] = largest;
+        }
+        if (j + 1 === nums[i].length) {
+            return best;
+        }
+        const following = nums[i][j + 1];
+        largest = Math.max(largest, following);
+        heap.enqueue([following, i, j + 1]);
+    }
+}
+
+@@ 643 0
+function findMaxAverage(nums, k) {
+    let best = -Infinity;
+    for (let i = 0; i <= nums.length - k; i++) {
+        let total = 0;
+        for (let j = i; j < i + k; j++) {
+            total += nums[j];
+        }
+        best = Math.max(best, total / k);
+    }
+    return best;
+}
+
+@@ 643 1
+function findMaxAverage(nums, k) {
+    let total = 0;
+    for (let i = 0; i < k; i++) {
+        total += nums[i];
+    }
+    let best = total;
+    for (let i = k; i < nums.length; i++) {
+        total += nums[i] - nums[i - k];
+        best = Math.max(best, total);
+    }
+    return best / k;
+}
+
+@@ 647 0
+function countSubstrings(s) {
+    let count = 0;
+    for (let i = 0; i < s.length; i++) {
+        for (let j = i; j < s.length; j++) {
+            let left = i;
+            let right = j;
+            while (left < right && s[left] === s[right]) {
+                left += 1;
+                right -= 1;
+            }
+            if (left >= right) {
+                count += 1;
+            }
+        }
+    }
+    return count;
+}
+
+@@ 647 1
+function countSubstrings(s) {
+    let count = 0;
+    for (let center = 0; center < s.length; center++) {
+        for (let width = 0; width < 2; width++) {
+            let left = center;
+            let right = center + width;
+            while (left >= 0 && right < s.length && s[left] === s[right]) {
+                count++;
+                left--;
+                right++;
+            }
+        }
+    }
+    return count;
+}
+
+@@ 648 0
+function replaceWords(dictionary, sentence) {
+    const roots = new Set(dictionary);
+    const result = [];
+    for (const word of sentence.split(" ")) {
+        let best = word;
+        for (let i = 1; i <= word.length; i++) {
+            if (roots.has(word.slice(0, i))) {
+                best = word.slice(0, i);
+                break;
+            }
+        }
+        result.push(best);
+    }
+    return result.join(" ");
+}
+
+@@ 648 1
+function replaceWords(dictionary, sentence) {
+    class TrieNode {
+        constructor() {
+            this.children = new Map();
+            this.end = false;
+        }
+    }
+
+    const root = new TrieNode();
+    for (const word of dictionary) {
+        let node = root;
+        for (const ch of word) {
+            if (!node.children.has(ch)) {
+                node.children.set(ch, new TrieNode());
+            }
+            node = node.children.get(ch);
+        }
+        node.end = true;
+    }
+    const result = [];
+    for (const word of sentence.split(" ")) {
+        let node = root;
+        let best = word;
+        for (let i = 0; i < word.length; i++) {
+            if (!node.children.has(word[i])) {
+                break;
+            }
+            node = node.children.get(word[i]);
+            if (node.end) {
+                best = word.slice(0, i + 1);
+                break;
+            }
+        }
+        result.push(best);
+    }
+    return result.join(" ");
+}
+
+@@ 658 0
+function findClosestElements(arr, k, x) {
+    let left = 0;
+    let right = arr.length - 1;
+    while (right - left + 1 > k) {
+        if (Math.abs(arr[left] - x) > Math.abs(arr[right] - x)) {
+            left += 1;
+        } else {
+            right -= 1;
+        }
+    }
+    return arr.slice(left, right + 1);
+}
+
+@@ 658 1
+function findClosestElements(arr, k, x) {
+    let low = 0;
+    let high = arr.length - k;
+    while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (x - arr[mid] > arr[mid + k] - x) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    return arr.slice(low, low + k);
+}
+
+@@ 662 0
+function widthOfBinaryTree(root) {
+    const first = [];
+    const best = [0];
+    const go = (node, depth, i) => {
+        if (!node) {
+            return;
+        }
+        if (depth === first.length) {
+            first.push(i);
+        }
+        i -= first[depth];
+        best[0] = Math.max(best[0], i + 1);
+        go(node.left, depth + 1, 2 * i);
+        go(node.right, depth + 1, 2 * i + 1);
+    };
+    first.push(0);
+    go(root, 0, 0);
+    return best[0];
+}
+
+@@ 662 1
+function widthOfBinaryTree(root) {
+    let best = 0;
+    const queue = [[root, 0]];
+    let head = 0;
+    while (head < queue.length) {
+        const start = queue[head][1];
+        let last = 0;
+        const levelSize = queue.length - head;
+        for (let k = 0; k < levelSize; k++) {
+            const [node, i] = queue[head++];
+            const ii = i - start;
+            last = ii;
+            if (node.left) {
+                queue.push([node.left, 2 * ii]);
+            }
+            if (node.right) {
+                queue.push([node.right, 2 * ii + 1]);
+            }
+        }
+        best = Math.max(best, last + 1);
+    }
+    return best;
+}
+
+@@ 673 0
+function findNumberOfLIS(nums) {
+    const best = [0, 0];
+    function go(i, last, length) {
+        if (i === nums.length) {
+            if (length > best[0]) {
+                best[0] = length;
+                best[1] = 1;
+            } else if (length === best[0]) {
+                best[1] += 1;
+            }
+            return;
+        }
+        if (last === -1 || nums[i] > nums[last]) {
+            go(i + 1, i, length + 1);
+        }
+        go(i + 1, last, length);
+    }
+    go(0, -1, 0);
+    return best[1];
+}
+
+@@ 673 1
+function findNumberOfLIS(nums) {
+    const n = nums.length;
+    const length = new Array(n).fill(1);
+    const count = new Array(n).fill(1);
+    let longest = 0;
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < i; j++) {
+            if (nums[j] < nums[i]) {
+                if (length[j] + 1 > length[i]) {
+                    length[i] = length[j] + 1;
+                    count[i] = count[j];
+                } else if (length[j] + 1 === length[i]) {
+                    count[i] += count[j];
+                }
+            }
+        }
+        longest = Math.max(longest, length[i]);
+    }
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+        if (length[i] === longest) {
+            total += count[i];
+        }
+    }
+    return total;
+}
+
+@@ 677 0
+class MapSum {
+    constructor() {
+        this.data = new Map();
+    }
+
+    insert(key, val) {
+        this.data.set(key, val);
+    }
+
+    sum(prefix) {
+        let total = 0;
+        for (const [key, value] of this.data) {
+            if (key.startsWith(prefix)) {
+                total += value;
+            }
+        }
+        return total;
+    }
+}
+
+@@ 677 1
+class TrieNode {
+    constructor() {
+        this.children = new Map();
+        this.total = 0;
+    }
+}
+
+class MapSum {
+    constructor() {
+        this.root = new TrieNode();
+        this.values = new Map();
+    }
+
+    insert(key, val) {
+        const change = val - (this.values.get(key) || 0);
+        this.values.set(key, val);
+        let node = this.root;
+        for (const ch of key) {
+            if (!node.children.has(ch)) {
+                node.children.set(ch, new TrieNode());
+            }
+            node = node.children.get(ch);
+            node.total += change;
+        }
+    }
+
+    sum(prefix) {
+        let node = this.root;
+        for (const ch of prefix) {
+            if (!node.children.has(ch)) {
+                return 0;
+            }
+            node = node.children.get(ch);
+        }
+        return node.total;
+    }
+}
+
+@@ 678 0
+function checkValidString(s) {
+    function go(i, depth) {
+        if (depth < 0) {
+            return false;
+        }
+        if (i === s.length) {
+            return depth === 0;
+        }
+        if (s[i] === "(") {
+            return go(i + 1, depth + 1);
+        }
+        if (s[i] === ")") {
+            return go(i + 1, depth - 1);
+        }
+        return go(i + 1, depth + 1) || go(i + 1, depth - 1) || go(i + 1, depth);
+    }
+    return go(0, 0);
+}
+
+@@ 678 1
+function checkValidString(s) {
+    let low = 0;
+    let high = 0;
+    for (const ch of s) {
+        if (ch === "(") {
+            low += 1;
+            high += 1;
+        } else if (ch === ")") {
+            low -= 1;
+            high -= 1;
+        } else {
+            low -= 1;
+            high += 1;
+        }
+        if (high < 0) {
+            return false;
+        }
+        low = Math.max(low, 0);
+    }
+    return low === 0;
+}
+
+@@ 680 0
+function validPalindrome(s) {
+    function same(word) {
+        return word === word.split("").reverse().join("");
+    }
+    if (same(s)) {
+        return true;
+    }
+    for (let i = 0; i < s.length; i++) {
+        if (same(s.slice(0, i) + s.slice(i + 1))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+@@ 680 1
+function validPalindrome(s) {
+    function same(left, right) {
+        while (left < right) {
+            if (s[left] !== s[right]) {
+                return false;
+            }
+            left += 1;
+            right -= 1;
+        }
+        return true;
+    }
+    let left = 0;
+    let right = s.length - 1;
+    while (left < right) {
+        if (s[left] !== s[right]) {
+            return same(left + 1, right) || same(left, right - 1);
+        }
+        left += 1;
+        right -= 1;
+    }
+    return true;
 }
 
 @@ 684 0
@@ -4379,6 +9559,41 @@ function findRedundantConnection(edges) {
         parent[rootA] = rootB;
     }
     return [];
+}
+
+@@ 692 0
+function topKFrequent(words, k) {
+    const count = new Map();
+    for (const word of words) {
+        count.set(word, (count.get(word) || 0) + 1);
+    }
+    const ordered = [...count.keys()].sort((a, b) => {
+        if (count.get(b) !== count.get(a)) {
+            return count.get(b) - count.get(a);
+        }
+        return a < b ? -1 : a > b ? 1 : 0;
+    });
+    return ordered.slice(0, k);
+}
+
+@@ 692 1
+function topKFrequent(words, k) {
+    const count = new Map();
+    for (const word of words) {
+        count.set(word, (count.get(word) || 0) + 1);
+    }
+    const heap = new PriorityQueue((a, b) => {
+        if (a[0] !== b[0]) return a[0] - b[0];
+        return a[1].localeCompare(b[1]);
+    });
+    for (const [word, freq] of count) {
+        heap.enqueue([-freq, word]);
+    }
+    const result = [];
+    for (let i = 0; i < k; i++) {
+        result.push(heap.dequeue()[1]);
+    }
+    return result;
 }
 
 @@ 695 0
@@ -4430,6 +9645,59 @@ function maxAreaOfIsland(grid) {
         }
     }
     return best;
+}
+
+@@ 698 0
+function canPartitionKSubsets(nums, k) {
+    let total = nums.reduce((a, b) => a + b, 0);
+    if (total % k !== 0) {
+        return false;
+    }
+    let goal = Math.floor(total / k);
+    let ordered = [...nums].sort((a, b) => b - a);
+    let buckets = new Array(k).fill(0);
+    function place(i) {
+        if (i === ordered.length) {
+            return true;
+        }
+        for (let b = 0; b < k; b++) {
+            if (buckets[b] + ordered[i] <= goal) {
+                buckets[b] += ordered[i];
+                if (place(i + 1)) {
+                    return true;
+                }
+                buckets[b] -= ordered[i];
+            }
+            if (buckets[b] === 0) {
+                break;
+            }
+        }
+        return false;
+    }
+    return place(0);
+}
+
+@@ 698 1
+function canPartitionKSubsets(nums, k) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    if (total % k !== 0) {
+        return false;
+    }
+    const goal = Math.floor(total / k);
+    const n = nums.length;
+    const filled = new Array(1 << n).fill(-1);
+    filled[0] = 0;
+    for (let mask = 0; mask < (1 << n); mask++) {
+        if (filled[mask] === -1) {
+            continue;
+        }
+        for (let i = 0; i < n; i++) {
+            if ((mask >> i & 1) === 0 && filled[mask] + nums[i] <= goal) {
+                filled[mask | (1 << i)] = (filled[mask] + nums[i]) % goal;
+            }
+        }
+    }
+    return filled[(1 << n) - 1] === 0;
 }
 
 @@ 703 0
@@ -4491,6 +9759,127 @@ function search(nums, target) {
         }
     }
     return -1;
+}
+
+@@ 706 0
+class MyHashMap {
+    constructor() {
+        this.data = new Array(1000001).fill(-1);
+    }
+
+    put(key, value) {
+        this.data[key] = value;
+    }
+
+    get(key) {
+        return this.data[key];
+    }
+
+    remove(key) {
+        this.data[key] = -1;
+    }
+}
+
+@@ 706 1
+class MyHashMap {
+    constructor() {
+        this.size = 997;
+        this.buckets = Array.from({ length: this.size }, () => []);
+    }
+
+    put(key, value) {
+        const bucket = this.buckets[((key % this.size) + this.size) % this.size];
+        for (const pair of bucket) {
+            if (pair[0] === key) {
+                pair[1] = value;
+                return;
+            }
+        }
+        bucket.push([key, value]);
+    }
+
+    get(key) {
+        for (const pair of this.buckets[((key % this.size) + this.size) % this.size]) {
+            if (pair[0] === key) {
+                return pair[1];
+            }
+        }
+        return -1;
+    }
+
+    remove(key) {
+        const bucket = this.buckets[((key % this.size) + this.size) % this.size];
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i][0] === key) {
+                bucket.splice(i, 1);
+                return;
+            }
+        }
+    }
+}
+
+@@ 713 0
+function numSubarrayProductLessThanK(nums, k) {
+    let result = 0;
+    for (let i = 0; i < nums.length; i++) {
+        let product = 1;
+        for (let j = i; j < nums.length; j++) {
+            product *= nums[j];
+            if (product >= k) {
+                break;
+            }
+            result += 1;
+        }
+    }
+    return result;
+}
+
+@@ 713 1
+function numSubarrayProductLessThanK(nums, k) {
+    if (k <= 1) {
+        return 0;
+    }
+    let product = 1;
+    let left = 0;
+    let result = 0;
+    for (let right = 0; right < nums.length; right++) {
+        product *= nums[right];
+        while (product >= k) {
+            product = Math.floor(product / nums[left]);
+            left++;
+        }
+        result += right - left + 1;
+    }
+    return result;
+}
+
+@@ 714 0
+function maxProfit(prices, fee) {
+    function go(day, holding) {
+        if (day === prices.length) {
+            return 0;
+        }
+        let best = go(day + 1, holding);
+        if (holding) {
+            best = Math.max(best, prices[day] - fee + go(day + 1, false));
+        } else {
+            best = Math.max(best, -prices[day] + go(day + 1, true));
+        }
+        return best;
+    }
+    return go(0, false);
+}
+
+@@ 714 1
+function maxProfit(prices, fee) {
+    let cash = 0;
+    let hold = -prices[0];
+    for (let i = 1; i < prices.length; i++) {
+        const newCash = Math.max(cash, hold + prices[i] - fee);
+        hold = Math.max(hold, cash - prices[i]);
+        cash = newCash;
+    }
+    return cash;
 }
 
 @@ 721 0
@@ -4570,6 +9959,37 @@ function accountsMerge(accounts) {
     return result;
 }
 
+@@ 724 0
+function pivotIndex(nums) {
+    for (let i = 0; i < nums.length; i++) {
+        let left = 0;
+        for (let j = 0; j < i; j++) {
+            left += nums[j];
+        }
+        let right = 0;
+        for (let j = i + 1; j < nums.length; j++) {
+            right += nums[j];
+        }
+        if (left === right) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+@@ 724 1
+function pivotIndex(nums) {
+    let total = nums.reduce((a, b) => a + b, 0);
+    let left = 0;
+    for (let i = 0; i < nums.length; i++) {
+        if (left === total - left - nums[i]) {
+            return i;
+        }
+        left += nums[i];
+    }
+    return -1;
+}
+
 @@ 733 0
 function floodFill(image, sr, sc, color) {
     const old = image[sr][sc];
@@ -4611,6 +10031,52 @@ function floodFill(image, sr, sc, color) {
         paint(sr, sc);
     }
     return image;
+}
+
+@@ 735 0
+function asteroidCollision(asteroids) {
+    const rocks = asteroids.slice();
+    let i = 0;
+    while (i + 1 < rocks.length) {
+        if (rocks[i] > 0 && rocks[i + 1] < 0) {
+            const a = rocks[i];
+            const b = -rocks[i + 1];
+            if (a <= b) {
+                rocks.splice(i, 1);
+                if (a === b) {
+                    rocks.splice(i, 1);
+                }
+            } else {
+                rocks.splice(i + 1, 1);
+            }
+            i = Math.max(0, i - 1);
+        } else {
+            i += 1;
+        }
+    }
+    return rocks;
+}
+
+@@ 735 1
+function asteroidCollision(asteroids) {
+    const stack = [];
+    for (const x of asteroids) {
+        let alive = true;
+        while (alive && x < 0 && stack.length > 0 && stack[stack.length - 1] > 0) {
+            if (stack[stack.length - 1] < -x) {
+                stack.pop();
+            } else {
+                if (stack[stack.length - 1] === -x) {
+                    stack.pop();
+                }
+                alive = false;
+            }
+        }
+        if (alive) {
+            stack.push(x);
+        }
+    }
+    return stack;
 }
 
 @@ 739 0
@@ -4685,6 +10151,138 @@ function networkDelayTime(times, n, k) {
         }
     }
     return reached === n ? longest : -1;
+}
+
+@@ 746 0
+function minCostClimbingStairs(cost) {
+    function go(i) {
+        if (i < 2) {
+            return 0;
+        }
+        return Math.min(go(i - 1) + cost[i - 1], go(i - 2) + cost[i - 2]);
+    }
+    return go(cost.length);
+}
+
+@@ 746 1
+function minCostClimbingStairs(cost) {
+    let before = 0;
+    let now = 0;
+    for (let i = 2; i <= cost.length; i++) {
+        const following = Math.min(now + cost[i - 1], before + cost[i - 2]);
+        before = now;
+        now = following;
+    }
+    return now;
+}
+
+@@ 752 0
+function openLock(deadends, target) {
+    const seen = new Set(deadends);
+    if (seen.has("0000")) {
+        return -1;
+    }
+    seen.add("0000");
+    const queue = [["0000", 0]];
+    let head = 0;
+    while (head < queue.length) {
+        const [code, steps] = queue[head++];
+        if (code === target) {
+            return steps;
+        }
+        for (let i = 0; i < 4; i++) {
+            const digit = parseInt(code[i]);
+            for (const turn of [1, 9]) {
+                const other = code.slice(0, i) + String((digit + turn) % 10) + code.slice(i + 1);
+                if (!seen.has(other)) {
+                    seen.add(other);
+                    queue.push([other, steps + 1]);
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+@@ 752 1
+function openLock(deadends, target) {
+    const seen = new Set(deadends);
+    if (seen.has("0000") || seen.has(target)) {
+        return -1;
+    }
+    if (target === "0000") {
+        return 0;
+    }
+    let front = new Set(["0000"]);
+    let back = new Set([target]);
+    seen.add("0000");
+    seen.add(target);
+    let steps = 0;
+    while (front.size > 0 && back.size > 0) {
+        if (front.size > back.size) {
+            [front, back] = [back, front];
+        }
+        steps += 1;
+        const following = new Set();
+        for (const code of front) {
+            for (let i = 0; i < 4; i++) {
+                const digit = parseInt(code[i]);
+                for (const turn of [1, 9]) {
+                    const other = code.slice(0, i) + String((digit + turn) % 10) + code.slice(i + 1);
+                    if (back.has(other)) {
+                        return steps;
+                    }
+                    if (!seen.has(other)) {
+                        seen.add(other);
+                        following.add(other);
+                    }
+                }
+            }
+        }
+        front = following;
+    }
+    return -1;
+}
+
+@@ 763 0
+function partitionLabels(s) {
+    const result = [];
+    let start = 0;
+    while (start < s.length) {
+        let end = start;
+        let i = start;
+        while (i <= end) {
+            for (let j = s.length - 1; j > end; j--) {
+                if (s[j] === s[i]) {
+                    end = j;
+                    break;
+                }
+            }
+            i++;
+        }
+        result.push(end - start + 1);
+        start = end + 1;
+    }
+    return result;
+}
+
+@@ 763 1
+function partitionLabels(s) {
+    const last = new Array(26).fill(0);
+    for (let i = 0; i < s.length; i++) {
+        last[s.charCodeAt(i) - 97] = i;
+    }
+    const result = [];
+    let start = 0;
+    let end = 0;
+    for (let i = 0; i < s.length; i++) {
+        end = Math.max(end, last[s.charCodeAt(i) - 97]);
+        if (i === end) {
+            result.push(end - start + 1);
+            start = i + 1;
+        }
+    }
+    return result;
 }
 
 @@ 767 0
@@ -4804,6 +10402,53 @@ function swimInWater(grid) {
     return time;
 }
 
+@@ 785 0
+function isBipartite(graph) {
+    const group = [];
+    for (let i = 0; i < graph.length; i++) {
+        group.push(i);
+    }
+    for (let i = 0; i < graph.length; i++) {
+        for (const other of graph[i]) {
+            if (group[other] === group[i]) {
+                return false;
+            }
+            const old = group[other];
+            const newGroup = group[graph[i][0]];
+            for (let k = 0; k < group.length; k++) {
+                if (group[k] === old) {
+                    group[k] = newGroup;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+@@ 785 1
+function isBipartite(graph) {
+    const color = new Array(graph.length).fill(0);
+    for (let start = 0; start < graph.length; start++) {
+        if (color[start] !== 0) {
+            continue;
+        }
+        color[start] = 1;
+        const stack = [start];
+        while (stack.length > 0) {
+            const node = stack.pop();
+            for (const other of graph[node]) {
+                if (color[other] === 0) {
+                    color[other] = -color[node];
+                    stack.push(other);
+                } else if (color[other] === color[node]) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
 @@ 787 0
 function findCheapestPrice(n, flights, src, dst, k) {
     const graph = Array.from({ length: n }, () => []);
@@ -4843,6 +10488,488 @@ function findCheapestPrice(n, flights, src, dst, k) {
         cost = following;
     }
     return cost[dst] < far ? cost[dst] : -1;
+}
+
+@@ 797 0
+function allPathsSourceTarget(graph) {
+    const result = [];
+    const queue = [[0]];
+    let head = 0;
+    while (head < queue.length) {
+        const path = queue[head++];
+        const last = path[path.length - 1];
+        if (last === graph.length - 1) {
+            result.push(path);
+            continue;
+        }
+        for (const other of graph[last]) {
+            queue.push([...path, other]);
+        }
+    }
+    return result;
+}
+
+@@ 797 1
+function allPathsSourceTarget(graph) {
+    const result = [];
+    const path = [0];
+    function go(node) {
+        if (node === graph.length - 1) {
+            result.push(path.slice());
+            return;
+        }
+        for (const other of graph[node]) {
+            path.push(other);
+            go(other);
+            path.pop();
+        }
+    }
+    go(0);
+    return result;
+}
+
+@@ 802 0
+function eventualSafeNodes(graph) {
+    const n = graph.length;
+    function reach(start) {
+        const found = new Array(n).fill(false);
+        const stack = [start];
+        while (stack.length > 0) {
+            const node = stack.pop();
+            for (const other of graph[node]) {
+                if (!found[other]) {
+                    found[other] = true;
+                    stack.push(other);
+                }
+            }
+        }
+        return found;
+    }
+    const can = [];
+    for (let i = 0; i < n; i++) {
+        can.push(reach(i));
+    }
+    const result = [];
+    for (let i = 0; i < n; i++) {
+        let safe = !can[i][i];
+        for (let j = 0; j < n; j++) {
+            if (can[i][j] && can[j][j]) {
+                safe = false;
+            }
+        }
+        if (safe) {
+            result.push(i);
+        }
+    }
+    return result;
+}
+
+@@ 802 1
+function eventualSafeNodes(graph) {
+    const n = graph.length;
+    const before = Array.from({ length: n }, () => []);
+    const left = new Array(n).fill(0);
+    const queue = [];
+    let head = 0;
+    for (let i = 0; i < n; i++) {
+        left[i] = graph[i].length;
+        for (const other of graph[i]) {
+            before[other].push(i);
+        }
+        if (left[i] === 0) {
+            queue.push(i);
+        }
+    }
+    const safe = new Array(n).fill(false);
+    while (head < queue.length) {
+        const node = queue[head++];
+        safe[node] = true;
+        for (const other of before[node]) {
+            left[other] -= 1;
+            if (left[other] === 0) {
+                queue.push(other);
+            }
+        }
+    }
+    const result = [];
+    for (let i = 0; i < n; i++) {
+        if (safe[i]) {
+            result.push(i);
+        }
+    }
+    return result;
+}
+
+@@ 815 0
+function numBusesToDestination(routes, source, target) {
+    if (source === target) {
+        return 0;
+    }
+    const r = routes.length;
+    const stops = routes.map(route => new Set(route));
+    const seen = new Array(r).fill(false);
+    let level = [];
+    for (let i = 0; i < r; i++) {
+        if (stops[i].has(source)) {
+            seen[i] = true;
+            level.push(i);
+        }
+    }
+    let buses = 1;
+    while (level.length > 0) {
+        const following = [];
+        for (const i of level) {
+            if (stops[i].has(target)) {
+                return buses;
+            }
+            for (let j = 0; j < r; j++) {
+                if (seen[j]) {
+                    continue;
+                }
+                let shared = false;
+                for (const stop of routes[i]) {
+                    if (stops[j].has(stop)) {
+                        shared = true;
+                        break;
+                    }
+                }
+                if (shared) {
+                    seen[j] = true;
+                    following.push(j);
+                }
+            }
+        }
+        level = following;
+        buses++;
+    }
+    return -1;
+}
+
+@@ 815 1
+function numBusesToDestination(routes, source, target) {
+    if (source === target) {
+        return 0;
+    }
+    const busesAt = new Map();
+    for (let i = 0; i < routes.length; i++) {
+        for (const stop of routes[i]) {
+            if (!busesAt.has(stop)) {
+                busesAt.set(stop, []);
+            }
+            busesAt.get(stop).push(i);
+        }
+    }
+    const ridden = new Array(routes.length).fill(false);
+    const seen = new Set([source]);
+    const queue = [[source, 0]];
+    let head = 0;
+    while (head < queue.length) {
+        const [here, buses] = queue[head++];
+        for (const i of (busesAt.get(here) || [])) {
+            if (ridden[i]) {
+                continue;
+            }
+            ridden[i] = true;
+            for (const stop of routes[i]) {
+                if (stop === target) {
+                    return buses + 1;
+                }
+                if (!seen.has(stop)) {
+                    seen.add(stop);
+                    queue.push([stop, buses + 1]);
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+@@ 827 0
+function largestIsland(grid) {
+    const n = grid.length;
+    function size(r, c) {
+        const seen = Array.from({ length: n }, () => Array(n).fill(false));
+        seen[r][c] = true;
+        const stack = [[r, c]];
+        let count = 0;
+        while (stack.length > 0) {
+            const [x, y] = stack.pop();
+            count += 1;
+            for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+                if (a >= 0 && a < n && b >= 0 && b < n && grid[a][b] === 1 && !seen[a][b]) {
+                    seen[a][b] = true;
+                    stack.push([a, b]);
+                }
+            }
+        }
+        return count;
+    }
+    let best = 0;
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (grid[r][c] === 0) {
+                grid[r][c] = 1;
+                best = Math.max(best, size(r, c));
+                grid[r][c] = 0;
+            }
+        }
+    }
+    return best > 0 ? best : n * n;
+}
+
+@@ 827 1
+function largestIsland(grid) {
+    const n = grid.length;
+    const size = [0, 0];
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (grid[r][c] !== 1) {
+                continue;
+            }
+            const name = size.length;
+            let count = 0;
+            grid[r][c] = name;
+            const stack = [[r, c]];
+            while (stack.length > 0) {
+                const [x, y] = stack.pop();
+                count++;
+                for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+                    if (a >= 0 && a < n && b >= 0 && b < n && grid[a][b] === 1) {
+                        grid[a][b] = name;
+                        stack.push([a, b]);
+                    }
+                }
+            }
+            size.push(count);
+        }
+    }
+    let best = 0;
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (grid[r][c] !== 0) {
+                continue;
+            }
+            const near = new Set();
+            let total = 1;
+            for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+                if (a >= 0 && a < n && b >= 0 && b < n && !near.has(grid[a][b])) {
+                    near.add(grid[a][b]);
+                    total += size[grid[a][b]];
+                }
+            }
+            best = Math.max(best, total);
+        }
+    }
+    return best > 0 ? best : n * n;
+}
+
+@@ 841 0
+function canVisitAllRooms(rooms) {
+    const n = rooms.length;
+    const opened = new Array(n).fill(false);
+    opened[0] = true;
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (let i = 0; i < n; i++) {
+            if (opened[i]) {
+                for (const key of rooms[i]) {
+                    if (!opened[key]) {
+                        opened[key] = true;
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    for (const ok of opened) {
+        if (!ok) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 841 1
+function canVisitAllRooms(rooms) {
+    const seen = new Array(rooms.length).fill(false);
+    seen[0] = true;
+    const stack = [0];
+    let count = 1;
+    while (stack.length > 0) {
+        const room = stack.pop();
+        for (const key of rooms[room]) {
+            if (!seen[key]) {
+                seen[key] = true;
+                count += 1;
+                stack.push(key);
+            }
+        }
+    }
+    return count === rooms.length;
+}
+
+@@ 846 0
+function isNStraightHand(hand, groupSize) {
+    if (hand.length % groupSize !== 0) {
+        return false;
+    }
+    let cards = hand.slice();
+    while (cards.length > 0) {
+        let first = Math.min(...cards);
+        for (let x = first; x < first + groupSize; x++) {
+            let idx = cards.indexOf(x);
+            if (idx === -1) {
+                return false;
+            }
+            cards.splice(idx, 1);
+        }
+    }
+    return true;
+}
+
+@@ 846 1
+function isNStraightHand(hand, groupSize) {
+    if (hand.length % groupSize !== 0) {
+        return false;
+    }
+    const count = new Map();
+    for (const x of hand) {
+        count.set(x, (count.get(x) || 0) + 1);
+    }
+    const keys = [...count.keys()].sort((a, b) => a - b);
+    for (const first of keys) {
+        const c = count.get(first);
+        if (c === 0) {
+            continue;
+        }
+        for (let x = first; x < first + groupSize; x++) {
+            if ((count.get(x) || 0) < c) {
+                return false;
+            }
+            count.set(x, count.get(x) - c);
+        }
+    }
+    return true;
+}
+
+@@ 853 0
+function carFleet(target, position, speed) {
+    const n = position.length;
+    let fleets = 0;
+    for (let i = 0; i < n; i++) {
+        let leads = true;
+        for (let j = 0; j < n; j++) {
+            if (position[j] > position[i]) {
+                const mine = (target - position[i]) * speed[j];
+                const other = (target - position[j]) * speed[i];
+                if (mine <= other) {
+                    leads = false;
+                }
+            }
+        }
+        if (leads) {
+            fleets += 1;
+        }
+    }
+    return fleets;
+}
+
+@@ 853 1
+function carFleet(target, position, speed) {
+    let cars = [];
+    for (let i = 0; i < position.length; i++) {
+        cars.push([position[i], speed[i]]);
+    }
+    cars.sort((a, b) => b[0] - a[0]);
+    let fleets = 0;
+    let slowest = 0.0;
+    for (let [place, pace] of cars) {
+        let time = (target - place) / pace;
+        if (time > slowest) {
+            fleets++;
+            slowest = time;
+        }
+    }
+    return fleets;
+}
+
+@@ 863 0
+function distanceK(root, target, k) {
+    const parent = new Map();
+    const stack = [root];
+    while (stack.length > 0) {
+        const node = stack.pop();
+        if (node.left) {
+            parent.set(node.left.val, node);
+            stack.push(node.left);
+        }
+        if (node.right) {
+            parent.set(node.right.val, node);
+            stack.push(node.right);
+        }
+    }
+    const seen = new Set([target.val]);
+    let level = [target];
+    for (let i = 0; i < k; i++) {
+        const following = [];
+        for (const node of level) {
+            for (const other of [node.left, node.right, parent.get(node.val)]) {
+                if (other && !seen.has(other.val)) {
+                    seen.add(other.val);
+                    following.push(other);
+                }
+            }
+        }
+        level = following;
+    }
+    return level.map(node => node.val);
+}
+
+@@ 863 1
+function distanceK(root, target, k) {
+    const result = [];
+    function collect(node, steps) {
+        if (!node || steps < 0) {
+            return;
+        }
+        if (steps === 0) {
+            result.push(node.val);
+            return;
+        }
+        collect(node.left, steps - 1);
+        collect(node.right, steps - 1);
+    }
+    function find(node) {
+        if (!node) {
+            return -1;
+        }
+        if (node.val === target.val) {
+            collect(node, k);
+            return 0;
+        }
+        const left = find(node.left);
+        if (left >= 0) {
+            if (left + 1 === k) {
+                result.push(node.val);
+            } else {
+                collect(node.right, k - left - 2);
+            }
+            return left + 1;
+        }
+        const right = find(node.right);
+        if (right >= 0) {
+            if (right + 1 === k) {
+                result.push(node.val);
+            } else {
+                collect(node.left, k - right - 2);
+            }
+            return right + 1;
+        }
+        return -1;
+    }
+    find(root);
+    return result;
 }
 
 @@ 875 0
@@ -4905,6 +11032,298 @@ function middleNode(head) {
     return slow;
 }
 
+@@ 881 0
+function numRescueBoats(people, limit) {
+    people = people.sort((a, b) => a - b);
+    let n = people.length;
+    let gone = new Array(n).fill(false);
+    let boats = 0;
+    for (let i = n - 1; i >= 0; i--) {
+        if (gone[i]) {
+            continue;
+        }
+        gone[i] = true;
+        boats += 1;
+        for (let j = i - 1; j >= 0; j--) {
+            if (!gone[j] && people[i] + people[j] <= limit) {
+                gone[j] = true;
+                break;
+            }
+        }
+    }
+    return boats;
+}
+
+@@ 881 1
+function numRescueBoats(people, limit) {
+    people = people.sort((a, b) => a - b);
+    let light = 0;
+    let heavy = people.length - 1;
+    let boats = 0;
+    while (light <= heavy) {
+        if (people[light] + people[heavy] <= limit) {
+            light += 1;
+        }
+        heavy -= 1;
+        boats += 1;
+    }
+    return boats;
+}
+
+@@ 895 0
+class FreqStack {
+    constructor() {
+        this.items = [];
+        this.count = new Map();
+    }
+
+    push(val) {
+        this.items.push(val);
+        this.count.set(val, (this.count.get(val) || 0) + 1);
+    }
+
+    pop() {
+        let most = 0;
+        for (const x of this.items) {
+            most = Math.max(most, this.count.get(x));
+        }
+        let i = this.items.length - 1;
+        while (this.count.get(this.items[i]) !== most) {
+            i -= 1;
+        }
+        const val = this.items.splice(i, 1)[0];
+        this.count.set(val, this.count.get(val) - 1);
+        return val;
+    }
+}
+
+@@ 895 1
+class FreqStack {
+    constructor() {
+        this.count = new Map();
+        this.groups = [];
+    }
+
+    push(val) {
+        const times = (this.count.get(val) || 0) + 1;
+        this.count.set(val, times);
+        if (times > this.groups.length) {
+            this.groups.push([]);
+        }
+        this.groups[times - 1].push(val);
+    }
+
+    pop() {
+        const val = this.groups[this.groups.length - 1].pop();
+        if (this.groups[this.groups.length - 1].length === 0) {
+            this.groups.pop();
+        }
+        this.count.set(val, this.count.get(val) - 1);
+        return val;
+    }
+}
+
+@@ 901 0
+class StockSpanner {
+    constructor() {
+        this.prices = [];
+    }
+
+    next(price) {
+        this.prices.push(price);
+        let days = 0;
+        let i = this.prices.length - 1;
+        while (i >= 0 && this.prices[i] <= price) {
+            days += 1;
+            i -= 1;
+        }
+        return days;
+    }
+}
+
+@@ 901 1
+class StockSpanner {
+    constructor() {
+        this.stack = [];
+    }
+
+    next(price) {
+        let days = 1;
+        while (this.stack.length > 0 && this.stack[this.stack.length - 1][0] <= price) {
+            days += this.stack.pop()[1];
+        }
+        this.stack.push([price, days]);
+        return days;
+    }
+}
+
+@@ 904 0
+function totalFruit(fruits) {
+    let best = 0;
+    for (let i = 0; i < fruits.length; i++) {
+        const kinds = new Set();
+        for (let j = i; j < fruits.length; j++) {
+            kinds.add(fruits[j]);
+            if (kinds.size > 2) {
+                break;
+            }
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+
+@@ 904 1
+function totalFruit(fruits) {
+    const count = new Map();
+    let best = 0;
+    let left = 0;
+    for (let right = 0; right < fruits.length; right++) {
+        count.set(fruits[right], (count.get(fruits[right]) || 0) + 1);
+        while (count.size > 2) {
+            count.set(fruits[left], count.get(fruits[left]) - 1);
+            if (count.get(fruits[left]) === 0) {
+                count.delete(fruits[left]);
+            }
+            left++;
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+@@ 907 0
+function sumSubarrayMins(arr) {
+    let total = 0;
+    for (let i = 0; i < arr.length; i++) {
+        let smallest = arr[i];
+        for (let j = i; j < arr.length; j++) {
+            smallest = Math.min(smallest, arr[j]);
+            total = (total + smallest) % 1000000007;
+        }
+    }
+    return total;
+}
+
+@@ 907 1
+function sumSubarrayMins(arr) {
+    const n = arr.length;
+    let total = 0;
+    const stack = [];
+    for (let i = 0; i <= n; i++) {
+        while (stack.length > 0 && (i === n || arr[stack[stack.length - 1]] >= arr[i])) {
+            const mid = stack.pop();
+            const left = stack.length > 0 ? stack[stack.length - 1] : -1;
+            total = (total + arr[mid] * (mid - left) * (i - mid)) % 1000000007;
+        }
+        stack.push(i);
+    }
+    return total;
+}
+
+@@ 909 0
+function snakesAndLadders(board) {
+    const n = board.length;
+    const jump = [0];
+    for (let row = 0; row < n; row++) {
+        for (let i = 0; i < n; i++) {
+            const col = row % 2 === 0 ? i : n - 1 - i;
+            jump.push(board[n - 1 - row][col]);
+        }
+    }
+    const last = n * n;
+    const rolls = new Array(last + 1).fill(last + 1);
+    rolls[1] = 0;
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (let here = 1; here < last; here++) {
+            for (let there = here + 1; there <= Math.min(last, here + 6); there++) {
+                const goal = jump[there] === -1 ? there : jump[there];
+                if (rolls[here] + 1 < rolls[goal]) {
+                    rolls[goal] = rolls[here] + 1;
+                    changed = true;
+                }
+            }
+        }
+    }
+    return rolls[last] > last ? -1 : rolls[last];
+}
+
+@@ 909 1
+function snakesAndLadders(board) {
+    const n = board.length;
+    const last = n * n;
+    const seen = new Array(last + 1).fill(false);
+    seen[1] = true;
+    const queue = [[1, 0]];
+    let head = 0;
+    while (head < queue.length) {
+        const [here, rolls] = queue[head++];
+        if (here === last) {
+            return rolls;
+        }
+        for (let there = here + 1; there <= Math.min(last, here + 6); there++) {
+            let row = Math.floor((there - 1) / n);
+            let col = (there - 1) % n;
+            if (row % 2 === 1) {
+                col = n - 1 - col;
+            }
+            let goal = board[n - 1 - row][col];
+            if (goal === -1) {
+                goal = there;
+            }
+            if (!seen[goal]) {
+                seen[goal] = true;
+                queue.push([goal, rolls + 1]);
+            }
+        }
+    }
+    return -1;
+}
+
+@@ 968 0
+function minCameraCover(root) {
+    const big = 100000;
+    function go(node) {
+        if (!node) {
+            return [big, 0, 0];
+        }
+        const left = go(node.left);
+        const right = go(node.right);
+        const camera = 1 + Math.min(left[0], left[1], left[2]) + Math.min(right[0], right[1], right[2]);
+        const seen = Math.min(left[0] + Math.min(right[0], right[1]), right[0] + Math.min(left[0], left[1]));
+        const hidden = left[1] + right[1];
+        return [camera, seen, hidden];
+    }
+    const best = go(root);
+    return Math.min(best[0], best[1]);
+}
+
+@@ 968 1
+function minCameraCover(root) {
+    const cameras = [0];
+    function go(node) {
+        if (!node) {
+            return 2;
+        }
+        const left = go(node.left);
+        const right = go(node.right);
+        if (left === 0 || right === 0) {
+            cameras[0] += 1;
+            return 1;
+        }
+        if (left === 1 || right === 1) {
+            return 2;
+        }
+        return 0;
+    }
+    if (go(root) === 0) {
+        cameras[0] += 1;
+    }
+    return cameras[0];
+}
+
 @@ 973 0
 function kClosest(points, k) {
     const ordered = [...points].sort((a, b) => (a[0] * a[0] + a[1] * a[1]) - (b[0] * b[0] + b[1] * b[1]));
@@ -4925,6 +11344,64 @@ function kClosest(points, k) {
     const result = [];
     while (!heap.isEmpty()) {
         result.push(points[heap.dequeue()[1]]);
+    }
+    return result;
+}
+
+@@ 974 0
+function subarraysDivByK(nums, k) {
+    let result = 0;
+    for (let i = 0; i < nums.length; i++) {
+        let total = 0;
+        for (let j = i; j < nums.length; j++) {
+            total += nums[j];
+            if (total % k === 0) {
+                result++;
+            }
+        }
+    }
+    return result;
+}
+
+@@ 974 1
+function subarraysDivByK(nums, k) {
+    const count = new Array(k).fill(0);
+    count[0] = 1;
+    let remainder = 0;
+    let result = 0;
+    for (const x of nums) {
+        remainder = ((remainder + x) % k + k) % k;
+        result += count[remainder];
+        count[remainder] += 1;
+    }
+    return result;
+}
+
+@@ 977 0
+function sortedSquares(nums) {
+    const result = [];
+    for (const x of nums) {
+        result.push(x * x);
+    }
+    result.sort((a, b) => a - b);
+    return result;
+}
+
+@@ 977 1
+function sortedSquares(nums) {
+    let left = 0;
+    let right = nums.length - 1;
+    const result = new Array(nums.length).fill(0);
+    for (let at = nums.length - 1; at >= 0; at--) {
+        const a = nums[left] * nums[left];
+        const b = nums[right] * nums[right];
+        if (a > b) {
+            result[at] = a;
+            left++;
+        } else {
+            result[at] = b;
+            right--;
+        }
     }
     return result;
 }
@@ -4997,6 +11474,199 @@ class TimeMap {
     }
 }
 
+@@ 986 0
+function intervalIntersection(firstList, secondList) {
+    const result = [];
+    for (const a of firstList) {
+        for (const b of secondList) {
+            const start = Math.max(a[0], b[0]);
+            const end = Math.min(a[1], b[1]);
+            if (start <= end) {
+                result.push([start, end]);
+            }
+        }
+    }
+    return result;
+}
+
+@@ 986 1
+function intervalIntersection(firstList, secondList) {
+    const result = [];
+    let i = 0;
+    let j = 0;
+    while (i < firstList.length && j < secondList.length) {
+        const a = firstList[i];
+        const b = secondList[j];
+        const start = Math.max(a[0], b[0]);
+        const end = Math.min(a[1], b[1]);
+        if (start <= end) {
+            result.push([start, end]);
+        }
+        if (a[1] < b[1]) {
+            i++;
+        } else {
+            j++;
+        }
+    }
+    return result;
+}
+
+@@ 987 0
+function verticalTraversal(root) {
+    const edge = [0, 0];
+    function measure(node, col) {
+        if (!node) {
+            return;
+        }
+        edge[0] = Math.min(edge[0], col);
+        edge[1] = Math.max(edge[1], col);
+        measure(node.left, col - 1);
+        measure(node.right, col + 1);
+    }
+    measure(root, 0);
+    const result = [];
+    for (let want = edge[0]; want <= edge[1]; want++) {
+        const found = [];
+        function pick(node, row, col) {
+            if (!node) {
+                return;
+            }
+            if (col === want) {
+                found.push([row, node.val]);
+            }
+            pick(node.left, row + 1, col - 1);
+            pick(node.right, row + 1, col + 1);
+        }
+        pick(root, 0, 0);
+        found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        result.push(found.map(([row, value]) => value));
+    }
+    return result;
+}
+
+@@ 987 1
+function verticalTraversal(root) {
+    const places = [];
+    function go(node, row, col) {
+        if (!node) {
+            return;
+        }
+        places.push([col, row, node.val]);
+        go(node.left, row + 1, col - 1);
+        go(node.right, row + 1, col + 1);
+    }
+    go(root, 0, 0);
+    places.sort((a, b) => {
+        if (a[0] !== b[0]) return a[0] - b[0];
+        if (a[1] !== b[1]) return a[1] - b[1];
+        return a[2] - b[2];
+    });
+    const result = [];
+    for (let i = 0; i < places.length; i++) {
+        if (i === 0 || places[i][0] !== places[i - 1][0]) {
+            result.push([]);
+        }
+        result[result.length - 1].push(places[i][2]);
+    }
+    return result;
+}
+
+@@ 990 0
+function equationsPossible(equations) {
+    const same = Array.from({ length: 26 }, () => Array(26).fill(false));
+    for (const e of equations) {
+        if (e[1] === "=") {
+            const a = e.charCodeAt(0) - "a".charCodeAt(0);
+            const b = e.charCodeAt(3) - "a".charCodeAt(0);
+            same[a][b] = true;
+            same[b][a] = true;
+        }
+    }
+    for (let k = 0; k < 26; k++) {
+        for (let i = 0; i < 26; i++) {
+            for (let j = 0; j < 26; j++) {
+                if (same[i][k] && same[k][j]) {
+                    same[i][j] = true;
+                }
+            }
+        }
+    }
+    for (const e of equations) {
+        const a = e.charCodeAt(0) - "a".charCodeAt(0);
+        const b = e.charCodeAt(3) - "a".charCodeAt(0);
+        if (e[1] === "!" && (same[a][b] || a === b)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 990 1
+function equationsPossible(equations) {
+    const parent = Array.from({ length: 26 }, (_, i) => i);
+    function find(x) {
+        while (parent[x] !== x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+    for (const e of equations) {
+        if (e[1] === "=") {
+            parent[find(e.charCodeAt(0) - 97)] = find(e.charCodeAt(3) - 97);
+        }
+    }
+    for (const e of equations) {
+        if (e[1] === "!" && find(e.charCodeAt(0) - 97) === find(e.charCodeAt(3) - 97)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 992 0
+function subarraysWithKDistinct(nums, k) {
+    let result = 0;
+    for (let i = 0; i < nums.length; i++) {
+        const kinds = new Set();
+        for (let j = i; j < nums.length; j++) {
+            kinds.add(nums[j]);
+            if (kinds.size === k) {
+                result += 1;
+            } else if (kinds.size > k) {
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+@@ 992 1
+function subarraysWithKDistinct(nums, k) {
+    function atMost(limit) {
+        const count = new Array(nums.length + 1).fill(0);
+        let kinds = 0;
+        let left = 0;
+        let total = 0;
+        for (let right = 0; right < nums.length; right++) {
+            if (count[nums[right]] === 0) {
+                kinds++;
+            }
+            count[nums[right]]++;
+            while (kinds > limit) {
+                count[nums[left]]--;
+                if (count[nums[left]] === 0) {
+                    kinds--;
+                }
+                left++;
+            }
+            total += right - left + 1;
+        }
+        return total;
+    }
+    return atMost(k) - atMost(k - 1);
+}
+
 @@ 994 0
 function orangesRotting(grid) {
     const rows = grid.length;
@@ -5066,6 +11736,41 @@ function orangesRotting(grid) {
     return fresh === 0 ? minutes : -1;
 }
 
+@@ 997 0
+function findJudge(n, trust) {
+    for (let person = 1; person <= n; person++) {
+        let fans = 0;
+        let trusts = false;
+        for (const [a, b] of trust) {
+            if (a === person) {
+                trusts = true;
+            }
+            if (b === person) {
+                fans++;
+            }
+        }
+        if (!trusts && fans === n - 1) {
+            return person;
+        }
+    }
+    return -1;
+}
+
+@@ 997 1
+function findJudge(n, trust) {
+    const score = new Array(n + 1).fill(0);
+    for (const [a, b] of trust) {
+        score[a] -= 1;
+        score[b] += 1;
+    }
+    for (let person = 1; person <= n; person++) {
+        if (score[person] === n - 1) {
+            return person;
+        }
+    }
+    return -1;
+}
+
 @@ 1004 0
 function longestOnes(nums, k) {
     let best = 0;
@@ -5104,6 +11809,50 @@ function longestOnes(nums, k) {
     return best;
 }
 
+@@ 1011 0
+function shipWithinDays(weights, days) {
+    let capacity = Math.max(...weights);
+    while (true) {
+        let used = 1;
+        let load = 0;
+        for (const w of weights) {
+            if (load + w > capacity) {
+                used += 1;
+                load = 0;
+            }
+            load += w;
+        }
+        if (used <= days) {
+            return capacity;
+        }
+        capacity += 1;
+    }
+}
+
+@@ 1011 1
+function shipWithinDays(weights, days) {
+    let low = Math.max(...weights);
+    let high = weights.reduce((a, b) => a + b, 0);
+    while (low < high) {
+        let mid = Math.floor((low + high) / 2);
+        let used = 1;
+        let load = 0;
+        for (let w of weights) {
+            if (load + w > mid) {
+                used += 1;
+                load = 0;
+            }
+            load += w;
+        }
+        if (used <= days) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return low;
+}
+
 @@ 1046 0
 function lastStoneWeight(stones) {
     const items = [...stones];
@@ -5132,6 +11881,96 @@ function lastStoneWeight(stones) {
         }
     }
     return !heap.isEmpty() ? -heap.front() : 0;
+}
+
+@@ 1091 0
+function shortestPathBinaryMatrix(grid) {
+    const n = grid.length;
+    if (grid[0][0] === 1) {
+        return -1;
+    }
+    const far = n * n + 1;
+    const steps = Array.from({ length: n }, () => Array(n).fill(far));
+    steps[0][0] = 1;
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+                if (grid[r][c] === 1) {
+                    continue;
+                }
+                for (let a = Math.max(0, r - 1); a < Math.min(n, r + 2); a++) {
+                    for (let b = Math.max(0, c - 1); b < Math.min(n, c + 2); b++) {
+                        if (steps[a][b] + 1 < steps[r][c]) {
+                            steps[r][c] = steps[a][b] + 1;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return steps[n - 1][n - 1] === far ? -1 : steps[n - 1][n - 1];
+}
+
+@@ 1091 1
+function shortestPathBinaryMatrix(grid) {
+    const n = grid.length;
+    if (grid[0][0] === 1) {
+        return -1;
+    }
+    const queue = [[0, 0, 1]];
+    let head = 0;
+    grid[0][0] = 1;
+    while (head < queue.length) {
+        const [r, c, steps] = queue[head++];
+        if (r === n - 1 && c === n - 1) {
+            return steps;
+        }
+        for (let a = Math.max(0, r - 1); a < Math.min(n, r + 2); a++) {
+            for (let b = Math.max(0, c - 1); b < Math.min(n, c + 2); b++) {
+                if (grid[a][b] === 0) {
+                    grid[a][b] = 1;
+                    queue.push([a, b, steps + 1]);
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+@@ 1094 0
+function carPooling(trips, capacity) {
+    for (let stop = 0; stop < 1001; stop++) {
+        let people = 0;
+        for (const [count, start, end] of trips) {
+            if (start <= stop && stop < end) {
+                people += count;
+            }
+        }
+        if (people > capacity) {
+            return false;
+        }
+    }
+    return true;
+}
+
+@@ 1094 1
+function carPooling(trips, capacity) {
+    const change = new Array(1001).fill(0);
+    for (const [count, start, end] of trips) {
+        change[start] += count;
+        change[end] -= count;
+    }
+    let people = 0;
+    for (const x of change) {
+        people += x;
+        if (people > capacity) {
+            return false;
+        }
+    }
+    return true;
 }
 
 @@ 1143 0
@@ -5163,6 +12002,154 @@ function longestCommonSubsequence(text1, text2) {
         previous = current;
     }
     return previous[text2.length];
+}
+
+@@ 1192 0
+function criticalConnections(n, connections) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of connections) {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+    const result = [];
+    for (const [a, b] of connections) {
+        const seen = new Array(n).fill(false);
+        seen[0] = true;
+        const stack = [0];
+        let count = 1;
+        while (stack.length > 0) {
+            const node = stack.pop();
+            for (const other of graph[node]) {
+                if ((node === a && other === b) || (node === b && other === a)) {
+                    continue;
+                }
+                if (!seen[other]) {
+                    seen[other] = true;
+                    count += 1;
+                    stack.push(other);
+                }
+            }
+        }
+        if (count < n) {
+            result.push([a, b]);
+        }
+    }
+    return result;
+}
+
+@@ 1192 1
+function criticalConnections(n, connections) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of connections) {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+    const order = new Array(n).fill(-1);
+    const low = new Array(n).fill(0);
+    const clock = [0];
+    const result = [];
+    function go(node, parent) {
+        order[node] = clock[0];
+        low[node] = clock[0];
+        clock[0] += 1;
+        for (const other of graph[node]) {
+            if (other === parent) {
+                continue;
+            }
+            if (order[other] === -1) {
+                go(other, node);
+                low[node] = Math.min(low[node], low[other]);
+                if (low[other] > order[node]) {
+                    result.push([node, other]);
+                }
+            } else {
+                low[node] = Math.min(low[node], order[other]);
+            }
+        }
+    }
+    go(0, -1);
+    return result;
+}
+
+@@ 1235 0
+function jobScheduling(startTime, endTime, profit) {
+    const n = profit.length;
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => endTime[a] - endTime[b]);
+    const best = new Array(n + 1).fill(0);
+    for (let k = 1; k <= n; k++) {
+        const job = order[k - 1];
+        let j = k - 1;
+        while (j > 0 && endTime[order[j - 1]] > startTime[job]) {
+            j--;
+        }
+        best[k] = Math.max(best[k - 1], best[j] + profit[job]);
+    }
+    return best[n];
+}
+
+@@ 1235 1
+function jobScheduling(startTime, endTime, profit) {
+    const n = profit.length;
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => endTime[a] - endTime[b]);
+    const best = new Array(n + 1).fill(0);
+    for (let k = 1; k <= n; k++) {
+        const job = order[k - 1];
+        let low = 0;
+        let high = k - 1;
+        while (low < high) {
+            const mid = Math.floor((low + high + 1) / 2);
+            if (endTime[order[mid - 1]] <= startTime[job]) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        best[k] = Math.max(best[k - 1], best[low] + profit[job]);
+    }
+    return best[n];
+}
+
+@@ 1268 0
+function suggestedProducts(products, searchWord) {
+    const ordered = [...products].sort();
+    const result = [];
+    for (let i = 1; i <= searchWord.length; i++) {
+        const prefix = searchWord.slice(0, i);
+        const found = [];
+        for (const name of ordered) {
+            if (name.startsWith(prefix)) {
+                found.push(name);
+                if (found.length === 3) {
+                    break;
+                }
+            }
+        }
+        result.push(found);
+    }
+    return result;
+}
+
+@@ 1268 1
+function suggestedProducts(products, searchWord) {
+    const ordered = [...products].sort();
+    let left = 0;
+    let right = ordered.length - 1;
+    const result = [];
+    for (let i = 0; i < searchWord.length; i++) {
+        const ch = searchWord[i];
+        while (left <= right && (ordered[left].length <= i || ordered[left][i] !== ch)) {
+            left++;
+        }
+        while (left <= right && (ordered[right].length <= i || ordered[right][i] !== ch)) {
+            right--;
+        }
+        const found = [];
+        for (let k = left; k < Math.min(left + 3, right + 1); k++) {
+            found.push(ordered[k]);
+        }
+        result.push(found);
+    }
+    return result;
 }
 
 @@ 1448 0
@@ -5254,5 +12241,301 @@ function minCostConnectPoints(points) {
         }
     }
     return total;
+}
+
+@@ 1631 0
+function minimumEffortPath(heights) {
+    const m = heights.length;
+    const n = heights[0].length;
+    const reachable = (limit) => {
+        const seen = Array.from({ length: m }, () => Array(n).fill(false));
+        seen[0][0] = true;
+        const stack = [[0, 0]];
+        while (stack.length > 0) {
+            const [r, c] = stack.pop();
+            for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+                if (a >= 0 && a < m && b >= 0 && b < n && !seen[a][b] && Math.abs(heights[a][b] - heights[r][c]) <= limit) {
+                    seen[a][b] = true;
+                    stack.push([a, b]);
+                }
+            }
+        }
+        return seen[m - 1][n - 1];
+    };
+    let low = 0;
+    let high = 1000000;
+    while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (reachable(mid)) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return low;
+}
+
+@@ 1631 1
+function minimumEffortPath(heights) {
+    const m = heights.length;
+    const n = heights[0].length;
+    const best = Array.from({ length: m }, () => Array(n).fill(1000000));
+    best[0][0] = 0;
+    const heap = new PriorityQueue((a, b) => a[0] - b[0]);
+    heap.enqueue([0, 0, 0]);
+    while (!heap.isEmpty()) {
+        const [effort, r, c] = heap.dequeue();
+        if (r === m - 1 && c === n - 1) {
+            return effort;
+        }
+        if (effort > best[r][c]) {
+            continue;
+        }
+        for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (0 <= a && a < m && 0 <= b && b < n) {
+                const cost = Math.max(effort, Math.abs(heights[a][b] - heights[r][c]));
+                if (cost < best[a][b]) {
+                    best[a][b] = cost;
+                    heap.enqueue([cost, a, b]);
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+@@ 1642 0
+function furthestBuilding(heights, bricks, ladders) {
+    function reachable(last) {
+        const climbs = [];
+        for (let i = 1; i <= last; i++) {
+            if (heights[i] > heights[i - 1]) {
+                climbs.push(heights[i] - heights[i - 1]);
+            }
+        }
+        climbs.sort((a, b) => a - b);
+        let need = 0;
+        for (let i = 0; i < climbs.length - ladders; i++) {
+            need += climbs[i];
+        }
+        return need <= bricks;
+    }
+    let low = 0;
+    let high = heights.length - 1;
+    while (low < high) {
+        const mid = Math.floor((low + high + 1) / 2);
+        if (reachable(mid)) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return low;
+}
+
+@@ 1642 1
+function furthestBuilding(heights, bricks, ladders) {
+    const heap = new PriorityQueue((a, b) => a - b);
+    for (let i = 1; i < heights.length; i++) {
+        const climb = heights[i] - heights[i - 1];
+        if (climb <= 0) {
+            continue;
+        }
+        heap.enqueue(climb);
+        if (heap.size() > ladders) {
+            bricks -= heap.dequeue();
+            if (bricks < 0) {
+                return i - 1;
+            }
+        }
+    }
+    return heights.length - 1;
+}
+
+@@ 1834 0
+function getOrder(tasks) {
+    const n = tasks.length;
+    const finished = new Array(n).fill(false);
+    const order = [];
+    let time = 0;
+    while (order.length < n) {
+        let best = -1;
+        let earliest = 1000000000;
+        for (let i = 0; i < n; i++) {
+            if (finished[i]) {
+                continue;
+            }
+            earliest = Math.min(earliest, tasks[i][0]);
+            if (tasks[i][0] <= time && (best === -1 || tasks[i][1] < tasks[best][1])) {
+                best = i;
+            }
+        }
+        if (best === -1) {
+            time = earliest;
+            continue;
+        }
+        finished[best] = true;
+        order.push(best);
+        time += tasks[best][1];
+    }
+    return order;
+}
+
+@@ 1834 1
+function getOrder(tasks) {
+    const n = tasks.length;
+    const arrival = Array.from({ length: n }, (_, i) => i).sort((a, b) => tasks[a][0] - tasks[b][0] || a - b);
+    const heap = new PriorityQueue((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const order = [];
+    let time = 0;
+    let at = 0;
+    while (order.length < n) {
+        if (heap.isEmpty() && time < tasks[arrival[at]][0]) {
+            time = tasks[arrival[at]][0];
+        }
+        while (at < n && tasks[arrival[at]][0] <= time) {
+            const i = arrival[at];
+            heap.enqueue([tasks[i][1], i]);
+            at++;
+        }
+        const [length, i] = heap.dequeue();
+        time += length;
+        order.push(i);
+    }
+    return order;
+}
+
+@@ 1899 0
+function mergeTriplets(triplets, target) {
+    const n = triplets.length;
+    for (let mask = 1; mask < (1 << n); mask++) {
+        const merged = [0, 0, 0];
+        for (let i = 0; i < n; i++) {
+            if ((mask >> i) & 1) {
+                for (let k = 0; k < 3; k++) {
+                    merged[k] = Math.max(merged[k], triplets[i][k]);
+                }
+            }
+        }
+        if (merged[0] === target[0] && merged[1] === target[1] && merged[2] === target[2]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+@@ 1899 1
+function mergeTriplets(triplets, target) {
+    const merged = [0, 0, 0];
+    for (const t of triplets) {
+        if (t[0] <= target[0] && t[1] <= target[1] && t[2] <= target[2]) {
+            for (let k = 0; k < 3; k++) {
+                merged[k] = Math.max(merged[k], t[k]);
+            }
+        }
+    }
+    return merged[0] === target[0] && merged[1] === target[1] && merged[2] === target[2];
+}
+
+@@ 1971 0
+function validPath(n, edges, source, destination) {
+    const reached = new Array(n).fill(false);
+    reached[source] = true;
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (const [a, b] of edges) {
+            if (reached[a] !== reached[b]) {
+                reached[a] = true;
+                reached[b] = true;
+                changed = true;
+            }
+        }
+    }
+    return reached[destination];
+}
+
+@@ 1971 1
+function validPath(n, edges, source, destination) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+    const seen = new Array(n).fill(false);
+    seen[source] = true;
+    const queue = [source];
+    let head = 0;
+    while (head < queue.length) {
+        const node = queue[head++];
+        if (node === destination) {
+            return true;
+        }
+        for (const other of graph[node]) {
+            if (!seen[other]) {
+                seen[other] = true;
+                queue.push(other);
+            }
+        }
+    }
+    return false;
+}
+
+@@ 2013 0
+class DetectSquares {
+    constructor() {
+        this.points = [];
+    }
+
+    add(point) {
+        this.points.push(point);
+    }
+
+    count(point) {
+        const x = point[0];
+        const y = point[1];
+        let total = 0;
+        for (const a of this.points) {
+            if (a[0] === x || Math.abs(a[0] - x) !== Math.abs(a[1] - y)) {
+                continue;
+            }
+            for (const b of this.points) {
+                if (b[0] !== x || b[1] !== a[1]) {
+                    continue;
+                }
+                for (const c of this.points) {
+                    if (c[0] === a[0] && c[1] === y) {
+                        total += 1;
+                    }
+                }
+            }
+        }
+        return total;
+    }
+}
+
+@@ 2013 1
+class DetectSquares {
+    constructor() {
+        this.points = [];
+        this.amount = Array.from({ length: 1001 }, () => Array(1001).fill(0));
+    }
+
+    add(point) {
+        this.points.push(point);
+        this.amount[point[0]][point[1]] += 1;
+    }
+
+    count(point) {
+        const x = point[0];
+        const y = point[1];
+        let total = 0;
+        for (const a of this.points) {
+            if (a[0] !== x && Math.abs(a[0] - x) === Math.abs(a[1] - y)) {
+                total += this.amount[a[0]][y] * this.amount[x][a[1]];
+            }
+        }
+        return total;
+    }
 }
 

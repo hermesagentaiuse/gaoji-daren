@@ -420,7 +420,7 @@
     T.button(box, "💾 記錄答案（下次回來複習）", function () {
       const a = ans.value.trim();
       if (!a) { ans.focus(); return; }
-      ctx.set("quiz", { q: q, a: a, date: new Date().toISOString().slice(0, 10) });
+      ctx.set("quiz", { q: q, a: a, date: new Date().toLocaleDateString("sv") });
       ans.value = "";
       box.querySelectorAll(".tool-card").forEach(function (n) { n.remove(); });
       const card = T.el("div", "tool-card");
@@ -429,7 +429,7 @@
       box.appendChild(card);
     });
     T.button(box, "這題答不上來 → 記起來打電話問", function () {
-      ctx.set("todo_q", { q: q, at: new Date().toISOString().slice(0, 10) });
+      ctx.set("todo_q", { q: q, at: new Date().toLocaleDateString("sv") });
       out.show("<p>👍 誠實比猜好。本週的電話主題就是：<b>" + T.esc(q) + "</b> — 不用嚴肅，閒聊時順著問就好。</p>");
     }, true);
     const out = T.resultBox(box);

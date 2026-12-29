@@ -1,0 +1,1481 @@
+@169 majorityElement | nums:int[] | int | exact
+= [[3,2,3]] -> 3
+= [[2,2,1,1,1,2,2]] -> 2
+= [[7]] -> 7
+% [W(lambda k: random.sample([5]*(k+1)+L(k,k,0,9), 2*k+1), R(0,6))]
+# 數每個數出現幾次 | n | n
+用雜湊表數次數，超過一半就是答案。
+~~~
+def majorityElement(self, nums):
+    count = {}
+    for x in nums:
+        count[x] = count.get(x, 0) + 1
+        if count[x] > len(nums) // 2:
+            return x
+    return -1
+# 互相抵銷 | n | 1
+不同的數兩兩抵銷，過半的那個最後一定還有剩。
+- 手上留一個候選人和票數
+- 一樣就加一票，不一樣就扣一票
+- 票數是 0 就換人
+! 能這樣做，是因為題目保證一定有過半的數。
+~~~
+def majorityElement(self, nums):
+    candidate = 0
+    votes = 0
+    for x in nums:
+        if votes == 0:
+            candidate = x
+        votes += 1 if x == candidate else -1
+    return candidate
+> Different values cancel each other out, so the majority element is what's left.
+
+@13 romanToInt | s:string | int | exact
+= ["III"] -> 3
+= ["LVIII"] -> 58
+= ["MCMXCIV"] -> 1994
+= ["IV"] -> 4
+= ["CDXLIX"] -> 449
+# 先換掉六種特例 | n | n
+IV、IX 這類只有六種，先換成一般的加法寫法，再全部加起來。
+~~~
+def romanToInt(self, s):
+    pairs = [["IV", "IIII"], ["IX", "VIIII"], ["XL", "XXXX"], ["XC", "LXXXX"], ["CD", "CCCC"], ["CM", "DCCCC"]]
+    for old, new in pairs:
+        s = s.replace(old, new)
+    value = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    total = 0
+    for ch in s:
+        total += value[ch]
+    return total
+# 看右邊有沒有比較大 | n | 1
+一個字母如果比右邊的小，就是要減掉的，否則就加。
+- 查出這個字母的值
+- 右邊比它大：減
+- 其他情況：加
+! 最後一個字母右邊沒有東西，要先檢查範圍。
+~~~
+def romanToInt(self, s):
+    value = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    total = 0
+    for i in range(len(s)):
+        now = value[s[i]]
+        if i + 1 < len(s) and now < value[s[i + 1]]:
+            total -= now
+        else:
+            total += now
+    return total
+> If a symbol is smaller than the one after it, I subtract it; otherwise I add it.
+
+@14 longestCommonPrefix | strs:string[] | string | exact
+= [["flower","flow","flight"]] -> "fl"
+= [["dog","racecar","car"]] -> ""
+= [["a"]] -> "a"
+= [["","b"]] -> ""
+% [[S(0,5,"ab") for _ in range(R(1,4))]]
+# 排序後比頭尾 | S log n | n
+排好以後，差最多的是第一個和最後一個，只比這兩個就夠。S 是所有字母的總數。
+~~~
+def longestCommonPrefix(self, strs):
+    ordered = sorted(strs)
+    first = ordered[0]
+    last = ordered[len(ordered) - 1]
+    i = 0
+    while i < len(first) and i < len(last) and first[i] == last[i]:
+        i += 1
+    return first[:i]
+# 一格一格往下比 | S | 1
+拿第一個字當標準，逐格檢查其他字，一有不同就停。S 是所有字母的總數。
+- 外圈走第一個字的每一格
+- 內圈看其他字同一格是不是一樣
+- 有字太短或不同，就回傳到這格之前
+! 要先檢查其他字夠不夠長，不然會超出範圍。
+~~~
+def longestCommonPrefix(self, strs):
+    first = strs[0]
+    for i in range(len(first)):
+        for word in strs:
+            if i >= len(word) or word[i] != first[i]:
+                return first[:i]
+    return first
+> I compare the words column by column and stop at the first mismatch.
+
+@66 plusOne | digits:int[] | int[] | exact
+= [[1,2,3]] -> [1,2,4]
+= [[9]] -> [1,0]
+= [[9,9,9]] -> [1,0,0,0]
+= [[1,0,9]] -> [1,1,0]
+% [[R(1,9)]+[C([9,9,R(0,9)]) for _ in range(R(0,5))]]
+# 帶著進位走完 | n | n
+像直式加法，從個位開始，每一位加上進位，最後再把順序反過來。
+~~~
+def plusOne(self, digits):
+    result = []
+    carry = 1
+    for i in range(len(digits) - 1, -1, -1):
+        total = digits[i] + carry
+        result.append(total % 10)
+        carry = total // 10
+    if carry > 0:
+        result.append(carry)
+    result.reverse()
+    return result
+# 遇到不是 9 就能停 | n | 1
+只有 9 會繼續進位，所以找到第一個不是 9 的加一就結束。
+- 從右邊開始看
+- 是 9：變 0，繼續往左
+- 不是 9：加一，直接回傳
+- 全部都是 9：前面補一個 1
+! 全是 9 的情況要多一位，例如 999 變 1000。
+~~~
+def plusOne(self, digits):
+    for i in range(len(digits) - 1, -1, -1):
+        if digits[i] < 9:
+            digits[i] += 1
+            return digits
+        digits[i] = 0
+    return [1] + digits
+> Only nines carry over, so I can stop at the first digit that isn't nine.
+
+@118 generate | numRows:int | int[][] | exact
+= [1] -> [[1]]
+= [5] -> [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]
+= [2] -> [[1],[1,1]]
+% [R(1,12)]
+# 每一格都用遞迴算 | 2ⁿ | n
+照定義寫：這一格等於上一列的左上加右上。同樣的格子會重算很多次。
+~~~
+def generate(self, numRows):
+    def cell(r, c):
+        if c == 0 or c == r:
+            return 1
+        return cell(r - 1, c - 1) + cell(r - 1, c)
+    result = []
+    for r in range(numRows):
+        row = []
+        for c in range(r + 1):
+            row.append(cell(r, c))
+        result.append(row)
+    return result
+# 用上一列算下一列 | n² | 1
+上一列已經算好了，直接拿來加。空間不算答案本身。
+- 每一列先全部填 1
+- 中間的格子＝上一列的左上＋右上
+! 頭尾固定是 1，只需要更新中間的部分。
+~~~
+def generate(self, numRows):
+    result = []
+    for r in range(numRows):
+        row = [1] * (r + 1)
+        for c in range(1, r):
+            row[c] = result[r - 1][c - 1] + result[r - 1][c]
+        result.append(row)
+    return result
+> Each row only depends on the previous one, so I build them one at a time.
+
+@205 isIsomorphic | s:string, t:string | bool | exact
+= ["egg","add"] -> true
+= ["foo","bar"] -> false
+= ["badc","baba"] -> false
+= ["paper","title"] -> true
+% W(lambda n: [S(n,n,"abc"), S(n,n,"abc")], R(1,5))
+# 比第一次出現的位置 | n² | 1
+兩個字的「形狀」一樣，代表每一格的字母第一次出現的位置也一樣。每次都從頭找，所以比較慢。
+~~~
+def isIsomorphic(self, s, t):
+    for i in range(len(s)):
+        if s.index(s[i]) != t.index(t[i]):
+            return False
+    return True
+# 兩張對照表 | n | 1
+s 換成 t、t 換回 s，兩個方向都要固定。字母種類有限，空間算常數。
+- 沒看過的字母：兩邊都記下對應
+- 看過的：檢查跟之前記的一不一樣
+! 只記一個方向會漏掉「兩個字母換成同一個」的情況。
+~~~
+def isIsomorphic(self, s, t):
+    forward = {}
+    backward = {}
+    for i in range(len(s)):
+        a = s[i]
+        b = t[i]
+        if a in forward and forward[a] != b:
+            return False
+        if b in backward and backward[b] != a:
+            return False
+        forward[a] = b
+        backward[b] = a
+    return True
+> The mapping has to hold in both directions, so I keep two maps.
+
+@383 canConstruct | ransomNote:string, magazine:string | bool | exact
+= ["a","b"] -> false
+= ["aa","ab"] -> false
+= ["aa","aab"] -> true
+% [S(1,5,"abc"), S(1,8,"abc")]
+# 每個字母都去雜誌裡找 | m × n | n
+用過的字母就劃掉。每次都要重新找一遍。
+~~~
+def canConstruct(self, ransomNote, magazine):
+    used = [False] * len(magazine)
+    for ch in ransomNote:
+        found = False
+        for i in range(len(magazine)):
+            if not used[i] and magazine[i] == ch:
+                used[i] = True
+                found = True
+                break
+        if not found:
+            return False
+    return True
+# 先數字母 | m + n | 1
+先數雜誌裡每個字母有幾個，再一個一個扣掉。
+- 26 個格子記數量
+- 每用一個就減一
+- 變成負的就是不夠
+! 只有 26 種字母，所以空間是常數。
+~~~
+def canConstruct(self, ransomNote, magazine):
+    count = [0] * 26
+    for ch in magazine:
+        count[ord(ch) - ord('a')] += 1
+    for ch in ransomNote:
+        i = ord(ch) - ord('a')
+        count[i] -= 1
+        if count[i] < 0:
+            return False
+    return True
+> I count the letters in the magazine, then spend them one by one.
+
+@387 firstUniqChar | s:string | int | exact
+= ["leetcode"] -> 0
+= ["loveleetcode"] -> 2
+= ["aabb"] -> -1
+% [S(1,9,"abcde")]
+# 每個字母跟其他人比 | n² | 1
+對每一格，檢查整個字串裡還有沒有一樣的字母。
+~~~
+def firstUniqChar(self, s):
+    for i in range(len(s)):
+        unique = True
+        for j in range(len(s)):
+            if i != j and s[i] == s[j]:
+                unique = False
+                break
+        if unique:
+            return i
+    return -1
+# 走兩遍 | n | 1
+第一遍數次數，第二遍找第一個只出現一次的。
+- 26 個格子記次數
+- 再從頭走，次數是 1 就回傳位置
+! 第二遍要走字串，不是走次數表，才會是「第一個」。
+~~~
+def firstUniqChar(self, s):
+    count = [0] * 26
+    for ch in s:
+        count[ord(ch) - ord('a')] += 1
+    for i in range(len(s)):
+        if count[ord(s[i]) - ord('a')] == 1:
+            return i
+    return -1
+> The first pass counts letters, and the second pass finds the first one with a count of one.
+
+@303 class NumArray | :int[], sumRange:int,int>int | design | exact
+= [["NumArray",[-2,0,3,-5,2,-1]],["sumRange",0,2],["sumRange",2,5],["sumRange",0,5]] -> [null,1,-1,-3]
+= [["NumArray",[4]],["sumRange",0,0]] -> [null,4]
+% W(lambda a: [["NumArray",a]]+[["sumRange"]+sorted([R(0,len(a)-1),R(0,len(a)-1)]) for _ in range(4)], L(1,8,-9,9))
+# 每次都重新加 | n | n
+查詢時直接把範圍內的數加起來。查很多次就會很慢。時間是每次查詢的。
+~~~
+class NumArray:
+    def __init__(self, nums):
+        self.nums = nums
+
+    def sumRange(self, left, right):
+        total = 0
+        for i in range(left, right + 1):
+            total += self.nums[i]
+        return total
+# 前綴和 | 1 | n
+先算好「前 i 個的總和」，查詢只要一次減法。時間是每次查詢的。
+- total[i] 是前 i 個數的和
+- 答案＝total[right + 1] - total[left]
+! 多放一個 0 在最前面，left 是 0 時就不用特別處理。
+~~~
+class NumArray:
+    def __init__(self, nums):
+        self.total = [0]
+        for x in nums:
+            self.total.append(self.total[-1] + x)
+
+    def sumRange(self, left, right):
+        return self.total[right + 1] - self.total[left]
+> With prefix sums, every query is a single subtraction.
+
+@706 class MyHashMap | put:int,int>void, get:int>int, remove:int>void | design | exact
+= [["MyHashMap"],["put",1,1],["put",2,2],["get",1],["get",3],["put",2,1],["get",2],["remove",2],["get",2]] -> [null,null,null,1,-1,null,1,null,-1]
+= [["MyHashMap"],["put",5,7],["put",1002,8],["get",5],["get",1002],["remove",5],["get",1002],["remove",9]] -> [null,null,null,7,8,null,8,null]
+% [["MyHashMap"]]+[C([["put",C([1,2,998,999]),R(0,9)],["get",C([1,2,998,999])],["remove",C([1,2,998])]]) for _ in range(12)]
+# 一個夠大的陣列 | 1 | U
+題目的鍵最大到一百萬，直接開一個那麼大的陣列。快，但很浪費空間。U 是鍵的範圍。
+~~~
+class MyHashMap:
+    def __init__(self):
+        self.data = [-1] * 1000001
+
+    def put(self, key, value):
+        self.data[key] = value
+
+    def get(self, key):
+        return self.data[key]
+
+    def remove(self, key):
+        self.data[key] = -1
+# 桶子加串列 | 1 | n
+用餘數決定放哪一桶，同一桶的排成一列慢慢找。時間是平均值，最壞會全部擠在同一桶。
+- 桶子編號＝鍵除以桶數的餘數
+- put：找到就改，沒找到就加
+- remove：從那一桶拿掉
+! 桶數選質數，鍵比較不會擠在一起。
+~~~
+class MyHashMap:
+    def __init__(self):
+        self.size = 997
+        self.buckets = [[] for _ in range(self.size)]
+
+    def put(self, key, value):
+        bucket = self.buckets[key % self.size]
+        for pair in bucket:
+            if pair[0] == key:
+                pair[1] = value
+                return
+        bucket.append([key, value])
+
+    def get(self, key):
+        for pair in self.buckets[key % self.size]:
+            if pair[0] == key:
+                return pair[1]
+        return -1
+
+    def remove(self, key):
+        bucket = self.buckets[key % self.size]
+        for i in range(len(bucket)):
+            if bucket[i][0] == key:
+                bucket.pop(i)
+                return
+> I hash the key to a bucket and handle collisions by chaining.
+
+@724 pivotIndex | nums:int[] | int | exact
+= [[1,7,3,6,5,6]] -> 3
+= [[1,2,3]] -> -1
+= [[2,1,-1]] -> 0
+% [L(1,7,-2,2)]
+# 每個位置都重新加兩邊 | n² | 1
+對每個位置，把左邊和右邊各加一次來比。
+~~~
+def pivotIndex(self, nums):
+    for i in range(len(nums)):
+        left = 0
+        for j in range(i):
+            left += nums[j]
+        right = 0
+        for j in range(i + 1, len(nums)):
+            right += nums[j]
+        if left == right:
+            return i
+    return -1
+# 用總和推出右邊 | n | 1
+左邊的和一路累加，右邊不用算，用總和減就有。
+- 先算總和
+- 右邊＝總和－左邊－自己
+- 相等就回傳，否則把自己加進左邊
+! 自己不算在左邊，也不算在右邊。
+~~~
+def pivotIndex(self, nums):
+    total = sum(nums)
+    left = 0
+    for i in range(len(nums)):
+        if left == total - left - nums[i]:
+            return i
+        left += nums[i]
+    return -1
+> I track the left sum and get the right sum from the total, so one pass is enough.
+
+@189 rotate | nums:int[], k:int | void | exact
+= [[1,2,3,4,5,6,7],3] -> [5,6,7,1,2,3,4]
+= [[-1,-100,3,99],2] -> [3,99,-1,-100]
+= [[1,2],5] -> [2,1]
+= [[1],0] -> [1]
+% [L(1,8,0,9),R(0,12)]
+# 另外開一個陣列 | n | n
+第 i 個要搬到 (i + k) 的位置，超過就繞回開頭。
+~~~
+def rotate(self, nums, k):
+    n = len(nums)
+    result = [0] * n
+    for i in range(n):
+        result[(i + k) % n] = nums[i]
+    for i in range(n):
+        nums[i] = result[i]
+# 反轉三次 | n | 1
+整個反轉後，後 k 個就跑到前面了，只是順序相反，再各自反轉回來。
+- 全部反轉
+- 前 k 個反轉
+- 剩下的反轉
+! k 可能比長度大，要先取餘數。
+~~~
+def rotate(self, nums, k):
+    def flip(left, right):
+        while left < right:
+            nums[left], nums[right] = nums[right], nums[left]
+            left += 1
+            right -= 1
+    n = len(nums)
+    k = k % n
+    flip(0, n - 1)
+    flip(0, k - 1)
+    flip(k, n - 1)
+> Reversing the whole array and then each part gives the rotation in place.
+
+@73 setZeroes | matrix:int[][] | void | exact
+= [[[1,1,1],[1,0,1],[1,1,1]]] -> [[1,0,1],[0,0,0],[1,0,1]]
+= [[[0,1,2,0],[3,4,5,2],[1,3,1,5]]] -> [[0,0,0,0],[0,4,5,0],[0,3,1,0]]
+= [[[1]]] -> [[1]]
+% [M(R(1,4),R(1,4),0,4)]
+# 記下哪些列和行要變 0 | m × n | m + n
+先走一遍記下有 0 的列和行，再走一遍改。
+~~~
+def setZeroes(self, matrix):
+    rows = set()
+    cols = set()
+    for r in range(len(matrix)):
+        for c in range(len(matrix[0])):
+            if matrix[r][c] == 0:
+                rows.add(r)
+                cols.add(c)
+    for r in range(len(matrix)):
+        for c in range(len(matrix[0])):
+            if r in rows or c in cols:
+                matrix[r][c] = 0
+# 用第一列和第一行當記號 | m × n | 1
+記號不用另外找地方放，直接寫在第一列和第一行。
+- 先記住第一行本來有沒有 0
+- 有 0 的格子，把它那列的開頭和那行的開頭變 0
+- 從右下往左上改，才不會先弄壞記號
+! 左上角同時屬於第一列和第一行，所以第一行要另外用變數記。
+~~~
+def setZeroes(self, matrix):
+    m = len(matrix)
+    n = len(matrix[0])
+    first_col = False
+    for r in range(m):
+        if matrix[r][0] == 0:
+            first_col = True
+        for c in range(1, n):
+            if matrix[r][c] == 0:
+                matrix[r][0] = 0
+                matrix[0][c] = 0
+    for r in range(m - 1, -1, -1):
+        for c in range(n - 1, 0, -1):
+            if matrix[r][0] == 0 or matrix[0][c] == 0:
+                matrix[r][c] = 0
+        if first_col:
+            matrix[r][0] = 0
+> I use the first row and column as markers, so I don't need extra memory.
+
+@304 class NumMatrix | :int[][], sumRegion:int,int,int,int>int | design | exact
+= [["NumMatrix",[[3,0,1,4,2],[5,6,3,2,1],[1,2,0,1,5],[4,1,0,1,7],[1,0,3,0,5]]],["sumRegion",2,1,4,3],["sumRegion",1,1,2,2],["sumRegion",1,2,2,4]] -> [null,8,11,12]
+= [["NumMatrix",[[5]]],["sumRegion",0,0,0,0]] -> [null,5]
+% W(lambda m: [["NumMatrix",m]]+[W(lambda q: ["sumRegion",q[0][0],q[1][0],q[0][1],q[1][1]], [sorted([R(0,len(m)-1),R(0,len(m)-1)]),sorted([R(0,len(m[0])-1),R(0,len(m[0])-1)])]) for _ in range(4)], M(R(1,4),R(1,4),-5,5))
+# 每次都把範圍加一遍 | m × n | m × n
+直接把長方形裡的每一格加起來。時間是每次查詢的。
+~~~
+class NumMatrix:
+    def __init__(self, matrix):
+        self.matrix = matrix
+
+    def sumRegion(self, row1, col1, row2, col2):
+        total = 0
+        for r in range(row1, row2 + 1):
+            for c in range(col1, col2 + 1):
+                total += self.matrix[r][c]
+        return total
+# 二維前綴和 | 1 | m × n
+先算好「從左上角到這一格」的總和，查詢只要四個數加減。時間是每次查詢的。
+- 大塊減掉上面，再減掉左邊
+- 左上角被減了兩次，要加回來一次
+! 外面多圍一圈 0，邊界就不用另外判斷。
+~~~
+class NumMatrix:
+    def __init__(self, matrix):
+        m = len(matrix)
+        n = len(matrix[0])
+        self.total = [[0] * (n + 1) for _ in range(m + 1)]
+        for r in range(m):
+            for c in range(n):
+                self.total[r + 1][c + 1] = matrix[r][c] + self.total[r][c + 1] + self.total[r + 1][c] - self.total[r][c]
+
+    def sumRegion(self, row1, col1, row2, col2):
+        t = self.total
+        return t[row2 + 1][col2 + 1] - t[row1][col2 + 1] - t[row2 + 1][col1] + t[row1][col1]
+> I add and subtract four prefix rectangles, so each query takes constant time.
+
+@525 findMaxLength | nums:int[] | int | exact
+= [[0,1]] -> 2
+= [[0,1,0]] -> 2
+= [[0,0,1,0,0,0,1,1]] -> 6
+= [[1,1]] -> 0
+% [L(1,12,0,1)]
+# 每一段都數 | n² | 1
+固定起點，往右一路數 0 和 1 的差，差是 0 就更新答案。
+~~~
+def findMaxLength(self, nums):
+    best = 0
+    for i in range(len(nums)):
+        balance = 0
+        for j in range(i, len(nums)):
+            balance += 1 if nums[j] == 1 else -1
+            if balance == 0:
+                best = max(best, j - i + 1)
+    return best
+# 把 0 當成 -1 | n | n
+累加的值如果跟之前某個位置一樣，中間那段的 0 和 1 就一樣多。
+- 1 加一，0 減一
+- 每個值只記第一次出現的位置
+- 再遇到同樣的值，就算距離
+! 一開始要放「0 出現在 -1 的位置」，從頭開始的區間才算得到。
+~~~
+def findMaxLength(self, nums):
+    first = {0: -1}
+    balance = 0
+    best = 0
+    for i in range(len(nums)):
+        balance += 1 if nums[i] == 1 else -1
+        if balance in first:
+            best = max(best, i - first[balance])
+        else:
+            first[balance] = i
+    return best
+> Treating zero as minus one turns this into finding two equal prefix sums.
+
+@974 subarraysDivByK | nums:int[], k:int | int | exact
+= [[4,5,0,-2,-3,1],5] -> 7
+= [[5],9] -> 0
+= [[-1,2,9],2] -> 2
+% [L(1,9,-6,6),R(2,6)]
+# 每一段都加 | n² | 1
+固定起點往右加，每次檢查能不能整除。
+~~~
+def subarraysDivByK(self, nums, k):
+    result = 0
+    for i in range(len(nums)):
+        total = 0
+        for j in range(i, len(nums)):
+            total += nums[j]
+            if total % k == 0:
+                result += 1
+    return result
+# 數一樣的餘數 | n | k
+兩個前綴和除以 k 的餘數一樣，中間那段就能整除。
+- 一路累加，取餘數
+- 之前有幾個一樣的餘數，就多幾段
+- 再把這個餘數記進去
+! 負數的餘數在 Java、C++、JavaScript 也會是負的，要先加 k 再取一次。
+~~~
+def subarraysDivByK(self, nums, k):
+    count = [0] * k
+    count[0] = 1
+    remainder = 0
+    result = 0
+    for x in nums:
+        remainder = ((remainder + x) % k + k) % k
+        result += count[remainder]
+        count[remainder] += 1
+    return result
+> Two prefix sums with the same remainder give a subarray divisible by k.
+
+@289 gameOfLife | board:int[][] | void | exact
+= [[[0,1,0],[0,0,1],[1,1,1],[0,0,0]]] -> [[0,0,0],[1,0,1],[0,1,1],[0,1,0]]
+= [[[1,1],[1,0]]] -> [[1,1],[1,1]]
+= [[[1]]] -> [[0]]
+% [M(R(1,4),R(1,5),0,1)]
+# 先複製一份舊的 | m × n | m × n
+照著舊的那份算，寫到原本的盤面上。
+~~~
+def gameOfLife(self, board):
+    m = len(board)
+    n = len(board[0])
+    old = [row[:] for row in board]
+    for r in range(m):
+        for c in range(n):
+            alive = 0
+            for i in range(max(0, r - 1), min(m, r + 2)):
+                for j in range(max(0, c - 1), min(n, c + 2)):
+                    if i != r or j != c:
+                        alive += old[i][j]
+            if alive == 3 or (alive == 2 and old[r][c] == 1):
+                board[r][c] = 1
+            else:
+                board[r][c] = 0
+# 一格記兩個狀態 | m × n | 1
+個位數的位元是現在，第二個位元是下一代，最後再一起換。
+- 數鄰居時只看最後一個位元
+- 下一代活著就加上 2
+- 全部算完，每格右移一位
+! 數鄰居要用 & 1，不然會把下一代也算進去。
+~~~
+def gameOfLife(self, board):
+    m = len(board)
+    n = len(board[0])
+    for r in range(m):
+        for c in range(n):
+            alive = 0
+            for i in range(max(0, r - 1), min(m, r + 2)):
+                for j in range(max(0, c - 1), min(n, c + 2)):
+                    if i != r or j != c:
+                        alive += board[i][j] & 1
+            if alive == 3 or (alive == 2 and board[r][c] == 1):
+                board[r][c] += 2
+    for r in range(m):
+        for c in range(n):
+            board[r][c] >>= 1
+> I store the next state in the second bit, so the board can be updated in place.
+
+@1094 carPooling | trips:int[][], capacity:int | bool | exact
+= [[[2,1,5],[3,3,7]],4] -> false
+= [[[2,1,5],[3,3,7]],5] -> true
+= [[[2,1,5],[3,5,7]],3] -> true
+% [[W(lambda p: [R(1,4),p[0],p[0]+p[1]], [R(0,8),R(1,5)]) for _ in range(R(1,5))],R(1,9)]
+# 每一站都數車上的人 | n × D | 1
+每個上車點都檢查有幾組人在車上。D 是站數。
+~~~
+def carPooling(self, trips, capacity):
+    for stop in range(1001):
+        people = 0
+        for count, start, end in trips:
+            if start <= stop and stop < end:
+                people += count
+        if people > capacity:
+            return False
+    return True
+# 只記變化 | n + D | D
+上車的站加人、下車的站減人，再從頭累加一次。D 是站數。
+- 上車那站加人數
+- 下車那站減人數
+- 一路加過去，超過座位就不行
+! 到站的人先下車，所以同一站上下車可以直接抵銷。
+~~~
+def carPooling(self, trips, capacity):
+    change = [0] * 1001
+    for count, start, end in trips:
+        change[start] += count
+        change[end] -= count
+    people = 0
+    for x in change:
+        people += x
+        if people > capacity:
+            return False
+    return True
+> I only record changes at each stop, and a running sum gives the number of passengers.
+
+@31 nextPermutation | nums:int[] | void | exact
+= [[1,2,3]] -> [1,3,2]
+= [[3,2,1]] -> [1,2,3]
+= [[1,1,5]] -> [1,5,1]
+= [[1,3,2]] -> [2,1,3]
+% [L(1,5,1,4)]
+# 列出全部再找下一個 | n! × n | n! × n
+照順序列出所有排法，找到自己之後的那一個。數字一多就不能用，但能幫你理解題目。
+~~~
+def nextPermutation(self, nums):
+    ordered = sorted(nums)
+    n = len(nums)
+    everything = []
+    used = [False] * n
+    path = []
+    def build():
+        if len(path) == n:
+            everything.append(path[:])
+            return
+        for i in range(n):
+            if used[i] or (i > 0 and ordered[i] == ordered[i - 1] and not used[i - 1]):
+                continue
+            used[i] = True
+            path.append(ordered[i])
+            build()
+            path.pop()
+            used[i] = False
+    build()
+    at = 0
+    for i in range(len(everything)):
+        if everything[i] == nums:
+            at = i
+    following = everything[(at + 1) % len(everything)]
+    for i in range(n):
+        nums[i] = following[i]
+# 找第一個能變大的位置 | n | 1
+右邊那段如果一路變小，就已經是最大了，要動的是它前面那個數。
+- 從右邊找第一個比右邊鄰居小的數
+- 跟右邊剛好比它大一點的數交換
+- 把後面那段反轉，變成最小
+! 整個都是由大到小時，沒有可以換的，直接反轉就是答案。
+~~~
+def nextPermutation(self, nums):
+    i = len(nums) - 2
+    while i >= 0 and nums[i] >= nums[i + 1]:
+        i -= 1
+    if i >= 0:
+        j = len(nums) - 1
+        while nums[j] <= nums[i]:
+            j -= 1
+        nums[i], nums[j] = nums[j], nums[i]
+    left = i + 1
+    right = len(nums) - 1
+    while left < right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
+> I find the first drop from the right, swap in the next larger number, and reverse the tail.
+
+@2013 class DetectSquares | add:int[]>void, count:int[]>int | design | exact
+= [["DetectSquares"],["add",[3,10]],["add",[11,2]],["add",[3,2]],["count",[11,10]],["count",[14,8]],["add",[11,2]],["count",[11,10]]] -> [null,null,null,null,1,0,null,2]
+= [["DetectSquares"],["add",[1,1]],["count",[1,1]]] -> [null,null,0]
+% [["DetectSquares"]]+[["add",[R(0,2),R(0,2)]] for _ in range(8)]+[["count",[R(0,2),R(0,2)]] for _ in range(4)]
+# 三個點都用迴圈找 | n³ | n
+把加過的點都留著，查詢時挑三個點看能不能圍成正方形。時間是每次查詢的。
+~~~
+class DetectSquares:
+    def __init__(self):
+        self.points = []
+
+    def add(self, point):
+        self.points.append(point)
+
+    def count(self, point):
+        x = point[0]
+        y = point[1]
+        total = 0
+        for a in self.points:
+            if a[0] == x or abs(a[0] - x) != abs(a[1] - y):
+                continue
+            for b in self.points:
+                if b[0] != x or b[1] != a[1]:
+                    continue
+                for c in self.points:
+                    if c[0] == a[0] and c[1] == y:
+                        total += 1
+        return total
+# 選對角的點 | n | n
+對角的點一決定，另外兩個角的座標就固定了，查數量相乘就好。時間是每次查詢的。
+- 用表格記每個座標有幾個點
+- 找跟查詢點成對角的點
+- 答案加上另外兩個角的數量相乘
+! 同一個位置可以重複加點，所以要乘數量，不是只加一。
+~~~
+class DetectSquares:
+    def __init__(self):
+        self.points = []
+        self.amount = [[0] * 1001 for _ in range(1001)]
+
+    def add(self, point):
+        self.points.append(point)
+        self.amount[point[0]][point[1]] += 1
+
+    def count(self, point):
+        x = point[0]
+        y = point[1]
+        total = 0
+        for a in self.points:
+            if a[0] != x and abs(a[0] - x) == abs(a[1] - y):
+                total += self.amount[a[0]][y] * self.amount[x][a[1]]
+        return total
+> Once I pick the diagonal corner, the other two corners are fixed.
+
+@88 merge | nums1:int[], m:int, nums2:int[], n:int | void | exact
+= [[1,2,3,0,0,0],3,[2,5,6],3] -> [1,2,2,3,5,6]
+= [[1],1,[],0] -> [1]
+= [[0],0,[1],1] -> [1]
+= [[4,5,0,0],2,[1,2],2] -> [1,2,4,5]
+% W(lambda p: [sorted(p[0])+[0]*len(p[1]),len(p[0]),sorted(p[1]),len(p[1])], [L(1,5,-5,9),L(0,5,-5,9)])
+# 放進去再排序 | (m + n) log (m + n) | 1
+把第二個陣列接到後面，整個重新排序。沒有用到「本來就排好了」。
+~~~
+def merge(self, nums1, m, nums2, n):
+    for i in range(n):
+        nums1[m + i] = nums2[i]
+    nums1.sort()
+# 從最後面開始放 | m + n | 1
+空位都在後面，所以先放最大的，就不會蓋掉還沒處理的數。
+- 兩個指標各指到自己最大的數
+- 比較大的放到最後的空位
+- nums2 放完就結束
+! 只要檢查 nums2 還有沒有剩，nums1 剩下的本來就在對的位置。
+~~~
+def merge(self, nums1, m, nums2, n):
+    i = m - 1
+    j = n - 1
+    at = m + n - 1
+    while j >= 0:
+        if i >= 0 and nums1[i] > nums2[j]:
+            nums1[at] = nums1[i]
+            i -= 1
+        else:
+            nums1[at] = nums2[j]
+            j -= 1
+        at -= 1
+> I fill from the back, so I never overwrite a value I still need.
+
+@344 reverseString | s:char[] | void | exact
+= [["h","e","l","l","o"]] -> ["o","l","l","e","h"]
+= [["a"]] -> ["a"]
+= [["a","b"]] -> ["b","a"]
+% [list(S(1,8,"abcd"))]
+# 複製一份倒著放 | n | n
+先複製，再從後面一個一個拿回來。
+~~~
+def reverseString(self, s):
+    old = s[:]
+    n = len(s)
+    for i in range(n):
+        s[i] = old[n - 1 - i]
+# 左右交換 | n | 1
+左右各一個指標，交換後往中間走。
+- 交換 left 和 right
+- 兩邊各往中間一步
+- 碰頭就結束
+! 直接改原本的陣列，不用回傳。
+~~~
+def reverseString(self, s):
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        s[left], s[right] = s[right], s[left]
+        left += 1
+        right -= 1
+> Two pointers swap from both ends until they meet.
+
+@392 isSubsequence | s:string, t:string | bool | exact
+= ["abc","ahbgdc"] -> true
+= ["axc","ahbgdc"] -> false
+= ["","abc"] -> true
+= ["b",""] -> false
+% [S(0,4,"abc"),S(0,8,"abc")]
+# 用表格算最長共同順序 | m × n | m × n
+如果共同順序的長度剛好等於 s 的長度，就是有。做得到，但算得太多。
+~~~
+def isSubsequence(self, s, t):
+    m = len(s)
+    n = len(t)
+    best = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if s[i - 1] == t[j - 1]:
+                best[i][j] = best[i - 1][j - 1] + 1
+            else:
+                best[i][j] = max(best[i - 1][j], best[i][j - 1])
+    return best[m][n] == m
+# 對到就往前 | n | 1
+走 t 一遍，跟 s 目前要找的字母一樣，就換找下一個。
+- i 指著 s 還沒對到的字母
+- t 的字母對到了，i 加一
+- 最後看 i 有沒有走完
+! 越早對到越好，早對到不會讓後面更難，所以不用回頭。
+~~~
+def isSubsequence(self, s, t):
+    i = 0
+    for ch in t:
+        if i < len(s) and s[i] == ch:
+            i += 1
+    return i == len(s)
+> Matching each letter as early as possible is always safe, so one pass works.
+
+@680 validPalindrome | s:string | bool | exact
+= ["aba"] -> true
+= ["abca"] -> true
+= ["abc"] -> false
+= ["deeee"] -> true
+% [S(1,8,"abc")]
+# 每個字母都試著刪 | n² | n
+每次刪掉一個，看剩下的是不是迴文。
+~~~
+def validPalindrome(self, s):
+    def same(word):
+        return word == word[::-1]
+    if same(s):
+        return True
+    for i in range(len(s)):
+        if same(s[:i] + s[i + 1:]):
+            return True
+    return False
+# 遇到不同才決定刪誰 | n | 1
+從兩邊往中間走，第一次不一樣時，只可能刪左邊或刪右邊。
+- 一樣就繼續往中間
+- 不一樣：試跳過左邊，或跳過右邊
+- 剩下的中間要是迴文
+! 只能刪一次，所以跳過之後就不能再有不同。
+~~~
+def validPalindrome(self, s):
+    def same(left, right):
+        while left < right:
+            if s[left] != s[right]:
+                return False
+            left += 1
+            right -= 1
+        return True
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            return same(left + 1, right) or same(left, right - 1)
+        left += 1
+        right -= 1
+    return True
+> At the first mismatch, I only need to try skipping one side or the other.
+
+@977 sortedSquares | nums:int[] | int[] | exact
+= [[-4,-1,0,3,10]] -> [0,1,9,16,100]
+= [[-7,-3,2,3,11]] -> [4,9,9,49,121]
+= [[-2,-1]] -> [1,4]
+% [sorted(L(1,8,-9,9))]
+# 平方後排序 | n log n | n
+每個數平方，再排一次。
+~~~
+def sortedSquares(self, nums):
+    result = []
+    for x in nums:
+        result.append(x * x)
+    result.sort()
+    return result
+# 從兩端拿最大的 | n | n
+最大的平方一定在最左或最右，所以從答案的最後面開始填。
+- 比較兩端的平方
+- 大的放進最後的空位
+- 那一端往中間走
+! 迴圈條件是 left <= right，最後剩一個也要放。
+~~~
+def sortedSquares(self, nums):
+    left = 0
+    right = len(nums) - 1
+    result = [0] * len(nums)
+    for at in range(len(nums) - 1, -1, -1):
+        a = nums[left] * nums[left]
+        b = nums[right] * nums[right]
+        if a > b:
+            result[at] = a
+            left += 1
+        else:
+            result[at] = b
+            right -= 1
+    return result
+> The largest square is always at one of the ends, so I fill the answer from the back.
+
+@16 threeSumClosest | nums:int[], target:int | int | exact
+= [[-1,2,1,-4],1] -> 2
+= [[0,0,0],1] -> 0
+= [[1,1,1,0],-100] -> 2
+= [[4,0,5,-5,3,3,0,-4,-5],-2] -> -2
+# 三層迴圈 | n³ | 1
+所有三個數的組合都試一次，留下最接近的。
+~~~
+def threeSumClosest(self, nums, target):
+    n = len(nums)
+    best = nums[0] + nums[1] + nums[2]
+    for i in range(n):
+        for j in range(i + 1, n):
+            for k in range(j + 1, n):
+                total = nums[i] + nums[j] + nums[k]
+                if abs(total - target) < abs(best - target):
+                    best = total
+    return best
+# 排序加雙指標 | n² | n
+排好後固定一個數，另外兩個從兩端往中間夾。空間是排序用的。
+- 固定 i，left 在它後面，right 在最後
+- 和太小：left 往右
+- 和太大：right 往左
+! 剛好等於目標就能直接回傳，不可能更接近了。
+~~~
+def threeSumClosest(self, nums, target):
+    nums = sorted(nums)
+    n = len(nums)
+    best = nums[0] + nums[1] + nums[2]
+    for i in range(n - 2):
+        left = i + 1
+        right = n - 1
+        while left < right:
+            total = nums[i] + nums[left] + nums[right]
+            if abs(total - target) < abs(best - target):
+                best = total
+            if total == target:
+                return total
+            if total < target:
+                left += 1
+            else:
+                right -= 1
+    return best
+> After sorting, I fix one number and move two pointers toward the target.
+
+@18 fourSum | nums:int[], target:int | int[][] | setset
+= [[1,0,-1,0,-2,2],0] -> [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]
+= [[2,2,2,2,2],8] -> [[2,2,2,2]]
+= [[1,2,3],6] -> []
+= [[1000000000, 1000000000, 1000000000, 1000000000], -294967296] -> []
+% [L(1,8,-3,3),R(-4,4)]
+# 四層迴圈再去掉重複 | n⁴ | n
+排序後四層迴圈，每一層跳過一樣的數，就不會重複。
+~~~
+def fourSum(self, nums, target):
+    nums = sorted(nums)
+    n = len(nums)
+    result = []
+    for a in range(n):
+        if a > 0 and nums[a] == nums[a - 1]:
+            continue
+        for b in range(a + 1, n):
+            if b > a + 1 and nums[b] == nums[b - 1]:
+                continue
+            for c in range(b + 1, n):
+                if c > b + 1 and nums[c] == nums[c - 1]:
+                    continue
+                for d in range(c + 1, n):
+                    if d > c + 1 and nums[d] == nums[d - 1]:
+                        continue
+                    if nums[a] + nums[b] + nums[c] + nums[d] == target:
+                        result.append([nums[a], nums[b], nums[c], nums[d]])
+    return result
+# 固定兩個，夾另外兩個 | n³ | n
+就是 3Sum 外面再多一層。空間是排序用的。
+- 前兩個用迴圈固定，一樣的跳過
+- 後兩個用雙指標往中間夾
+- 找到一組後，兩邊都跳過一樣的數
+! Java 和 C++ 四個數相加可能超過 int，LeetCode 上要用 long。
+~~~
+def fourSum(self, nums, target):
+    nums = sorted(nums)
+    n = len(nums)
+    result = []
+    for a in range(n - 3):
+        if a > 0 and nums[a] == nums[a - 1]:
+            continue
+        for b in range(a + 1, n - 2):
+            if b > a + 1 and nums[b] == nums[b - 1]:
+                continue
+            left = b + 1
+            right = n - 1
+            while left < right:
+                total = nums[a] + nums[b] + nums[left] + nums[right]
+                if total < target:
+                    left += 1
+                elif total > target:
+                    right -= 1
+                else:
+                    result.append([nums[a], nums[b], nums[left], nums[right]])
+                    left += 1
+                    while left < right and nums[left] == nums[left - 1]:
+                        left += 1
+                    right -= 1
+    return result
+> It's 3Sum with one more outer loop, and sorting lets me skip duplicates.
+
+@75 sortColors | nums:int[] | void | exact
+= [[2,0,2,1,1,0]] -> [0,0,1,1,2,2]
+= [[2,0,1]] -> [0,1,2]
+= [[1]] -> [1]
+% [L(1,9,0,2)]
+# 數三種各有幾個 | n | 1
+先數 0、1、2 各幾個，再照數量重寫。要走兩遍。
+~~~
+def sortColors(self, nums):
+    count = [0, 0, 0]
+    for x in nums:
+        count[x] += 1
+    at = 0
+    for color in range(3):
+        for _ in range(count[color]):
+            nums[at] = color
+            at += 1
+# 三個指標一次排好 | n | 1
+左邊放 0、右邊放 2，中間自然就是 1，只要走一遍。
+- 看到 0：跟 low 換，兩個都往右
+- 看到 1：往右就好
+- 看到 2：跟 high 換，high 往左
+! 跟 high 換回來的數還沒看過，所以 i 先不要動。
+~~~
+def sortColors(self, nums):
+    low = 0
+    i = 0
+    high = len(nums) - 1
+    while i <= high:
+        if nums[i] == 0:
+            nums[i], nums[low] = nums[low], nums[i]
+            low += 1
+            i += 1
+        elif nums[i] == 2:
+            nums[i], nums[high] = nums[high], nums[i]
+            high -= 1
+        else:
+            i += 1
+> Zeros go to the front, twos go to the back, and the ones end up in the middle.
+
+@881 numRescueBoats | people:int[], limit:int | int | exact
+= [[1,2],3] -> 1
+= [[3,2,2,1],3] -> 3
+= [[3,5,3,4],5] -> 4
+% W(lambda k: [L(1,8,1,k),k], R(2,7))
+# 每次替最重的找伴 | n² | n
+排好後從最重的開始，找一個還沒上船、加起來不超重的最重的人。
+~~~
+def numRescueBoats(self, people, limit):
+    people = sorted(people)
+    n = len(people)
+    gone = [False] * n
+    boats = 0
+    for i in range(n - 1, -1, -1):
+        if gone[i]:
+            continue
+        gone[i] = True
+        boats += 1
+        for j in range(i - 1, -1, -1):
+            if not gone[j] and people[i] + people[j] <= limit:
+                gone[j] = True
+                break
+    return boats
+# 最重配最輕 | n log n | n
+最重的人如果連最輕的都配不了，就只能自己坐一艘。
+- 排序，兩端各一個指標
+- 最重的一定上船
+- 最輕的塞得下就一起上
+! 一艘船最多兩個人，所以不用想三個人的情況。
+~~~
+def numRescueBoats(self, people, limit):
+    people = sorted(people)
+    light = 0
+    heavy = len(people) - 1
+    boats = 0
+    while light <= heavy:
+        if people[light] + people[heavy] <= limit:
+            light += 1
+        heavy -= 1
+        boats += 1
+    return boats
+> If the heaviest person can't pair with the lightest, they can't pair with anyone.
+
+@287 findDuplicate | nums:int[] | int | exact
+= [[1,3,4,2,2]] -> 2
+= [[3,1,3,4,2]] -> 3
+= [[3,3,3,3,3]] -> 3
+= [[1,1]] -> 1
+% W(lambda n: [random.sample(list(range(1,n+1))+[R(1,n)],n+1)], R(1,8))
+# 對答案二分 | n log n | 1
+猜一個數 m，如果不超過 m 的數有超過 m 個，重複的就在 1 到 m 之間。
+~~~
+def findDuplicate(self, nums):
+    low = 1
+    high = len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
+        count = 0
+        for x in nums:
+            if x <= mid:
+                count += 1
+        if count > mid:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+# 當成有環的串列 | n | 1
+把 nums[i] 當成「下一站」。有兩個位置指到同一站，那一站就是環的入口。
+- 快慢指標先走到相遇
+- 其中一個回到起點
+- 兩個都一次走一步，再相遇就是答案
+! 題目說不能改陣列，也不能用額外空間，所以不能排序或用集合。
+~~~
+def findDuplicate(self, nums):
+    slow = nums[0]
+    fast = nums[nums[0]]
+    while slow != fast:
+        slow = nums[slow]
+        fast = nums[nums[fast]]
+    slow = 0
+    while slow != fast:
+        slow = nums[slow]
+        fast = nums[fast]
+    return slow
+> If I treat each value as a pointer, the duplicate is where the cycle begins.
+
+@643 findMaxAverage | nums:int[], k:int | double | exact
+= [[1,12,-5,-6,50,3],4] -> 12.75
+= [[5],1] -> 5.0
+= [[-1,-2,-3],2] -> -1.5
+% W(lambda a: [a,R(1,len(a))], L(1,9,-9,9))
+# 每個視窗都重新加 | n × k | 1
+每個起點都把 k 個數加一遍。
+~~~
+def findMaxAverage(self, nums, k):
+    best = -float('inf')
+    for i in range(len(nums) - k + 1):
+        total = 0
+        for j in range(i, i + k):
+            total += nums[j]
+        best = max(best, total / k)
+    return best
+# 加一個減一個 | n | 1
+視窗往右一格，只有頭尾兩個數不同，不用重新加。
+- 先算前 k 個的和
+- 往右：加新的，減舊的
+- 記住最大的和，最後才除以 k
+! 用和來比就好，最後再除，避免一直做除法。
+~~~
+def findMaxAverage(self, nums, k):
+    total = 0
+    for i in range(k):
+        total += nums[i]
+    best = total
+    for i in range(k, len(nums)):
+        total += nums[i] - nums[i - k]
+        best = max(best, total)
+    return best / k
+> When the window moves, only one number enters and one leaves.
+
+@219 containsNearbyDuplicate | nums:int[], k:int | bool | exact
+= [[1,2,3,1],3] -> true
+= [[1,0,1,1],1] -> true
+= [[1,2,3,1,2,3],2] -> false
+= [[1,1],0] -> false
+% [L(1,9,0,5),R(0,4)]
+# 往後看 k 個 | n × k | 1
+每個數都跟後面 k 個比。
+~~~
+def containsNearbyDuplicate(self, nums, k):
+    for i in range(len(nums)):
+        for j in range(i + 1, min(len(nums), i + k + 1)):
+            if nums[i] == nums[j]:
+                return True
+    return False
+# 集合只留最近 k 個 | n | k
+集合裡只放最近的 k 個數，新的數已經在裡面就是答案。
+- 新的數在集合裡：回傳 true
+- 不在就加進去
+- 超過 k 個就把最舊的拿掉
+! 要先檢查再加，不然會跟自己配對。
+~~~
+def containsNearbyDuplicate(self, nums, k):
+    window = set()
+    for i in range(len(nums)):
+        if nums[i] in window:
+            return True
+        window.add(nums[i])
+        if len(window) > k:
+            window.remove(nums[i - k])
+    return False
+> I keep a set of the last k values and check each new number against it.
+
+@209 minSubArrayLen | target:int, nums:int[] | int | exact
+= [7,[2,3,1,2,4,3]] -> 2
+= [4,[1,4,4]] -> 1
+= [11,[1,1,1,1,1,1,1,1]] -> 0
+% [R(1,15),L(1,9,1,6)]
+# 每個起點都往右加 | n² | 1
+加到夠大就停，記住長度。
+~~~
+def minSubArrayLen(self, target, nums):
+    best = len(nums) + 1
+    for i in range(len(nums)):
+        total = 0
+        for j in range(i, len(nums)):
+            total += nums[j]
+            if total >= target:
+                best = min(best, j - i + 1)
+                break
+    return 0 if best > len(nums) else best
+# 滑動視窗 | n | 1
+右邊一直加，夠大了就從左邊縮，縮到不夠為止。
+- 右邊加進來
+- 和夠大：更新答案，左邊拿掉一個
+- 重複到和不夠大
+! 每個數最多進出各一次，所以雖然有兩層迴圈，還是 O(n)。
+~~~
+def minSubArrayLen(self, target, nums):
+    best = len(nums) + 1
+    total = 0
+    left = 0
+    for right in range(len(nums)):
+        total += nums[right]
+        while total >= target:
+            best = min(best, right - left + 1)
+            total -= nums[left]
+            left += 1
+    return 0 if best > len(nums) else best
+> All numbers are positive, so I can shrink the window as soon as the sum is big enough.
+
+@438 findAnagrams | s:string, p:string | int[] | set
+= ["cbaebabacd","abc"] -> [0,6]
+= ["abab","ab"] -> [0,1,2]
+= ["a","ab"] -> []
+% [S(1,10,"ab"),S(1,4,"ab")]
+# 每一段都排序比較 | n × k log k | k
+切出一樣長的一段，排序後跟 p 比。k 是 p 的長度。
+~~~
+def findAnagrams(self, s, p):
+    want = sorted(p)
+    k = len(p)
+    result = []
+    for i in range(len(s) - k + 1):
+        if sorted(s[i:i + k]) == want:
+            result.append(i)
+    return result
+# 固定大小的視窗 | n | 1
+只記每個字母還差幾個，視窗往右時加一個、減一個。
+- need 是每個字母還缺幾個
+- 右邊進來：缺的減一，剛好補到就少一個待補的
+- 左邊出去：反過來做
+- 全部補滿就記下起點
+! missing 只在缺的數量跨過 0 時才變，多出來的字母不能算。
+~~~
+def findAnagrams(self, s, p):
+    need = [0] * 26
+    for ch in p:
+        need[ord(ch) - ord('a')] += 1
+    k = len(p)
+    missing = k
+    result = []
+    for i in range(len(s)):
+        a = ord(s[i]) - ord('a')
+        if need[a] > 0:
+            missing -= 1
+        need[a] -= 1
+        if i >= k:
+            b = ord(s[i - k]) - ord('a')
+            need[b] += 1
+            if need[b] > 0:
+                missing += 1
+        if missing == 0:
+            result.append(i - k + 1)
+    return result
+> A fixed-size window tracks how many letters are still missing.
+
+@904 totalFruit | fruits:int[] | int | exact
+= [[1,2,1]] -> 3
+= [[0,1,2,2]] -> 3
+= [[1,2,3,2,2]] -> 4
+% [L(1,10,0,3)]
+# 每個起點都往右走 | n² | 1
+走到第三種水果就停。
+~~~
+def totalFruit(self, fruits):
+    best = 0
+    for i in range(len(fruits)):
+        kinds = set()
+        for j in range(i, len(fruits)):
+            kinds.add(fruits[j])
+            if len(kinds) > 2:
+                break
+            best = max(best, j - i + 1)
+    return best
+# 最多兩種的視窗 | n | 1
+題目繞了一圈，其實是問「最多兩種數字的最長區間」。
+- 右邊加進來，記每種有幾個
+- 超過兩種就從左邊拿掉
+- 某一種變 0 個，就從表裡刪掉
+! 數量變 0 一定要刪，不然種類數會算錯。
+~~~
+def totalFruit(self, fruits):
+    count = {}
+    best = 0
+    left = 0
+    for right in range(len(fruits)):
+        count[fruits[right]] = count.get(fruits[right], 0) + 1
+        while len(count) > 2:
+            count[fruits[left]] -= 1
+            if count[fruits[left]] == 0:
+                del count[fruits[left]]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+> This is really the longest subarray with at most two distinct values.
+
+@713 numSubarrayProductLessThanK | nums:int[], k:int | int | exact
+= [[10,5,2,6],100] -> 8
+= [[1,2,3],0] -> 0
+= [[1,1,1],2] -> 6
+% [L(1,8,1,6),R(0,40)]
+# 每個起點都往右乘 | n² | 1
+乘到不小於 k 就停，中間每一步都算一段。
+~~~
+def numSubarrayProductLessThanK(self, nums, k):
+    result = 0
+    for i in range(len(nums)):
+        product = 1
+        for j in range(i, len(nums)):
+            product *= nums[j]
+            if product >= k:
+                break
+            result += 1
+    return result
+# 滑動視窗 | n | 1
+視窗合格時，以右端結尾的區間剛好有「視窗長度」那麼多個。
+- 右邊乘進來
+- 太大就從左邊除掉
+- 答案加上 right - left + 1
+! k 是 0 或 1 時不可能有答案，要先處理，不然左邊會一直縮。
+~~~
+def numSubarrayProductLessThanK(self, nums, k):
+    if k <= 1:
+        return 0
+    product = 1
+    left = 0
+    result = 0
+    for right in range(len(nums)):
+        product *= nums[right]
+        while product >= k:
+            product //= nums[left]
+            left += 1
+        result += right - left + 1
+    return result
+> A valid window of length L adds L new subarrays that end at the right edge.
+
+@992 subarraysWithKDistinct | nums:int[], k:int | int | exact
+= [[1,2,1,2,3],2] -> 7
+= [[1,2,1,3,4],3] -> 3
+= [[1],1] -> 1
+% W(lambda n: [L(n,n,1,min(n,4)),R(1,n)], R(1,9))
+# 每一段都數種類 | n² | n
+固定起點往右走，種類剛好是 k 就加一，超過就停。
+~~~
+def subarraysWithKDistinct(self, nums, k):
+    result = 0
+    for i in range(len(nums)):
+        kinds = set()
+        for j in range(i, len(nums)):
+            kinds.add(nums[j])
+            if len(kinds) == k:
+                result += 1
+            elif len(kinds) > k:
+                break
+    return result
+# 最多 k 種減掉最多 k - 1 種 | n | n
+「剛好」不好用視窗算，「最多」很好算，兩個相減就是剛好。
+- 寫一個「最多 k 種」的視窗
+- 每一步加上視窗長度
+- 用 k 算一次，k - 1 再算一次，相減
+! 直接找剛好 k 種時，左邊不知道該不該縮，所以才要換個問法。
+~~~
+def subarraysWithKDistinct(self, nums, k):
+    def at_most(limit):
+        count = [0] * (len(nums) + 1)
+        kinds = 0
+        left = 0
+        total = 0
+        for right in range(len(nums)):
+            if count[nums[right]] == 0:
+                kinds += 1
+            count[nums[right]] += 1
+            while kinds > limit:
+                count[nums[left]] -= 1
+                if count[nums[left]] == 0:
+                    kinds -= 1
+                left += 1
+            total += right - left + 1
+        return total
+    return at_most(k) - at_most(k - 1)
+> Exactly k equals at most k minus at most k minus one.

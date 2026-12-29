@@ -30,7 +30,7 @@
     container.appendChild(lab);
     return cb;
   }
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function todayStr() { return new Date().toLocaleDateString("sv"); }
   const MED_NOTE = "<p class='tool-tip'>⚠️ 本工具為一般性情緒支持與自我觀察，非診斷、非醫療建議。" +
     "若有傷害自己的念頭，請立即撥打 <b>1925</b>（安心專線，24 小時）或 <b>119</b>。</p>";
 

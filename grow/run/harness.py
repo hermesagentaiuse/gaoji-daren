@@ -184,6 +184,7 @@ DUMP = {
     "RandomList": dump_random,
     "GraphNode": dump_graph,
     "NodeVal": lambda node: node.val if node else None,
+    "ListVal": lambda node: node.val if node else None,
 }
 
 

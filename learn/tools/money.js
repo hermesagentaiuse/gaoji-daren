@@ -215,7 +215,7 @@
       const a = parseFloat(amt.value) || 0;
       if (a <= 0) return out.show("<p class='tool-warn'>請填金額。</p>");
       const logs = ctx.get("logs", []);
-      logs.push({ d: d, a: a, c: cat.value, t: new Date().toISOString().slice(0, 10) });
+      logs.push({ d: d, a: a, c: cat.value, t: new Date().toLocaleDateString("sv") });
       ctx.set("logs", logs);
       desc.value = ""; amt.value = "";
       render();

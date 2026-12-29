@@ -177,7 +177,7 @@
       }
       html += "<p class='tool-tip'>📞 萬用原則：<b>掛斷，自己撥官方客服（從官網／卡背查號碼，不用對方給的號碼）查證</b>；拿不準就撥 <b>165</b> 反詐騙專線。</p>";
       out.show(html);
-      ctx.set("lastScan", { t: text.slice(0, 500), n: n, d: new Date().toISOString().slice(0, 10) });
+      ctx.set("lastScan", { t: text.slice(0, 500), n: n, d: new Date().toLocaleDateString("sv") });
     });
     T.button(box, "清空", function () { ta.value = ""; out.hide(); }, true);
     const out = T.resultBox(box);
@@ -269,7 +269,7 @@
       }).join("") + "</ul>";
       html += "<p class='tool-tip'>🔎 快速查證：google「標題關鍵字 + 謠言」、查 <b>轉真網</b>（cofacts）與 <b>MyGoPen</b>；衛生醫療類查衛福部食藥署「食品藥物安全資訊網」的闢謠專區。</p>";
       out.show(html);
-      ctx.set("last", { title: tt.slice(0, 120), score: score, d: new Date().toISOString().slice(0, 10) });
+      ctx.set("last", { title: tt.slice(0, 120), score: score, d: new Date().toLocaleDateString("sv") });
     });
     const out = T.resultBox(box);
   };
@@ -421,7 +421,7 @@
     T.button(box, "✅ 完成年檢，記錄今天", function () {
       const undone = checks.filter(function (c) { return !c; }).length;
       if (undone > 0 && !confirm("還有 " + undone + " 項沒勾完，確定記錄為完成？")) return;
-      ctx.set("lastRun", new Date().toISOString().slice(0, 10));
+      ctx.set("lastRun", new Date().toLocaleDateString("sv"));
       render();
     });
     T.button(box, "重置勾選（明年重新來過）", function () {

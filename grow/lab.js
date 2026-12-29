@@ -77,6 +77,10 @@ window.GROW_LAB = (function () {
     if (t === "指數") return "指數成長（很慢）";
     return esc(m ? m[1] + " O(" + m[2] + ")" : "O(" + t + ")");
   }
+  // 朗讀時把 O(n^2) 唸成 O of n squared
+  function aloud(t) {
+    return t.replace(/O\(/g, "O of (").replace(/\^2/g, " squared").replace(/\^3/g, " cubed").replace(/\^/g, " to the ").replace(/\*/g, " times ").replace(/sqrt /g, "square root of ");
+  }
   function wayHtml(d, i, l) {
     const w = d.ways[i], other = d.ways[1 - i];
     return '<div class="g-way"><h4>' + esc(w.name) + "</h4><p>" + esc(w.idea) + "</p>" +
@@ -86,7 +90,7 @@ window.GROW_LAB = (function () {
       (w.trap ? '<p class="g-box"><b>容易錯的地方：</b>' + esc(w.trap) + "</p>" : "") +
       '<pre class="g-code" tabindex="0"><code>' + esc(w.code[l]) + "</code></pre>" +
       '<div class="g-row"><button type="button" data-lab="copy">複製程式碼</button>' + (RUNS[l] ? '<button type="button" data-lab="use">放進編輯區執行</button>' : "") + "</div>" +
-      (i ? '<p class="g-saying"><b>面試時可以這樣講</b><span lang="en">' + esc(d.say) + '</span><button type="button" data-lab="speak">▶ 聽發音</button></p>' : "") + "</div>";
+      (i ? '<div class="g-saying"><b>面試時可以這樣講</b><small>一句話版</small><p lang="en">' + esc(d.say) + '</p><small>完整說明</small><p lang="en">' + esc(d.talk) + '</p><div class="g-row"><button type="button" data-lab="speak">▶ 聽完整說明</button><button type="button" data-lab="slow">▶ 慢一點</button><button type="button" data-lab="hush">■ 停</button></div></div>' : "") + "</div>";
   }
   function writeHtml(p, d, l) {
     if (!RUNS[l]) return '<p class="g-note">' + LANGS[l] + ' 沒辦法直接在瀏覽器裡執行。可以在這裡看它的解答，要測試就<a href="' + p.url + '" target="_blank" rel="noopener">到 LeetCode</a>；想在這裡執行，把語言換成 Python 或 JavaScript。</p>';
@@ -134,7 +138,9 @@ window.GROW_LAB = (function () {
       }
       const act = b.dataset.lab, way = d.ways[+view];
       if (act === "copy") navigator.clipboard.writeText(way.code[l]).then(function () { opt.toast("已複製。"); }, function () { opt.toast("這個瀏覽器不能自動複製，請手動選取。"); });
-      if (act === "speak") opt.speak(d.say);
+      if (act === "speak") opt.speak(aloud(d.talk));
+      if (act === "slow") opt.speak(aloud(d.talk), 0.75);
+      if (act === "hush" && window.speechSynthesis) speechSynthesis.cancel();
       if (act === "use") {
         const old = drafts()[p.id + "." + l];
         if (old !== undefined && old !== way.code[l] && !confirm("編輯區有你寫的程式，要用這份解答蓋掉嗎？")) return;

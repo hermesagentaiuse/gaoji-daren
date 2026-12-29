@@ -86,7 +86,7 @@
 .g-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .g-file:focus-within { outline: 3px solid #c79a3f; outline-offset: 2px; }
 
-.g-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .g-tabs [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .g-topic { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
 .g-topic > summary { min-height: 52px; padding: 8px 18px; display: flex; align-items: center; cursor: pointer; font-weight: 700; list-style: none; }
@@ -94,12 +94,36 @@
 .g-topic > summary::before { content: "▸"; margin-right: 10px; color: var(--accent); }
 .g-topic[open] > summary::before { content: "▾"; }
 .g-topic > summary span { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+.g-blank { display: inline-block; width: 5.5em; border-bottom: 2px solid var(--accent); }
+.g-word mark { background: #f7ecd2; color: inherit; border-radius: 4px; padding: 0 4px; }
+.g-word { display: grid; gap: 12px; }
+.g-words-link { margin: 0 0 16px; }
+.g-find { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.g-find input { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 16px; min-height: 44px; border: 1px solid #cfc6b4; border-radius: 10px; padding: 6px 14px; background: #fff; color: var(--ink); }
+.g-find button { font: inherit; font-size: 15px; min-height: 44px; border: 1px solid #cfc6b4; border-radius: 10px; padding: 6px 14px; background: #fff; color: var(--ink); cursor: pointer; }
+.g-find button:hover { border-color: var(--accent); }
+.g-find :focus-visible { outline: 3px solid #c79a3f; outline-offset: 2px; }
+#g-found:not(:empty) { margin-bottom: 16px; }
+.g-one { list-style: none; }
+.g-stages span[lang=en] { display: block; color: var(--ink-soft); }
+.g-clues { border-top: 1px solid var(--line); padding: 4px 18px; background: #fbf9f4; }
+.g-clues summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent-deep); }
+.g-clues summary::before { content: "＋"; margin-right: 8px; }
+.g-clues[open] summary::before { content: "－"; }
+.g-clues dl { display: grid; gap: 10px; }
+.g-clues dt { font-weight: 700; }
+.g-clues dd { margin: 0; }
+.g-clues p { margin: 12px 0 10px; color: var(--ink-soft); }
+.g-clues span { display: block; color: var(--ink); }
 .g-topic > ul { list-style: none; border-top: 1px solid var(--line); }
 .g-prob + .g-prob { border-top: 1px solid var(--line); }
 .g-prob-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: 48px; padding: 8px 18px; color: var(--ink); text-decoration: none; line-height: 1.4; }
 .g-prob-head:hover, .g-prob.open .g-prob-head { background: #fbf9f4; }
 .g-prob-head b { color: var(--ink-soft); font-weight: 500; font-size: 14px; }
-.g-prob-head i { font-style: normal; font-size: 12px; border-radius: 999px; padding: 1px 9px; }
+.g-diff { font-style: normal; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.g-tasks small .g-diff { margin-left: 6px; }
+.g-tabs .g-pickdiff { font-size: 14px; min-height: 40px; border-color: transparent; }
+.g-tabs .g-pickdiff[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .g-prob-head em { min-width: 84px; text-align: right; }
 .g-prob-head em.due { color: #b03524; font-weight: 700; }
 .g-prob.done .g-prob-head span { color: #2f6340; }
@@ -145,7 +169,11 @@
 .g-cost dt { color: var(--ink-soft); }
 .g-cost dd { font-weight: 700; }
 .g-saying { display: grid; gap: 6px; border-left: 3px solid var(--accent); padding-left: 14px; }
-.g-saying span { font-size: 17px; }
+.g-saying p { font-size: 17px; line-height: 1.7; }
+.g-saying small { font-size: 13px; color: var(--ink-soft); }
+.g-sample { display: grid; gap: 10px; padding-top: 4px; }
+.g-sample p[lang=en] { font-size: 17px; line-height: 1.75; }
+.g-sample h4 { font-size: 16px; margin-top: 10px; }
 .g-result { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
 .g-result.good { background: #e4efe4; }
 .g-result.bad { background: #f9e9e5; }

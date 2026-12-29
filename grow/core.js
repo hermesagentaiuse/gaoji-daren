@@ -8,7 +8,7 @@
   const LEVEL_XP = 200;
   const MAX_STEPS_PER_DAY = 2;
   const MAX_NEW_LC_PER_DAY = 2;
-  const MAX_REVIEWS_PER_DAY = 3;
+  const maxReviews = function (hours) { return Math.max(3, Math.floor(hours / 2)); }; // 一天最多複習幾題
   const DAYS_PER_WEEK = 5;
   const KINDS = ["lc", "rv", "en", "rt", "iv", "st", "rest", "say"];
   const RANKS = [[0, "見習大人"], [1000, "靠譜大人"], [2400, "沉穩大人"], [4200, "高級大人"]];
@@ -96,14 +96,17 @@
   }
 
   // ---- 還剩多少 ----
+  // 必做題以外（衝 Google、補滿 300）都算加強題，必做做完才會排
+  const isCore = function (p) { return p.tier === "core"; };
   function remaining(s, cat) {
-    const left = function (tier) { return cat.lcList.filter(function (p) { return p.tier === tier && !s.lc[p.id]; }).length; };
+    const left = cat.lcList.filter(function (p) { return !s.lc[p.id]; });
+    const core = left.filter(isCore).length;
     let reviews = 0;
     Object.keys(s.lc).forEach(function (id) { reviews += REVIEW_STEPS.length - s.lc[id].step; });
     const iv = function (mock) { return cat.ivList.filter(function (q) { return !!q.mock === mock && !s.iv[q.id]; }).length; };
     let en = 0;
     cat.enList.forEach(function (l) { const r = s.en[l.id]; en += r ? (r.retold ? 0 : 1) : 2; });
-    return { core: left("core"), sprint: left("sprint"), reviews: reviews, iv: iv(false), mock: iv(true), en: en };
+    return { core: core, extra: left.length - core, reviews: reviews, iv: iv(false), mock: iv(true), en: en };
   }
 
   // ---- 從目標日倒推每週份量；做不完就重新分配 ----
@@ -151,12 +154,12 @@
     // 還有餘裕就提前刷：先補必做題，必做題沒了才是加強題
     const extra = Math.floor((spare * share) / (MIN.lc + REVIEW_STEPS.length * MIN.rv));
     q.lc = Math.min(rem.core, q.lc + extra);
-    q.sprint = rem.core ? 0 : Math.min(rem.sprint, extra);
+    q.extra = rem.core ? 0 : Math.min(rem.extra, extra);
 
-    const week = { lc: 0, sprint: 0, iv: 0, mock: 0, en: 0, rv: 0 };
+    const week = { lc: 0, extra: 0, iv: 0, mock: 0, en: 0, rv: 0 };
     const beforeSeen = { lc: before.lc, iv: before.iv };
     const now = fold(state.events, cat);
-    Object.keys(now.lc).forEach(function (id) { if (!beforeSeen.lc[id]) week[cat.lc[id].tier === "core" ? "lc" : "sprint"]++; });
+    Object.keys(now.lc).forEach(function (id) { if (!beforeSeen.lc[id]) week[isCore(cat.lc[id]) ? "lc" : "extra"]++; });
     Object.keys(now.iv).forEach(function (id) { if (!beforeSeen.iv[id]) week[cat.iv[id].mock ? "mock" : "iv"]++; });
     state.events.forEach(function (e) {
       if (e.d < ws || !now.gained[e.i]) return;
@@ -165,9 +168,10 @@
     });
     return {
       mode: mode, quota: q, done: week, from: ws, to: weekEnd, remaining: remaining(now, cat),
-      loadHours: Math.round((r.load * fit + (rem.core + rem.sprint ? extra : 0) * (MIN.lc + REVIEW_STEPS.length * MIN.rv) / Math.max(share, 1 / 7)) / 6) / 10, needHours: Math.ceil(r.load / 30) / 2,
+      loadHours: Math.round((r.load * fit + (rem.core + rem.extra ? extra : 0) * (MIN.lc + REVIEW_STEPS.length * MIN.rv) / Math.max(share, 1 / 7)) / 6) / 10, needHours: Math.ceil(r.load / 30) / 2,
+      allHours: Math.ceil((r.load * toTarget + rem.extra * (MIN.lc + REVIEW_STEPS.length * MIN.rv)) / weeks(from, addDays(c.target, -21)) / 60),
       perWeek: { lc: r.lc * fit, iv: r.iv * fit, en: r.en * fit },
-      coreByTarget: Math.min(rem.core, Math.floor(r.lc * fit * toTarget)) + (cat.lcList.filter(function (p) { return p.tier === "core"; }).length - rem.core),
+      coreByTarget: Math.min(rem.core, Math.floor(r.lc * fit * toTarget)) + (cat.lcList.filter(isCore).length - rem.core),
       onBreak: inBreak(today, c.breaks),
     };
   }
@@ -201,6 +205,17 @@
     if (due.length && (!fresh.length || newCount - retold > RETELL_AFTER)) return { kind: "rt", id: due[0].id };
     return fresh.length ? { kind: "en", id: fresh[0].id } : null;
   }
+  // 把單字從文章原句挖掉；變化形（deploys、deployed）也要挖得到
+  function cloze(lesson, word) {
+    const esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    const sentences = lesson.text.match(/.+?[.?!](?=\s|$)/g);
+    const tries = [esc(word) + "\\w*", "\\b" + esc(word.split(" ")[0].slice(0, 4)) + "\\w*"];
+    for (const t of tries) {
+      const re = new RegExp(t, "i"), hit = sentences.find(function (x) { return re.test(x); });
+      if (hit) return { before: hit.slice(0, hit.search(re)).trim(), word: hit.match(re)[0], after: hit.slice(hit.search(re) + hit.match(re)[0].length).trim() };
+    }
+    return null;
+  }
   function minutes(t, cat) {
     if (t.kind === "iv" || t.k === "iv") return cat.iv[t.id].mock ? MIN.mock : MIN.iv;
     return MIN[{ rt: "en" }[t.kind || t.k] || t.kind || t.k] || 0;
@@ -222,20 +237,20 @@
       const n = nextEnglish(s, cat, today);
       if (n) todo.push(n);
     }
-    const reviewsLeft = Math.max(0, MAX_REVIEWS_PER_DAY - count(function (e) { return e.k === "rv"; }));
+    const reviewsLeft = Math.max(0, maxReviews(state.settings.hours) - count(function (e) { return e.k === "rv"; }));
     dueReviews(s, cat, today).slice(0, reviewsLeft).forEach(function (id) { todo.push({ kind: "rv", id: id }); });
 
     const candidates = [];
     const offer = function (list, kind, n, quota, doneWeek) {
       list.slice(0, n).forEach(function (x, i) { candidates.push({ task: { kind: kind, id: x.id }, share: (doneWeek + i) / quota }); });
     };
-    const lcTier = function (tier, key) {
-      const doneToday = count(function (e) { return e.k === "lc" && cat.lc[e.id].tier === tier; });
-      offer(cat.lcList.filter(function (x) { return x.tier === tier && !s.lc[x.id]; }), "lc",
+    const newLc = function (core, key) {
+      const doneToday = count(function (e) { return e.k === "lc" && isCore(cat.lc[e.id]) === core; });
+      offer(cat.lcList.filter(function (x) { return isCore(x) === core && !s.lc[x.id]; }), "lc",
         owed(p.quota[key], p.done[key], doneToday, MAX_NEW_LC_PER_DAY), p.quota[key], p.done[key]);
     };
-    lcTier("core", "lc");
-    if (!p.remaining.core) lcTier("sprint", "sprint");
+    newLc(true, "lc");
+    if (!p.remaining.core) newLc(false, "extra");
     [false, true].forEach(function (mock) {
       const key = mock ? "mock" : "iv";
       const doneToday = count(function (e) { return e.k === "iv" && !!cat.iv[e.id].mock === mock; });
@@ -299,6 +314,7 @@
   function newId(now) { return now.getTime().toString(36).padStart(9, "0") + (seq++ % 1296).toString(36).padStart(2, "0") + Math.random().toString(36).slice(2, 6); }
 
   root.GROW_CORE = {
+    cloze: cloze,
     XP: XP, MIN: MIN, REVIEW_STEPS: REVIEW_STEPS, RETELL_AFTER: RETELL_AFTER, LEVEL_XP: LEVEL_XP, RANKS: RANKS,
     isoLocal: isoLocal, addDays: addDays, diffDays: diffDays, weekday: weekday, weekStart: weekStart, isDate: isDate, activeDays: activeDays,
     defaults: defaults, fold: fold, level: level, catalog: catalog, remaining: remaining, weekPlan: weekPlan,

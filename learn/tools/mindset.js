@@ -145,7 +145,7 @@
         who: who.value.trim() || "(未填對象)",
         what: w,
         due: due.value || "",
-        created: new Date().toISOString().slice(0, 10),
+        created: new Date().toLocaleDateString("sv"),
         done: false, doneAt: null,
       });
       ctx.set("list", list);
@@ -163,7 +163,7 @@
         out.show("<p class='tool-tip'>還沒有紀錄。從今天答應別人的小事開始記 — 「晚點回你」也算，寫下來才有機會兌現。</p>");
         return;
       }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date().toLocaleDateString("sv");
       const rows = list.map(function (p, i) {
         const overdue = !p.done && p.due && p.due < today;
         let status;
@@ -268,7 +268,7 @@
           "<p>" + verdict + "</p>" +
           (tips.length ? "<ul class='tool-checklist'>" + tips.map(function (t) { return "<li>🔍 " + T.esc(t) + "</li>"; }).join("") + "</ul>" : "") +
           "<p class='tool-tip'>高級大人的習慣：對外斷言之前，先讓自己當最兇的反方。</p>";
-        ctx.set("last", { claim: c, score: score, ts: new Date().toISOString().slice(0, 10) });
+        ctx.set("last", { claim: c, score: score, ts: new Date().toLocaleDateString("sv") });
       });
     });
 
@@ -346,7 +346,7 @@
       ["q2", "哪件事可以做得更好？", "寫具體動作，不寫「我要更主動」這種口號。"],
       ["q3", "明天最重要的一件事？", "只能寫一件。寫兩件等於沒寫。"],
     ];
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("sv");
     const entries = ctx.get("entries", {});
     const todayEntry = entries[today] || {};
 
@@ -379,7 +379,7 @@
       let n = 0;
       const d = new Date();
       for (;;) {
-        const key = d.toISOString().slice(0, 10);
+        const key = d.toLocaleDateString("sv");
         const rec = e[key];
         const has = rec && ["q1", "q2", "q3"].some(function (k) { return (rec[k] || "").trim().length >= 4; });
         // 今天還沒寫不斷 streak（從昨天往前連）
@@ -458,7 +458,7 @@
       const blank = ans.filter(function (a) { return !a; }).length;
       if (blank === 3) return out.show("<p class='tool-warn'>三個問題都空著 — 這題先放著，今晚睡前再答。</p>");
       const memo =
-        "【五年視角備忘 · " + new Date().toISOString().slice(0, 10) + "】\n" +
+        "【五年視角備忘 · " + new Date().toLocaleDateString("sv") + "】\n" +
         "糾結中的決定：" + d + "\n\n" +
         "1. 5 年後還重要嗎？\n" + (ans[0] || "(未答)") + "\n\n" +
         "2. 5 年後的我看這個選擇：\n" + (ans[1] || "(未答)") + "\n\n" +
@@ -467,7 +467,7 @@
       out.show("<h5 class='tool-card-title'>📝 五年視角備忘</h5>");
       T.copyBlock(out.node, memo);
       out.node.appendChild(T.el("p", "tool-tip", "💡 把這份備忘存進你的筆記，設 30 天後提醒回看 — 到時候你會有兩種感覺：庆幸做了，或庆幸沒做。兩種都是收穫。"));
-      ctx.set("last", { decide: d, answers: ans, memo: memo, ts: new Date().toISOString().slice(0, 10) });
+      ctx.set("last", { decide: d, answers: ans, memo: memo, ts: new Date().toLocaleDateString("sv") });
     });
     T.button(box, "帶入上次的備忘", function () {
       const last = ctx.get("last");

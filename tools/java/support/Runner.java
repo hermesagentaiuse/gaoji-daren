@@ -164,6 +164,7 @@ public class Runner {
         Object r = m.invoke(make(c, List.of()), a);
         if (m.getReturnType() == void.class) return dump(a[0], m.getParameterTypes()[0]);
         if (spec.get("ret").equals("NodeVal")) return r == null ? "null" : "" + ((TreeNode) r).val;
+        if (spec.get("ret").equals("ListVal")) return r == null ? "null" : "" + ((ListNode) r).val;
         return dump(r, m.getReturnType());
     }
 

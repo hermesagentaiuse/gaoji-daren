@@ -7,6 +7,7 @@ import random
 import re
 import sys
 from collections import deque
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,19 +78,31 @@ def B(most, least=0):
     return harness.dump_tree(root)
 
 
+def walk(values, kind):
+    """樹（層序）轉成走訪順序：pre、in、post"""
+    def go(node):
+        if not node:
+            return []
+        left, right = go(node.left), go(node.right)
+        return {"pre": [node.val] + left + right, "in": left + [node.val] + right, "post": left + right + [node.val]}[kind]
+    return go(harness.build_tree(values))
+
+
 def parse_signature(text):
     head, params, ret, cmp = [x.strip() for x in text.split("|")]
     number, name = head.split(" ", 1)
     if ret == "design":
         name = name.replace("class ", "")
         ctor, methods = [], []
-        for item in re.findall(r"(\w*):([^>,]*(?:,\w+(?:\[\])*)*)(?:>(\w+))?(?:, |$)", params):
+        for item in re.findall(r"(\w*):([^>,]*(?:,\w+(?:\[\])*)*)(?:>(\w+(?:\[\])*))?(?:, |$)", params):
             label, kinds, out = item
             kinds = [k for k in kinds.split(",") if k]
             if label:
                 methods.append([label, kinds, out])
             else:
                 ctor = kinds
+        if len(methods) + params.startswith(":") != params.count(":"):
+            sys.exit("讀不懂 %s 的方法：%s" % (name, params))
         return int(number), {"kind": "design", "name": name, "ctor": ctor, "methods": methods, "cmp": cmp}
     if ret == "codec":
         return int(number), {"kind": "codec", "name": "Codec", "cmp": cmp}
@@ -156,7 +169,7 @@ def generate(p):
     random.seed(p["num"])
     seen = {json.dumps(t[0]) for t in p["tests"]}
     tests, problems = [], []
-    space = {"R": R, "L": L, "C": C, "S": S, "M": matrix, "W": W, "T": T, "B": B}
+    space = {"R": R, "L": L, "C": C, "S": S, "M": matrix, "W": W, "T": T, "B": B, "random": random, "walk": walk}
     for _ in range(400 if p["gen"] else 0):
         data = eval(p["gen"], space)
         if json.dumps(data) in seen:
@@ -172,28 +185,36 @@ def generate(p):
     return tests, problems
 
 
-def check():
-    problems = load()
-    bad = 0
-    for p in problems:
-        for i, way in enumerate(p["ways"]):
-            result = harness.run(way["py"], p["spec"], p["tests"])
-            if "error" in result:
-                bad += 1
-                print(p["num"], i, result["error"])
-                continue
-            for (data, want), r in zip(p["tests"], result["results"]):
-                if not r["ok"]:
-                    bad += 1
-                    print(p["num"], i, "輸入", data, "要", want, "得到", r["got"], r["error"])
+def check_one(p):
+    """回傳補上隨機測資的題目，和找到的問題"""
+    found = []
+    for i, way in enumerate(p["ways"]):
+        result = harness.run(way["py"], p["spec"], p["tests"])
+        if "error" in result:
+            found.append((i, result["error"]))
+            continue
+        for (data, want), r in zip(p["tests"], result["results"]):
+            if not r["ok"]:
+                found.append((i, "輸入", data, "要", want, "得到", r["got"], r["error"]))
+    try:
         extra, wrong = generate(p)
-        for w in wrong:
-            bad += 1
-            print(p["num"], "兩種解法不一致", str(w)[:300])
-        p["tests"] += extra
-        if len(p["ways"]) != 2 or not p["say"] or not all(w["idea"] for w in p["ways"]):
-            bad += 1
-            print(p["num"], "內容不完整")
+    except Exception as error:
+        extra, wrong = [], [("隨機測資出錯", repr(error))]
+    found += [("兩種解法不一致", str(w)[:300]) for w in wrong]
+    if len(p["ways"]) != 2 or not p["say"] or not all(w["idea"] for w in p["ways"]):
+        found.append(("內容不完整",))
+    return {**p, "tests": p["tests"] + extra}, found
+
+
+def check():
+    with ProcessPoolExecutor(8) as pool:
+        done = list(pool.map(check_one, load(), chunksize=4))
+    bad = 0
+    for p, found in done:
+        bad += len(found)
+        for f in found:
+            print(p["num"], *f)
+    problems = [p for p, _ in done]
     print(len(problems), "題，", sum(len(p["tests"]) for p in problems), "筆測資，", bad, "個問題")
     return problems, bad
 

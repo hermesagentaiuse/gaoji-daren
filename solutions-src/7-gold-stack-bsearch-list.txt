@@ -1,0 +1,1688 @@
+@232 class MyQueue | push:int>void, pop:>int, peek:>int, empty:>bool | design | exact
+= [["MyQueue"],["push",1],["push",2],["peek"],["pop"],["empty"]] -> [null,null,null,1,1,false]
+= [["MyQueue"],["push",5],["pop"],["empty"],["push",6],["push",7],["pop"],["peek"]] -> [null,null,5,true,null,null,6,7]
+% [["MyQueue"]]+[["push",R(1,9)] for _ in range(4)]+[C([["push",R(1,9)],["peek"],["empty"]]) for _ in range(4)]+[["pop"],["peek"],["pop"],["push",R(1,9)],["pop"],["empty"]]
+# 每次放入都重排 | n | n
+放新的進來前，先把全部倒到另一個堆疊，再倒回來，最早的就永遠在最上面。時間是每次放入的。
+~~~
+class MyQueue:
+    def __init__(self):
+        self.main = []
+        self.other = []
+
+    def push(self, x):
+        while self.main:
+            self.other.append(self.main.pop())
+        self.main.append(x)
+        while self.other:
+            self.main.append(self.other.pop())
+
+    def pop(self):
+        return self.main.pop()
+
+    def peek(self):
+        return self.main[-1]
+
+    def empty(self):
+        return len(self.main) == 0
+# 需要時才倒過去 | 1 | n
+一個專門進、一個專門出。出的那邊空了，才把進的整堆倒過去，順序剛好反過來。時間是平均下來的。
+- push：放進 inbox
+- 要拿的時候，outbox 是空的才倒
+- 從 outbox 拿
+! outbox 還有東西時不能倒，順序會亂掉。
+~~~
+class MyQueue:
+    def __init__(self):
+        self.inbox = []
+        self.outbox = []
+
+    def push(self, x):
+        self.inbox.append(x)
+
+    def pop(self):
+        self.peek()
+        return self.outbox.pop()
+
+    def peek(self):
+        if not self.outbox:
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        return self.outbox[-1]
+
+    def empty(self):
+        return len(self.inbox) == 0 and len(self.outbox) == 0
+> Each element moves between the stacks only once, so every operation is constant on average.
+
+@225 class MyStack | push:int>void, pop:>int, top:>int, empty:>bool | design | exact
+= [["MyStack"],["push",1],["push",2],["top"],["pop"],["empty"]] -> [null,null,null,2,2,false]
+= [["MyStack"],["push",3],["pop"],["empty"],["push",4],["push",5],["pop"],["top"]] -> [null,null,3,true,null,null,5,4]
+% [["MyStack"]]+[["push",R(1,9)] for _ in range(4)]+[C([["push",R(1,9)],["top"],["empty"]]) for _ in range(4)]+[["pop"],["top"],["pop"],["push",R(1,9)],["pop"],["empty"]]
+# 兩個佇列 | n | n
+拿的時候，把前面的都搬到另一個佇列，剩下最後一個就是答案。時間是每次拿出的。
+~~~
+class MyStack:
+    def __init__(self):
+        self.main = deque()
+        self.last = 0
+
+    def push(self, x):
+        self.main.append(x)
+        self.last = x
+
+    def pop(self):
+        other = deque()
+        while len(self.main) > 1:
+            self.last = self.main.popleft()
+            other.append(self.last)
+        result = self.main.popleft()
+        self.main = other
+        return result
+
+    def top(self):
+        return self.last
+
+    def empty(self):
+        return len(self.main) == 0
+# 一個佇列轉一圈 | n | n
+放進新的之後，把它前面的都拿出來再排到後面，新的就變成第一個。時間是每次放入的，拿出和看最上面都是 O(1)。
+- 新的排到最後
+- 前面有幾個，就轉幾次
+- 之後 pop 和 top 都看最前面
+! 轉的次數是「放進去之前的個數」，多轉一次就回到原樣。
+~~~
+class MyStack:
+    def __init__(self):
+        self.items = deque()
+
+    def push(self, x):
+        before = len(self.items)
+        self.items.append(x)
+        for _ in range(before):
+            self.items.append(self.items.popleft())
+
+    def pop(self):
+        return self.items.popleft()
+
+    def top(self):
+        return self.items[0]
+
+    def empty(self):
+        return len(self.items) == 0
+> After each push I rotate the queue, so the newest item is always at the front.
+
+@496 nextGreaterElement | nums1:int[], nums2:int[] | int[] | exact
+= [[4,1,2],[1,3,4,2]] -> [-1,3,-1]
+= [[2,4],[1,2,3,4]] -> [3,-1]
+% W(lambda a: [random.sample(a,R(1,len(a))),a], random.sample(range(1,20),R(1,8)))
+# 每個都往右找 | m × n | 1
+先找到自己在 nums2 的位置，再往右找第一個更大的。
+~~~
+def nextGreaterElement(self, nums1, nums2):
+    result = []
+    for x in nums1:
+        at = nums2.index(x)
+        answer = -1
+        for j in range(at + 1, len(nums2)):
+            if nums2[j] > x:
+                answer = nums2[j]
+                break
+        result.append(answer)
+    return result
+# 遞減的堆疊 | m + n | n
+堆疊裡放「還沒找到更大的」數，新來的比較大，就是它們的答案。
+- 走 nums2，新的數比堆疊頂大就拿出來，記下答案
+- 把新的數放進堆疊
+- 最後照 nums1 查表
+! 留在堆疊裡的就是找不到的，答案是 -1。
+~~~
+def nextGreaterElement(self, nums1, nums2):
+    bigger = {}
+    stack = []
+    for x in nums2:
+        while stack and stack[-1] < x:
+            bigger[stack.pop()] = x
+        stack.append(x)
+    result = []
+    for x in nums1:
+        result.append(bigger.get(x, -1))
+    return result
+> The stack holds numbers still waiting for a larger one.
+
+@503 nextGreaterElements | nums:int[] | int[] | exact
+= [[1,2,1]] -> [2,-1,2]
+= [[1,2,3,4,3]] -> [2,3,4,-1,4]
+= [[5,5]] -> [-1,-1]
+% [L(1,8,0,6)]
+# 每個都繞一圈找 | n² | 1
+從自己的下一格開始，最多走 n - 1 步，用餘數繞回開頭。
+~~~
+def nextGreaterElements(self, nums):
+    n = len(nums)
+    result = [-1] * n
+    for i in range(n):
+        for step in range(1, n):
+            if nums[(i + step) % n] > nums[i]:
+                result[i] = nums[(i + step) % n]
+                break
+    return result
+# 堆疊走兩遍 | n | n
+繞一圈就等於把陣列接兩次。堆疊裡放位置。
+- i 從 0 走到 2n - 1，用餘數取值
+- 比堆疊頂的大，就幫它填答案
+- 只有第一遍要放進堆疊
+! 堆疊要放位置，不是放值，因為值可能重複。
+~~~
+def nextGreaterElements(self, nums):
+    n = len(nums)
+    result = [-1] * n
+    stack = []
+    for i in range(2 * n):
+        x = nums[i % n]
+        while stack and nums[stack[-1]] < x:
+            result[stack.pop()] = x
+        if i < n:
+            stack.append(i)
+    return result
+> Going around the circle is the same as scanning the array twice.
+
+@853 carFleet | target:int, position:int[], speed:int[] | int | exact
+= [12,[10,8,0,5,3],[2,4,1,1,3]] -> 3
+= [10,[3],[3]] -> 1
+= [100,[0,2,4],[4,2,1]] -> 1
+% W(lambda p: [20,p,[R(1,5) for _ in p]], random.sample(range(0,20),R(1,7)))
+# 每台車看前面最慢的 | n² | 1
+一台車如果比前面所有車都晚到，就自己帶一個車隊；不然就會追上別人。
+~~~
+def carFleet(self, target, position, speed):
+    n = len(position)
+    fleets = 0
+    for i in range(n):
+        leads = True
+        for j in range(n):
+            if position[j] > position[i]:
+                mine = (target - position[i]) * speed[j]
+                other = (target - position[j]) * speed[i]
+                if mine <= other:
+                    leads = False
+        if leads:
+            fleets += 1
+    return fleets
+# 從最前面的車開始看 | n log n | n
+照位置由近到遠，算每台車單獨開要多久。比前面車隊更久才會變成新車隊。
+- 照位置由大到小排
+- 算抵達時間
+- 比目前最慢的還久：車隊加一，更新時間
+! 剛好同時到也算同一隊，所以要「大於」才加一。
+~~~
+def carFleet(self, target, position, speed):
+    cars = []
+    for i in range(len(position)):
+        cars.append([position[i], speed[i]])
+    cars.sort(key=lambda car: -car[0])
+    fleets = 0
+    slowest = 0.0
+    for place, pace in cars:
+        time = (target - place) / pace
+        if time > slowest:
+            fleets += 1
+            slowest = time
+    return fleets
+> Starting from the car closest to the target, a new fleet forms only if a car arrives later than the one ahead.
+
+@735 asteroidCollision | asteroids:int[] | int[] | exact
+= [[5,10,-5]] -> [5,10]
+= [[8,-8]] -> []
+= [[10,2,-5]] -> [10]
+= [[-2,-1,1,2]] -> [-2,-1,1,2]
+% [[C([-1,1])*R(1,6) for _ in range(R(1,8))]]
+# 一直找會撞的鄰居 | n² | n
+找到「往右、往左」相鄰的一對就處理，直到沒有為止。
+~~~
+def asteroidCollision(self, asteroids):
+    rocks = asteroids[:]
+    i = 0
+    while i + 1 < len(rocks):
+        if rocks[i] > 0 and rocks[i + 1] < 0:
+            a = rocks[i]
+            b = -rocks[i + 1]
+            if a <= b:
+                rocks.pop(i)
+                if a == b:
+                    rocks.pop(i)
+            else:
+                rocks.pop(i + 1)
+            i = max(0, i - 1)
+        else:
+            i += 1
+    return rocks
+# 堆疊 | n | n
+堆疊裡放還活著的。只有「堆疊頂往右、新的往左」才會撞。
+- 新的往左，堆疊頂往右，而且比較小：堆疊頂爆掉，繼續比
+- 一樣大：兩個都爆
+- 堆疊頂比較大：新的爆
+- 沒爆就放進堆疊
+! 往左的先來、往右的後來，兩個會越離越遠，不會撞。
+~~~
+def asteroidCollision(self, asteroids):
+    stack = []
+    for x in asteroids:
+        alive = True
+        while alive and x < 0 and stack and stack[-1] > 0:
+            if stack[-1] < -x:
+                stack.pop()
+            else:
+                if stack[-1] == -x:
+                    stack.pop()
+                alive = False
+        if alive:
+            stack.append(x)
+    return stack
+> A collision only happens when the top moves right and the new one moves left.
+
+@71 simplifyPath | path:string | string | exact
+= ["/home/"] -> "/home"
+= ["/home//foo/"] -> "/home/foo"
+= ["/home/user/Documents/../Pictures"] -> "/home/user/Pictures"
+= ["/../"] -> "/"
+= ["/.../a/../b/c/../d/./"] -> "/.../b/d"
+% ["/"+"/".join(C(["a","b","..",".","","..."]) for _ in range(R(1,7)))]
+# 從後面往前看 | n | n
+從最後一段往前走，遇到 .. 就記「要跳過一個」，跳過的不放進答案。
+~~~
+def simplifyPath(self, path):
+    parts = path.split("/")
+    kept = []
+    skip = 0
+    for i in range(len(parts) - 1, -1, -1):
+        part = parts[i]
+        if part == "" or part == ".":
+            continue
+        if part == "..":
+            skip += 1
+        elif skip > 0:
+            skip -= 1
+        else:
+            kept.append(part)
+    kept.reverse()
+    return "/" + "/".join(kept)
+# 堆疊記目前在哪 | n | n
+照著路走：進資料夾就放進去，遇到 .. 就退一層。複雜度一樣，但比較好懂。
+- 用 / 切開
+- 空的或 . 不用管
+- .. 就拿掉最後一層
+- 其他就是資料夾名稱
+! 已經在最上層還遇到 ..，留在原地就好。三個點是正常的名稱。
+~~~
+def simplifyPath(self, path):
+    stack = []
+    for part in path.split("/"):
+        if part == "" or part == ".":
+            continue
+        if part == "..":
+            if stack:
+                stack.pop()
+        else:
+            stack.append(part)
+    return "/" + "/".join(stack)
+> The stack is the current folder path, and two dots pop one level.
+
+@402 removeKdigits | num:string, k:int | string | exact
+= ["1432219",3] -> "1219"
+= ["10200",1] -> "200"
+= ["10",2] -> "0"
+= ["112",1] -> "11"
+% W(lambda s: [s,R(1,len(s))], C("123456789")+S(0,6,"0123456"))
+# 一次刪一個最該刪的 | n × k | n
+每次從左邊找第一個比右邊大的刪掉，重複 k 次。
+~~~
+def removeKdigits(self, num, k):
+    for _ in range(k):
+        i = 0
+        while i + 1 < len(num) and num[i] <= num[i + 1]:
+            i += 1
+        num = num[:i] + num[i + 1:]
+    at = 0
+    while at < len(num) and num[at] == "0":
+        at += 1
+    num = num[at:]
+    return num if num else "0"
+# 遞增的堆疊 | n | n
+前面的位數比較重要，所以新的數字比較小，就把前面較大的拿掉。
+- 堆疊頂比新的大，而且還能刪：拿掉
+- 放進新的數字
+- 還有沒刪完的，從最後面刪
+- 去掉開頭的 0
+! 像 112 這種一路變大的，中間不會刪到，最後要記得補刪。
+~~~
+def removeKdigits(self, num, k):
+    stack = []
+    for ch in num:
+        while k > 0 and stack and stack[-1] > ch:
+            stack.pop()
+            k -= 1
+        stack.append(ch)
+    while k > 0:
+        stack.pop()
+        k -= 1
+    at = 0
+    while at < len(stack) and stack[at] == "0":
+        at += 1
+    result = "".join(stack[at:])
+    return result if result else "0"
+> A smaller digit should replace a larger one in front of it whenever I can still delete.
+
+@901 class StockSpanner | next:int>int | design | exact
+= [["StockSpanner"],["next",100],["next",80],["next",60],["next",70],["next",60],["next",75],["next",85]] -> [null,1,1,1,2,1,4,6]
+= [["StockSpanner"],["next",5],["next",5],["next",5]] -> [null,1,2,3]
+% [["StockSpanner"]]+[["next",R(1,8)] for _ in range(10)]
+# 每次都往回數 | n | n
+把價格都留著，每次從最後往前數。時間是每次呼叫的。
+~~~
+class StockSpanner:
+    def __init__(self):
+        self.prices = []
+
+    def next(self, price):
+        self.prices.append(price)
+        days = 0
+        i = len(self.prices) - 1
+        while i >= 0 and self.prices[i] <= price:
+            days += 1
+            i -= 1
+        return days
+# 堆疊合併天數 | 1 | n
+比今天低的日子，以後都會被今天擋住，所以把天數併進今天就能丟掉。時間是平均下來的。
+- 今天先算 1 天
+- 堆疊頂不超過今天：把它的天數加進來，拿掉
+- 把（價格，天數）放進堆疊
+! 一樣的價格也要合併，條件是「小於等於」。
+~~~
+class StockSpanner:
+    def __init__(self):
+        self.stack = []
+
+    def next(self, price):
+        days = 1
+        while self.stack and self.stack[-1][0] <= price:
+            days += self.stack.pop()[1]
+        self.stack.append([price, days])
+        return days
+> Lower days get merged into today, so each price is pushed and popped at most once.
+
+@316 removeDuplicateLetters | s:string | string | exact
+= ["bcabc"] -> "abc"
+= ["cbacdcbc"] -> "acdb"
+= ["aaa"] -> "a"
+% [S(1,9,"abcde")]
+# 每次挑一個最小的開頭 | n | n
+最多挑 26 次：找最小的字母，而且它後面還湊得齊所有剩下的字母。
+~~~
+def removeDuplicateLetters(self, s):
+    if s == "":
+        return ""
+    count = [0] * 26
+    for ch in s:
+        count[ord(ch) - ord('a')] += 1
+    best = 0
+    for i in range(len(s)):
+        if s[i] < s[best]:
+            best = i
+        count[ord(s[i]) - ord('a')] -= 1
+        if count[ord(s[i]) - ord('a')] == 0:
+            break
+    rest = s[best + 1:].replace(s[best], "")
+    return s[best] + self.removeDuplicateLetters(rest)
+# 遞增的堆疊 | n | 1
+堆疊頂的字母比較大，而且後面還會再出現，就先丟掉，晚點再放。
+- 先記每個字母最後出現的位置
+- 已經在堆疊裡的跳過
+- 堆疊頂比較大、後面還有：拿掉
+- 放進新的字母
+! 後面不會再出現的字母不能丟，不然就少一個。
+~~~
+def removeDuplicateLetters(self, s):
+    last = {}
+    for i in range(len(s)):
+        last[s[i]] = i
+    stack = []
+    inside = set()
+    for i in range(len(s)):
+        ch = s[i]
+        if ch in inside:
+            continue
+        while stack and stack[-1] > ch and last[stack[-1]] > i:
+            inside.remove(stack.pop())
+        stack.append(ch)
+        inside.add(ch)
+    return "".join(stack)
+> I drop a larger letter from the top only if it appears again later.
+
+@907 sumSubarrayMins | arr:int[] | int | exact
+= [[3,1,2,4]] -> 17
+= [[11,81,94,43,3]] -> 444
+= [[2,2]] -> 6
+= [[30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000]] -> 405999986
+% [L(1,9,1,6)]
+# 每一段都找最小值 | n² | 1
+固定起點往右走，一路更新最小值並加起來。
+~~~
+def sumSubarrayMins(self, arr):
+    total = 0
+    for i in range(len(arr)):
+        smallest = arr[i]
+        for j in range(i, len(arr)):
+            smallest = min(smallest, arr[j])
+            total = (total + smallest) % 1000000007
+    return total
+# 每個數管幾段 | n | n
+換個角度：每個數在幾個區間裡是最小的？左邊能延伸幾格，乘上右邊能延伸幾格。
+- 用遞增的堆疊放位置
+- 被拿出來時，左右邊界就都知道了
+- 加上 數值 × 左邊格數 × 右邊格數
+! 一樣大的數只能算一邊，不然同一段會算兩次。相乘可能很大，Java 和 C++ 要用 long。
+~~~
+def sumSubarrayMins(self, arr):
+    n = len(arr)
+    total = 0
+    stack = []
+    for i in range(n + 1):
+        while stack and (i == n or arr[stack[-1]] >= arr[i]):
+            mid = stack.pop()
+            left = stack[-1] if stack else -1
+            total = (total + arr[mid] * (mid - left) * (i - mid)) % 1000000007
+        stack.append(i)
+    return total
+> For each number, I count the subarrays where it's the minimum.
+
+@224 calculate | s:string | int | exact
+= ["1 + 1"] -> 2
+= [" 2-1 + 2 "] -> 3
+= ["(1+(4+5+2)-3)+(6+8)"] -> 23
+= ["-(3-10)"] -> 7
+% [W(lambda a: "%d%s(%d%s(%d%s%d))%s%d"%(a[0],C("+-"),a[1],C("+-"),a[2],C("+-"),a[3],C("+-"),a[4]), L(5,5,0,20))]
+# 遇到括號就遞迴 | n | n
+一個函式算一層，遇到左括號就叫自己去算裡面，遇到右括號就回傳。
+~~~
+def calculate(self, s):
+    at = [0]
+    def level():
+        total = 0
+        sign = 1
+        number = 0
+        while at[0] < len(s):
+            ch = s[at[0]]
+            at[0] += 1
+            if ch.isdigit():
+                number = number * 10 + int(ch)
+            elif ch == "(":
+                number = level()
+            elif ch == ")":
+                break
+            elif ch == "+" or ch == "-":
+                total += sign * number
+                number = 0
+                sign = 1 if ch == "+" else -1
+        return total + sign * number
+    return level()
+# 堆疊存外面的結果 | n | n
+只有加減，所以只要記「目前總和」和「正負號」。進括號前先存起來。
+- 數字：接到目前的數後面
+- 加減：把前面的數結算，換正負號
+- 左括號：總和、正負號存進堆疊，重新開始
+- 右括號：結算後，乘上存的正負號，加回外面的總和
+! 數字可能有好幾位，開頭也可能是負號。複雜度一樣，但不怕遞迴太深。
+~~~
+def calculate(self, s):
+    stack = []
+    total = 0
+    sign = 1
+    number = 0
+    for ch in s:
+        if ch.isdigit():
+            number = number * 10 + int(ch)
+        elif ch == "+" or ch == "-":
+            total += sign * number
+            number = 0
+            sign = 1 if ch == "+" else -1
+        elif ch == "(":
+            stack.append(total)
+            stack.append(sign)
+            total = 0
+            sign = 1
+        elif ch == ")":
+            total += sign * number
+            number = 0
+            total = total * stack.pop()
+            total += stack.pop()
+    return total + sign * number
+> When I hit an opening parenthesis, I save the current total and sign on the stack.
+
+@32 longestValidParentheses | s:string | int | exact
+= ["(()"] -> 2
+= [")()())"] -> 4
+= [""] -> 0
+= ["()(()"] -> 2
+% [S(0,12,"()")]
+# 每個起點都數括號 | n² | 1
+左括號加一、右括號減一。變成 0 就是一段合格的，變成負的就停。
+~~~
+def longestValidParentheses(self, s):
+    best = 0
+    for i in range(len(s)):
+        depth = 0
+        for j in range(i, len(s)):
+            depth += 1 if s[j] == "(" else -1
+            if depth < 0:
+                break
+            if depth == 0:
+                best = max(best, j - i + 1)
+    return best
+# 堆疊放位置 | n | n
+堆疊最底下永遠放「上一個配不到的位置」，長度就是目前位置減掉堆疊頂。
+- 左括號：放位置
+- 右括號：先拿掉一個
+- 堆疊空了：這個右括號配不到，把它的位置放進去
+- 沒空：長度＝目前位置－堆疊頂
+! 一開始要先放 -1，從頭開始的那段才算得到。
+~~~
+def longestValidParentheses(self, s):
+    stack = [-1]
+    best = 0
+    for i in range(len(s)):
+        if s[i] == "(":
+            stack.append(i)
+        else:
+            stack.pop()
+            if not stack:
+                stack.append(i)
+            else:
+                best = max(best, i - stack[-1])
+    return best
+> The bottom of the stack marks the last unmatched position, so lengths come from index differences.
+
+@895 class FreqStack | push:int>void, pop:>int | design | exact
+= [["FreqStack"],["push",5],["push",7],["push",5],["push",7],["push",4],["push",5],["pop"],["pop"],["pop"],["pop"]] -> [null,null,null,null,null,null,null,5,7,5,4]
+% [["FreqStack"]]+[["push",R(1,3)] for _ in range(6)]+[["pop"],["pop"],["push",R(1,3)],["pop"],["pop"],["pop"]]
+# 每次都重新數 | n | n
+數出最多次的有幾次，再從最後面往前找第一個這種數。時間是每次拿出的。
+~~~
+class FreqStack:
+    def __init__(self):
+        self.items = []
+        self.count = {}
+
+    def push(self, val):
+        self.items.append(val)
+        self.count[val] = self.count.get(val, 0) + 1
+
+    def pop(self):
+        most = 0
+        for x in self.items:
+            most = max(most, self.count[x])
+        i = len(self.items) - 1
+        while self.count[self.items[i]] != most:
+            i -= 1
+        val = self.items.pop(i)
+        self.count[val] -= 1
+        return val
+# 每個次數一個堆疊 | 1 | n
+一個數第三次放進來，就放進「第 3 次」那個堆疊。拿的時候從次數最高的堆疊拿。
+- push：次數加一，放進那個次數的堆疊
+- pop：從最高次數的堆疊拿
+- 那個堆疊空了，就把它整個拿掉
+! 同一個數會同時在第 1、2、3 次的堆疊裡，拿掉第 3 次的，前兩次還在。
+~~~
+class FreqStack:
+    def __init__(self):
+        self.count = {}
+        self.groups = []
+
+    def push(self, val):
+        times = self.count.get(val, 0) + 1
+        self.count[val] = times
+        if times > len(self.groups):
+            self.groups.append([])
+        self.groups[times - 1].append(val)
+
+    def pop(self):
+        val = self.groups[-1].pop()
+        if not self.groups[-1]:
+            self.groups.pop()
+        self.count[val] -= 1
+        return val
+> I keep one stack per frequency, and I always pop from the highest one.
+
+@85 maximalRectangle | matrix:char[][] | int | exact
+= [[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]] -> 6
+= [[["0"]]] -> 0
+= [[["1"]]] -> 1
+% W(lambda n: [[[C("1101") for _ in range(n)] for _ in range(R(1,4))]], R(1,5))
+# 每格當右下角 | m² × n | n
+記住每格往左有幾個連續的 1，再一列一列往上，寬度取最小的。
+~~~
+def maximalRectangle(self, matrix):
+    m = len(matrix)
+    n = len(matrix[0])
+    width = [[0] * n for _ in range(m)]
+    best = 0
+    for r in range(m):
+        for c in range(n):
+            if matrix[r][c] == "0":
+                continue
+            width[r][c] = 1 + (width[r][c - 1] if c > 0 else 0)
+            narrow = width[r][c]
+            for up in range(r, -1, -1):
+                narrow = min(narrow, width[up][c])
+                if narrow == 0:
+                    break
+                best = max(best, narrow * (r - up + 1))
+    return best
+# 每一列都是長條圖 | m × n | n
+每格往上有幾個連續的 1，就是一根長條的高度，然後用第 84 題的做法。
+- 往下一列：是 1 高度加一，是 0 就歸零
+- 用遞增的堆疊找每根長條能延伸多寬
+- 更新最大面積
+! 最後要多放一根高度 0 的長條，把堆疊清乾淨。
+~~~
+def maximalRectangle(self, matrix):
+    n = len(matrix[0])
+    heights = [0] * (n + 1)
+    best = 0
+    for row in matrix:
+        for c in range(n):
+            heights[c] = heights[c] + 1 if row[c] == "1" else 0
+        stack = []
+        for c in range(n + 1):
+            while stack and heights[stack[-1]] >= heights[c]:
+                height = heights[stack.pop()]
+                left = stack[-1] if stack else -1
+                best = max(best, height * (c - left - 1))
+            stack.append(c)
+    return best
+> Each row becomes a histogram, and I reuse the largest rectangle solution.
+
+@69 mySqrt | x:int | int | exact
+= [4] -> 2
+= [8] -> 2
+= [0] -> 0
+= [1] -> 1
+= [2147395599] -> 46339
+= [2147483647] -> 46340
+% [R(0,400)]
+# 一個一個試 | √n | 1
+從 0 開始往上，直到下一個數的平方超過 x。
+~~~
+def mySqrt(self, x):
+    root = 0
+    while (root + 1) * (root + 1) <= x:
+        root += 1
+    return root
+# 對答案二分 | log n | 1
+平方會一路變大，所以可以猜中間的數，太大就往左，太小就往右。
+- 範圍是 0 到 x
+- 中間數的平方不超過 x：記下來，往右找更大的
+- 超過：往左
+! Java 和 C++ 相乘會超過 int，要用 long 或改成用除的。
+~~~
+def mySqrt(self, x):
+    low = 1
+    high = x
+    best = 0
+    while low <= high:
+        mid = low + (high - low) // 2
+        if mid <= x // mid:
+            best = mid
+            low = mid + 1
+        else:
+            high = mid - 1
+    return best
+> Squares only grow, so I can binary search for the largest number whose square fits.
+
+@162 findPeakElement | nums:int[] | int | exact
+= [[1,2,3,1]] -> 2
+= [[1]] -> 0
+= [[1,2]] -> 1
+= [[3,2,1]] -> 0
+= [[2147483647, 2147483646]] -> 0
+= [[-2147483648, -2147483647]] -> 1
+% W(lambda a: [sorted(a[:len(a)//2])+sorted(a[len(a)//2:],reverse=True)] if max(a) in a[len(a)//2:] or len(a)<2 else [sorted(a)], random.sample(range(0,30),R(1,8)))
+# 找第一個變小的地方 | n | 1
+從左邊一路往上爬，下一個比較小的時候，現在就是山頂。
+~~~
+def findPeakElement(self, nums):
+    for i in range(len(nums) - 1):
+        if nums[i] > nums[i + 1]:
+            return i
+    return len(nums) - 1
+# 往高的那邊走 | log n | 1
+陣列外面算負無限大，所以往比較高的那邊走，最後一定會遇到山頂。
+- 比較中間和它右邊
+- 右邊比較高：山頂在右邊
+- 不然：山頂在左邊，或就是中間
+! 有好幾個山頂時，回傳哪一個都對。這裡的測資都只有一個。
+~~~
+def findPeakElement(self, nums):
+    low = 0
+    high = len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if nums[mid] < nums[mid + 1]:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+> Walking toward the higher neighbor always leads to a peak.
+
+@81 search | nums:int[], target:int | bool | exact
+= [[2,5,6,0,0,1,2],0] -> true
+= [[2,5,6,0,0,1,2],3] -> false
+= [[1,0,1,1,1],0] -> true
+= [[1],1] -> true
+% W(lambda a: [a[R(0,len(a)-1):]+a[:0] if len(a)<2 else W(lambda k: a[k:]+a[:k], R(0,len(a)-1)),R(0,5)], sorted(L(1,9,0,5)))
+# 直接找 | n | 1
+從頭走到尾，看有沒有目標。
+~~~
+def search(self, nums, target):
+    for x in nums:
+        if x == target:
+            return True
+    return False
+# 先看哪一半是排好的 | log n | 1
+跟第 33 題一樣，只是有重複時，兩端跟中間一樣就看不出哪邊排好。時間是平均值，全部都一樣時會變成 O(n)。
+- 中間就是目標：找到了
+- 左端、中間、右端都一樣：兩端各縮一格
+- 左半排好：看目標在不在左半
+- 不然右半排好：看目標在不在右半
+! 多了「三個都一樣」這種情況，這也是最壞會變慢的原因。
+~~~
+def search(self, nums, target):
+    low = 0
+    high = len(nums) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if nums[mid] == target:
+            return True
+        if nums[low] == nums[mid] and nums[mid] == nums[high]:
+            low += 1
+            high -= 1
+        elif nums[low] <= nums[mid]:
+            if nums[low] <= target and target < nums[mid]:
+                high = mid - 1
+            else:
+                low = mid + 1
+        else:
+            if nums[mid] < target and target <= nums[high]:
+                low = mid + 1
+            else:
+                high = mid - 1
+    return False
+> When both ends equal the middle, I can't tell which half is sorted, so I shrink both sides.
+
+@1011 shipWithinDays | weights:int[], days:int | int | exact
+= [[1,2,3,4,5,6,7,8,9,10],5] -> 15
+= [[3,2,2,4,1,4],3] -> 6
+= [[1,2,3,1,1],4] -> 3
+% W(lambda a: [a,R(1,len(a))], L(1,8,1,9))
+# 載重一個一個加 | n × W | 1
+從最重的那件開始試，送不完就加一。W 是所有重量的總和。
+~~~
+def shipWithinDays(self, weights, days):
+    capacity = max(weights)
+    while True:
+        used = 1
+        load = 0
+        for w in weights:
+            if load + w > capacity:
+                used += 1
+                load = 0
+            load += w
+        if used <= days:
+            return capacity
+        capacity += 1
+# 對載重二分 | n log W | 1
+載重越大，天數越少，所以可以用二分找剛好夠的。W 是所有重量的總和。
+- 最少要載得動最重的那件
+- 最多一次全部載完
+- 中間的載重送得完：試更小的
+- 送不完：要更大
+! 貨物要照順序裝，不能挑，所以算天數時一路裝到滿就好。
+~~~
+def shipWithinDays(self, weights, days):
+    low = max(weights)
+    high = sum(weights)
+    while low < high:
+        mid = (low + high) // 2
+        used = 1
+        load = 0
+        for w in weights:
+            if load + w > mid:
+                used += 1
+                load = 0
+            load += w
+        if used <= days:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+> A bigger capacity never takes more days, so I binary search on the capacity.
+
+@658 findClosestElements | arr:int[], k:int, x:int | int[] | exact
+= [[1,2,3,4,5],4,3] -> [1,2,3,4]
+= [[1,1,2,3,4,5],4,-1] -> [1,1,2,3]
+= [[1],1,9] -> [1]
+% W(lambda a: [a,R(1,len(a)),R(-3,12)], sorted(L(1,9,0,9)))
+# 從兩端刪 | n | 1
+答案一定是連續的一段，所以每次刪掉兩端中比較遠的那個，直到剩 k 個。
+~~~
+def findClosestElements(self, arr, k, x):
+    left = 0
+    right = len(arr) - 1
+    while right - left + 1 > k:
+        if abs(arr[left] - x) > abs(arr[right] - x):
+            left += 1
+        else:
+            right -= 1
+    return arr[left:right + 1]
+# 二分找左端 | log n + k | 1
+只要決定那一段從哪裡開始。比較「最左邊」和「剛好在外面的右邊那個」誰離 x 遠。
+- 左端可能在 0 到 n - k
+- 左邊比較遠：整段往右
+- 不然：留在這裡或往左
+! 比的是 x - arr[mid] 和 arr[mid + k] - x，不能用絕對值，不然有重複數字時會走錯邊。
+~~~
+def findClosestElements(self, arr, k, x):
+    low = 0
+    high = len(arr) - k
+    while low < high:
+        mid = (low + high) // 2
+        if x - arr[mid] > arr[mid + k] - x:
+            low = mid + 1
+        else:
+            high = mid
+    return arr[low:low + k]
+> The answer is a window of size k, so I binary search for where it starts.
+
+@240 searchMatrix | matrix:int[][], target:int | bool | exact
+= [[[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],5] -> true
+= [[[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],20] -> false
+= [[[-5]],-5] -> true
+% W(lambda m: [[sorted(col) for col in zip(*[sorted(r) for r in m])],R(0,12)], M(R(1,4),R(1,4),0,12))
+# 每一列都二分 | m log n | 1
+每一列都排好了，所以每列做一次二分搜尋。
+~~~
+def searchMatrix(self, matrix, target):
+    for row in matrix:
+        low = 0
+        high = len(row) - 1
+        while low <= high:
+            mid = (low + high) // 2
+            if row[mid] == target:
+                return True
+            if row[mid] < target:
+                low = mid + 1
+            else:
+                high = mid - 1
+    return False
+# 從右上角開始 | m + n | 1
+右上角的數，左邊都比它小，下面都比它大，所以每比一次就能刪掉一整列或一整行。
+- 剛好是目標：找到了
+- 太大：往左
+- 太小：往下
+! 不能從左上角開始，往右和往下都是變大，不知道該走哪邊。
+~~~
+def searchMatrix(self, matrix, target):
+    r = 0
+    c = len(matrix[0]) - 1
+    while r < len(matrix) and c >= 0:
+        if matrix[r][c] == target:
+            return True
+        if matrix[r][c] > target:
+            c -= 1
+        else:
+            r += 1
+    return False
+> From the top right corner, each comparison removes a whole row or column.
+
+@540 singleNonDuplicate | nums:int[] | int | exact
+= [[1,1,2,3,3,4,4,8,8]] -> 2
+= [[3,3,7,7,10,11,11]] -> 10
+= [[5]] -> 5
+% W(lambda a: [sorted(a+a[1:])], random.sample(range(0,30),R(1,6)))
+# 全部 XOR | n | 1
+一樣的兩個數 XOR 會消失，最後剩下的就是答案。沒用到「已經排好」。
+~~~
+def singleNonDuplicate(self, nums):
+    result = 0
+    for x in nums:
+        result ^= x
+    return result
+# 看成對有沒有被打亂 | log n | 1
+單獨的那個出現前，每一對都從偶數位置開始；出現後就變成從奇數開始。
+- 中間取偶數的位置
+- 跟右邊一樣：前面還沒亂，往右找
+- 不一樣：已經亂了，往左找
+! 中間是奇數時要減一，才會對到一對的開頭。
+~~~
+def singleNonDuplicate(self, nums):
+    low = 0
+    high = len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if mid % 2 == 1:
+            mid -= 1
+        if nums[mid] == nums[mid + 1]:
+            low = mid + 2
+        else:
+            high = mid
+    return nums[low]
+> Before the single element, every pair starts at an even index; after it, they don't.
+
+@378 kthSmallest | matrix:int[][], k:int | int | exact
+= [[[1,5,9],[10,11,13],[12,13,15]],8] -> 13
+= [[[-5]],1] -> -5
+= [[[1,2],[1,3]],2] -> 1
+% W(lambda n: [[sorted(col) for col in zip(*[sorted(r) for r in M(n,n,-5,12)])],R(1,n*n)], R(1,4))
+# 用堆積一個一個拿 | k log n | n
+每一列的第一個先放進堆積，拿出最小的，再放它右邊的那個，拿 k 次。
+~~~
+def kthSmallest(self, matrix, k):
+    n = len(matrix)
+    heap = []
+    for r in range(n):
+        heapq.heappush(heap, (matrix[r][0], r, 0))
+    value = 0
+    for _ in range(k):
+        value, r, c = heapq.heappop(heap)
+        if c + 1 < n:
+            heapq.heappush(heap, (matrix[r][c + 1], r, c + 1))
+    return value
+# 猜一個值再數 | n log W | 1
+猜一個值，數矩陣裡有幾個不超過它，夠 k 個就往小的猜。W 是最大和最小的差。
+- 從左下角開始數，一次走 m + n 步
+- 不超過：這一格上面整行都算，往右
+- 超過：往上
+- 數量夠 k 個：答案不會更大
+! 二分結束時停的值一定真的在矩陣裡，不用另外檢查。取中間要用不會出錯的寫法，因為有負數。
+~~~
+def kthSmallest(self, matrix, k):
+    n = len(matrix)
+    low = matrix[0][0]
+    high = matrix[n - 1][n - 1]
+    while low < high:
+        mid = low + (high - low) // 2
+        count = 0
+        r = n - 1
+        c = 0
+        while r >= 0 and c < n:
+            if matrix[r][c] <= mid:
+                count += r + 1
+                c += 1
+            else:
+                r -= 1
+        if count >= k:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+> I binary search on the value and count how many entries are at most that value.
+
+@154 findMin | nums:int[] | int | exact
+= [[1,3,5]] -> 1
+= [[2,2,2,0,1]] -> 0
+= [[3,3,1,3]] -> 1
+= [[1]] -> 1
+% W(lambda a: W(lambda k: [a[k:]+a[:k]], R(0,len(a)-1)), sorted(L(1,9,0,4)))
+# 走一遍 | n | 1
+從頭走到尾記最小的。
+~~~
+def findMin(self, nums):
+    smallest = nums[0]
+    for x in nums:
+        smallest = min(smallest, x)
+    return smallest
+# 跟右端比 | log n | 1
+中間比右端大，最小值就在右邊；比較小就在左邊。時間是平均值，全部都一樣時會變成 O(n)。
+- 比右端大：low 移到中間右邊
+- 比右端小：high 移到中間
+- 一樣大：high 只能退一格
+! 一樣大時不知道在哪邊，但丟掉右端沒關係，因為中間還有一個一樣的。
+~~~
+def findMin(self, nums):
+    low = 0
+    high = len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if nums[mid] > nums[high]:
+            low = mid + 1
+        elif nums[mid] < nums[high]:
+            high = mid
+        else:
+            high -= 1
+    return nums[low]
+> When the middle equals the right end, I can safely drop the right end.
+
+@315 countSmaller | nums:int[] | int[] | exact
+= [[5,2,6,1]] -> [2,1,1,0]
+= [[-1]] -> [0]
+= [[-1,-1]] -> [0,0]
+% [L(1,9,-5,5)]
+# 每個都往右數 | n² | 1
+對每個數，數右邊有幾個比它小。
+~~~
+def countSmaller(self, nums):
+    result = []
+    for i in range(len(nums)):
+        count = 0
+        for j in range(i + 1, len(nums)):
+            if nums[j] < nums[i]:
+                count += 1
+        result.append(count)
+    return result
+# 合併排序時順便數 | n log n | n
+合併兩半時，左邊的數被放下去之前，右邊已經先放了幾個，就是有幾個比它小。
+- 排的是位置，不是數值
+- 右邊的比較小：先放，並把「已放的右邊個數」加一
+- 放左邊的時候，把那個個數加到它的答案
+! 一樣大時要先放左邊，因為題目要的是「比它小」。
+~~~
+def countSmaller(self, nums):
+    n = len(nums)
+    result = [0] * n
+    order = list(range(n))
+    def sort(low, high):
+        if high - low <= 1:
+            return
+        mid = (low + high) // 2
+        sort(low, mid)
+        sort(mid, high)
+        merged = []
+        i = low
+        j = mid
+        while i < mid or j < high:
+            if j == high or (i < mid and nums[order[i]] <= nums[order[j]]):
+                result[order[i]] += j - mid
+                merged.append(order[i])
+                i += 1
+            else:
+                merged.append(order[j])
+                j += 1
+        for k in range(len(merged)):
+            order[low + k] = merged[k]
+    sort(0, n)
+    return result
+> During merge sort, I count how many right-side elements go before each left-side one.
+
+@83 deleteDuplicates | head:ListNode | ListNode | exact
+= [[1,1,2]] -> [1,2]
+= [[1,1,2,3,3]] -> [1,2,3]
+= [[]] -> []
+% [sorted(L(0,9,0,5))]
+# 建一條新的 | n | n
+看到新的數才建一個新節點接上去。
+~~~
+def deleteDuplicates(self, head):
+    dummy = ListNode(0)
+    tail = dummy
+    while head:
+        if tail == dummy or tail.val != head.val:
+            tail.next = ListNode(head.val)
+            tail = tail.next
+        head = head.next
+    return dummy.next
+# 直接跳過 | n | 1
+已經排好，所以一樣的一定連在一起，下一個一樣就跳過它。
+- 下一個一樣：next 指到下下個
+- 不一樣：往前走
+! 跳過之後先不要往前，因為新的下一個可能還是一樣。
+~~~
+def deleteDuplicates(self, head):
+    node = head
+    while node and node.next:
+        if node.next.val == node.val:
+            node.next = node.next.next
+        else:
+            node = node.next
+    return head
+> The list is sorted, so I just skip a node when it equals the previous one.
+
+@203 removeElements | head:ListNode, val:int | ListNode | exact
+= [[1,2,6,3,4,5,6],6] -> [1,2,3,4,5]
+= [[],1] -> []
+= [[7,7,7,7],7] -> []
+% [L(0,8,1,3),R(1,3)]
+# 遞迴 | n | n
+先把後面處理好，再決定要不要留自己。
+~~~
+def removeElements(self, head, val):
+    if not head:
+        return None
+    head.next = self.removeElements(head.next, val)
+    return head.next if head.val == val else head
+# 假的開頭 | n | 1
+在最前面加一個假節點，這樣刪第一個跟刪中間的寫法就一樣。
+- node 從假節點開始
+- 下一個要刪：跳過它
+- 不刪：往前走
+! 刪掉之後不要往前，新的下一個也要檢查。
+~~~
+def removeElements(self, head, val):
+    dummy = ListNode(0)
+    dummy.next = head
+    node = dummy
+    while node.next:
+        if node.next.val == val:
+            node.next = node.next.next
+        else:
+            node = node.next
+    return dummy.next
+> A dummy head means deleting the first node isn't a special case.
+
+@2 addTwoNumbers | l1:ListNode, l2:ListNode | ListNode | exact
+= [[2,4,3],[5,6,4]] -> [7,0,8]
+= [[0],[0]] -> [0]
+= [[9,9,9,9],[9,9]] -> [8,9,0,0,1]
+% [L(1,6,0,9),L(1,6,0,9)]
+# 先放進陣列再加 | m + n | m + n
+把兩條的數字都拿出來，補成一樣長，再逐位相加。
+~~~
+def addTwoNumbers(self, l1, l2):
+    a = []
+    while l1:
+        a.append(l1.val)
+        l1 = l1.next
+    b = []
+    while l2:
+        b.append(l2.val)
+        l2 = l2.next
+    while len(a) < len(b):
+        a.append(0)
+    while len(b) < len(a):
+        b.append(0)
+    dummy = ListNode(0)
+    tail = dummy
+    carry = 0
+    for i in range(len(a)):
+        total = a[i] + b[i] + carry
+        tail.next = ListNode(total % 10)
+        tail = tail.next
+        carry = total // 10
+    if carry > 0:
+        tail.next = ListNode(carry)
+    return dummy.next
+# 一邊走一邊加 | max(m, n) | 1
+個位數在最前面，剛好可以從頭開始加，跟直式加法一樣。空間不算答案。
+- 兩條都走完、也沒有進位才停
+- 走完的那條當成 0
+- 個位放進新節點，十位留到下一輪
+! 最後可能還有進位，像 5 + 5 會多一位。
+~~~
+def addTwoNumbers(self, l1, l2):
+    dummy = ListNode(0)
+    tail = dummy
+    carry = 0
+    while l1 or l2 or carry > 0:
+        total = carry
+        if l1:
+            total += l1.val
+            l1 = l1.next
+        if l2:
+            total += l2.val
+            l2 = l2.next
+        tail.next = ListNode(total % 10)
+        tail = tail.next
+        carry = total // 10
+    return dummy.next
+> It's grade-school addition, and I keep going while there's still a carry.
+
+@24 swapPairs | head:ListNode | ListNode | exact
+= [[1,2,3,4]] -> [2,1,4,3]
+= [[]] -> []
+= [[1]] -> [1]
+= [[1,2,3]] -> [2,1,3]
+% [L(0,9,0,9)]
+# 遞迴 | n | n
+先把後面的兩兩換好，再換這一對。
+~~~
+def swapPairs(self, head):
+    if not head or not head.next:
+        return head
+    second = head.next
+    head.next = self.swapPairs(second.next)
+    second.next = head
+    return second
+# 一對一對接 | n | 1
+記住這一對前面的節點，換完再往前走兩步。
+- first、second 是這一對
+- 前一個指到 second
+- first 指到這一對後面，second 指到 first
+! 順序不能亂，要先接好 first.next，不然後面會不見。
+~~~
+def swapPairs(self, head):
+    dummy = ListNode(0)
+    dummy.next = head
+    before = dummy
+    while before.next and before.next.next:
+        first = before.next
+        second = first.next
+        first.next = second.next
+        second.next = first
+        before.next = second
+        before = first
+    return dummy.next
+> I keep the node before each pair so I can reconnect it after the swap.
+
+@61 rotateRight | head:ListNode, k:int | ListNode | exact
+= [[1,2,3,4,5],2] -> [4,5,1,2,3]
+= [[0,1,2],4] -> [2,0,1]
+= [[],3] -> []
+= [[1],99] -> [1]
+% [L(0,7,0,9),R(0,12)]
+# 一次搬一個 | n × k | 1
+每次把最後一個搬到最前面，先用餘數去掉多餘的圈數。
+~~~
+def rotateRight(self, head, k):
+    if not head or not head.next:
+        return head
+    length = 0
+    node = head
+    while node:
+        length += 1
+        node = node.next
+    for _ in range(k % length):
+        node = head
+        while node.next.next:
+            node = node.next
+        last = node.next
+        node.next = None
+        last.next = head
+        head = last
+    return head
+# 接成一圈再剪 | n | 1
+頭尾接起來，走到新的尾巴，從那裡剪開。
+- 走到最後，順便數長度
+- 尾巴接回開頭
+- 新的尾巴在第 length - k 個
+! k 可能很大，要先取餘數。空的串列要先處理。
+~~~
+def rotateRight(self, head, k):
+    if not head:
+        return None
+    length = 1
+    tail = head
+    while tail.next:
+        tail = tail.next
+        length += 1
+    tail.next = head
+    for _ in range(length - k % length):
+        tail = tail.next
+    result = tail.next
+    tail.next = None
+    return result
+> I connect the list into a circle, then cut it at the new tail.
+
+@82 deleteDuplicates | head:ListNode | ListNode | exact
+= [[1,2,3,3,4,4,5]] -> [1,2,5]
+= [[1,1,1,2,3]] -> [2,3]
+= [[]] -> []
+= [[1,1]] -> []
+% [sorted(L(0,9,0,5))]
+# 先數次數 | n | n
+第一遍數每個數出現幾次，第二遍只留出現一次的。
+~~~
+def deleteDuplicates(self, head):
+    count = {}
+    node = head
+    while node:
+        count[node.val] = count.get(node.val, 0) + 1
+        node = node.next
+    dummy = ListNode(0)
+    tail = dummy
+    node = head
+    while node:
+        if count[node.val] == 1:
+            tail.next = ListNode(node.val)
+            tail = tail.next
+        node = node.next
+    return dummy.next
+# 整串跳過 | n | 1
+發現接下來兩個一樣，就把這個數全部跳過。
+- before 是確定要留的最後一個
+- 後面兩個一樣：記住這個值，一直跳到不一樣為止
+- 不一樣：before 往前
+! 第一個也可能要刪，所以要有假的開頭。
+~~~
+def deleteDuplicates(self, head):
+    dummy = ListNode(0)
+    dummy.next = head
+    before = dummy
+    while before.next and before.next.next:
+        if before.next.val == before.next.next.val:
+            value = before.next.val
+            while before.next and before.next.val == value:
+                before.next = before.next.next
+        else:
+            before = before.next
+    return dummy.next
+> When the next two values match, I skip the whole run of that value.
+
+@86 partition | head:ListNode, x:int | ListNode | exact
+= [[1,4,3,2,5,2],3] -> [1,2,2,4,3,5]
+= [[2,1],2] -> [1,2]
+= [[],0] -> []
+% [L(0,9,0,6),R(0,6)]
+# 走兩遍 | n | n
+第一遍拿比較小的，第二遍拿剩下的，照順序建新的串列。
+~~~
+def partition(self, head, x):
+    dummy = ListNode(0)
+    tail = dummy
+    node = head
+    while node:
+        if node.val < x:
+            tail.next = ListNode(node.val)
+            tail = tail.next
+        node = node.next
+    node = head
+    while node:
+        if node.val >= x:
+            tail.next = ListNode(node.val)
+            tail = tail.next
+        node = node.next
+    return dummy.next
+# 分成兩條再接 | n | 1
+小的接一條，其他的接一條，最後把兩條接起來。
+- 兩個假的開頭
+- 每個節點接到對的那條
+- 小的尾巴接到大的開頭
+! 大的那條尾巴要指到 None，不然可能會繞成一圈。
+~~~
+def partition(self, head, x):
+    small = ListNode(0)
+    large = ListNode(0)
+    small_tail = small
+    large_tail = large
+    while head:
+        if head.val < x:
+            small_tail.next = head
+            small_tail = head
+        else:
+            large_tail.next = head
+            large_tail = head
+        head = head.next
+    large_tail.next = None
+    small_tail.next = large.next
+    return small.next
+> I build two lists and join them, making sure the second one ends properly.
+
+@92 reverseBetween | head:ListNode, left:int, right:int | ListNode | exact
+= [[1,2,3,4,5],2,4] -> [1,4,3,2,5]
+= [[5],1,1] -> [5]
+= [[3,5],1,2] -> [5,3]
+% W(lambda a: [a]+sorted([R(1,len(a)),R(1,len(a))]), L(1,8,0,9))
+# 把值拿出來換 | n | n
+節點放進陣列，再把範圍內的值左右交換。
+~~~
+def reverseBetween(self, head, left, right):
+    nodes = []
+    node = head
+    while node:
+        nodes.append(node)
+        node = node.next
+    i = left - 1
+    j = right - 1
+    while i < j:
+        a = nodes[i].val
+        nodes[i].val = nodes[j].val
+        nodes[j].val = a
+        i += 1
+        j -= 1
+    return head
+# 一直搬到最前面 | n | 1
+走到範圍的前一個節點，然後把後面的一個一個搬到範圍的最前面。
+- before 停在範圍前面
+- first 是範圍原本的第一個，會慢慢往後移
+- 每次把 first 後面那個拿出來，插到 before 後面
+! left 可能是 1，要有假的開頭。
+~~~
+def reverseBetween(self, head, left, right):
+    dummy = ListNode(0)
+    dummy.next = head
+    before = dummy
+    for _ in range(left - 1):
+        before = before.next
+    first = before.next
+    for _ in range(right - left):
+        moved = first.next
+        first.next = moved.next
+        moved.next = before.next
+        before.next = moved
+    return dummy.next
+> I repeatedly move the next node to the front of the section, all in one pass.
+
+@142 detectCycle | head:CycleList | ListVal | exact
+= [[[3,2,0,-4],1]] -> 2
+= [[[1,2],0]] -> 1
+= [[[1],-1]] -> null
+= [[[],-1]] -> null
+% W(lambda a: [[a,R(-1,len(a)-1)]], random.sample(range(-9,20),R(1,8)))
+# 記住走過的節點 | n | n
+每個節點都放進集合，第一個重複遇到的就是入口。
+~~~
+def detectCycle(self, head):
+    seen = set()
+    node = head
+    while node:
+        if node in seen:
+            return node
+        seen.add(node)
+        node = node.next
+    return None
+# 快慢指標 | n | 1
+快的走兩步、慢的走一步，相遇就有環。再從頭走一次，兩邊會在入口碰到。
+- 先走到相遇，沒相遇就是沒環
+- 一個回到開頭
+- 兩個都一次一步，碰到的地方就是入口
+! 為什麼會碰到：從開頭到入口的距離，剛好等於從相遇點繼續走到入口的距離（可能多繞幾圈）。
+~~~
+def detectCycle(self, head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow == fast:
+            slow = head
+            while slow != fast:
+                slow = slow.next
+                fast = fast.next
+            return slow
+    return None
+> After they meet, one pointer restarts from the head, and they meet again at the entrance.
+
+@148 sortList | head:ListNode | ListNode | exact
+= [[4,2,1,3]] -> [1,2,3,4]
+= [[-1,5,3,4,0]] -> [-1,0,3,4,5]
+= [[]] -> []
+% [L(0,10,-9,9)]
+# 放進陣列排序 | n log n | n
+把值拿出來排好，再照順序放回去。
+~~~
+def sortList(self, head):
+    values = []
+    node = head
+    while node:
+        values.append(node.val)
+        node = node.next
+    values.sort()
+    node = head
+    for x in values:
+        node.val = x
+        node = node.next
+    return head
+# 合併排序 | n log n | log n
+從中間切成兩半，各自排好，再像第 21 題那樣合併。空間是遞迴用的。
+- 快慢指標找中間，切開
+- 左右各自排序
+- 合併兩條排好的
+! fast 要從 head.next 開始，不然只有兩個節點時會切不開。
+~~~
+def sortList(self, head):
+    if not head or not head.next:
+        return head
+    slow = head
+    fast = head.next
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    right = slow.next
+    slow.next = None
+    a = self.sortList(head)
+    b = self.sortList(right)
+    dummy = ListNode(0)
+    tail = dummy
+    while a and b:
+        if a.val <= b.val:
+            tail.next = a
+            a = a.next
+        else:
+            tail.next = b
+            b = b.next
+        tail = tail.next
+    tail.next = a if a else b
+    return dummy.next
+> Merge sort fits linked lists well, because merging only changes pointers.
+
+@328 oddEvenList | head:ListNode | ListNode | exact
+= [[1,2,3,4,5]] -> [1,3,5,2,4]
+= [[2,1,3,5,6,4,7]] -> [2,3,6,7,1,5,4]
+= [[]] -> []
+% [L(0,9,0,9)]
+# 放進陣列重排 | n | n
+先拿第 1、3、5… 個，再拿第 2、4、6… 個，照順序寫回去。
+~~~
+def oddEvenList(self, head):
+    values = []
+    node = head
+    while node:
+        values.append(node.val)
+        node = node.next
+    node = head
+    for start in range(2):
+        for i in range(start, len(values), 2):
+            node.val = values[i]
+            node = node.next
+    return head
+# 分成兩條 | n | 1
+奇數位接一條、偶數位接一條，最後把偶數那條接到後面。
+- 先記住偶數的開頭
+- odd 跳到 even 的下一個，even 再跳到 odd 的下一個
+- 最後 odd 接上偶數的開頭
+! 說的是「位置」的奇偶，不是數值的奇偶。
+~~~
+def oddEvenList(self, head):
+    if not head:
+        return None
+    odd = head
+    even = head.next
+    even_head = even
+    while even and even.next:
+        odd.next = even.next
+        odd = odd.next
+        even.next = odd.next
+        even = even.next
+    odd.next = even_head
+    return head
+> I weave the nodes into two chains and attach the even chain at the end.
+
+@460 class LFUCache | :int, get:int>int, put:int,int>void | design | exact
+= [["LFUCache",2],["put",1,1],["put",2,2],["get",1],["put",3,3],["get",2],["get",3],["put",4,4],["get",1],["get",3],["get",4]] -> [null,null,null,1,null,-1,3,null,-1,3,4]
+= [["LFUCache",1],["put",1,5],["put",2,6],["get",1],["get",2]] -> [null,null,null,-1,6]
+% [["LFUCache",R(1,3)]]+[C([["put",R(1,5),R(1,9)],["get",R(1,5)]]) for _ in range(18)]
+# 滿了就全部比一次 | n | n
+每個鍵記住用了幾次、最後一次用是什麼時候。滿了就全部走一遍找該丟的。時間是每次放入的。
+~~~
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.clock = 0
+        self.data = {}
+
+    def get(self, key):
+        if key not in self.data:
+            return -1
+        self.clock += 1
+        item = self.data[key]
+        item[1] += 1
+        item[2] = self.clock
+        return item[0]
+
+    def put(self, key, value):
+        self.clock += 1
+        if key in self.data:
+            item = self.data[key]
+            item[0] = value
+            item[1] += 1
+            item[2] = self.clock
+            return
+        if len(self.data) == self.capacity:
+            worst = -1
+            for k in self.data:
+                if worst == -1:
+                    worst = k
+                    continue
+                a = self.data[k]
+                b = self.data[worst]
+                if a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]):
+                    worst = k
+            del self.data[worst]
+        self.data[key] = [value, 1, self.clock]
+# 每種次數一個隊伍 | 1 | n
+用過 1 次的排一隊、2 次的排一隊，隊伍裡最前面的最久沒用。丟的時候從最少次的隊伍拿第一個。
+- values 記值，times 記用了幾次
+- groups[次數] 是照時間排的鍵
+- 用到一個鍵，就從舊隊伍換到下一個隊伍的最後面
+- least 記目前最少的次數
+! 放進新的鍵，least 一定變成 1。舊隊伍空了而且剛好是 least，least 才加一。
+~~~
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.least = 0
+        self.values = {}
+        self.times = {}
+        self.groups = {}
+
+    def touch(self, key):
+        count = self.times[key]
+        self.times[key] = count + 1
+        del self.groups[count][key]
+        if count == self.least and len(self.groups[count]) == 0:
+            self.least += 1
+        if count + 1 not in self.groups:
+            self.groups[count + 1] = OrderedDict()
+        self.groups[count + 1][key] = True
+
+    def get(self, key):
+        if key not in self.values:
+            return -1
+        self.touch(key)
+        return self.values[key]
+
+    def put(self, key, value):
+        if key in self.values:
+            self.values[key] = value
+            self.touch(key)
+            return
+        if len(self.values) == self.capacity:
+            old = next(iter(self.groups[self.least]))
+            del self.groups[self.least][old]
+            del self.values[old]
+            del self.times[old]
+        self.values[key] = value
+        self.times[key] = 1
+        if 1 not in self.groups:
+            self.groups[1] = OrderedDict()
+        self.groups[1][key] = True
+        self.least = 1
+> I group keys by how often they're used, and each group keeps its keys in order of last use.

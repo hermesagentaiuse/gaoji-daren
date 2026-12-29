@@ -256,7 +256,7 @@
             const p = list[parseInt(b.dataset.up, 10)];
             const np = prompt("這次見面聊了什麼新的小事？（留白＝沿用舊的）\n例如：女兒考上大學了", p.p || "");
             if (np !== null) p.p = np.trim() || p.p;
-            p.d = new Date().toISOString().slice(0, 10);
+            p.d = new Date().toLocaleDateString("sv");
             ctx.set("people", list);
             render();
           });
@@ -296,7 +296,7 @@
       const logs = ctx.get("ledger", []);
       logs.push({
         w: w, y: whySel.value, a: a,
-        t: date.value.trim() || new Date().toISOString().slice(0, 10),
+        t: date.value.trim() || new Date().toLocaleDateString("sv"),
         d: dirSel.value,
       });
       ctx.set("ledger", logs);

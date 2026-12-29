@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-["core", "data-leetcode", "data-english", "data-interview"].forEach(function (f) { require("../grow/" + f + ".js"); });
+["core", "data-leetcode", "data-english", "data-interview", "data-samples"].forEach(function (f) { require("../grow/" + f + ".js"); });
 const C = globalThis.GROW_CORE;
 const cat = C.catalog(globalThis.GROW_LEETCODE.list, globalThis.GROW_ENGLISH.list, globalThis.GROW_INTERVIEW.list);
 
@@ -30,6 +30,9 @@ function simulate(settings, skip, until, okRate = () => true) {
 test("內容：題數、難度、代號不重複、網址格式", () => {
   assert.equal(core.length, 75);
   assert.equal(sprint.length, 50);
+  assert.equal(cat.lcList.filter((p) => p.tier === "gold").length, 175);
+  assert.equal(cat.lcList.length, 300);
+  assert.deepEqual(["E", "M", "H"].map((x) => cat.lcList.filter((p) => p.diff === x).length), [65, 190, 45]);
   assert.deepEqual(["E", "M", "H"].map((x) => core.filter((p) => p.diff === x).length), [25, 45, 5]);
   assert.equal(cat.ivList.filter((q) => !q.mock).length, 36);
   assert.equal(cat.ivList.filter((q) => q.mock).length, 6);
@@ -48,6 +51,16 @@ test("內容：每日英文長度適中，單字真的出現在文章裡", () =>
   }
 });
 
+test("單字快閃：240 個字都能從原句挖空，拼回去就是原句", () => {
+  for (const l of cat.enList) for (const [w] of l.vocab) {
+    const c = C.cloze(l, w);
+    assert.ok(c && c.word.length >= 2, l.id + " " + w);
+    const flat = (t) => t.replace(/\s+/g, "");
+    assert.ok(flat(l.text).includes(flat(c.before + c.word + c.after)), l.id + " " + w);
+    assert.ok(c.word.toLowerCase().startsWith(w.toLowerCase().split(" ")[0].slice(0, 4)), l.id + " " + w + " → " + c.word);
+  }
+});
+
 test("日期：台灣半夜仍算當地那一天，週一是一週開始", () => {
   assert.equal(C.isoLocal(new Date(2027, 0, 1, 0, 30)), "2027-01-01");
   assert.equal(C.isoLocal(new Date(2027, 0, 1, 23, 59)), "2027-01-01");
@@ -55,6 +68,25 @@ test("日期：台灣半夜仍算當地那一天，週一是一週開始", () =>
   assert.equal(C.weekStart("2027-01-03"), "2026-12-28");
   assert.equal(C.addDays("2027-02-28", 1), "2027-03-01");
   assert.equal(C.isDate("2027-02-30"), false);
+});
+
+test("英文範例：每個面試題和每日英文的口說題都有，模擬面試一題一段", () => {
+  const words = (t) => t.split(/\s+/).length;
+  const plain = (t, id) => assert.match(t, /^[\x20-\x7E²×]+$/, id);
+  for (const q of cat.ivList) {
+    const [parts, why] = globalThis.GROW_SAMPLES[q.id.slice(3)];
+    if (q.mock) assert.equal(parts.length, q.prompts.length, q.id);
+    parts.forEach((t) => plain(t, q.id));
+    assert.ok(why.length >= 15, q.id);
+    if (!q.mock) assert.ok(words(parts.join(" ")) >= 90 && words(parts.join(" ")) <= 250, q.id);
+  }
+  assert.equal(Object.keys(globalThis.GROW_SAMPLES).length, cat.ivList.length);
+  for (const l of cat.enList) {
+    const t = globalThis.GROW_SAMPLES_EN[l.id];
+    plain(t, l.id);
+    assert.ok(words(t) >= 50 && words(t) <= 100, l.id);
+  }
+  assert.equal(Object.keys(globalThis.GROW_SAMPLES_EN).length, cat.enList.length);
 });
 
 test("升等：200 分一級，四個稱號照門檻", () => {
@@ -146,6 +178,17 @@ test("落後：先用 6 月緩衝，再不行才說排不完，而且不超過�
   assert.equal(C.weekPlan(fresh(), cat, "2027-07-05").mode, "past");
 });
 
+test("300 題：照頁面估的每週時數做，目標日前真的刷得完，複習也不會越積越多", () => {
+  const hours = C.weekPlan(fresh(), cat, START).allHours;
+  assert.ok(hours >= 12 && hours <= 18, String(hours));
+  const s = simulate({ hours }, () => false, "2027-06-30");
+  const now = C.fold(s.events, cat), r = C.remaining(now, cat);
+  assert.deepEqual([r.core, r.extra, r.iv, r.mock, r.en], [0, 0, 0, 0, 0]);
+  assert.ok(C.dueReviews(now, cat, "2027-06-30").length <= 10);
+  const tiers = s.events.filter((e) => e.k === "lc").map((e) => ["core", "sprint", "gold"].indexOf(cat.lc[e.id].tier));
+  assert.deepEqual(tiers, tiers.slice().sort());
+});
+
 test("隨機 200 種作息：份量不為負、不超過剩餘量、時間不超過上限", () => {
   const r = rng(7);
   for (let k = 0; k < 200; k++) {
@@ -154,14 +197,14 @@ test("隨機 200 種作息：份量不為負、不超過剩餘量、時間不超
     const s = simulate({ hours }, () => r() < miss, until, () => r() < 0.7);
     const day = C.addDays(until, 1 + Math.floor(r() * 120));
     const p = C.weekPlan(s, cat, day);
-    for (const key of ["lc", "sprint", "iv", "mock", "en"]) assert.ok(Number.isInteger(p.quota[key]) && p.quota[key] >= 0, key);
+    for (const key of ["lc", "extra", "iv", "mock", "en"]) assert.ok(Number.isInteger(p.quota[key]) && p.quota[key] >= 0, key);
     assert.ok(p.quota.lc <= 75 && p.quota.iv <= 36 && p.quota.mock <= 6);
     assert.ok(p.loadHours <= hours + 0.05);
     const t = C.todayTasks(s, cat, day).todo;
     assert.equal(new Set(t.map((x) => x.kind + x.id)).size, t.length);
     const min = t.reduce((sum, x) => sum + (x.kind === "iv" ? (cat.iv[x.id].mock ? 50 : 25) : { lc: 35, rv: 8, en: 10, rt: 10 }[x.kind]), 0);
     assert.ok(min <= Math.max(60, hours * 12), day + " " + min);
-    assert.ok(t.filter((x) => x.kind === "lc").length <= 2 && t.filter((x) => x.kind === "rv").length <= 3);
+    assert.ok(t.filter((x) => x.kind === "lc").length <= 2 && t.filter((x) => x.kind === "rv").length <= Math.max(3, hours / 2));
   }
 });
 
@@ -198,10 +241,11 @@ test("卡住的題型：三題以上、四成卡過才列出，複習忘記也�
 const HARNESS = require("../grow/run/harness.js");
 const lesson = function (id) { return JSON.parse(fs.readFileSync(path.join(__dirname, "../grow/solutions/" + id + ".json"), "utf8")); };
 
-test("125 題都有兩種解法、四種語言，JavaScript 版實際跑過全部測資", function () {
+test("300 題都有兩種解法、四種語言，JavaScript 版實際跑過全部測資", function () {
   cat.lcList.forEach(function (p) {
     const d = lesson(p.id);
     assert.ok(d.ask && d.say && d.start.py && d.start.js, p.id);
+    assert.match(d.talk, /^[\x20-\x7E]{250,900}$/, p.id);
     assert.ok(d.tests.length >= 2, p.id);
     assert.equal(d.ways.length, 2, p.id);
     d.ways.forEach(function (w) {

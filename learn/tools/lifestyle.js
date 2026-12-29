@@ -186,7 +186,7 @@
     tip.innerHTML = "<p class='tool-tip'>💡 記不住就記一個萬能位：暫停時刀叉擺成「八」字，吃完時平行斜放 — 全場通則。</p>";
     box.appendChild(tip);
     const last = ctx.get("seen");
-    if (!last) { ctx.set("seen", new Date().toISOString().slice(0, 10)); }
+    if (!last) { ctx.set("seen", new Date().toLocaleDateString("sv")); }
   };
 
   // ---- 2. 咖啡/茶沖泡精靈 ----
@@ -340,7 +340,7 @@
     }
     T.button(box, "✔ 全部確認完成", function () {
       if (!checks.every(Boolean)) return out.show("<p class='tool-warn'>還有項目沒打勾 — 開車前的偷懶，是用保險費和命在付帳。</p>");
-      const d = new Date().toISOString().slice(0, 10);
+      const d = new Date().toLocaleDateString("sv");
       ctx.set("lastDate", d);
       checks = [false, false, false, false, false];
       ctx.set("checks", checks);
@@ -420,7 +420,7 @@
           books[i].note = note.trim();
         }
         books[i].st = to;
-        if (to === "讀完") books[i].fin = new Date().toISOString().slice(0, 10);
+        if (to === "讀完") books[i].fin = new Date().toLocaleDateString("sv");
         ctx.set("books", books);
         render();
       });
@@ -451,7 +451,7 @@
       if (!t) return out.show("<p class='tool-warn'>書名必填。</p>");
       const dup = books.some(function (b) { return b.t === t && b.st !== "讀完"; });
       if (dup) return out.show("<p class='tool-warn'>《" + T.esc(t) + "》已在書單中。</p>");
-      books.push({ t: t, a: authorIn.value.trim(), s: startIn.value || new Date().toISOString().slice(0, 10), st: "想讀", note: "" });
+      books.push({ t: t, a: authorIn.value.trim(), s: startIn.value || new Date().toLocaleDateString("sv"), st: "想讀", note: "" });
       ctx.set("books", books);
       titleIn.value = ""; authorIn.value = ""; startIn.value = "";
       render();

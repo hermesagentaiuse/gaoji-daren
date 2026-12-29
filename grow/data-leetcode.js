@@ -1,4 +1,4 @@
-// LeetCode 題單：core = 必做 75 題，sprint = 衝 Google 加強 50 題。
+// LeetCode 題單 300 題：core = 必做 75 題，sprint = 衝 Google 50 題，gold = 補滿 300 的 175 題。
 // 欄位：[題號, 題名, 難度 E/M/H, 自己寫的提示, 網址代稱（只有跟題名推不出來時才填）]
 (function (root) {
   const TOPICS = [
@@ -17,6 +17,27 @@
       [54, "Spiral Matrix", "M", "維護上下左右四條邊界，走完一邊就往內縮。"],
       [41, "First Missing Positive", "H", "答案一定在 1 到 n+1 之間，陣列本身就能當記事本。"],
       [380, "Insert Delete GetRandom O(1)", "M", "陣列負責隨機，雜湊表負責找位置；刪除時跟最後一個交換。", "insert-delete-getrandom-o1"],
+    ], gold: [
+      [169, "Majority Element", "E", "過半的那個數，跟別人一一抵銷後還會剩下。"],
+      [13, "Roman to Integer", "E", "小的放在大的左邊就要用減的。"],
+      [14, "Longest Common Prefix", "E", "拿第一個字，一格一格跟其他字比。"],
+      [66, "Plus One", "E", "從最後一位開始進位。"],
+      [118, "Pascal's Triangle", "E", "每個數是上一列兩個鄰居的和。", "pascals-triangle"],
+      [205, "Isomorphic Strings", "E", "兩個方向都要一對一。"],
+      [383, "Ransom Note", "E", "數一數字母夠不夠用。"],
+      [387, "First Unique Character in a String", "E", "先數次數，再從頭找第一個只出現一次的。"],
+      [303, "Range Sum Query - Immutable", "E", "先把前綴和算好，每次查詢只要相減。"],
+      [706, "Design HashMap", "E", "用取餘數決定放哪一桶。"],
+      [724, "Find Pivot Index", "E", "右邊的和＝總和－左邊的和－自己。"],
+      [189, "Rotate Array", "M", "整個反轉，再分兩段各自反轉。"],
+      [73, "Set Matrix Zeroes", "M", "用第一列和第一行當記號。"],
+      [304, "Range Sum Query 2D - Immutable", "M", "二維前綴和：加加減減四個角。"],
+      [525, "Contiguous Array", "M", "把 0 當成 -1，找前綴和相同的兩個位置。"],
+      [974, "Subarray Sums Divisible by K", "M", "兩個前綴和的餘數相同，中間那段就能整除。"],
+      [289, "Game of Life", "M", "用另外的數字同時記住舊狀態和新狀態。"],
+      [1094, "Car Pooling", "M", "只記上車和下車的變化，再一路加起來。"],
+      [31, "Next Permutation", "M", "從右邊找第一個變小的位置，換一個剛好大一點的。"],
+      [2013, "Detect Squares", "M", "先選對角的點，另外兩個角就確定了。"],
     ] },
     { id: "pointer", name: "雙指標", core: [
       [125, "Valid Palindrome", "E", "兩端往中間走，遇到不算的字元就跳過。"],
@@ -26,6 +47,17 @@
       [42, "Trapping Rain Water", "H", "一格能裝多少，只看左右最高牆裡比較矮的那面。"],
     ], sprint: [
       [167, "Two Sum II - Input Array Is Sorted", "M", "已經排序，和太大就縮右邊、太小就縮左邊。"],
+    ], gold: [
+      [88, "Merge Sorted Array", "E", "從最後面開始放，就不會蓋掉還沒用的數。"],
+      [344, "Reverse String", "E", "左右各一個指標，交換後往中間走。"],
+      [392, "Is Subsequence", "E", "對到了就往下一個字母走。"],
+      [680, "Valid Palindrome II", "E", "遇到不一樣時，試著跳過左邊或右邊。"],
+      [977, "Squares of a Sorted Array", "E", "最大的平方一定在兩端。"],
+      [16, "3Sum Closest", "M", "排序後固定一個，另外兩個用雙指標夾。"],
+      [18, "4Sum", "M", "固定兩個，剩下兩個用雙指標。"],
+      [75, "Sort Colors", "M", "三個指標把 0 往前丟、2 往後丟。"],
+      [881, "Boats to Save People", "M", "最重的配最輕的，配不到就自己坐。"],
+      [287, "Find the Duplicate Number", "M", "把數字當成下一步的位置，就變成找環的入口。"],
     ] },
     { id: "window", name: "滑動視窗", core: [
       [121, "Best Time to Buy and Sell Stock", "E", "記住目前看過的最低價，每天問一次「今天賣賺多少」。"],
@@ -36,6 +68,14 @@
       [567, "Permutation in String", "M", "固定長度的視窗，比較字母數量是否相同。"],
       [1004, "Max Consecutive Ones III", "M", "把問題換成「最多容許 k 個 0 的最長區間」。"],
       [239, "Sliding Window Maximum", "H", "用雙端佇列只留「還有機會當最大」的人。"],
+    ], gold: [
+      [643, "Maximum Average Subarray I", "E", "視窗固定大小：加一個新的、減一個舊的。"],
+      [219, "Contains Duplicate II", "E", "只記住最近 k 個數。"],
+      [209, "Minimum Size Subarray Sum", "M", "和夠大就從左邊縮小。"],
+      [438, "Find All Anagrams in a String", "M", "固定大小的視窗，比字母數量。"],
+      [904, "Fruit Into Baskets", "M", "其實就是最多兩種數字的最長區間。"],
+      [713, "Subarray Product Less Than K", "M", "以右端結尾的合格區間，數量就是視窗長度。"],
+      [992, "Subarrays with K Different Integers", "H", "剛好 K 種＝最多 K 種－最多 K-1 種。"],
     ] },
     { id: "stack", name: "堆疊", core: [
       [20, "Valid Parentheses", "E", "遇到右括號時，最近的左括號必須是它的另一半。"],
@@ -46,6 +86,22 @@
       [394, "Decode String", "M", "遇到左括號就把目前的進度存起來，右括號再接回去。"],
       [227, "Basic Calculator II", "M", "乘除馬上算，加減先放著，最後一起加。"],
       [84, "Largest Rectangle in Histogram", "H", "每根柱子問：往左往右能撐多遠？遇到更矮的就結算。"],
+    ], gold: [
+      [232, "Implement Queue using Stacks", "E", "兩個堆疊，倒過去順序就反了。"],
+      [225, "Implement Stack using Queues", "E", "放進去後，把前面的都轉到後面。"],
+      [496, "Next Greater Element I", "E", "用遞減的堆疊，遇到更大的就找到答案。"],
+      [503, "Next Greater Element II", "M", "繞一圈等於走兩遍。"],
+      [853, "Car Fleet", "M", "從最靠近終點的車開始算抵達時間。"],
+      [735, "Asteroid Collision", "M", "只有往右的遇到往左的才會撞。"],
+      [71, "Simplify Path", "M", "遇到 .. 就退一層。"],
+      [402, "Remove K Digits", "M", "前面的數字比後面大就先丟掉。"],
+      [901, "Online Stock Span", "M", "比今天低的日子以後都不用再看。"],
+      [316, "Remove Duplicate Letters", "M", "後面還會再出現的大字母，可以先丟。"],
+      [907, "Sum of Subarray Minimums", "M", "算每個數當最小值時能管多少個區間。"],
+      [224, "Basic Calculator", "H", "遇到左括號，把目前的結果和正負號先存起來。"],
+      [32, "Longest Valid Parentheses", "H", "堆疊裡放位置，不放括號。"],
+      [895, "Maximum Frequency Stack", "H", "每個次數各有一個堆疊。"],
+      [85, "Maximal Rectangle", "H", "每一列都看成一張長條圖。"],
     ] },
     { id: "bsearch", name: "二分搜尋", core: [
       [704, "Binary Search", "E", "先決定區間是閉的還是半開的，之後每一步都照同一種。"],
@@ -59,6 +115,17 @@
       [981, "Time Based Key-Value Store", "M", "時間本來就遞增，查詢就是找最後一個不超過的時間。"],
       [410, "Split Array Largest Sum", "H", "猜一個上限，數數看需要切幾段。"],
       [4, "Median of Two Sorted Arrays", "H", "在短的那條上切一刀，另一條的切點就跟著定了。"],
+    ], gold: [
+      [69, "Sqrt(x)", "E", "對答案做二分搜尋。", "sqrtx"],
+      [162, "Find Peak Element", "M", "往比較高的那邊走，一定會遇到山頂。"],
+      [81, "Search in Rotated Sorted Array II", "M", "兩端一樣大時，只能各縮一格。"],
+      [1011, "Capacity To Ship Packages Within D Days", "M", "猜一個載重，看幾天送得完。"],
+      [658, "Find K Closest Elements", "M", "用二分找答案區間的左端。"],
+      [240, "Search a 2D Matrix II", "M", "從右上角開始，每次刪掉一列或一行。"],
+      [540, "Single Element in a Sorted Array", "M", "看成對的位置有沒有被打亂。"],
+      [378, "Kth Smallest Element in a Sorted Matrix", "M", "猜一個值，數有幾個不超過它。"],
+      [154, "Find Minimum in Rotated Sorted Array II", "H", "中間和右端一樣時，右端縮一格。"],
+      [315, "Count of Smaller Numbers After Self", "H", "合併排序時，順便數有幾個從右邊跳過來。"],
     ] },
     { id: "list", name: "鏈結串列", core: [
       [206, "Reverse Linked List", "E", "改箭頭之前，先把下一個記住。"],
@@ -72,6 +139,19 @@
       [143, "Reorder List", "M", "找中點、反轉後半、交錯合併，三個小題組起來。"],
       [138, "Copy List with Random Pointer", "M", "先做出舊節點到新節點的對照表。"],
       [25, "Reverse Nodes in k-Group", "H", "先確認夠 k 個再反轉，並記住上一組的尾巴。"],
+    ], gold: [
+      [83, "Remove Duplicates from Sorted List", "E", "下一個一樣就跳過它。"],
+      [203, "Remove Linked List Elements", "E", "加一個假的開頭，刪第一個也不用特別處理。"],
+      [2, "Add Two Numbers", "M", "像直式加法，記得最後的進位。"],
+      [24, "Swap Nodes in Pairs", "M", "記住這一對的前一個節點。"],
+      [61, "Rotate List", "M", "先接成一圈，再從對的地方剪開。"],
+      [82, "Remove Duplicates from Sorted List II", "M", "重複的整串跳過，一個都不留。"],
+      [86, "Partition List", "M", "分成兩條，最後接起來。"],
+      [92, "Reverse Linked List II", "M", "一直把後面的節點搬到區段最前面。"],
+      [142, "Linked List Cycle II", "M", "快慢相遇後，一個從頭開始再走一次。"],
+      [148, "Sort List", "M", "從中間切開，各自排好再合併。"],
+      [328, "Odd Even Linked List", "M", "奇數位一條、偶數位一條，最後接起來。"],
+      [460, "LFU Cache", "H", "每種使用次數各有一個依時間排的隊伍。"],
     ] },
     { id: "tree", name: "樹", core: [
       [104, "Maximum Depth of Binary Tree", "E", "自己的深度＝兩個小孩比較深的那個加一。"],
@@ -91,6 +171,26 @@
       [1448, "Count Good Nodes in Binary Tree", "M", "把路上的最大值一路帶下去。"],
       [124, "Binary Tree Maximum Path Sum", "H", "往上只能交出一邊，但答案可以用兩邊。"],
       [297, "Serialize and Deserialize Binary Tree", "H", "空節點也要寫出來，讀的時候才還原得回去。"],
+    ], gold: [
+      [94, "Binary Tree Inorder Traversal", "E", "左、自己、右；不用遞迴就自己拿堆疊。"],
+      [144, "Binary Tree Preorder Traversal", "E", "自己、左、右；堆疊先放右邊。"],
+      [145, "Binary Tree Postorder Traversal", "E", "先做「自己、右、左」，再整個倒過來。"],
+      [101, "Symmetric Tree", "E", "左邊的左跟右邊的右比。"],
+      [111, "Minimum Depth of Binary Tree", "E", "一層一層走，第一個遇到的葉子就是答案。"],
+      [112, "Path Sum", "E", "往下走時把目標扣掉，到葉子剛好扣完。"],
+      [222, "Count Complete Tree Nodes", "M", "左右兩邊一樣高，就能直接用公式算。"],
+      [617, "Merge Two Binary Trees", "E", "兩邊都有就加起來，只有一邊就直接用。"],
+      [103, "Binary Tree Zigzag Level Order Traversal", "M", "照層走，每隔一層倒過來。"],
+      [113, "Path Sum II", "M", "走下去時記路線，回來時擦掉。"],
+      [114, "Flatten Binary Tree to Linked List", "M", "把右子樹接到左子樹的最右邊。"],
+      [129, "Sum Root to Leaf Numbers", "M", "每往下一層，數字乘 10 再加自己。"],
+      [337, "House Robber III", "M", "每個節點回報兩個答案：搶和不搶。"],
+      [437, "Path Sum III", "M", "前綴和搬到樹上，離開時要還原。"],
+      [106, "Construct Binary Tree from Inorder and Postorder Traversal", "M", "後序的最後一個就是根。"],
+      [662, "Maximum Width of Binary Tree", "M", "給每個位置編號，同一層頭尾相減。"],
+      [863, "All Nodes Distance K in Binary Tree", "M", "先記父節點，就能往三個方向走。"],
+      [987, "Vertical Order Traversal of a Binary Tree", "H", "記下行、列、值，再排序。"],
+      [968, "Binary Tree Cameras", "H", "從葉子往上，相機放在葉子的父節點。"],
     ] },
     { id: "heap", name: "堆積", core: [
       [703, "Kth Largest Element in a Stream", "E", "只留最大的 k 個，最小的那個就是答案。"],
@@ -102,6 +202,15 @@
     ], sprint: [
       [621, "Task Scheduler", "M", "次數最多的工作決定骨架，再看空格填不填得滿。"],
       [767, "Reorganize String", "M", "每次放剩最多的，但不能跟上一個相同。"],
+    ], gold: [
+      [264, "Ugly Number II", "M", "三個指標，每次拿最小的。"],
+      [692, "Top K Frequent Words", "M", "次數一樣時，照字母順序。"],
+      [1834, "Single-Threaded CPU", "M", "先照到達時間排，能做的放進堆積。"],
+      [355, "Design Twitter", "M", "把每個追蹤對象的最新一則放進堆積。"],
+      [1642, "Furthest Building You Can Reach", "M", "梯子留給最高的幾次。"],
+      [502, "IPO", "H", "買得起的案子裡，永遠挑賺最多的。"],
+      [632, "Smallest Range Covering Elements from K Lists", "H", "每條各拿一個，永遠推進最小的那條。"],
+      [480, "Sliding Window Median", "H", "兩個堆積，要刪的先記帳、晚點再刪。"],
     ] },
     { id: "graph", name: "圖", core: [
       [733, "Flood Fill", "E", "走之前先確認顏色真的不同，不然會停不下來。"],
@@ -122,6 +231,26 @@
       [1584, "Min Cost to Connect All Points", "M", "最小生成樹，點很密時用 Prim 比較順。"],
       [329, "Longest Increasing Path in a Matrix", "H", "嚴格遞增不會繞圈，可以放心記住每格答案。"],
       [778, "Swim in Rising Water", "H", "把路徑上的最高點當成本，用堆積每次走最低的。"],
+    ], gold: [
+      [463, "Island Perimeter", "E", "每格四個邊，相鄰的要扣掉兩個。"],
+      [997, "Find the Town Judge", "E", "被信任加一、信任別人減一。"],
+      [1971, "Find if Path Exists in Graph", "E", "從起點走，或把相連的合成一組。"],
+      [130, "Surrounded Regions", "M", "反過來想：先保護連到邊邊的 O。"],
+      [547, "Number of Provinces", "M", "數有幾群互相連通的城市。"],
+      [802, "Find Eventual Safe States", "M", "反向走：從沒有出口的點往回推。"],
+      [841, "Keys and Rooms", "M", "從 0 號房開始，看能不能走到全部。"],
+      [542, "01 Matrix", "M", "從所有的 0 同時往外擴散。"],
+      [1091, "Shortest Path in Binary Matrix", "M", "八個方向的廣度優先。"],
+      [752, "Open the Lock", "M", "每個密碼是一個點，每轉一格是一步。"],
+      [785, "Is Graph Bipartite?", "M", "鄰居要塗不同顏色。"],
+      [797, "All Paths From Source to Target", "M", "沒有環，放心往下走並記路線。"],
+      [909, "Snakes and Ladders", "M", "先把編號換成格子，再一層一層走。"],
+      [990, "Satisfiability of Equality Equations", "M", "先把相等的合成一組，再檢查不等的。"],
+      [1631, "Path With Minimum Effort", "M", "路的代價是最大的那一步，用堆積往外走。"],
+      [332, "Reconstruct Itinerary", "H", "走到沒路才記下來，最後整個倒過來。"],
+      [815, "Bus Routes", "H", "把公車路線當成點，不是車站。"],
+      [827, "Making A Large Island", "H", "先幫每座島編號、算大小，再試每個 0。"],
+      [1192, "Critical Connections in a Network", "H", "記下每個點最早能繞回哪裡。"],
     ] },
     { id: "backtrack", name: "回溯", core: [
       [78, "Subsets", "M", "每個數字只有兩種選擇：拿或不拿。"],
@@ -133,12 +262,28 @@
       [22, "Generate Parentheses", "M", "右括號永遠不能比左括號多。"],
       [131, "Palindrome Partitioning", "M", "每次切下一段回文，剩下的再切。"],
       [51, "N-Queens", "H", "欄和兩種斜線各用一個集合記錄。"],
+    ], gold: [
+      [40, "Combination Sum II", "M", "排序後，同一層一樣的數只用一次。"],
+      [47, "Permutations II", "M", "一樣的數，規定照順序用。"],
+      [90, "Subsets II", "M", "同一層一樣的數只選第一個。"],
+      [77, "Combinations", "M", "剩下的不夠選就別往下。"],
+      [93, "Restore IP Addresses", "M", "切成四段，每段檢查大小和開頭的 0。"],
+      [216, "Combination Sum III", "M", "只往比較大的數選。"],
+      [698, "Partition to K Equal Sum Subsets", "M", "用位元記誰用過了，一桶一桶裝滿。"],
+      [37, "Sudoku Solver", "H", "先填選擇最少的格子。"],
+      [140, "Word Break II", "H", "記住每個位置之後有哪些切法。"],
+      [282, "Expression Add Operators", "H", "記住上一個數，遇到乘法要先退回來。"],
     ] },
     { id: "trie", name: "字典樹", core: [
       [208, "Implement Trie (Prefix Tree)", "M", "每個節點是一張「下一個字母」的表，加一個結尾記號。"],
     ], sprint: [
       [211, "Design Add and Search Words Data Structure", "M", "遇到萬用字元就每條路都試。"],
       [212, "Word Search II", "H", "把所有單字放進字典樹，棋盤只要走一遍。"],
+    ], gold: [
+      [648, "Replace Words", "M", "走字典樹，第一個遇到的字根就是最短的。"],
+      [677, "Map Sum Pairs", "M", "每個節點記住底下的總和。"],
+      [1268, "Search Suggestions System", "M", "每個節點先存好前三名。"],
+      [421, "Maximum XOR of Two Numbers in an Array", "M", "從最高位開始，盡量走相反的那邊。"],
     ] },
     { id: "dp", name: "動態規劃", core: [
       [70, "Climbing Stairs", "E", "到這一階的方法＝前一階加前兩階。"],
@@ -158,13 +303,61 @@
       [72, "Edit Distance", "M", "三種操作對應表格裡三個鄰居。"],
       [10, "Regular Expression Matching", "H", "星號的兩種命運：用 0 次，或再多用一次。"],
       [312, "Burst Balloons", "H", "倒過來想：這段裡最後才打破的是哪一顆？"],
+    ], gold: [
+      [746, "Min Cost Climbing Stairs", "E", "到這一階的花費，看前兩階哪個便宜。"],
+      [338, "Counting Bits", "E", "去掉最後一位，就是已經算過的數。"],
+      [213, "House Robber II", "M", "頭尾只能選一個，拆成兩次。"],
+      [518, "Coin Change II", "M", "外圈放硬幣，才不會重複算順序。"],
+      [279, "Perfect Squares", "M", "最後一個平方數選誰。"],
+      [63, "Unique Paths II", "M", "遇到障礙，那格就是 0。"],
+      [64, "Minimum Path Sum", "M", "從上面來還是左邊來比較便宜。"],
+      [120, "Triangle", "M", "從最底層往上推。"],
+      [221, "Maximal Square", "M", "左、上、左上三個取最小再加一。"],
+      [309, "Best Time to Buy and Sell Stock with Cooldown", "M", "分成持有、剛賣、休息三種狀態。"],
+      [714, "Best Time to Buy and Sell Stock with Transaction Fee", "M", "持有和沒持有，兩個狀態互相轉換。"],
+      [122, "Best Time to Buy and Sell Stock II", "M", "每一段上漲都賺。"],
+      [97, "Interleaving String", "M", "用掉 s1 幾個、s2 幾個，就決定了位置。"],
+      [377, "Combination Sum IV", "M", "這次順序不同算不同，外圈放總和。"],
+      [647, "Palindromic Substrings", "M", "從每個中心往外擴。"],
+      [673, "Number of Longest Increasing Subsequence", "M", "長度和個數一起記。"],
+      [188, "Best Time to Buy and Sell Stock IV", "H", "每一次交易各有一組狀態。"],
+      [115, "Distinct Subsequences", "H", "這個字母用或不用，兩種加起來。"],
+      [1235, "Maximum Profit in Job Scheduling", "H", "照結束時間排，用二分找上一個不衝突的。"],
+      [354, "Russian Doll Envelopes", "H", "寬度由小到大，同寬時高度由大到小。"],
+      [44, "Wildcard Matching", "H", "星號可以吃掉零個，或再多吃一個。"],
     ] },
-    { id: "interval", name: "區間與位元", core: [
-      [136, "Single Number", "E", "同一個數 XOR 兩次會消失。"],
+    { id: "interval", name: "區間", core: [
       [56, "Merge Intervals", "M", "照開頭排序，跟上一段重疊就接起來。"],
       [57, "Insert Interval", "M", "分三段處理：在前面的、重疊的、在後面的。"],
     ], sprint: [
       [435, "Non-overlapping Intervals", "M", "照結尾排序，越早結束的越值得留。"],
+    ], gold: [
+      [986, "Interval List Intersections", "M", "兩個指標，先結束的往前走。"],
+    ] },
+    { id: "greedy", name: "貪心", core: [], sprint: [], gold: [
+      [55, "Jump Game", "M", "一路記住最遠能到哪裡。"],
+      [45, "Jump Game II", "M", "這一步的範圍走完，才加一步。"],
+      [134, "Gas Station", "M", "油變成負的，起點就換到下一站。"],
+      [763, "Partition Labels", "M", "這一段要延伸到所有字母最後出現的位置。"],
+      [406, "Queue Reconstruction by Height", "M", "高的先排，矮的插進去不影響別人。"],
+      [452, "Minimum Number of Arrows to Burst Balloons", "M", "照結尾排序，射在最早結束的地方。"],
+      [678, "Valid Parenthesis String", "M", "記住左括號數量可能的最小值和最大值。"],
+      [846, "Hand of Straights", "M", "從最小的牌開始湊。"],
+      [1899, "Merge Triplets to Form Target Triplet", "M", "有任何一格超過目標的就不能用。"],
+      [135, "Candy", "H", "左邊看一次、右邊再看一次。"],
+    ] },
+    { id: "math", name: "位元與數學", core: [
+      [136, "Single Number", "E", "同一個數 XOR 兩次會消失。"],
+    ], sprint: [], gold: [
+      [191, "Number of 1 Bits", "E", "n & (n-1) 會消掉最右邊的 1。"],
+      [190, "Reverse Bits", "E", "從右邊一個一個拿出來，往左邊推。"],
+      [268, "Missing Number", "E", "應有的總和減掉實際的總和。"],
+      [202, "Happy Number", "E", "會不會繞圈，用快慢指標。"],
+      [371, "Sum of Two Integers", "M", "XOR 是不進位的和，AND 左移是進位。"],
+      [50, "Pow(x, n)", "M", "次方減半，底數平方。", "powx-n"],
+      [43, "Multiply Strings", "M", "第 i 位乘第 j 位，落在 i+j 和 i+j+1。"],
+      [204, "Count Primes", "M", "把質數的倍數都劃掉。"],
+      [7, "Reverse Integer", "M", "推進去之前先檢查會不會超出範圍。"],
     ] },
   ];
 
@@ -172,7 +365,7 @@
     return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   };
   const list = [];
-  ["core", "sprint"].forEach(function (tier) {
+  ["core", "sprint", "gold"].forEach(function (tier) {
     TOPICS.forEach(function (t) {
       t[tier].forEach(function (p) {
         list.push({ id: "lc" + p[0], num: p[0], title: p[1], diff: p[2], hint: p[3], topic: t.id, topicName: t.name, tier: tier,
