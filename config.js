@@ -142,6 +142,10 @@ window.SITE_CONFIG = {
   // type: 'group' = 點進去出現子分類清單（children 引用 categories 的 id）
   //       'route' = 點進去直接進指定 route（股市/古籍/遊戲/財務站等）
   sections: [
+    { id: "career", icon: "🎯", title: "目標與計畫", type: "route", route: "#/career", meta: "進度倒推 · 等級 · 備份" },
+    { id: "leetcode", icon: "💻", title: "LeetCode 刷題", type: "route", route: "#/leetcode", meta: "75 題必做 + 50 題衝 Google" },
+    { id: "english", icon: "🗣️", title: "每日英文", type: "route", route: "#/english", meta: "一天一篇面試短文" },
+    { id: "interview", icon: "🎤", title: "英文面試練習", type: "route", route: "#/interview", meta: "軟體工程師與 SRE" },
     {
       id: "cultivation",
       icon: "🥃",
@@ -170,6 +174,7 @@ window.SITE_CONFIG = {
 
   // ---- sidebar 分組（可展開）；沒被列進任何組的 section 會自動放進「其他」----
   navGroups: [
+    { id: "career", icon: "🎯", title: "外商之路", items: ["career", "leetcode", "english", "interview"] },
     { id: "life", icon: "🌱", title: "生活", items: ["cultivation", "food", "game-three-kingdoms"] },
     { id: "school", icon: "🎒", title: "學校", items: ["highschool", "college", "research"] },
     { id: "reading", icon: "📚", title: "閱讀精讀", items: ["books", "world", "boyin", "ddia"] },

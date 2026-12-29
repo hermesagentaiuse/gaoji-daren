@@ -232,6 +232,9 @@
       if (!on && r === "#/food") {
         on = hash === r || hash.startsWith(r + "/");
       }
+      if (!on && GROW_PAGES.indexOf(r.slice(2)) !== -1) {
+        on = hash.startsWith(r + "/");
+      }
       if (!on && r.startsWith("#/game/")) {
         on = hash === r || hash.startsWith(r + "/");
       }
@@ -250,7 +253,7 @@
   }
 
   function renderHome() {
-    let html = '<div class="page home"><div class="hero">';
+    let html = '<div class="page home"><div id="grow-home"></div><div class="hero">';
     html += '<h2>\uD83C\uDFE0 總覽</h2>';
     html += '<p class="hero-sub">' + esc(CFG.tagline || "") + '</p>';
     html += '</div>';
@@ -268,6 +271,30 @@
     });
     html += '</div>';
     content.innerHTML = html;
+    if (window.GROW) window.GROW.home(document.getElementById("grow-home"));
+  }
+
+  // ---- 養成系統：檔案在 grow/，在這裡載入就不必改每天會被排程更新的 index.html ----
+  const GROW_PAGES = ["career", "leetcode", "english", "interview"];
+  const GROW_VERSION = "20261229a";
+  function loadGrow() {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "grow/grow.css?v=" + GROW_VERSION;
+    document.head.appendChild(css);
+    const files = ["core", "data-leetcode", "data-english", "data-interview", "room", "ui"];
+    files.forEach(function (name, i) {
+      const s = document.createElement("script");
+      s.src = "grow/" + name + ".js?v=" + GROW_VERSION;
+      s.async = false;
+      if (i === files.length - 1) s.onload = function () { if (growPage() || (location.hash || "#/home") === "#/home") route(); };
+      s.onerror = function () { if (growPage()) content.innerHTML = '<div class="page"><p>這一頁沒有載入成功，請重新整理。</p></div>'; };
+      document.head.appendChild(s);
+    });
+  }
+  function growPage() {
+    const p = location.hash.slice(2).split("/");
+    return GROW_PAGES.indexOf(p[0]) === -1 ? null : { name: p[0], id: p[1] };
   }
 
   function renderCategory(catId) {
@@ -1645,6 +1672,12 @@
     highlightActive(hash);
     sidebar.classList.remove("open");
     if (hash === "#/home" || hash === "") return renderHome();
+    const grow = growPage();
+    if (grow) {
+      if (window.GROW) window.GROW.page(content, grow.name, grow.id);
+      else content.innerHTML = '<div class="page"><p>載入中…</p></div>';
+      return;
+    }
     if (hash.startsWith("#/section/")) return renderSection(decodeURIComponent(hash.slice("#/section/".length)));
     if (hash.startsWith("#/cat/")) {
       const rest = decodeURIComponent(hash.slice("#/cat/".length));
@@ -1730,4 +1763,5 @@
 
   buildNav();
   route();
+  loadGrow();
 })();

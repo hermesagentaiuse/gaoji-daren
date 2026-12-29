@@ -34,6 +34,23 @@
 
 右側內容區會以 iframe 載入該站。若目標站禁止內嵌（X-Frame-Options），會自動顯示「在新分頁開啟」按鈕。
 
+## 🎯 外商之路（養成系統）
+
+首頁最上面的養成區，加上 `#/career` 計畫、`#/leetcode` 刷題、`#/english` 每日英文、`#/interview` 英文面試。
+
+| 檔案 | 內容 |
+| --- | --- |
+| `grow/core.js` | 計算核心：分數、等級、複習日期、從目標日倒推每週份量、備份合併。不碰畫面 |
+| `grow/data-leetcode.js` | 題單：必做 75 題、衝 Google 50 題。只放題號、題名、連結和自己寫的提示 |
+| `grow/data-english.js` | 60 篇面試短文 |
+| `grow/data-interview.js` | 36 個分項練習、6 場模擬面試 |
+| `grow/room.js`、`grow/ui.js`、`grow/grow.css` | 房間插圖、畫面、樣式 |
+
+- 進度是一串事件紀錄，存在 localStorage 的 `gaoji-daren-grow`，分數和等級都由它算出來。題目的代號（例如 `lc1`、`en-sre2`、`iv-b1`）會寫進紀錄，**上線後不要改代號，也不要調換英文短文在主題裡的順序**。
+- 錄音存在 IndexedDB 的 `gaoji-daren-grow-audio`，不會上傳，也不在備份裡。
+- `grow/` 由 `app.js` 載入，不經過 `index.html`，因為論文排程每天會改 `index.html` 的版本號。改了 `grow/` 裡的檔案，要一起改 `app.js` 的 `GROW_VERSION`。
+- 改完先跑測試：`node --test tests/grow.test.js`
+
 ## 部署
 
 GitHub Pages（Branch: main / root）。推上去即上線。
