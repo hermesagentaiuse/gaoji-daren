@@ -1,5 +1,5 @@
 {
- "updated_at": 1798305942,
+ "updated_at": 1798538537,
  "restaurants": [
   {
    "id": 10,
@@ -6261,6 +6261,32 @@
      "url": "",
      "label": "",
      "evidence": "新竹城隍廟附近的人氣炒飯，粒粒分明不油膩、吃起來清爽，青蔥香十足；椒麻雞蛋炒飯的椒麻雞多汁又夠味。韓式炸雞也很強，價格佛心。"
+    }
+   ]
+  },
+  {
+   "id": 266,
+   "name": "穩飲茶府",
+   "city": "新竹市",
+   "district": "東區",
+   "address": "300新竹市東區光復路一段396號",
+   "lat": 24.7844665,
+   "lng": 121.0149,
+   "place_id": "ChIJqZ5ew4o3aDQRQzAOtbr35UY",
+   "cuisines": [
+    "飲料"
+   ],
+   "signature": [
+    "原茶冰磚茶飲"
+   ],
+   "price_min": null,
+   "price_max": null,
+   "business_status": "",
+   "sources": [
+    {
+     "url": "",
+     "label": "",
+     "evidence": "冰磚茶飲品牌，特色是原茶冰磚"
     }
    ]
   }
