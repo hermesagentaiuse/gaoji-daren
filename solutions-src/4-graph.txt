@@ -1,0 +1,941 @@
+@733 floodFill | image:int[][], sr:int, sc:int, color:int | int[][] | exact
+= [[[1,1,1],[1,1,0],[1,0,1]],1,1,2] -> [[2,2,2],[2,2,0],[2,0,1]]
+= [[[0,0,0],[0,0,0]],0,0,0] -> [[0,0,0],[0,0,0]]
+= [[[0,1],[1,0]],0,0,7] -> [[7,1],[1,0]]
+% W(lambda m: [m, R(0,len(m)-1), R(0,len(m[0])-1), R(0,2)], M(R(1,4),R(1,4),0,1))
+# 佇列一圈一圈擴 | m·n | m·n
+從起點開始，把四周同色的都放進佇列，邊拿邊塗。
+~~~
+def floodFill(self, image, sr, sc, color):
+    old = image[sr][sc]
+    if old == color:
+        return image
+    queue = deque([(sr, sc)])
+    image[sr][sc] = color
+    while queue:
+        r, c = queue.popleft()
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < len(image) and 0 <= nc < len(image[0]) and image[nr][nc] == old:
+                image[nr][nc] = color
+                queue.append((nr, nc))
+    return image
+# 遞迴塗色 | m·n | m·n
+塗好自己，再請四個鄰居做一樣的事。複雜度一樣，但程式最短。
+- 超出範圍或不是原本的顏色，就停
+- 塗成新顏色，再往四個方向走
+! 新舊顏色一樣時要直接回傳，不然會一直繞不出來。
+~~~
+def floodFill(self, image, sr, sc, color):
+    old = image[sr][sc]
+    def paint(r, c):
+        if r < 0 or r >= len(image) or c < 0 or c >= len(image[0]):
+            return
+        if image[r][c] != old:
+            return
+        image[r][c] = color
+        paint(r + 1, c)
+        paint(r - 1, c)
+        paint(r, c + 1)
+        paint(r, c - 1)
+    if old != color:
+        paint(sr, sc)
+    return image
+> Changing the color also marks the cell as visited, so I don't need an extra set.
+
+@200 numIslands | grid:char[][] | int | exact
+= [[["1","1","0"],["0","1","0"],["0","0","1"]]] -> 2
+= [[["0"]]] -> 0
+= [[["1","0","1"],["0","1","0"],["1","0","1"]]] -> 5
+% [[[C("01") for _ in range(4)] for _ in range(R(1,4))]]
+# 另外記走過的格子 | m·n | m·n
+每遇到一塊沒走過的陸地，島就加一，然後把整座島都標成走過。
+~~~
+def numIslands(self, grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    seen = [[False] * cols for _ in range(rows)]
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "0" or seen[r][c]:
+                continue
+            count += 1
+            seen[r][c] = True
+            queue = deque([(r, c)])
+            while queue:
+                cr, cc = queue.popleft()
+                for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1" and not seen[nr][nc]:
+                        seen[nr][nc] = True
+                        queue.append((nr, nc))
+    return count
+# 走過就把陸地沉掉 | m·n | m·n
+走過的陸地直接改成水，就不需要另外的表格，程式也更短。
+- 遇到陸地，島加一
+- 用遞迴把整座島改成水
+! 這會改到輸入，要先問面試官可不可以。遞迴最深還是可能到 m·n。
+~~~
+def numIslands(self, grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    def sink(r, c):
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != "1":
+            return
+        grid[r][c] = "0"
+        sink(r + 1, c)
+        sink(r - 1, c)
+        sink(r, c + 1)
+        sink(r, c - 1)
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1":
+                count += 1
+                sink(r, c)
+    return count
+> Each time I find new land, I count one island and sink the whole island.
+
+@695 maxAreaOfIsland | grid:int[][] | int | exact
+= [[[1,1,0],[0,1,0],[0,0,1]]] -> 3
+= [[[0,0]]] -> 0
+= [[[1,0,1],[1,1,1]]] -> 5
+% [M(R(1,4),R(1,5),0,1)]
+# 佇列數面積 | m·n | m·n
+跟數島嶼一樣走，只是邊走邊數這座島有幾格。
+~~~
+def maxAreaOfIsland(self, grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    seen = [[False] * cols for _ in range(rows)]
+    best = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 0 or seen[r][c]:
+                continue
+            seen[r][c] = True
+            queue = deque([(r, c)])
+            area = 0
+            while queue:
+                cr, cc = queue.popleft()
+                area += 1
+                for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1 and not seen[nr][nc]:
+                        seen[nr][nc] = True
+                        queue.append((nr, nc))
+            best = max(best, area)
+    return best
+# 遞迴回傳面積 | m·n | m·n
+讓函式直接回傳「從這格能走到幾格」，自己是 1，再加上四個方向。
+- 水或超出範圍回傳 0
+- 先改成 0 再往外走，才不會重複算
+! 標記要在往外走之前做，不然會跟鄰居互相叫來叫去。
+~~~
+def maxAreaOfIsland(self, grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    def area(r, c):
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:
+            return 0
+        grid[r][c] = 0
+        return 1 + area(r + 1, c) + area(r - 1, c) + area(r, c + 1) + area(r, c - 1)
+    best = 0
+    for r in range(rows):
+        for c in range(cols):
+            best = max(best, area(r, c))
+    return best
+> The function returns the size of the island, so the caller only keeps the maximum.
+
+@133 cloneGraph | node:GraphNode | GraphNode | exact
+= [[[2,4],[1,3],[2,4],[1,3]]] -> [[2,4],[1,3],[2,4],[1,3]]
+= [[[]]] -> [[]]
+= [[]] -> []
+= [[[2],[1]]] -> [[2],[1]]
+# 先複製全部的點，再接線 | V + E | V
+第一輪走遍整張圖，每個點複製一份；第二輪再照著接鄰居。
+~~~
+def cloneGraph(self, node):
+    if not node:
+        return None
+    copies = {}
+    copies[node] = Node(node.val)
+    order = [node]
+    i = 0
+    while i < len(order):
+        for other in order[i].neighbors:
+            if other not in copies:
+                copies[other] = Node(other.val)
+                order.append(other)
+        i += 1
+    for original in order:
+        for other in original.neighbors:
+            copies[original].neighbors.append(copies[other])
+    return copies[node]
+# 遞迴，邊走邊接 | V + E | V
+一趟就完成：複製自己、記進表裡，再把每個鄰居的複製品接上來。
+- 已經複製過，直接拿表裡的
+- 沒有就建一個，先記起來
+- 再對每個鄰居做一樣的事
+! 一定要先記進表再走鄰居，不然有環時會停不下來。
+~~~
+def cloneGraph(self, node):
+    copies = {}
+    def clone(current):
+        if current in copies:
+            return copies[current]
+        copy = Node(current.val)
+        copies[current] = copy
+        for other in current.neighbors:
+            copy.neighbors.append(clone(other))
+        return copy
+    if not node:
+        return None
+    return clone(node)
+> The map from old nodes to new nodes also stops me from looping forever.
+
+@994 orangesRotting | grid:int[][] | int | exact
+= [[[2,1,1],[1,1,0],[0,1,1]]] -> 4
+= [[[2,1,1],[0,1,1],[1,0,1]]] -> -1
+= [[[0,2]]] -> 0
+= [[[1]]] -> -1
+% [M(R(1,4),R(1,4),0,2)]
+# 每分鐘掃整張表 | (m·n)² | m·n
+每一分鐘都看過全部格子，找出這一分鐘會壞的，直到沒有變化。
+~~~
+def orangesRotting(self, grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    minutes = 0
+    while True:
+        spoiled = []
+        fresh = 0
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] != 1:
+                    continue
+                fresh += 1
+                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 2:
+                        spoiled.append((r, c))
+                        break
+        if fresh == 0:
+            return minutes
+        if not spoiled:
+            return -1
+        for r, c in spoiled:
+            grid[r][c] = 2
+        minutes += 1
+# 全部壞橘子一起出發 | m·n | m·n
+一開始把所有壞橘子都放進佇列，一圈一圈往外擴，擴了幾圈就是幾分鐘。
+- 數有幾顆新鮮的
+- 每一圈是一分鐘，傳染到就減一
+- 新鮮的變成 0 就結束
+! 最後要檢查還有沒有新鮮的，有的話回傳 −1。
+~~~
+def orangesRotting(self, grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    queue = deque()
+    fresh = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                queue.append((r, c))
+            elif grid[r][c] == 1:
+                fresh += 1
+    minutes = 0
+    while queue and fresh > 0:
+        minutes += 1
+        for _ in range(len(queue)):
+            r, c = queue.popleft()
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    queue.append((nr, nc))
+    return minutes if fresh == 0 else -1
+> I start the search from every rotten orange at the same time.
+
+@207 canFinish | numCourses:int, prerequisites:int[][] | bool | exact
+= [2,[[1,0]]] -> true
+= [2,[[1,0],[0,1]]] -> false
+= [1,[]] -> true
+= [4,[[1,0],[2,1],[3,2],[1,3]]] -> false
+% W(lambda n: [n, [list(e) for e in set((R(0,n-1),R(0,n-1)) for _ in range(R(0,5))) if e[0]!=e[1]]], R(2,5))
+# 遞迴找環 | V + E | V + E
+每門課有三種狀態：沒看過、正在看、看完了。走到「正在看」的課，就代表繞回來了。
+~~~
+def canFinish(self, numCourses, prerequisites):
+    graph = [[] for _ in range(numCourses)]
+    for course, before in prerequisites:
+        graph[before].append(course)
+    state = [0] * numCourses
+    def has_cycle(course):
+        if state[course] == 1:
+            return True
+        if state[course] == 2:
+            return False
+        state[course] = 1
+        for following in graph[course]:
+            if has_cycle(following):
+                return True
+        state[course] = 2
+        return False
+    for course in range(numCourses):
+        if has_cycle(course):
+            return False
+    return True
+# 從沒有先修的課開始拿 | V + E | V + E
+先修完沒有門檻的課，它就幫後面的課各減一個門檻，減到 0 的又可以修。複雜度一樣，但不怕遞迴太深。
+- 數每門課還有幾個先修
+- 0 個的放進佇列
+- 修完就把後面的課減一
+! 最後比修了幾門，有環的話那幾門永遠不會變成 0。
+~~~
+def canFinish(self, numCourses, prerequisites):
+    graph = [[] for _ in range(numCourses)]
+    waiting = [0] * numCourses
+    for course, before in prerequisites:
+        graph[before].append(course)
+        waiting[course] += 1
+    queue = deque()
+    for course in range(numCourses):
+        if waiting[course] == 0:
+            queue.append(course)
+    done = 0
+    while queue:
+        course = queue.popleft()
+        done += 1
+        for following in graph[course]:
+            waiting[following] -= 1
+            if waiting[following] == 0:
+                queue.append(following)
+    return done == numCourses
+> If some courses never reach zero prerequisites, they must be in a cycle.
+
+@210 findOrder | numCourses:int, prerequisites:int[][] | int[] | topo
+= [2,[[1,0]]] -> [0,1]
+= [4,[[1,0],[2,0],[3,1],[3,2]]] -> [0,1,2,3]
+= [1,[]] -> [0]
+= [2,[[0,1],[1,0]]] -> []
+% W(lambda n: [n, [list(e) for e in set((R(0,n-1),R(0,n-1)) for _ in range(R(0,5))) if e[0]!=e[1]]], R(2,5))
+# 遞迴，完成後倒過來 | V + E | V + E
+一門課要等它後面的課都處理完才寫下來，所以最後把順序整個倒過來。
+~~~
+def findOrder(self, numCourses, prerequisites):
+    graph = [[] for _ in range(numCourses)]
+    for course, before in prerequisites:
+        graph[before].append(course)
+    state = [0] * numCourses
+    order = []
+    def has_cycle(course):
+        if state[course] == 1:
+            return True
+        if state[course] == 2:
+            return False
+        state[course] = 1
+        for following in graph[course]:
+            if has_cycle(following):
+                return True
+        state[course] = 2
+        order.append(course)
+        return False
+    for course in range(numCourses):
+        if has_cycle(course):
+            return []
+    order.reverse()
+    return order
+# 從沒有先修的課開始拿 | V + E | V + E
+跟上一題一樣，只是把拿出來的順序記下來，那就是修課順序，不用再倒過來。
+- 沒有先修的先進佇列
+- 拿出來就寫進答案，後面的課減一
+! 長度不夠代表有環，要回傳空陣列。
+~~~
+def findOrder(self, numCourses, prerequisites):
+    graph = [[] for _ in range(numCourses)]
+    waiting = [0] * numCourses
+    for course, before in prerequisites:
+        graph[before].append(course)
+        waiting[course] += 1
+    queue = deque()
+    for course in range(numCourses):
+        if waiting[course] == 0:
+            queue.append(course)
+    order = []
+    while queue:
+        course = queue.popleft()
+        order.append(course)
+        for following in graph[course]:
+            waiting[following] -= 1
+            if waiting[following] == 0:
+                queue.append(following)
+    return order if len(order) == numCourses else []
+> The order in which courses leave the queue is already a valid order.
+
+@127 ladderLength | beginWord:string, endWord:string, wordList:string[] | int | exact
+= ["hit","cog",["hot","dot","dog","lot","log","cog"]] -> 5
+= ["hit","cog",["hot","dot","dog","lot","log"]] -> 0
+= ["a","c",["a","b","c"]] -> 2
+% ["aaa","bbb",sorted(set(S(3,3,"ab") for _ in range(R(1,8)))-{"aaa"})]
+# 從起點一圈一圈找 | n·26·L² | n·L
+每次換一個字母，看新單字在不在清單裡，最早碰到終點的圈數就是答案。L 是單字長度。
+~~~
+def ladderLength(self, beginWord, endWord, wordList):
+    words = set(wordList)
+    queue = deque([beginWord])
+    steps = 1
+    while queue:
+        for _ in range(len(queue)):
+            word = queue.popleft()
+            if word == endWord:
+                return steps
+            for i in range(len(word)):
+                for k in range(26):
+                    changed = word[:i] + chr(ord('a') + k) + word[i + 1:]
+                    if changed in words:
+                        words.remove(changed)
+                        queue.append(changed)
+        steps += 1
+    return 0
+# 兩頭一起找 | n·26·L² | n·L
+從起點和終點同時往中間擴，每次都擴比較小的那一圈，實際要看的單字會少很多。
+- 終點不在清單裡，直接回傳 0
+- 每次選人比較少的那邊往外一圈
+- 新單字出現在對面那圈，就接上了
+! 最差情況的複雜度寫起來一樣，好處是實際走過的單字少很多，面試時要這樣說。
+~~~
+def ladderLength(self, beginWord, endWord, wordList):
+    words = set(wordList)
+    if endWord not in words:
+        return 0
+    front = {beginWord}
+    back = {endWord}
+    words.discard(beginWord)
+    words.discard(endWord)
+    steps = 1
+    while front and back:
+        if len(front) > len(back):
+            front, back = back, front
+        following = set()
+        for word in front:
+            for i in range(len(word)):
+                for k in range(26):
+                    changed = word[:i] + chr(ord('a') + k) + word[i + 1:]
+                    if changed in back:
+                        return steps + 1
+                    if changed in words:
+                        words.remove(changed)
+                        following.add(changed)
+        front = following
+        steps += 1
+    return 0
+> Searching from both ends keeps each layer small, so far fewer words are visited.
+
+@417 pacificAtlantic | heights:int[][] | int[][] | set
+= [[[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]] -> [[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]
+= [[[1]]] -> [[0,0]]
+= [[[2,1],[1,2]]] -> [[0,0],[0,1],[1,0],[1,1]]
+% [M(R(1,4),R(1,4),0,4)]
+# 每一格各走一次 | (m·n)² | m·n
+從每一格往低處走，看能不能走到兩邊的海。很多路線被重複走。
+~~~
+def pacificAtlantic(self, heights):
+    rows = len(heights)
+    cols = len(heights[0])
+    result = []
+    for sr in range(rows):
+        for sc in range(cols):
+            seen = [[False] * cols for _ in range(rows)]
+            seen[sr][sc] = True
+            stack = [(sr, sc)]
+            pacific = False
+            atlantic = False
+            while stack:
+                r, c = stack.pop()
+                if r == 0 or c == 0:
+                    pacific = True
+                if r == rows - 1 or c == cols - 1:
+                    atlantic = True
+                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if 0 <= nr < rows and 0 <= nc < cols and not seen[nr][nc] and heights[nr][nc] <= heights[r][c]:
+                        seen[nr][nc] = True
+                        stack.append((nr, nc))
+            if pacific and atlantic:
+                result.append([sr, sc])
+    return result
+# 反過來從海往高處走 | m·n | m·n
+從兩片海的邊緣各往高處走一次，兩次都走得到的格子就是答案。
+- 太平洋從上邊和左邊出發
+- 大西洋從下邊和右邊出發
+- 往上走：下一格要大於或等於目前這格
+! 方向反過來了，所以大小的判斷也要反過來。
+~~~
+def pacificAtlantic(self, heights):
+    rows = len(heights)
+    cols = len(heights[0])
+    pacific = [[False] * cols for _ in range(rows)]
+    atlantic = [[False] * cols for _ in range(rows)]
+    def climb(r, c, seen):
+        seen[r][c] = True
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and not seen[nr][nc] and heights[nr][nc] >= heights[r][c]:
+                climb(nr, nc, seen)
+    for r in range(rows):
+        if not pacific[r][0]:
+            climb(r, 0, pacific)
+        if not atlantic[r][cols - 1]:
+            climb(r, cols - 1, atlantic)
+    for c in range(cols):
+        if not pacific[0][c]:
+            climb(0, c, pacific)
+        if not atlantic[rows - 1][c]:
+            climb(rows - 1, c, atlantic)
+    result = []
+    for r in range(rows):
+        for c in range(cols):
+            if pacific[r][c] and atlantic[r][c]:
+                result.append([r, c])
+    return result
+> I start from the oceans and climb up, instead of flowing down from every cell.
+
+@684 findRedundantConnection | edges:int[][] | int[] | exact
+= [[[1,2],[1,3],[2,3]]] -> [2,3]
+= [[[1,2],[2,3],[3,4],[1,4],[1,5]]] -> [1,4]
+= [[[1,3],[2,3],[1,2]]] -> [1,2]
+# 加線之前先找路 | n² | n
+加每條線之前，先看兩端是不是已經走得到。走得到的話，這條就是多的。
+~~~
+def findRedundantConnection(self, edges):
+    n = len(edges)
+    graph = [[] for _ in range(n + 1)]
+    for a, b in edges:
+        seen = [False] * (n + 1)
+        seen[a] = True
+        stack = [a]
+        while stack:
+            node = stack.pop()
+            for other in graph[node]:
+                if not seen[other]:
+                    seen[other] = True
+                    stack.append(other)
+        if seen[b]:
+            return [a, b]
+        graph[a].append(b)
+        graph[b].append(a)
+    return []
+# 並查集 | 接近 n | n
+每一群有一個代表。兩端的代表相同，表示本來就連在一起，這條線就是多的。
+- 一開始每個人代表自己
+- find 一路找到代表，順便把路縮短
+- 代表不同就合併成一群
+! 編號從 1 開始，陣列要開 n+1 格。
+~~~
+def findRedundantConnection(self, edges):
+    parent = list(range(len(edges) + 1))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for a, b in edges:
+        root_a = find(a)
+        root_b = find(b)
+        if root_a == root_b:
+            return [a, b]
+        parent[root_a] = root_b
+    return []
+> If both ends already have the same root, this edge closes a cycle.
+
+@721 accountsMerge | accounts:string[][] | string[][] | set
+= [[["John","a@x","b@x"],["John","c@x"],["John","b@x","d@x"],["Mary","m@x"]]] -> [["John","a@x","b@x","d@x"],["John","c@x"],["Mary","m@x"]]
+= [[["A","1"],["A","1"]]] -> [["A","1"]]
+= [[["K","p","q"],["K","r","s"],["K","q","r"]]] -> [["K","p","q","r","s"]]
+# 當成圖來走 | n log n | n
+同一個帳號裡的信箱互相連線，走一遍就能收集同一個人的全部信箱。n 是信箱總數，排序最花時間。
+~~~
+def accountsMerge(self, accounts):
+    graph = {}
+    for account in accounts:
+        first = account[1]
+        for email in account[1:]:
+            if email not in graph:
+                graph[email] = []
+            graph[first].append(email)
+            graph[email].append(first)
+    seen = set()
+    result = []
+    for account in accounts:
+        if account[1] in seen:
+            continue
+        seen.add(account[1])
+        stack = [account[1]]
+        emails = []
+        while stack:
+            email = stack.pop()
+            emails.append(email)
+            for other in graph[email]:
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
+        emails.sort()
+        result.append([account[0]] + emails)
+    return result
+# 並查集，合併帳號 | n log n | n
+信箱第一次出現時記住是哪個帳號，再次出現就把兩個帳號合併。只對帳號編號做，不必建整張圖。
+- 信箱 → 第一次出現的帳號
+- 再出現就合併兩個帳號
+- 最後照代表把信箱收在一起、排序
+! 名字相同不代表同一個人，只能看信箱。
+~~~
+def accountsMerge(self, accounts):
+    parent = list(range(len(accounts)))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    owner = {}
+    for i in range(len(accounts)):
+        for email in accounts[i][1:]:
+            if email in owner:
+                parent[find(i)] = find(owner[email])
+            else:
+                owner[email] = i
+    groups = {}
+    for email in owner:
+        root = find(owner[email])
+        if root not in groups:
+            groups[root] = []
+        groups[root].append(email)
+    result = []
+    for root in groups:
+        emails = groups[root]
+        emails.sort()
+        result.append([accounts[root][0]] + emails)
+    return result
+> A shared email means two accounts belong to the same person, so I join them.
+
+@399 calcEquation | equations:string[][], values:double[], queries:string[][] | double[] | exact
+= [[["a","b"],["b","c"]],[2,3],[["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]]] -> [6,0.5,-1,1,-1]
+= [[["a","b"]],[0.5],[["a","b"],["b","a"],["a","c"],["x","y"]]] -> [0.5,2,-1,-1]
+= [[["a","b"],["c","d"]],[4,2],[["a","d"],["d","c"]]] -> [-1,0.5]
+# 當成圖，每次查詢走一遍 | q·(V + E) | V + E
+a / b = 2 就是 a 到 b 有一條 2 倍的線，反方向是 1/2。查詢時找一條路，把沿路的倍數乘起來。
+~~~
+def calcEquation(self, equations, values, queries):
+    graph = {}
+    for i in range(len(equations)):
+        a = equations[i][0]
+        b = equations[i][1]
+        if a not in graph:
+            graph[a] = []
+        if b not in graph:
+            graph[b] = []
+        graph[a].append((b, values[i]))
+        graph[b].append((a, 1.0 / values[i]))
+    result = []
+    for start, end in queries:
+        answer = -1.0
+        if start in graph and end in graph:
+            seen = {start}
+            stack = [(start, 1.0)]
+            while stack:
+                node, ratio = stack.pop()
+                if node == end:
+                    answer = ratio
+                    break
+                for other, times in graph[node]:
+                    if other not in seen:
+                        seen.add(other)
+                        stack.append((other, ratio * times))
+        result.append(answer)
+    return result
+# 帶倍數的並查集 | 接近 q + E | V
+每個變數記住「自己是代表的幾倍」。兩個變數代表相同，倍數相除就是答案，不必每次重走。
+- find 往上找代表，沿路把倍數乘起來
+- 合併時算出兩個代表之間的倍數
+- 沒出現過，或代表不同，就是 −1
+! 縮短路徑時倍數也要一起更新，這是最容易寫錯的地方。
+~~~
+def calcEquation(self, equations, values, queries):
+    parent = {}
+    weight = {}
+    def find(x):
+        if parent[x] != x:
+            old = parent[x]
+            root = find(old)
+            weight[x] *= weight[old]
+            parent[x] = root
+        return parent[x]
+    for i in range(len(equations)):
+        a = equations[i][0]
+        b = equations[i][1]
+        for x in (a, b):
+            if x not in parent:
+                parent[x] = x
+                weight[x] = 1.0
+        root_a = find(a)
+        root_b = find(b)
+        if root_a != root_b:
+            parent[root_a] = root_b
+            weight[root_a] = values[i] * weight[b] / weight[a]
+    result = []
+    for a, b in queries:
+        if a not in parent or b not in parent or find(a) != find(b):
+            result.append(-1.0)
+        else:
+            result.append(weight[a] / weight[b])
+    return result
+> Each variable stores its ratio to the root, so a query is just one division.
+
+@743 networkDelayTime | times:int[][], n:int, k:int | int | exact
+= [[[2,1,1],[2,3,1],[3,4,1]],4,2] -> 2
+= [[[1,2,1]],2,1] -> 1
+= [[[1,2,1]],2,2] -> -1
+% W(lambda n: [[[a,b,R(1,9)] for a in range(1,n+1) for b in range(1,n+1) if a!=b and R(0,1)], n, R(1,n)], R(2,5))
+# 每條線重複放寬 | V·E | V
+重複 n−1 次，每次看過所有的線，能更快就更新。寫法很短，但比較慢。
+~~~
+def networkDelayTime(self, times, n, k):
+    far = 10**9
+    dist = [far] * (n + 1)
+    dist[k] = 0
+    for _ in range(n - 1):
+        for a, b, w in times:
+            if dist[a] + w < dist[b]:
+                dist[b] = dist[a] + w
+    longest = max(dist[1:])
+    return longest if longest < far else -1
+# Dijkstra，用堆拿最近的 | E log V | V + E
+每次從堆裡拿目前最近的點，它的距離就確定了，再用它去更新鄰居。
+- 起點距離 0 放進堆
+- 拿出來時已經確定過就跳過
+- 更新鄰居，再放進堆
+! 只有邊的長度都不是負的，才能這樣做。
+~~~
+def networkDelayTime(self, times, n, k):
+    graph = [[] for _ in range(n + 1)]
+    for a, b, w in times:
+        graph[a].append((b, w))
+    dist = [-1] * (n + 1)
+    heap = [(0, k)]
+    reached = 0
+    longest = 0
+    while heap:
+        d, node = heapq.heappop(heap)
+        if dist[node] != -1:
+            continue
+        dist[node] = d
+        reached += 1
+        longest = d
+        for other, w in graph[node]:
+            if dist[other] == -1:
+                heapq.heappush(heap, (d + w, other))
+    return longest if reached == n else -1
+> Dijkstra always finalizes the closest node next, so the last one gives the total delay.
+
+@787 findCheapestPrice | n:int, flights:int[][], src:int, dst:int, k:int | int | exact
+= [4,[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]],0,3,1] -> 700
+= [3,[[0,1,100],[1,2,100],[0,2,500]],0,2,1] -> 200
+= [3,[[0,1,100],[1,2,100],[0,2,500]],0,2,0] -> 500
+= [2,[],0,1,1] -> -1
+% W(lambda n: [n, [[a,b,R(1,9)] for a in range(n) for b in range(n) if a!=b and R(0,1)], 0, n-1, R(0,3)], R(2,5))
+# 遞迴試每條路 | 分支數的 k 次方 | k
+從起點往外走，最多轉機 k 次，把每種走法都試過，記最便宜的。
+~~~
+def findCheapestPrice(self, n, flights, src, dst, k):
+    graph = [[] for _ in range(n)]
+    for a, b, price in flights:
+        graph[a].append((b, price))
+    far = 10**9
+    def fly(city, left):
+        if city == dst:
+            return 0
+        if left == 0:
+            return far
+        best = far
+        for other, price in graph[city]:
+            best = min(best, price + fly(other, left - 1))
+        return best
+    answer = fly(src, k + 1)
+    return answer if answer < far else -1
+# 一次多搭一班 | k·E | V
+第 i 輪算出「最多搭 i 班」到每個城市的最低價，做 k+1 輪就好。
+- 每一輪都從上一輪的結果出發
+- 看過每個航班，能更便宜就更新
+! 每一輪要用上一輪的「副本」，直接改同一份會在一輪裡搭到兩班。
+~~~
+def findCheapestPrice(self, n, flights, src, dst, k):
+    far = 10**9
+    cost = [far] * n
+    cost[src] = 0
+    for _ in range(k + 1):
+        following = cost[:]
+        for a, b, price in flights:
+            if cost[a] < far and cost[a] + price < following[b]:
+                following[b] = cost[a] + price
+        cost = following
+    return cost[dst] if cost[dst] < far else -1
+> After round i, I know the cheapest price that uses at most i flights.
+
+@1584 minCostConnectPoints | points:int[][] | int | exact
+= [[[0,0],[2,2],[3,10],[5,2],[7,0]]] -> 20
+= [[[3,12],[-2,5],[-4,1]]] -> 18
+= [[[0,0]]] -> 0
+% [[[R(-5,5),R(-5,5)] for _ in range(R(1,7))]]
+# 所有連線排序，由短到長接 | n² log n | n²
+列出每一對點的距離，由短到長看，兩端還沒連在一起才接上（並查集）。
+~~~
+def minCostConnectPoints(self, points):
+    n = len(points)
+    edges = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            d = abs(points[i][0] - points[j][0]) + abs(points[i][1] - points[j][1])
+            edges.append((d, i, j))
+    edges.sort()
+    parent = list(range(n))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    total = 0
+    for d, i, j in edges:
+        a = find(i)
+        b = find(j)
+        if a != b:
+            parent[a] = b
+            total += d
+    return total
+# 從一點往外長 | n² | n
+每次把「離目前這群最近的點」接進來。任兩點都能連，所以不用堆反而更快。
+- near 記每個點離這群有多近
+- 選最近的接進來
+- 用新接的點更新其他點的距離
+! 每對點都有連線時，這個寫法是 n²，比排序所有連線好。
+~~~
+def minCostConnectPoints(self, points):
+    n = len(points)
+    near = [10**9] * n
+    joined = [False] * n
+    near[0] = 0
+    total = 0
+    for _ in range(n):
+        best = -1
+        for i in range(n):
+            if not joined[i] and (best == -1 or near[i] < near[best]):
+                best = i
+        joined[best] = True
+        total += near[best]
+        for i in range(n):
+            if not joined[i]:
+                d = abs(points[i][0] - points[best][0]) + abs(points[i][1] - points[best][1])
+                near[i] = min(near[i], d)
+    return total
+> Every pair of points is connected, so the simple version of Prim's algorithm fits best.
+
+@329 longestIncreasingPath | matrix:int[][] | int | exact
+= [[[9,9,4],[6,6,8],[2,1,1]]] -> 4
+= [[[3,4,5],[3,2,6],[2,2,1]]] -> 4
+= [[[1]]] -> 1
+% [M(R(1,4),R(1,4),0,6)]
+# 每一格直接遞迴 | 指數 | m·n
+從每一格往更大的鄰居走，回傳最長的長度。同一格會被重算很多次。
+~~~
+def longestIncreasingPath(self, matrix):
+    rows = len(matrix)
+    cols = len(matrix[0])
+    def walk(r, c):
+        best = 1
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] > matrix[r][c]:
+                best = max(best, 1 + walk(nr, nc))
+        return best
+    answer = 0
+    for r in range(rows):
+        for c in range(cols):
+            answer = max(answer, walk(r, c))
+    return answer
+# 記住算過的答案 | m·n | m·n
+從某一格出發的最長路永遠一樣，算過就存起來，每格只算一次。
+- memo 存每一格的答案
+- 有值就直接回傳
+! 只能往更大的走，所以不可能繞回來，不需要記「走過了沒」。
+~~~
+def longestIncreasingPath(self, matrix):
+    rows = len(matrix)
+    cols = len(matrix[0])
+    memo = [[0] * cols for _ in range(rows)]
+    def walk(r, c):
+        if memo[r][c] > 0:
+            return memo[r][c]
+        best = 1
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] > matrix[r][c]:
+                best = max(best, 1 + walk(nr, nc))
+        memo[r][c] = best
+        return best
+    answer = 0
+    for r in range(rows):
+        for c in range(cols):
+            answer = max(answer, walk(r, c))
+    return answer
+> The path always goes up, so there are no cycles and I can cache every cell.
+
+@778 swimInWater | grid:int[][] | int | exact
+= [[[0,2],[1,3]]] -> 3
+= [[[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]] -> 16
+= [[[0]]] -> 0
+# 對時間做二分 | n² log n | n²
+時間越晚能走的格子越多，所以可以二分猜時間，每次檢查從起點走不走得到終點。
+~~~
+def swimInWater(self, grid):
+    n = len(grid)
+    def reachable(time):
+        if grid[0][0] > time:
+            return False
+        seen = [[False] * n for _ in range(n)]
+        seen[0][0] = True
+        stack = [(0, 0)]
+        while stack:
+            r, c = stack.pop()
+            if r == n - 1 and c == n - 1:
+                return True
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= nr < n and 0 <= nc < n and not seen[nr][nc] and grid[nr][nc] <= time:
+                    seen[nr][nc] = True
+                    stack.append((nr, nc))
+        return False
+    low = 0
+    high = n * n - 1
+    while low < high:
+        mid = (low + high) // 2
+        if reachable(mid):
+            high = mid
+        else:
+            low = mid + 1
+    return low
+# 堆，每次走最低的格子 | n² log n | n²
+每次都從邊緣挑最低的格子走，走到終點時，路上遇過的最高高度就是答案。一趟就完成。
+- 堆裡放（高度，列，欄）
+- 每拿出一格，更新目前最高
+- 拿到終點就回傳
+! 跟 Dijkstra 很像，只是距離從「相加」改成「取最大」。
+~~~
+def swimInWater(self, grid):
+    n = len(grid)
+    seen = [[False] * n for _ in range(n)]
+    seen[0][0] = True
+    heap = [(grid[0][0], 0, 0)]
+    time = 0
+    while heap:
+        height, r, c = heapq.heappop(heap)
+        time = max(time, height)
+        if r == n - 1 and c == n - 1:
+            return time
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < n and 0 <= nc < n and not seen[nr][nc]:
+                seen[nr][nc] = True
+                heapq.heappush(heap, (grid[nr][nc], nr, nc))
+    return time
+> It's like Dijkstra, but the cost of a path is its highest cell instead of the sum.

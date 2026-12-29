@@ -1,6 +1,8 @@
 // 執行：node --test tests/grow.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 ["core", "data-leetcode", "data-english", "data-interview"].forEach(function (f) { require("../grow/" + f + ".js"); });
 const C = globalThis.GROW_CORE;
 const cat = C.catalog(globalThis.GROW_LEETCODE.list, globalThis.GROW_ENGLISH.list, globalThis.GROW_INTERVIEW.list);
@@ -181,4 +183,51 @@ test("備份：壞資料不會進來", () => {
   assert.equal(s.settings.hours, 40);
   assert.deepEqual(s.settings.breaks, []);
   assert.equal(C.fold([ev(START, "lc", "lc-nope")], cat).xp, 0);
+});
+
+test("卡住的題型：三題以上、四成卡過才列出，複習忘記也算", function () {
+  const ids = cat.lcList.filter(function (p) { return p.topic === "tree"; }).slice(0, 5).map(function (p) { return p.id; });
+  const solve = function (id, how) { return { i: "a" + id, d: "2027-01-02", k: "lc", id: id, how: how }; };
+  assert.deepEqual(C.weakTopics([solve(ids[0], "answer"), solve(ids[1], "hint")], cat), []);
+  const events = [solve(ids[0], "answer"), solve(ids[1], "self"), solve(ids[2], "self"), solve(ids[3], "self"), solve(ids[4], "self")];
+  assert.deepEqual(C.weakTopics(events, cat), []);
+  events.push({ i: "r", d: "2027-01-05", k: "rv", id: ids[1], ok: false });
+  assert.deepEqual(C.weakTopics(events, cat), [{ topic: "tree", solved: 5, stuck: 2 }]);
+});
+
+const HARNESS = require("../grow/run/harness.js");
+const lesson = function (id) { return JSON.parse(fs.readFileSync(path.join(__dirname, "../grow/solutions/" + id + ".json"), "utf8")); };
+
+test("125 題都有兩種解法、四種語言，JavaScript 版實際跑過全部測資", function () {
+  cat.lcList.forEach(function (p) {
+    const d = lesson(p.id);
+    assert.ok(d.ask && d.say && d.start.py && d.start.js, p.id);
+    assert.ok(d.tests.length >= 2, p.id);
+    assert.equal(d.ways.length, 2, p.id);
+    d.ways.forEach(function (w) {
+      assert.ok(w.name && w.time && w.space && w.idea, p.id);
+      ["py", "js", "java", "cpp"].forEach(function (l) { assert.ok(w.code[l].length > 20, p.id + " " + l); });
+      const r = HARNESS.run(w.code.js, d.spec, d.tests);
+      assert.equal(r.error, undefined, p.id);
+      r.results.forEach(function (x, i) { assert.ok(x.ok, p.id + " 第 " + (i + 1) + " 筆 " + x.error); });
+    });
+  });
+});
+
+test("空白的起始程式不會被當成答對，也不會讓執行器壞掉", function () {
+  cat.lcList.forEach(function (p) {
+    const d = lesson(p.id), r = HARNESS.run(d.start.js, d.spec, d.tests);
+    assert.ok(r.error || r.results.some(function (x) { return !x.ok; }), p.id);
+  });
+});
+
+test("執行器：錯的答案、語法錯誤、改名和印出內容都有清楚結果", function () {
+  const d = lesson("lc1");
+  const wrong = HARNESS.run("function twoSum(nums, target) { console.log(nums.length); return [0, 0]; }", d.spec, d.tests);
+  assert.equal(wrong.results[0].ok, false);
+  assert.equal(wrong.results[0].out, String(d.tests[0][0][0].length));
+  assert.match(HARNESS.run("function twoSum( {", d.spec, d.tests).error, /SyntaxError/);
+  assert.match(HARNESS.run("function other() {}", d.spec, d.tests).error, /找不到 twoSum/);
+  assert.match(HARNESS.run("function twoSum(a, b) { return twoSum(a, b); }", d.spec, d.tests).results[0].error, /遞迴太深/);
+  assert.equal(HARNESS.run("function twoSum(a, b) { return 'x'; }", d.spec, d.tests).results[0].ok, false);
 });

@@ -44,12 +44,29 @@
 | `grow/data-leetcode.js` | 題單：必做 75 題、衝 Google 50 題。只放題號、題名、連結和自己寫的提示 |
 | `grow/data-english.js` | 60 篇面試短文 |
 | `grow/data-interview.js` | 36 個分項練習、6 場模擬面試 |
+| `grow/lab.js`、`grow/run/` | 題目的解答教學，以及在網頁裡執行自己的 Python／JavaScript 並對答案 |
+| `grow/solutions/lc*.json` | 每題的說明、測資、四種語言的解答。**由工具產生，不要直接改** |
 | `grow/room.js`、`grow/ui.js`、`grow/grow.css` | 房間插圖、畫面、樣式 |
 
 - 進度是一串事件紀錄，存在 localStorage 的 `gaoji-daren-grow`，分數和等級都由它算出來。題目的代號（例如 `lc1`、`en-sre2`、`iv-b1`）會寫進紀錄，**上線後不要改代號，也不要調換英文短文在主題裡的順序**。
 - 錄音存在 IndexedDB 的 `gaoji-daren-grow-audio`，不會上傳，也不在備份裡。
 - `grow/` 由 `app.js` 載入，不經過 `index.html`，因為論文排程每天會改 `index.html` 的版本號。改了 `grow/` 裡的檔案，要一起改 `app.js` 的 `GROW_VERSION`。
+- 在網頁執行 Python 用的是 Pyodide（從 jsDelivr 下載，約 10 MB），程式碼不會送出瀏覽器。Java 和 C++ 只提供解答，不能在網頁執行。
+- 使用者寫的程式存在 localStorage 的 `gaoji-daren-grow-code`，不在備份裡。
 - 改完先跑測試：`node --test tests/grow.test.js`
+
+### 改 LeetCode 解答
+
+原稿在 `solutions-src/`：`1-*.txt` 到 `5-*.txt` 是說明、測資和 Python 版，`0-asks.txt` 是題目一句話說明，`code-*.txt` 是另外三種語言。
+
+```
+python tools/solutions.py check          # 兩種解法互相比對，加上隨機測資
+python tools/translate.py make js        # 補缺的翻譯並實際執行（java、cpp 也一樣，加 --agy 改用 Gemini）
+python tools/translate.py check java     # 只驗證
+python tools/translate.py build          # 產生 grow/solutions/
+```
+
+改了 Python 版的演算法，要把 `code-*.txt` 裡同一題的段落刪掉再重翻。C++ 用 ssh 送到 `CPP_HOST` 指定的電腦編譯執行，Java 需要本機的 JDK 17，用 Qwen 翻譯要設 `QWEN_BASE_URL`。
 
 ## 部署
 

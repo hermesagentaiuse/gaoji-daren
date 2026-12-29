@@ -1,0 +1,1033 @@
+@104 maxDepth | root:TreeNode | int | exact
+= [[3,9,20,null,null,15,7]] -> 3
+= [[1,null,2]] -> 2
+= [[]] -> 0
+% [T(9,0,9)]
+# 一層一層數 | n | n
+用佇列一次處理一層，處理了幾層就是多深。
+~~~
+def maxDepth(self, root):
+    if not root:
+        return 0
+    queue = deque([root])
+    depth = 0
+    while queue:
+        depth += 1
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+    return depth
+# 遞迴 | n | 樹高
+一棵樹的深度，就是左右兩邊比較深的那個再加一。
+- 空的樹深度是 0
+- 其他就問左右小孩
+! 樹歪成一條線時，遞迴會很深，可以主動提到這時改用佇列比較安全。
+~~~
+def maxDepth(self, root):
+    if not root:
+        return 0
+    return 1 + max(self.maxDepth(root.left), self.maxDepth(root.right))
+> The depth of a tree is one plus the depth of its deeper subtree.
+
+@226 invertTree | root:TreeNode | TreeNode | exact
+= [[4,2,7,1,3,6,9]] -> [4,7,2,9,6,3,1]
+= [[2,1,3]] -> [2,3,1]
+= [[]] -> []
+% [T(9,0,9)]
+# 用佇列逐個交換 | n | n
+一個節點一個節點拿出來，交換它的左右小孩。
+~~~
+def invertTree(self, root):
+    if not root:
+        return None
+    queue = deque([root])
+    while queue:
+        node = queue.popleft()
+        node.left, node.right = node.right, node.left
+        if node.left:
+            queue.append(node.left)
+        if node.right:
+            queue.append(node.right)
+    return root
+# 遞迴 | n | 樹高
+先請左右兩邊各自翻好，再把它們對調。
+- 空的直接回傳
+- 翻好的右邊放左邊，翻好的左邊放右邊
+! 要先把兩邊的結果都存起來再指定，不然會翻到已經換過的那邊。
+~~~
+def invertTree(self, root):
+    if not root:
+        return None
+    left = self.invertTree(root.left)
+    right = self.invertTree(root.right)
+    root.left = right
+    root.right = left
+    return root
+> I invert both subtrees first and then swap them.
+
+@100 isSameTree | p:TreeNode, q:TreeNode | bool | exact
+= [[1,2,3],[1,2,3]] -> true
+= [[1,2],[1,null,2]] -> false
+= [[],[]] -> true
+= [[1,2,1],[1,1,2]] -> false
+% [T(3,0,1), T(3,0,1)]
+# 兩棵一起放進佇列 | n | n
+每次拿出一對節點來比，比完把左右小孩也成對放進去。
+~~~
+def isSameTree(self, p, q):
+    first = [p]
+    second = [q]
+    while first:
+        a = first.pop()
+        b = second.pop()
+        if not a and not b:
+            continue
+        if not a or not b or a.val != b.val:
+            return False
+        first.append(a.left)
+        second.append(b.left)
+        first.append(a.right)
+        second.append(b.right)
+    return True
+# 遞迴 | n | 樹高
+兩棵樹一樣，就是根一樣、左邊一樣、右邊也一樣。
+- 兩個都空：一樣
+- 只有一個空，或值不同：不一樣
+- 左右都要一樣
+! 先判斷空的情況，再去讀值，順序反了會出錯。
+~~~
+def isSameTree(self, p, q):
+    if not p and not q:
+        return True
+    if not p or not q or p.val != q.val:
+        return False
+    return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
+> Two trees are the same if their roots match and both pairs of subtrees match.
+
+@543 diameterOfBinaryTree | root:TreeNode | int | exact
+= [[1,2,3,4,5]] -> 3
+= [[1,2]] -> 1
+= [[1]] -> 0
+% [T(10,0,9,1)]
+# 每個節點都重算深度 | n² | 樹高
+以每個節點為轉彎點，長度是左深加右深。每次都重新算深度，做了很多重複的事。
+~~~
+def diameterOfBinaryTree(self, root):
+    def depth(node):
+        if not node:
+            return 0
+        return 1 + max(depth(node.left), depth(node.right))
+    if not root:
+        return 0
+    through = depth(root.left) + depth(root.right)
+    below = max(self.diameterOfBinaryTree(root.left), self.diameterOfBinaryTree(root.right))
+    return max(through, below)
+# 算深度時順便更新 | n | 樹高
+算深度本來就會拿到左右兩邊的深度，順手加起來更新答案就好，走一遍就完成。
+- 函式回傳深度
+- 答案另外用變數記最大值
+! 回傳給上一層的是深度，不是直徑，這兩個很容易搞混。
+~~~
+def diameterOfBinaryTree(self, root):
+    self.best = 0
+    def depth(node):
+        if not node:
+            return 0
+        left = depth(node.left)
+        right = depth(node.right)
+        self.best = max(self.best, left + right)
+        return 1 + max(left, right)
+    depth(root)
+    return self.best
+> While computing the depth, I also update the longest path through each node.
+
+@110 isBalanced | root:TreeNode | bool | exact
+= [[3,9,20,null,null,15,7]] -> true
+= [[1,2,2,3,3,null,null,4,4]] -> false
+= [[]] -> true
+% [T(7,0,9)]
+# 每個節點都重算高度 | n² | 樹高
+對每個節點算左右高度差，再往下檢查。高度被重算很多次。
+~~~
+def isBalanced(self, root):
+    def height(node):
+        if not node:
+            return 0
+        return 1 + max(height(node.left), height(node.right))
+    if not root:
+        return True
+    if abs(height(root.left) - height(root.right)) > 1:
+        return False
+    return self.isBalanced(root.left) and self.isBalanced(root.right)
+# 用 −1 表示不平衡 | n | 樹高
+由下往上算高度，只要有一處不平衡，就一路回傳 −1。
+- 左邊或右邊已經是 −1，直接回傳 −1
+- 高度差超過 1，也回傳 −1
+- 不然就回傳真正的高度
+! 每個節點都要平衡，不是只看根的左右高度。
+~~~
+def isBalanced(self, root):
+    def height(node):
+        if not node:
+            return 0
+        left = height(node.left)
+        if left == -1:
+            return -1
+        right = height(node.right)
+        if right == -1 or abs(left - right) > 1:
+            return -1
+        return 1 + max(left, right)
+    return height(root) != -1
+> I return minus one as soon as a subtree is unbalanced, so each node is visited once.
+
+@572 isSubtree | root:TreeNode, subRoot:TreeNode | bool | exact
+= [[3,4,5,1,2],[4,1,2]] -> true
+= [[3,4,5,1,2,null,null,null,null,0],[4,1,2]] -> false
+= [[12],[2]] -> false
+= [[1,1],[1]] -> true
+% [T(6,0,1,1), T(2,0,1,1)]
+# 每個節點都比一次 | n·m | 樹高
+對大樹的每個節點，問「從這裡開始是不是跟小樹一模一樣」。
+~~~
+def isSubtree(self, root, subRoot):
+    def same(a, b):
+        if not a and not b:
+            return True
+        if not a or not b or a.val != b.val:
+            return False
+        return same(a.left, b.left) and same(a.right, b.right)
+    if not root:
+        return False
+    if same(root, subRoot):
+        return True
+    return self.isSubtree(root.left, subRoot) or self.isSubtree(root.right, subRoot)
+# 寫成字串再找 | n + m | n + m
+把兩棵樹都寫成字串，問題就變成「小字串在不在大字串裡」。
+- 空的小孩也要寫出來，形狀才不會弄混
+- 一個值放一格，不要接在一起，2 才不會對到 12 的後半
+- 用一次就能找完的字串比對法（KMP）
+! 直接用語言內建的字串搜尋也能過，但最差情況會是 n·m，面試時要說清楚。
+~~~
+def isSubtree(self, root, subRoot):
+    def write(node, out):
+        if not node:
+            out.append("#")
+            return
+        out.append(str(node.val))
+        write(node.left, out)
+        write(node.right, out)
+    big = []
+    small = []
+    write(root, big)
+    write(subRoot, small)
+    fail = [0] * len(small)
+    k = 0
+    for i in range(1, len(small)):
+        while k > 0 and small[i] != small[k]:
+            k = fail[k - 1]
+        if small[i] == small[k]:
+            k += 1
+        fail[i] = k
+    k = 0
+    for item in big:
+        while k > 0 and item != small[k]:
+            k = fail[k - 1]
+        if item == small[k]:
+            k += 1
+        if k == len(small):
+            return True
+    return False
+> If I write down the empty children too, the subtree question becomes a string search.
+
+@102 levelOrder | root:TreeNode | int[][] | exact
+= [[3,9,20,null,null,15,7]] -> [[3],[9,20],[15,7]]
+= [[1]] -> [[1]]
+= [[]] -> []
+% [T(10,0,9)]
+# 遞迴，帶著層數走 | n | 樹高
+往下走時帶著目前第幾層，把值放進那一層的清單。
+~~~
+def levelOrder(self, root):
+    result = []
+    def visit(node, level):
+        if not node:
+            return
+        if level == len(result):
+            result.append([])
+        result[level].append(node.val)
+        visit(node.left, level + 1)
+        visit(node.right, level + 1)
+    visit(root, 0)
+    return result
+# 佇列，一次拿一層 | n | n
+開始處理一層之前，佇列裡剛好就是這一層的全部節點。
+- 先記住目前佇列有幾個
+- 只拿出這麼多個，它們就是同一層
+- 小孩放到後面，等下一輪
+! 個數要先固定下來，因為佇列在迴圈裡會一直變長。
+~~~
+def levelOrder(self, root):
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        result.append(level)
+    return result
+> At the start of each round, the queue holds exactly one level of the tree.
+
+@199 rightSideView | root:TreeNode | int[] | exact
+= [[1,2,3,null,5,null,4]] -> [1,3,4]
+= [[1,null,3]] -> [1,3]
+= [[]] -> []
+= [[1,2]] -> [1,2]
+% [T(10,0,9)]
+# 一層一層，拿最後一個 | n | n
+做層序走訪，每一層最後一個就是從右邊看到的。
+~~~
+def rightSideView(self, root):
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    while queue:
+        value = 0
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            value = node.val
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        result.append(value)
+    return result
+# 先走右邊的遞迴 | n | 樹高
+每一層都先走右邊，那麼第一個到達某一層的節點，就是看得到的那個。
+- 帶著層數往下走
+- 層數等於答案長度，表示這層第一次到
+- 先右後左
+! 不能只一直往右走，右邊比較短的時候，會看到左邊的節點。
+~~~
+def rightSideView(self, root):
+    result = []
+    def visit(node, level):
+        if not node:
+            return
+        if level == len(result):
+            result.append(node.val)
+        visit(node.right, level + 1)
+        visit(node.left, level + 1)
+    visit(root, 0)
+    return result
+> I visit the right child first, so the first node I meet on each level is the visible one.
+
+@235 lowestCommonAncestor | root:TreeNode, p:NodeOf, q:NodeOf | NodeVal | exact
+= [[6,2,8,0,4,7,9,null,null,3,5],2,8] -> 6
+= [[6,2,8,0,4,7,9,null,null,3,5],2,4] -> 2
+= [[2,1],2,1] -> 2
+= [[6,2,8,0,4,7,9,null,null,3,5],3,5] -> 4
+# 找兩條路，比到分開為止 | 樹高 | 樹高
+各自記下從根走到 p 和 q 的路，兩條路最後一個相同的節點就是答案。
+~~~
+def lowestCommonAncestor(self, root, p, q):
+    def path(target):
+        nodes = []
+        node = root
+        while node != target:
+            nodes.append(node)
+            if target.val < node.val:
+                node = node.left
+            else:
+                node = node.right
+        nodes.append(node)
+        return nodes
+    a = path(p)
+    b = path(q)
+    answer = root
+    for i in range(min(len(a), len(b))):
+        if a[i] != b[i]:
+            break
+        answer = a[i]
+    return answer
+# 走到分岔點 | 樹高 | 1
+搜尋樹左小右大。兩個都比較小就往左，都比較大就往右，第一次分開的地方就是答案。
+- 兩個都小於目前節點：往左
+- 兩個都大於目前節點：往右
+- 不然就是這裡
+! 目前節點剛好是 p 或 q 時也會停下來，這是對的，因為自己也算自己的祖先。
+~~~
+def lowestCommonAncestor(self, root, p, q):
+    node = root
+    while node:
+        if p.val < node.val and q.val < node.val:
+            node = node.left
+        elif p.val > node.val and q.val > node.val:
+            node = node.right
+        else:
+            return node
+    return None
+> The answer is the first node where p and q go to different sides.
+
+@98 isValidBST | root:TreeNode | bool | exact
+= [[2,1,3]] -> true
+= [[5,1,4,null,null,3,6]] -> false
+= [[5,4,6,null,null,3,7]] -> false
+= [[2,2,2]] -> false
+% [C([T(3,0,5,1), B(7,1)])]
+# 中序走訪抄出來檢查 | n | n
+搜尋樹照「左、中、右」走，會得到由小到大的數。抄成陣列，再檢查有沒有遞增。
+~~~
+def isValidBST(self, root):
+    values = []
+    def visit(node):
+        if not node:
+            return
+        visit(node.left)
+        values.append(node.val)
+        visit(node.right)
+    visit(root)
+    for i in range(1, len(values)):
+        if values[i] <= values[i - 1]:
+            return False
+    return True
+# 帶著上下限往下走 | n | 樹高
+每個節點都有允許的範圍。往左走，上限變成自己；往右走，下限變成自己。
+- 一開始沒有上下限
+- 值不在範圍裡就不合法
+- 左右兩邊都要合法
+! 只檢查「左小孩 < 自己 < 右小孩」不夠，孫子也可能超出範圍。
+~~~
+def isValidBST(self, root):
+    def check(node, low, high):
+        if not node:
+            return True
+        if low and node.val <= low.val:
+            return False
+        if high and node.val >= high.val:
+            return False
+        return check(node.left, low, node) and check(node.right, node, high)
+    return check(root, None, None)
+> Every node must stay inside a range that gets narrower as I go down.
+
+@230 kthSmallest | root:TreeNode, k:int | int | exact
+= [[3,1,4,null,2],1] -> 1
+= [[5,3,6,2,4,null,null,1],3] -> 3
+= [[1],1] -> 1
+% W(lambda t: [t, R(1,len([x for x in t if x is not None]))], B(8,1))
+# 全部抄出來再拿 | n | n
+中序走訪會由小到大，抄成陣列，拿第 k 個。
+~~~
+def kthSmallest(self, root, k):
+    values = []
+    def visit(node):
+        if not node:
+            return
+        visit(node.left)
+        values.append(node.val)
+        visit(node.right)
+    visit(root)
+    return values[k - 1]
+# 用堆疊走，數到 k 就停 | 樹高 + k | 樹高
+自己管理堆疊做中序走訪，第 k 個拿出來時就能馬上結束。
+- 一路往左，沿途放進堆疊
+- 拿出一個，k 減一，變成 0 就是答案
+- 再轉去它的右邊
+! 常見追問：樹一直變動、又常常要查怎麼辦？可以在每個節點多記左邊有幾個。
+~~~
+def kthSmallest(self, root, k):
+    stack = []
+    node = root
+    while node or stack:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        k -= 1
+        if k == 0:
+            return node.val
+        node = node.right
+    return -1
+> An in-order walk visits the values in sorted order, so I can stop at the k-th one.
+
+@236 lowestCommonAncestor | root:TreeNode, p:NodeOf, q:NodeOf | NodeVal | exact
+= [[3,5,1,6,2,0,8,null,null,7,4],5,1] -> 3
+= [[3,5,1,6,2,0,8,null,null,7,4],5,4] -> 5
+= [[1,2],1,2] -> 1
+= [[3,5,1,6,2,0,8,null,null,7,4],7,6] -> 5
+# 記住每個人的爸爸 | n | n
+先走一遍，記下每個節點的父節點。從 p 往上收集祖先，再從 q 往上找第一個遇到的。
+~~~
+def lowestCommonAncestor(self, root, p, q):
+    parent = {}
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.left:
+            parent[node.left] = node
+            stack.append(node.left)
+        if node.right:
+            parent[node.right] = node
+            stack.append(node.right)
+    ancestors = set()
+    node = p
+    while node != root:
+        ancestors.add(node)
+        node = parent[node]
+    ancestors.add(root)
+    node = q
+    while node not in ancestors:
+        node = parent[node]
+    return node
+# 遞迴，由下往上回報 | n | 樹高
+每個子樹回報「我這裡有沒有找到 p 或 q」。左右都有找到，自己就是答案。
+- 空的，或自己就是 p 或 q：回傳自己
+- 左右都有回報：答案是自己
+- 只有一邊有：把那邊的結果往上傳
+! 找到 p 就不必再往下，因為 q 就算在它底下，答案也還是 p。
+~~~
+def lowestCommonAncestor(self, root, p, q):
+    if not root or root == p or root == q:
+        return root
+    left = self.lowestCommonAncestor(root.left, p, q)
+    right = self.lowestCommonAncestor(root.right, p, q)
+    if left and right:
+        return root
+    return left if left else right
+> If one target is found on each side, the current node is the lowest common ancestor.
+
+@105 buildTree | preorder:int[], inorder:int[] | TreeNode | exact
+= [[3,9,20,15,7],[9,3,15,20,7]] -> [3,9,20,null,null,15,7]
+= [[-1],[-1]] -> [-1]
+= [[1,2],[2,1]] -> [1,2]
+= [[1,2,3],[1,2,3]] -> [1,null,2,null,3]
+# 找根，切開，遞迴 | n² | n²
+前序的第一個是根，在中序裡找到它，左右兩段就是左右子樹。每次都重找、重切。
+~~~
+def buildTree(self, preorder, inorder):
+    if not preorder:
+        return None
+    root = TreeNode(preorder[0])
+    mid = 0
+    while inorder[mid] != preorder[0]:
+        mid += 1
+    root.left = self.buildTree(preorder[1:mid + 1], inorder[:mid])
+    root.right = self.buildTree(preorder[mid + 1:], inorder[mid + 1:])
+    return root
+# 先記位置，用索引代替切割 | n | n
+先用雜湊表記住每個值在中序的位置，並用範圍代替複製陣列。
+- 前序照順序一個一個拿當根
+- 用位置把中序範圍切成左右
+- 範圍空了就回傳空
+! 一定要先建左邊再建右邊，因為前序的順序就是根、左、右。
+~~~
+def buildTree(self, preorder, inorder):
+    where = {}
+    for i in range(len(inorder)):
+        where[inorder[i]] = i
+    self.next = 0
+    def build(low, high):
+        if low > high:
+            return None
+        value = preorder[self.next]
+        self.next += 1
+        node = TreeNode(value)
+        mid = where[value]
+        node.left = build(low, mid - 1)
+        node.right = build(mid + 1, high)
+        return node
+    return build(0, len(inorder) - 1)
+> The first preorder value is the root, and its position in the inorder list splits the tree.
+
+@1448 goodNodes | root:TreeNode | int | exact
+= [[3,1,4,3,null,1,5]] -> 4
+= [[3,3,null,4,2]] -> 3
+= [[1]] -> 1
+% [T(9,-3,3,1)]
+# 帶著整條路往下走 | n·樹高 | 樹高
+往下走時記住從根到這裡的所有值，每個節點都跟整條路比一次。
+~~~
+def goodNodes(self, root):
+    path = []
+    def visit(node):
+        if not node:
+            return 0
+        good = 1
+        for value in path:
+            if value > node.val:
+                good = 0
+        path.append(node.val)
+        good += visit(node.left) + visit(node.right)
+        path.pop()
+        return good
+    return visit(root)
+# 只帶最大值 | n | 樹高
+判斷只需要知道「這條路目前的最大值」，不用整條路。
+- 自己不小於最大值，就是好節點
+- 更新最大值再往下傳
+! 值可能是負的，最大值要從根的值開始，不能從 0 開始。
+~~~
+def goodNodes(self, root):
+    def visit(node, biggest):
+        if not node:
+            return 0
+        good = 1 if node.val >= biggest else 0
+        biggest = max(biggest, node.val)
+        return good + visit(node.left, biggest) + visit(node.right, biggest)
+    return visit(root, root.val)
+> I only need to carry the largest value seen on the way down.
+
+@124 maxPathSum | root:TreeNode | int | exact
+= [[1,2,3]] -> 6
+= [[-10,9,20,null,null,15,7]] -> 42
+= [[-3]] -> -3
+= [[2,-1]] -> 2
+% [T(8,-9,9,1)]
+# 每個節點都重算 | n² | 樹高
+把每個節點當作路的最高點，各自重新算左右能往下拿多少。
+~~~
+def maxPathSum(self, root):
+    def down(node):
+        if not node:
+            return 0
+        return max(0, node.val + max(down(node.left), down(node.right)))
+    best = root.val + down(root.left) + down(root.right)
+    if root.left:
+        best = max(best, self.maxPathSum(root.left))
+    if root.right:
+        best = max(best, self.maxPathSum(root.right))
+    return best
+# 往上回報，順便更新答案 | n | 樹高
+每個節點做兩件事：用左右兩邊更新答案，再告訴上一層「從我往下最多能拿多少」。
+- 小孩回報的是負數，就當 0，不要接
+- 經過自己的路＝自己＋左＋右
+- 往上回報只能選一邊
+! 答案不能從 0 開始，因為可能全部都是負數。
+~~~
+def maxPathSum(self, root):
+    self.best = root.val
+    def down(node):
+        if not node:
+            return 0
+        left = max(0, down(node.left))
+        right = max(0, down(node.right))
+        self.best = max(self.best, node.val + left + right)
+        return node.val + max(left, right)
+    down(root)
+    return self.best
+> A path can use both sides at its top node, but only one side can continue upward.
+
+@297 class Codec | codec | codec | exact
+= [[1,2,3,null,null,4,5]] -> [1,2,3,null,null,4,5]
+= [[]] -> []
+= [[-1,null,-22]] -> [-1,null,-22]
+% [T(9,-20,20)]
+# 一層一層寫 | n | n
+用佇列由上往下寫，空的小孩寫成 #。讀的時候也照同樣的順序，一次接兩個小孩。
+~~~
+class Codec:
+    def serialize(self, root):
+        out = []
+        queue = deque([root])
+        while queue:
+            node = queue.popleft()
+            if not node:
+                out.append("#")
+                continue
+            out.append(str(node.val))
+            queue.append(node.left)
+            queue.append(node.right)
+        return ",".join(out)
+
+    def deserialize(self, data):
+        items = data.split(",")
+        if items[0] == "#":
+            return None
+        root = TreeNode(int(items[0]))
+        queue = deque([root])
+        i = 1
+        while queue:
+            node = queue.popleft()
+            if items[i] != "#":
+                node.left = TreeNode(int(items[i]))
+                queue.append(node.left)
+            if items[i + 1] != "#":
+                node.right = TreeNode(int(items[i + 1]))
+                queue.append(node.right)
+            i += 2
+        return root
+# 前序加上空記號 | n | n
+照「自己、左、右」寫，空的寫 #。讀的時候用同一個順序遞迴，程式最短，面試比較不容易寫錯。
+- 寫：遇到空就寫 #
+- 讀：遇到 # 就回傳空，不然建節點，再讀左、讀右
+! 時間複雜度兩種一樣。少了空記號，光靠前序沒辦法還原形狀。
+~~~
+class Codec:
+    def serialize(self, root):
+        out = []
+        def write(node):
+            if not node:
+                out.append("#")
+                return
+            out.append(str(node.val))
+            write(node.left)
+            write(node.right)
+        write(root)
+        return ",".join(out)
+
+    def deserialize(self, data):
+        items = data.split(",")
+        self.pos = 0
+        def read():
+            item = items[self.pos]
+            self.pos += 1
+            if item == "#":
+                return None
+            node = TreeNode(int(item))
+            node.left = read()
+            node.right = read()
+            return node
+        return read()
+> I also write a marker for empty children, so the shape can be rebuilt from one traversal.
+
+@703 class KthLargest | :int,int[], add:int>int | design | exact
+= [["KthLargest",3,[4,5,8,2]],["add",3],["add",5],["add",10],["add",9],["add",4]] -> [null,4,5,5,8,8]
+= [["KthLargest",1,[]],["add",-3],["add",-2],["add",-4]] -> [null,-3,-2,-2]
+= [["KthLargest",2,[0]],["add",-1],["add",1],["add",-2]] -> [null,-1,0,0]
+# 每次加完重新排序 | n log n | n
+全部留著，每次新增就排序，拿倒數第 k 個。
+~~~
+class KthLargest:
+    def __init__(self, k, nums):
+        self.k = k
+        self.items = list(nums)
+
+    def add(self, val):
+        self.items.append(val)
+        self.items.sort()
+        return self.items[len(self.items) - self.k]
+# 只留 k 個的小頂堆 | log k | k
+只留最大的 k 個。堆頂是這 k 個裡最小的，也就是第 k 大。
+- 新的數先放進堆
+- 超過 k 個，就丟掉最小的
+- 堆頂就是答案
+! 找第 k 大要用「小頂堆」，跟直覺相反。
+~~~
+class KthLargest:
+    def __init__(self, k, nums):
+        self.k = k
+        self.heap = []
+        for x in nums:
+            self.add(x)
+
+    def add(self, val):
+        heapq.heappush(self.heap, val)
+        if len(self.heap) > self.k:
+            heapq.heappop(self.heap)
+        return self.heap[0]
+> I keep only the k largest values, so the smallest of them is the answer.
+
+@1046 lastStoneWeight | stones:int[] | int | exact
+= [[2,7,4,1,8,1]] -> 1
+= [[1]] -> 1
+= [[2,2]] -> 0
+% [L(1,8,1,9)]
+# 每次重新排序 | n² log n | n
+排序後拿最重的兩顆來撞，剩下的放回去再排一次。
+~~~
+def lastStoneWeight(self, stones):
+    items = list(stones)
+    while len(items) > 1:
+        items.sort()
+        a = items.pop()
+        b = items.pop()
+        if a > b:
+            items.append(a - b)
+    return items[0] if items else 0
+# 大頂堆 | n log n | n
+一直要拿最大的，正好是堆的工作。
+- 全部放進堆
+- 拿兩個最大的，不一樣重就把差放回去
+- 剩一個或沒有就結束
+! Python 只有小頂堆，所以存負數，拿出來再變回正的。
+~~~
+def lastStoneWeight(self, stones):
+    heap = []
+    for x in stones:
+        heapq.heappush(heap, -x)
+    while len(heap) > 1:
+        a = -heapq.heappop(heap)
+        b = -heapq.heappop(heap)
+        if a > b:
+            heapq.heappush(heap, -(a - b))
+    return -heap[0] if heap else 0
+> I always need the two largest stones, which is exactly what a max-heap gives me.
+
+@215 findKthLargest | nums:int[], k:int | int | exact
+= [[3,2,1,5,6,4],2] -> 5
+= [[3,2,3,1,2,4,5,5,6],4] -> 4
+= [[1],1] -> 1
+= [[2,2,2],3] -> 2
+% W(lambda a: [a, R(1,len(a))], L(1,9,-5,5))
+# 小頂堆留 k 個 | n log k | k
+只留最大的 k 個，堆頂就是第 k 大。穩定又好寫，面試先寫這個也可以。
+~~~
+def findKthLargest(self, nums, k):
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]
+# 快速選擇 | 平均 n | n
+隨機挑一個數，把陣列分成比較大、一樣、比較小三堆，再只看答案在的那一堆。
+- 比較大的那堆夠 k 個，就去那堆找
+- 加上一樣的才夠，答案就是挑到的那個數
+- 不然去比較小的那堆，k 要扣掉前面的個數
+! 一定要隨機挑，不然遇到特別的資料會退化成 n²。
+~~~
+def findKthLargest(self, nums, k):
+    items = nums
+    while True:
+        pivot = items[random.randrange(len(items))]
+        bigger = [x for x in items if x > pivot]
+        same = [x for x in items if x == pivot]
+        smaller = [x for x in items if x < pivot]
+        if k <= len(bigger):
+            items = bigger
+        elif k <= len(bigger) + len(same):
+            return pivot
+        else:
+            k -= len(bigger) + len(same)
+            items = smaller
+> Quickselect only continues into one part, so the average time is linear.
+
+@973 kClosest | points:int[][], k:int | int[][] | set
+= [[[1,3],[-2,2]],1] -> [[-2,2]]
+= [[[3,3],[5,-1],[-2,4]],2] -> [[3,3],[-2,4]]
+= [[[0,1],[1,0]],2] -> [[0,1],[1,0]]
+# 照距離排序 | n log n | n
+全部照距離排好，拿前 k 個。
+~~~
+def kClosest(self, points, k):
+    ordered = sorted(points, key=lambda p: p[0] * p[0] + p[1] * p[1])
+    return ordered[:k]
+# 大頂堆留 k 個 | n log k | k
+只留最近的 k 個，堆頂是其中最遠的，有更近的來就把它換掉。
+- 存（距離，第幾個點）
+- 超過 k 個就丟掉最遠的
+! 比距離不必開根號，平方就能比大小，也避免小數誤差。
+~~~
+def kClosest(self, points, k):
+    heap = []
+    for i in range(len(points)):
+        x = points[i][0]
+        y = points[i][1]
+        heapq.heappush(heap, (-(x * x + y * y), i))
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return [points[item[1]] for item in heap]
+> I keep the k closest points in a max-heap and drop the farthest one when it's full.
+
+@23 mergeKLists | lists:ListNode[] | ListNode | exact
+= [[[1,4,5],[1,3,4],[2,6]]] -> [1,1,2,3,4,4,5,6]
+= [[]] -> []
+= [[[]]] -> []
+= [[[2],[],[-1]]] -> [-1,2]
+% [[sorted(L(0,4,-9,9)) for _ in range(R(0,4))]]
+# 全部收集再排序 | n log n | n
+把所有值抄出來排序，再做成新的串列。n 是全部節點的數量。
+~~~
+def mergeKLists(self, lists):
+    values = []
+    for node in lists:
+        while node:
+            values.append(node.val)
+            node = node.next
+    values.sort()
+    dummy = ListNode(0)
+    tail = dummy
+    for value in values:
+        tail.next = ListNode(value)
+        tail = tail.next
+    return dummy.next
+# 堆，比各串的開頭 | n log k | k
+答案的下一個，一定是某一串目前的開頭，所以堆裡只要放 k 個開頭。
+- 每一串的開頭先進堆
+- 拿最小的接上去，再把它的下一個放進堆
+! 值相同時堆會去比第二個欄位，所以放「第幾串」當第二欄，避免去比節點。
+~~~
+def mergeKLists(self, lists):
+    heap = []
+    for i in range(len(lists)):
+        if lists[i]:
+            heapq.heappush(heap, (lists[i].val, i))
+    dummy = ListNode(0)
+    tail = dummy
+    while heap:
+        value, i = heapq.heappop(heap)
+        node = lists[i]
+        tail.next = node
+        tail = node
+        lists[i] = node.next
+        if lists[i]:
+            heapq.heappush(heap, (lists[i].val, i))
+    return dummy.next
+> The next smallest node must be the head of one of the lists, so the heap only holds k items.
+
+@295 class MedianFinder | addNum:int>void, findMedian:>double | design | exact
+= [["MedianFinder"],["addNum",1],["addNum",2],["findMedian"],["addNum",3],["findMedian"]] -> [null,null,null,1.5,null,2]
+= [["MedianFinder"],["addNum",-1],["findMedian"],["addNum",-2],["findMedian"],["addNum",-3],["findMedian"]] -> [null,null,-1,null,-1.5,null,-2]
+= [["MedianFinder"],["addNum",5],["addNum",5],["addNum",0],["addNum",9],["findMedian"]] -> [null,null,null,null,null,5]
+# 保持排好的陣列 | n | n
+每次把新的數插到正確位置，查中位數就很快，但插入要搬動後面的數。
+~~~
+class MedianFinder:
+    def __init__(self):
+        self.items = []
+
+    def addNum(self, num):
+        self.items.append(num)
+        i = len(self.items) - 1
+        while i > 0 and self.items[i - 1] > self.items[i]:
+            self.items[i - 1], self.items[i] = self.items[i], self.items[i - 1]
+            i -= 1
+
+    def findMedian(self):
+        n = len(self.items)
+        if n % 2 == 1:
+            return self.items[n // 2] / 1.0
+        return (self.items[n // 2 - 1] + self.items[n // 2]) / 2.0
+# 兩個堆，各管一半 | log n | n
+小的一半放大頂堆，大的一半放小頂堆，中位數就在兩個堆頂。
+- 新的數先進小的那半，再把那半最大的搬到大的那半
+- 大的那半比較多，就搬一個回來
+- 這樣小的那半會一樣多，或多一個
+! 先丟過去再搬回來，就能保證左邊全部不大於右邊，不必分很多情況。
+~~~
+class MedianFinder:
+    def __init__(self):
+        self.small = []
+        self.large = []
+
+    def addNum(self, num):
+        heapq.heappush(self.small, -num)
+        heapq.heappush(self.large, -heapq.heappop(self.small))
+        if len(self.large) > len(self.small):
+            heapq.heappush(self.small, -heapq.heappop(self.large))
+
+    def findMedian(self):
+        if len(self.small) > len(self.large):
+            return -self.small[0] / 1.0
+        return (-self.small[0] + self.large[0]) / 2.0
+> Two heaps split the numbers in half, so the median is always at the top.
+
+@621 leastInterval | tasks:char[], n:int | int | exact
+= [["A","A","A","B","B","B"],2] -> 8
+= [["A","C","A","B","D","B"],1] -> 6
+= [["A","A","A","B","B","B"],0] -> 6
+= [["A"],5] -> 1
+% [[C("ABC") for _ in range(R(1,8))], R(0,3)]
+# 照時間模擬 | 答案長度 | 1
+每一輪有 n+1 格，挑剩最多的工作來做，不夠就空著。字母只有 26 種，排序算常數。
+~~~
+def leastInterval(self, tasks, n):
+    count = [0] * 26
+    for t in tasks:
+        count[ord(t) - ord('A')] += 1
+    remaining = len(tasks)
+    time = 0
+    while remaining > 0:
+        count.sort(reverse=True)
+        for i in range(n + 1):
+            if remaining == 0:
+                break
+            time += 1
+            if i < 26 and count[i] > 0:
+                count[i] -= 1
+                remaining -= 1
+    return time
+# 直接算格子 | n | 1
+最多的那種工作決定骨架：中間有（次數 − 1）段，每段長 n+1，最後再放並列最多的那幾種。
+- 骨架長度＝（最多次數 − 1）×（n + 1）＋ 並列最多的種類數
+- 工作很多時不需要空格，答案就是工作總數
+! 兩個取比較大的，忘了跟工作總數比是最常見的錯。
+~~~
+def leastInterval(self, tasks, n):
+    count = [0] * 26
+    for t in tasks:
+        count[ord(t) - ord('A')] += 1
+    most = max(count)
+    ties = 0
+    for c in count:
+        if c == most:
+            ties += 1
+    return max(len(tasks), (most - 1) * (n + 1) + ties)
+> The most frequent task sets the frame, and the other tasks fill the gaps.
+
+@767 reorganizeString | s:string | string | rearrange
+= ["aab"] -> "aba"
+= ["aaab"] -> ""
+= ["a"] -> "a"
+= ["vvvlo"] -> "vlvov"
+% [S(1,8,"abc")]
+# 大頂堆，每次拿最多的 | n log k | k
+每次放剩最多的字母，剛放過的先扣著，下一輪才還回去。k 是字母種類數。
+~~~
+def reorganizeString(self, s):
+    count = {}
+    for ch in s:
+        count[ch] = count.get(ch, 0) + 1
+    heap = []
+    for ch in count:
+        heapq.heappush(heap, (-count[ch], ch))
+    result = ""
+    held_count = 0
+    held_char = ""
+    while heap:
+        amount, ch = heapq.heappop(heap)
+        result += ch
+        if held_count < 0:
+            heapq.heappush(heap, (held_count, held_char))
+        held_count = amount + 1
+        held_char = ch
+    return result if len(result) == len(s) else ""
+# 先放偶數格，再放奇數格 | n | n
+最多的字母先放在 0、2、4…，其他接著放，放到底就從 1 開始放奇數格。
+- 最多的字母超過（n + 1）// 2 個，就不可能
+- 先放最多的那個字母
+- 位置每次加 2，超過就跳到 1
+! 一定要從最多的字母開始放，不然它可能會在繞回來時碰到自己。
+~~~
+def reorganizeString(self, s):
+    n = len(s)
+    count = [0] * 26
+    for ch in s:
+        count[ord(ch) - ord('a')] += 1
+    top = 0
+    for i in range(26):
+        if count[i] > count[top]:
+            top = i
+    if count[top] > (n + 1) // 2:
+        return ""
+    result = [""] * n
+    pos = 0
+    for k in range(26):
+        i = (top + k) % 26
+        for _ in range(count[i]):
+            result[pos] = chr(ord('a') + i)
+            pos += 2
+            if pos >= n:
+                pos = 1
+    return "".join(result)
+> I place the most common letter in the even positions first, so it never touches itself.

@@ -1,0 +1,6247 @@
+@@ 1 0
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        for (int i = 0; i < (int)nums.size(); ++i) {
+            for (int j = i + 1; j < (int)nums.size(); ++j) {
+                if (nums[i] + nums[j] == target) {
+                    return {i, j};
+                }
+            }
+        }
+        return {};
+    }
+};
+
+@@ 1 1
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        unordered_map<int, int> seen;
+        for (int i = 0; i < (int)nums.size(); ++i) {
+            int x = nums[i];
+            if (seen.count(target - x)) {
+                return {seen[target - x], i};
+            }
+            seen[x] = i;
+        }
+        return {};
+    }
+};
+
+@@ 3 0
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        int best = 0;
+        for (int start = 0; start < (int)s.size(); ++start) {
+            unordered_set<char> seen;
+            for (int end = start; end < (int)s.size(); ++end) {
+                if (seen.find(s[end]) != seen.end()) {
+                    break;
+                }
+                seen.insert(s[end]);
+                best = max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+};
+
+@@ 3 1
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_map<char, int> last;
+        int left = 0;
+        int best = 0;
+        for (int right = 0; right < (int)s.size(); ++right) {
+            char ch = s[right];
+            if (last.find(ch) != last.end() && last[ch] >= left) {
+                left = last[ch] + 1;
+            }
+            last[ch] = right;
+            best = max(best, right - left + 1);
+        }
+        return best;
+    }
+};
+
+@@ 4 0
+class Solution {
+public:
+    double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
+        int total = nums1.size() + nums2.size();
+        int i = 0;
+        int j = 0;
+        int previous = 0;
+        int current = 0;
+        for (int step = 0; step < total / 2 + 1; ++step) {
+            previous = current;
+            if (j == (int)nums2.size() || (i < (int)nums1.size() && nums1[i] <= nums2[j])) {
+                current = nums1[i];
+                i += 1;
+            } else {
+                current = nums2[j];
+                j += 1;
+            }
+        }
+        if (total % 2 == 1) {
+            return current / 1.0;
+        }
+        return (previous + current) / 2.0;
+    }
+};
+
+@@ 4 1
+class Solution {
+public:
+    double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
+        if (nums1.size() > nums2.size()) {
+            swap(nums1, nums2);
+        }
+        int m = nums1.size();
+        int n = nums2.size();
+        int half = (m + n + 1) / 2;
+        int low = 0;
+        int high = m;
+        while (true) {
+            int i = (low + high) / 2;
+            int j = half - i;
+            int left1 = i > 0 ? nums1[i - 1] : -1000000000;
+            int right1 = i < m ? nums1[i] : 1000000000;
+            int left2 = j > 0 ? nums2[j - 1] : -1000000000;
+            int right2 = j < n ? nums2[j] : 1000000000;
+            if (left1 > right2) {
+                high = i - 1;
+            } else if (left2 > right1) {
+                low = i + 1;
+            } else {
+                if ((m + n) % 2 == 1) {
+                    return max(left1, left2) / 1.0;
+                }
+                return (max(left1, left2) + min(right1, right2)) / 2.0;
+            }
+        }
+    }
+};
+
+@@ 5 0
+class Solution {
+public:
+    string longestPalindrome(string s) {
+        function<bool(int, int)> isPalindrome = [&](int left, int right) {
+            while (left < right) {
+                if (s[left] != s[right]) {
+                    return false;
+                }
+                ++left;
+                --right;
+            }
+            return true;
+        };
+        string best = "";
+        for (int start = 0; start < (int)s.size(); ++start) {
+            for (int end = start; end < (int)s.size(); ++end) {
+                if (end - start + 1 > (int)best.size() && isPalindrome(start, end)) {
+                    best = s.substr(start, end - start + 1);
+                }
+            }
+        }
+        return best;
+    }
+};
+
+@@ 5 1
+class Solution {
+public:
+    string longestPalindrome(string s) {
+        int bestStart = 0;
+        int bestLen = 0;
+        for (int center = 0; center < (int)s.size(); ++center) {
+            for (int extra = 0; extra < 2; ++extra) {
+                int left = center;
+                int right = center + extra;
+                while (left >= 0 && right < (int)s.size() && s[left] == s[right]) {
+                    --left;
+                    ++right;
+                }
+                if (right - left - 1 > bestLen) {
+                    bestLen = right - left - 1;
+                    bestStart = left + 1;
+                }
+            }
+        }
+        return s.substr(bestStart, bestLen);
+    }
+};
+
+@@ 10 0
+class Solution {
+public:
+    bool isMatch(string s, string p) {
+        function<bool(int, int)> match = [&](int i, int j) -> bool {
+            if (j == (int)p.size()) {
+                return i == (int)s.size();
+            }
+            bool first = i < (int)s.size() && (p[j] == s[i] || p[j] == '.');
+            if (j + 1 < (int)p.size() && p[j + 1] == '*') {
+                return match(i, j + 2) || (first && match(i + 1, j));
+            }
+            return first && match(i + 1, j + 1);
+        };
+        return match(0, 0);
+    }
+};
+
+@@ 10 1
+class Solution {
+public:
+    bool isMatch(string s, string p) {
+        int m = s.size();
+        int n = p.size();
+        vector<vector<bool>> ok(m + 1, vector<bool>(n + 1, false));
+        ok[m][n] = true;
+        for (int i = m; i >= 0; --i) {
+            for (int j = n - 1; j >= 0; --j) {
+                bool first = i < m && (p[j] == s[i] || p[j] == '.');
+                if (j + 1 < n && p[j + 1] == '*') {
+                    ok[i][j] = ok[i][j + 2] || (first && ok[i + 1][j]);
+                } else {
+                    ok[i][j] = first && ok[i + 1][j + 1];
+                }
+            }
+        }
+        return ok[0][0];
+    }
+};
+
+@@ 11 0
+class Solution {
+public:
+    int maxArea(vector<int>& height) {
+        int best = 0;
+        for (int i = 0; i < (int)height.size(); ++i) {
+            for (int j = i + 1; j < (int)height.size(); ++j) {
+                best = max(best, (j - i) * min(height[i], height[j]));
+            }
+        }
+        return best;
+    }
+};
+
+@@ 11 1
+class Solution {
+public:
+    int maxArea(vector<int>& height) {
+        int left = 0;
+        int right = (int)height.size() - 1;
+        int best = 0;
+        while (left < right) {
+            best = max(best, (right - left) * min(height[left], height[right]));
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return best;
+    }
+};
+
+@@ 15 0
+class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        vector<int> ordered = nums;
+        sort(ordered.begin(), ordered.end());
+        int n = ordered.size();
+        unordered_set<string> seen;
+        vector<vector<int>> result;
+        for (int i = 0; i < n; ++i) {
+            for (int j = i + 1; j < n; ++j) {
+                for (int k = j + 1; k < n; ++k) {
+                    if (ordered[i] + ordered[j] + ordered[k] == 0) {
+                        string key = to_string(ordered[i]) + "," + to_string(ordered[j]) + "," + to_string(ordered[k]);
+                        if (seen.find(key) == seen.end()) {
+                            seen.insert(key);
+                            result.push_back({ordered[i], ordered[j], ordered[k]});
+                        }
+                    }
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 15 1
+class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        int n = nums.size();
+        vector<vector<int>> result;
+        for (int i = 0; i < n - 2; ++i) {
+            if (nums[i] > 0) {
+                break;
+            }
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            int left = i + 1;
+            int right = n - 1;
+            while (left < right) {
+                int total = nums[i] + nums[left] + nums[right];
+                if (total < 0) {
+                    left++;
+                } else if (total > 0) {
+                    right--;
+                } else {
+                    result.push_back({nums[i], nums[left], nums[right]});
+                    left++;
+                    right--;
+                    while (left < right && nums[left] == nums[left - 1]) {
+                        left++;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 17 0
+class Solution {
+public:
+    vector<string> letterCombinations(string digits) {
+        if (digits == "") {
+            return {};
+        }
+        vector<string> letters = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        vector<string> result = {""};
+        for (char d : digits) {
+            vector<string> following;
+            for (const string& text : result) {
+                for (char ch : letters[d - '0']) {
+                    following.push_back(text + ch);
+                }
+            }
+            result = following;
+        }
+        return result;
+    }
+};
+
+@@ 17 1
+class Solution {
+public:
+    vector<string> letterCombinations(string digits) {
+        vector<string> letters = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        vector<string> result;
+        string path;
+        function<void(int)> build = [&](int i) {
+            if (i == (int)digits.size()) {
+                result.push_back(path);
+                return;
+            }
+            for (char ch : letters[digits[i] - '0']) {
+                path.push_back(ch);
+                build(i + 1);
+                path.pop_back();
+            }
+        };
+        if (digits.size() > 0) {
+            build(0);
+        }
+        return result;
+    }
+};
+
+@@ 19 0
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        int length = 0;
+        ListNode* node = head;
+        while (node) {
+            length += 1;
+            node = node->next;
+        }
+        ListNode dummy(0);
+        dummy.next = head;
+        node = &dummy;
+        for (int step = 0; step < length - n; ++step) {
+            node = node->next;
+        }
+        node->next = node->next->next;
+        return dummy.next;
+    }
+};
+
+@@ 19 1
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        ListNode dummy(0);
+        dummy.next = head;
+        ListNode* front = &dummy;
+        ListNode* back = &dummy;
+        for (int step = 0; step < n; ++step) {
+            front = front->next;
+        }
+        while (front->next) {
+            front = front->next;
+            back = back->next;
+        }
+        back->next = back->next->next;
+        return dummy.next;
+    }
+};
+
+@@ 20 0
+class Solution {
+public:
+    bool isValid(string s) {
+        bool changed = true;
+        while (changed) {
+            int size = s.size();
+            for (const string& pair : {"()", "[]", "{}"}) {
+                size_t pos = 0;
+                while ((pos = s.find(pair, pos)) != string::npos) {
+                    s.erase(pos, 2);
+                }
+            }
+            changed = (int)s.size() < size;
+        }
+        return s.empty();
+    }
+};
+
+@@ 20 1
+class Solution {
+public:
+    bool isValid(string s) {
+        unordered_map<char, char> pairs = {{')', '('}, {']', '['}, {'}', '{'}};
+        vector<char> stack;
+        for (char ch : s) {
+            if (pairs.count(ch)) {
+                if (stack.empty() || stack.back() != pairs[ch]) {
+                    return false;
+                }
+                stack.pop_back();
+            } else {
+                stack.push_back(ch);
+            }
+        }
+        return stack.empty();
+    }
+};
+
+@@ 21 0
+class Solution {
+public:
+    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        if (!list1) {
+            return list2;
+        }
+        if (!list2) {
+            return list1;
+        }
+        if (list1->val <= list2->val) {
+            list1->next = mergeTwoLists(list1->next, list2);
+            return list1;
+        }
+        list2->next = mergeTwoLists(list1, list2->next);
+        return list2;
+    }
+};
+
+@@ 21 1
+class Solution {
+public:
+    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        ListNode dummy(0);
+        ListNode* tail = &dummy;
+        while (list1 && list2) {
+            if (list1->val <= list2->val) {
+                tail->next = list1;
+                list1 = list1->next;
+            } else {
+                tail->next = list2;
+                list2 = list2->next;
+            }
+            tail = tail->next;
+        }
+        tail->next = list1 ? list1 : list2;
+        return dummy.next;
+    }
+};
+
+@@ 22 0
+class Solution {
+public:
+    vector<string> generateParenthesis(int n) {
+        vector<string> result;
+        function<bool(const string&)> valid = [&](const string& text) {
+            int openCount = 0;
+            for (char ch : text) {
+                if (ch == '(') {
+                    openCount += 1;
+                } else {
+                    openCount -= 1;
+                }
+                if (openCount < 0) {
+                    return false;
+                }
+            }
+            return openCount == 0;
+        };
+        function<void(string)> build = [&](string text) {
+            if ((int)text.size() == 2 * n) {
+                if (valid(text)) {
+                    result.push_back(text);
+                }
+                return;
+            }
+            build(text + "(");
+            build(text + ")");
+        };
+        build("");
+        return result;
+    }
+};
+
+@@ 22 1
+class Solution {
+public:
+    vector<string> generateParenthesis(int n) {
+        vector<string> result;
+        function<void(string, int, int)> build = [&](string text, int left, int right) {
+            if ((int)text.size() == 2 * n) {
+                result.push_back(text);
+                return;
+            }
+            if (left < n) {
+                build(text + "(", left + 1, right);
+            }
+            if (right < left) {
+                build(text + ")", left, right + 1);
+            }
+        };
+        build("", 0, 0);
+        return result;
+    }
+};
+
+@@ 23 0
+class Solution {
+public:
+    ListNode* mergeKLists(vector<ListNode*>& lists) {
+        vector<int> values;
+        for (ListNode* node : lists) {
+            while (node) {
+                values.push_back(node->val);
+                node = node->next;
+            }
+        }
+        sort(values.begin(), values.end());
+        ListNode* dummy = new ListNode(0);
+        ListNode* tail = dummy;
+        for (int value : values) {
+            tail->next = new ListNode(value);
+            tail = tail->next;
+        }
+        return dummy->next;
+    }
+};
+
+@@ 23 1
+class Solution {
+public:
+    ListNode* mergeKLists(vector<ListNode*>& lists) {
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> heap;
+        for (int i = 0; i < static_cast<int>(lists.size()); ++i) {
+            if (lists[i]) {
+                heap.push({lists[i]->val, i});
+            }
+        }
+        ListNode* dummy = new ListNode(0);
+        ListNode* tail = dummy;
+        while (!heap.empty()) {
+            auto [value, i] = heap.top();
+            heap.pop();
+            ListNode* node = lists[i];
+            tail->next = node;
+            tail = node;
+            lists[i] = node->next;
+            if (lists[i]) {
+                heap.push({lists[i]->val, i});
+            }
+        }
+        return dummy->next;
+    }
+};
+
+@@ 25 0
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        vector<int> values;
+        ListNode* node = head;
+        while (node) {
+            values.push_back(node->val);
+            node = node->next;
+        }
+        for (int start = 0; start < (int)values.size() - k + 1; start += k) {
+            int left = start;
+            int right = start + k - 1;
+            while (left < right) {
+                swap(values[left], values[right]);
+                left++;
+                right--;
+            }
+        }
+        node = head;
+        int i = 0;
+        while (node) {
+            node->val = values[i];
+            i++;
+            node = node->next;
+        }
+        return head;
+    }
+};
+
+@@ 25 1
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        ListNode* dummy = new ListNode(0);
+        dummy->next = head;
+        ListNode* before = dummy;
+        while (true) {
+            ListNode* last = before;
+            for (int i = 0; i < k; i++) {
+                last = last->next;
+                if (!last) {
+                    return dummy->next;
+                }
+            }
+            ListNode* after = last->next;
+            ListNode* first = before->next;
+            ListNode* previous = after;
+            ListNode* node = first;
+            while (node != after) {
+                ListNode* following = node->next;
+                node->next = previous;
+                previous = node;
+                node = following;
+            }
+            before->next = last;
+            before = first;
+        }
+    }
+};
+
+@@ 33 0
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
+            if (nums[i] == target) {
+                return i;
+            }
+        }
+        return -1;
+    }
+};
+
+@@ 33 1
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        int low = 0;
+        int high = static_cast<int>(nums.size()) - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] == target) {
+                return mid;
+            }
+            if (nums[low] <= nums[mid]) {
+                if (nums[low] <= target && target < nums[mid]) {
+                    high = mid - 1;
+                } else {
+                    low = mid + 1;
+                }
+            } else {
+                if (nums[mid] < target && target <= nums[high]) {
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+        }
+        return -1;
+    }
+};
+
+@@ 34 0
+class Solution {
+public:
+    vector<int> searchRange(vector<int>& nums, int target) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
+            if (nums[i] == target) {
+                if (first == -1) {
+                    first = i;
+                }
+                last = i;
+            }
+        }
+        return {first, last};
+    }
+};
+
+@@ 34 1
+class Solution {
+public:
+    vector<int> searchRange(vector<int>& nums, int target) {
+        function<int(int)> lower = [&](int x) {
+            int low = 0;
+            int high = nums.size();
+            while (low < high) {
+                int mid = (low + high) / 2;
+                if (nums[mid] >= x) {
+                    high = mid;
+                } else {
+                    low = mid + 1;
+                }
+            }
+            return low;
+        };
+        int first = lower(target);
+        if (first == static_cast<int>(nums.size()) || nums[first] != target) {
+            return {-1, -1};
+        }
+        return {first, lower(target + 1) - 1};
+    }
+};
+
+@@ 35 0
+class Solution {
+public:
+    int searchInsert(vector<int>& nums, int target) {
+        for (int i = 0; i < (int)nums.size(); i++) {
+            if (nums[i] >= target) {
+                return i;
+            }
+        }
+        return nums.size();
+    }
+};
+
+@@ 35 1
+class Solution {
+public:
+    int searchInsert(vector<int>& nums, int target) {
+        int low = 0;
+        int high = nums.size();
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] >= target) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+};
+
+@@ 36 0
+class Solution {
+private:
+    bool unique(const vector<char>& cells) {
+        vector<char> digits;
+        for (char c : cells) {
+            if (c != '.') {
+                digits.push_back(c);
+            }
+        }
+        unordered_set<char> seen(digits.begin(), digits.end());
+        return digits.size() == seen.size();
+    }
+
+public:
+    bool isValidSudoku(vector<vector<char>>& board) {
+        for (int i = 0; i < 9; ++i) {
+            if (!unique(board[i])) {
+                return false;
+            }
+            vector<char> col;
+            for (int r = 0; r < 9; ++r) {
+                col.push_back(board[r][i]);
+            }
+            if (!unique(col)) {
+                return false;
+            }
+            int top = i / 3 * 3;
+            int left = i % 3 * 3;
+            vector<char> box;
+            for (int k = 0; k < 9; ++k) {
+                box.push_back(board[top + k / 3][left + k % 3]);
+            }
+            if (!unique(box)) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
+@@ 36 1
+class Solution {
+public:
+    bool isValidSudoku(vector<vector<char>>& board) {
+        vector<vector<bool>> rows(9, vector<bool>(9, false));
+        vector<vector<bool>> cols(9, vector<bool>(9, false));
+        vector<vector<bool>> boxes(9, vector<bool>(9, false));
+        for (int r = 0; r < 9; ++r) {
+            for (int c = 0; c < 9; ++c) {
+                if (board[r][c] == '.') {
+                    continue;
+                }
+                int d = board[r][c] - '1';
+                int b = r / 3 * 3 + c / 3;
+                if (rows[r][d] || cols[c][d] || boxes[b][d]) {
+                    return false;
+                }
+                rows[r][d] = true;
+                cols[c][d] = true;
+                boxes[b][d] = true;
+            }
+        }
+        return true;
+    }
+};
+
+@@ 39 0
+class Solution {
+public:
+    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+        vector<vector<int>> result;
+        vector<int> path;
+        function<void(int, int)> build = [&](int i, int left) {
+            if (left == 0) {
+                result.push_back(path);
+                return;
+            }
+            if (i == (int)candidates.size() || left < 0) {
+                return;
+            }
+            path.push_back(candidates[i]);
+            build(i, left - candidates[i]);
+            path.pop_back();
+            build(i + 1, left);
+        };
+        build(0, target);
+        return result;
+    }
+};
+
+@@ 39 1
+class Solution {
+public:
+    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+        sort(candidates.begin(), candidates.end());
+        vector<vector<int>> result;
+        vector<int> path;
+        function<void(int, int)> build = [&](int start, int left) {
+            if (left == 0) {
+                result.push_back(path);
+                return;
+            }
+            for (int i = start; i < (int)candidates.size(); ++i) {
+                if (candidates[i] > left) {
+                    break;
+                }
+                path.push_back(candidates[i]);
+                build(i, left - candidates[i]);
+                path.pop_back();
+            }
+        };
+        build(0, target);
+        return result;
+    }
+};
+
+@@ 41 0
+class Solution {
+public:
+    int firstMissingPositive(vector<int>& nums) {
+        unordered_set<int> numbers(nums.begin(), nums.end());
+        int answer = 1;
+        while (numbers.count(answer)) {
+            answer += 1;
+        }
+        return answer;
+    }
+};
+
+@@ 41 1
+class Solution {
+public:
+    int firstMissingPositive(vector<int>& nums) {
+        int n = nums.size();
+        for (int i = 0; i < n; ++i) {
+            while (1 <= nums[i] && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {
+                int target = nums[i] - 1;
+                swap(nums[i], nums[target]);
+            }
+        }
+        for (int i = 0; i < n; ++i) {
+            if (nums[i] != i + 1) {
+                return i + 1;
+            }
+        }
+        return n + 1;
+    }
+};
+
+@@ 42 0
+class Solution {
+public:
+    int trap(vector<int>& height) {
+        int n = height.size();
+        vector<int> leftMax(n, 0);
+        vector<int> rightMax(n, 0);
+        leftMax[0] = height[0];
+        for (int i = 1; i < n; ++i) {
+            leftMax[i] = max(leftMax[i - 1], height[i]);
+        }
+        rightMax[n - 1] = height[n - 1];
+        for (int i = n - 2; i >= 0; --i) {
+            rightMax[i] = max(rightMax[i + 1], height[i]);
+        }
+        int total = 0;
+        for (int i = 0; i < n; ++i) {
+            total += min(leftMax[i], rightMax[i]) - height[i];
+        }
+        return total;
+    }
+};
+
+@@ 42 1
+class Solution {
+public:
+    int trap(vector<int>& height) {
+        int left = 0;
+        int right = (int)height.size() - 1;
+        int leftMax = 0;
+        int rightMax = 0;
+        int total = 0;
+        while (left < right) {
+            leftMax = max(leftMax, height[left]);
+            rightMax = max(rightMax, height[right]);
+            if (leftMax < rightMax) {
+                total += leftMax - height[left];
+                left++;
+            } else {
+                total += rightMax - height[right];
+                right--;
+            }
+        }
+        return total;
+    }
+};
+
+@@ 46 0
+class Solution {
+public:
+    vector<vector<int>> permute(vector<int>& nums) {
+        vector<vector<int>> result;
+        vector<int> path;
+        vector<bool> used(nums.size(), false);
+        function<void()> build = [&]() {
+            if (path.size() == nums.size()) {
+                result.push_back(path);
+                return;
+            }
+            for (int i = 0; i < (int)nums.size(); ++i) {
+                if (used[i]) {
+                    continue;
+                }
+                used[i] = true;
+                path.push_back(nums[i]);
+                build();
+                path.pop_back();
+                used[i] = false;
+            }
+        };
+        build();
+        return result;
+    }
+};
+
+@@ 46 1
+class Solution {
+public:
+    vector<vector<int>> permute(vector<int>& nums) {
+        vector<vector<int>> result;
+        function<void(int)> build = [&](int i) {
+            if (i == (int)nums.size()) {
+                result.push_back(nums);
+                return;
+            }
+            for (int j = i; j < (int)nums.size(); ++j) {
+                swap(nums[i], nums[j]);
+                build(i + 1);
+                swap(nums[i], nums[j]);
+            }
+        };
+        build(0);
+        return result;
+    }
+};
+
+@@ 48 0
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+        vector<vector<int>> copy = matrix;
+        for (int r = 0; r < n; ++r) {
+            for (int c = 0; c < n; ++c) {
+                matrix[c][n - 1 - r] = copy[r][c];
+            }
+        }
+    }
+};
+
+@@ 48 1
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+        for (int r = 0; r < n; ++r) {
+            for (int c = r + 1; c < n; ++c) {
+                swap(matrix[r][c], matrix[c][r]);
+            }
+        }
+        for (int r = 0; r < n; ++r) {
+            int left = 0;
+            int right = n - 1;
+            while (left < right) {
+                swap(matrix[r][left], matrix[r][right]);
+                left += 1;
+                right -= 1;
+            }
+        }
+    }
+};
+
+@@ 49 0
+class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+        unordered_map<string, vector<string>> groups;
+        for (const string& word : strs) {
+            string key = word;
+            sort(key.begin(), key.end());
+            groups[key].push_back(word);
+        }
+        vector<vector<string>> result;
+        for (auto& entry : groups) {
+            result.push_back(move(entry.second));
+        }
+        return result;
+    }
+};
+
+@@ 49 1
+class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+        unordered_map<string, vector<string>> groups;
+        for (const string& word : strs) {
+            vector<int> count(26, 0);
+            for (char ch : word) {
+                count[ch - 'a'] += 1;
+            }
+            string key;
+            for (int i = 0; i < 26; ++i) {
+                if (i > 0) {
+                    key += '#';
+                }
+                key += to_string(count[i]);
+            }
+            groups[key].push_back(word);
+        }
+        vector<vector<string>> result;
+        for (auto& entry : groups) {
+            result.push_back(move(entry.second));
+        }
+        return result;
+    }
+};
+
+@@ 51 0
+class Solution {
+public:
+    vector<vector<string>> solveNQueens(int n) {
+        vector<vector<string>> result;
+        vector<int> queens;
+        function<bool(int, int)> safe = [&](int row, int col) {
+            for (int r = 0; r < row; r++) {
+                if (queens[r] == col || abs(queens[r] - col) == row - r) {
+                    return false;
+                }
+            }
+            return true;
+        };
+        function<void(int)> build = [&](int row) {
+            if (row == n) {
+                vector<string> board;
+                for (int c : queens) {
+                    board.push_back(string(c, '.') + "Q" + string(n - c - 1, '.'));
+                }
+                result.push_back(board);
+                return;
+            }
+            for (int col = 0; col < n; col++) {
+                if (safe(row, col)) {
+                    queens.push_back(col);
+                    build(row + 1);
+                    queens.pop_back();
+                }
+            }
+        };
+        build(0);
+        return result;
+    }
+};
+
+@@ 51 1
+class Solution {
+public:
+    vector<vector<string>> solveNQueens(int n) {
+        vector<vector<string>> result;
+        vector<int> queens;
+        vector<bool> cols(n, false);
+        vector<bool> down(2 * n, false);
+        vector<bool> up(2 * n, false);
+        function<void(int)> build = [&](int row) {
+            if (row == n) {
+                vector<string> board;
+                for (int c : queens) {
+                    board.push_back(string(c, '.') + "Q" + string(n - c - 1, '.'));
+                }
+                result.push_back(board);
+                return;
+            }
+            for (int col = 0; col < n; col++) {
+                if (cols[col] || down[row - col + n] || up[row + col]) {
+                    continue;
+                }
+                cols[col] = down[row - col + n] = up[row + col] = true;
+                queens.push_back(col);
+                build(row + 1);
+                queens.pop_back();
+                cols[col] = down[row - col + n] = up[row + col] = false;
+            }
+        };
+        build(0);
+        return result;
+    }
+};
+
+@@ 53 0
+class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int best = nums[0];
+        for (int start = 0; start < (int)nums.size(); ++start) {
+            int total = 0;
+            for (int end = start; end < (int)nums.size(); ++end) {
+                total += nums[end];
+                best = max(best, total);
+            }
+        }
+        return best;
+    }
+};
+
+@@ 53 1
+class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int best = nums[0];
+        int current = nums[0];
+        for (int i = 1; i < (int)nums.size(); ++i) {
+            current = max(nums[i], current + nums[i]);
+            best = max(best, current);
+        }
+        return best;
+    }
+};
+
+@@ 54 0
+class Solution {
+public:
+    vector<int> spiralOrder(vector<vector<int>>& matrix) {
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+        vector<vector<bool>> seen(rows, vector<bool>(cols, false));
+        vector<int> dr = {0, 1, 0, -1};
+        vector<int> dc = {1, 0, -1, 0};
+        int r = 0;
+        int c = 0;
+        int d = 0;
+        vector<int> result;
+        for (int i = 0; i < rows * cols; ++i) {
+            result.push_back(matrix[r][c]);
+            seen[r][c] = true;
+            int nr = r + dr[d];
+            int nc = c + dc[d];
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || seen[nr][nc]) {
+                d = (d + 1) % 4;
+                nr = r + dr[d];
+                nc = c + dc[d];
+            }
+            r = nr;
+            c = nc;
+        }
+        return result;
+    }
+};
+
+@@ 54 1
+class Solution {
+public:
+    vector<int> spiralOrder(vector<vector<int>>& matrix) {
+        int top = 0;
+        int bottom = (int)matrix.size() - 1;
+        int left = 0;
+        int right = (int)matrix[0].size() - 1;
+        vector<int> result;
+        while (top <= bottom && left <= right) {
+            for (int c = left; c <= right; ++c) {
+                result.push_back(matrix[top][c]);
+            }
+            top += 1;
+            for (int r = top; r <= bottom; ++r) {
+                result.push_back(matrix[r][right]);
+            }
+            right -= 1;
+            if (top <= bottom) {
+                for (int c = right; c >= left; --c) {
+                    result.push_back(matrix[bottom][c]);
+                }
+                bottom -= 1;
+            }
+            if (left <= right) {
+                for (int r = bottom; r >= top; --r) {
+                    result.push_back(matrix[r][left]);
+                }
+                left += 1;
+            }
+        }
+        return result;
+    }
+};
+
+@@ 56 0
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+        vector<vector<int>> result;
+        for (const auto& interval : intervals) {
+            int start = interval[0];
+            int end = interval[1];
+            vector<vector<int>> kept;
+            for (const auto& other : result) {
+                if (other[1] < start || other[0] > end) {
+                    kept.push_back(other);
+                } else {
+                    start = min(start, other[0]);
+                    end = max(end, other[1]);
+                }
+            }
+            kept.push_back({start, end});
+            result = move(kept);
+        }
+        return result;
+    }
+};
+
+@@ 56 1
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+        vector<vector<int>> ordered = intervals;
+        sort(ordered.begin(), ordered.end(), [](const vector<int>& a, const vector<int>& b) {
+            return a[0] < b[0];
+        });
+        vector<vector<int>> result;
+        for (const auto& item : ordered) {
+            int start = item[0];
+            int end = item[1];
+            if (!result.empty() && start <= result.back()[1]) {
+                result.back()[1] = max(result.back()[1], end);
+            } else {
+                result.push_back({start, end});
+            }
+        }
+        return result;
+    }
+};
+
+@@ 57 0
+class Solution {
+public:
+    vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& newInterval) {
+        vector<vector<int>> everything = intervals;
+        everything.push_back(newInterval);
+        vector<vector<int>> ordered = everything;
+        sort(ordered.begin(), ordered.end(), [](const vector<int>& a, const vector<int>& b) {
+            return a[0] < b[0];
+        });
+        vector<vector<int>> result;
+        for (const auto& item : ordered) {
+            int start = item[0];
+            int end = item[1];
+            if (!result.empty() && start <= result.back()[1]) {
+                result.back()[1] = max(result.back()[1], end);
+            } else {
+                result.push_back({start, end});
+            }
+        }
+        return result;
+    }
+};
+
+@@ 57 1
+class Solution {
+public:
+    vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& newInterval) {
+        vector<vector<int>> result;
+        int start = newInterval[0];
+        int end = newInterval[1];
+        int i = 0;
+        int n = intervals.size();
+        while (i < n && intervals[i][1] < start) {
+            result.push_back(intervals[i]);
+            i += 1;
+        }
+        while (i < n && intervals[i][0] <= end) {
+            start = min(start, intervals[i][0]);
+            end = max(end, intervals[i][1]);
+            i += 1;
+        }
+        result.push_back({start, end});
+        while (i < n) {
+            result.push_back(intervals[i]);
+            i += 1;
+        }
+        return result;
+    }
+};
+
+@@ 62 0
+class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        if (m == 1 || n == 1) {
+            return 1;
+        }
+        return uniquePaths(m - 1, n) + uniquePaths(m, n - 1);
+    }
+};
+
+@@ 62 1
+class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        vector<int> row(n, 1);
+        for (int i = 0; i < m - 1; ++i) {
+            for (int c = 1; c < n; ++c) {
+                row[c] += row[c - 1];
+            }
+        }
+        return row[n - 1];
+    }
+};
+
+@@ 70 0
+class Solution {
+public:
+    int climbStairs(int n) {
+        if (n <= 2) {
+            return n;
+        }
+        return climbStairs(n - 1) + climbStairs(n - 2);
+    }
+};
+
+@@ 70 1
+class Solution {
+public:
+    int climbStairs(int n) {
+        int previous = 1;
+        int current = 1;
+        for (int i = 0; i < n - 1; ++i) {
+            tie(previous, current) = make_pair(current, previous + current);
+        }
+        return current;
+    }
+};
+
+@@ 72 0
+class Solution {
+public:
+    int minDistance(string word1, string word2) {
+        function<int(int, int)> steps = [&](int i, int j) -> int {
+            if (i == 0) {
+                return j;
+            }
+            if (j == 0) {
+                return i;
+            }
+            if (word1[i - 1] == word2[j - 1]) {
+                return steps(i - 1, j - 1);
+            }
+            return 1 + min({steps(i - 1, j), steps(i, j - 1), steps(i - 1, j - 1)});
+        };
+        return steps(word1.size(), word2.size());
+    }
+};
+
+@@ 72 1
+class Solution {
+public:
+    int minDistance(string word1, string word2) {
+        int n = word2.size();
+        vector<int> previous(n + 1);
+        iota(previous.begin(), previous.end(), 0);
+        for (int i = 1; i <= (int)word1.size(); ++i) {
+            vector<int> current(n + 1, 0);
+            current[0] = i;
+            for (int j = 1; j <= n; ++j) {
+                if (word1[i - 1] == word2[j - 1]) {
+                    current[j] = previous[j - 1];
+                } else {
+                    current[j] = 1 + min({previous[j], current[j - 1], previous[j - 1]});
+                }
+            }
+            previous = move(current);
+        }
+        return previous[n];
+    }
+};
+
+@@ 74 0
+class Solution {
+public:
+    bool searchMatrix(vector<vector<int>>& matrix, int target) {
+        int r = 0;
+        int c = static_cast<int>(matrix[0].size()) - 1;
+        while (r < static_cast<int>(matrix.size()) && c >= 0) {
+            if (matrix[r][c] == target) {
+                return true;
+            }
+            if (matrix[r][c] > target) {
+                c -= 1;
+            } else {
+                r += 1;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 74 1
+class Solution {
+public:
+    bool searchMatrix(vector<vector<int>>& matrix, int target) {
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+        int low = 0;
+        int high = rows * cols - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            int value = matrix[mid / cols][mid % cols];
+            if (value == target) {
+                return true;
+            }
+            if (value < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 76 0
+class Solution {
+public:
+    string minWindow(string s, string t) {
+        string best = "";
+        int n = s.size();
+        for (int start = 0; start < n; ++start) {
+            unordered_map<char, int> need;
+            for (char ch : t) {
+                need[ch] += 1;
+            }
+            int missing = t.size();
+            for (int end = start; end < n; ++end) {
+                char ch = s[end];
+                if (need.count(ch)) {
+                    if (need[ch] > 0) {
+                        missing -= 1;
+                    }
+                    need[ch] -= 1;
+                }
+                if (missing == 0) {
+                    if (best.empty() || end - start + 1 < (int)best.size()) {
+                        best = s.substr(start, end - start + 1);
+                    }
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+};
+
+@@ 76 1
+class Solution {
+public:
+    string minWindow(string s, string t) {
+        unordered_map<char, int> need;
+        for (char ch : t) {
+            need[ch] += 1;
+        }
+        int missing = t.size();
+        int left = 0;
+        int bestStart = 0;
+        int n = s.size();
+        int bestLen = n + 1;
+        for (int right = 0; right < n; ++right) {
+            char ch = s[right];
+            if (need.count(ch)) {
+                if (need[ch] > 0) {
+                    missing -= 1;
+                }
+                need[ch] -= 1;
+            }
+            while (missing == 0) {
+                if (right - left + 1 < bestLen) {
+                    bestLen = right - left + 1;
+                    bestStart = left;
+                }
+                char out = s[left];
+                if (need.count(out)) {
+                    need[out] += 1;
+                    if (need[out] > 0) {
+                        missing += 1;
+                    }
+                }
+                left += 1;
+            }
+        }
+        if (bestLen > n) {
+            return "";
+        }
+        return s.substr(bestStart, bestLen);
+    }
+};
+
+@@ 78 0
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> result = {{}};
+        for (int x : nums) {
+            int size = result.size();
+            for (int i = 0; i < size; ++i) {
+                result.push_back(result[i]);
+                result.back().push_back(x);
+            }
+        }
+        return result;
+    }
+};
+
+@@ 78 1
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> result;
+        vector<int> path;
+        function<void(int)> build = [&](int start) {
+            result.push_back(path);
+            for (int i = start; i < (int)nums.size(); ++i) {
+                path.push_back(nums[i]);
+                build(i + 1);
+                path.pop_back();
+            }
+        };
+        build(0);
+        return result;
+    }
+};
+
+@@ 79 0
+class Solution {
+public:
+    bool exist(vector<vector<char>>& board, string word) {
+        int rows = board.size();
+        int cols = board[0].size();
+        vector<vector<bool>> used(rows, vector<bool>(cols, false));
+        function<bool(int, int, int)> find = [&](int r, int c, int i) {
+            if (i == (int)word.size()) {
+                return true;
+            }
+            if (r < 0 || r >= rows || c < 0 || c >= cols) {
+                return false;
+            }
+            if (used[r][c] || board[r][c] != word[i]) {
+                return false;
+            }
+            used[r][c] = true;
+            bool found = find(r + 1, c, i + 1) || find(r - 1, c, i + 1) || find(r, c + 1, i + 1) || find(r, c - 1, i + 1);
+            used[r][c] = false;
+            return found;
+        };
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < cols; ++c) {
+                if (find(r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+};
+
+@@ 79 1
+class Solution {
+public:
+    bool exist(vector<vector<char>>& board, string word) {
+        int rows = board.size();
+        int cols = board[0].size();
+        unordered_map<char, int> count;
+        for (auto& row : board) {
+            for (char ch : row) {
+                count[ch] += 1;
+            }
+        }
+        for (char ch : word) {
+            if (count[ch] == 0) {
+                return false;
+            }
+            count[ch] -= 1;
+        }
+        function<bool(int, int, int)> find = [&](int r, int c, int i) {
+            if (i == (int)word.size()) {
+                return true;
+            }
+            if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] != word[i]) {
+                return false;
+            }
+            char saved = board[r][c];
+            board[r][c] = '#';
+            bool found = find(r + 1, c, i + 1) || find(r - 1, c, i + 1) || find(r, c + 1, i + 1) || find(r, c - 1, i + 1);
+            board[r][c] = saved;
+            return found;
+        };
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < cols; ++c) {
+                if (find(r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+};
+
+@@ 84 0
+class Solution {
+public:
+    int largestRectangleArea(vector<int>& heights) {
+        int best = 0;
+        for (int start = 0; start < (int)heights.size(); start++) {
+            int lowest = heights[start];
+            for (int end = start; end < (int)heights.size(); end++) {
+                lowest = min(lowest, heights[end]);
+                best = max(best, lowest * (end - start + 1));
+            }
+        }
+        return best;
+    }
+};
+
+@@ 84 1
+class Solution {
+public:
+    int largestRectangleArea(vector<int>& heights) {
+        vector<int> stack;
+        int best = 0;
+        int n = heights.size();
+        for (int i = 0; i <= n; i++) {
+            int current = i < n ? heights[i] : 0;
+            while (!stack.empty() && heights[stack.back()] >= current) {
+                int height = heights[stack.back()];
+                stack.pop_back();
+                int left = stack.empty() ? -1 : stack.back();
+                best = max(best, height * (i - left - 1));
+            }
+            stack.push_back(i);
+        }
+        return best;
+    }
+};
+
+@@ 91 0
+class Solution {
+public:
+    int numDecodings(string s) {
+        function<int(int)> ways = [&](int i) -> int {
+            if (i == (int)s.size()) {
+                return 1;
+            }
+            if (s[i] == '0') {
+                return 0;
+            }
+            int total = ways(i + 1);
+            if (i + 1 < (int)s.size() && stoi(s.substr(i, 2)) <= 26) {
+                total += ways(i + 2);
+            }
+            return total;
+        };
+        return ways(0);
+    }
+};
+
+@@ 91 1
+class Solution {
+public:
+    int numDecodings(string s) {
+        int before = 0;
+        int current = 1;
+        for (int i = 0; i < (int)s.size(); ++i) {
+            int total = 0;
+            if (s[i] != '0') {
+                total += current;
+            }
+            if (i > 0) {
+                int val = stoi(s.substr(i - 1, 2));
+                if (val >= 10 && val <= 26) {
+                    total += before;
+                }
+            }
+            before = current;
+            current = total;
+        }
+        return current;
+    }
+};
+
+@@ 98 0
+class Solution {
+public:
+    bool isValidBST(TreeNode* root) {
+        vector<int> values;
+        function<void(TreeNode*)> visit = [&](TreeNode* node) {
+            if (!node) {
+                return;
+            }
+            visit(node->left);
+            values.push_back(node->val);
+            visit(node->right);
+        };
+        visit(root);
+        for (int i = 1; i < (int)values.size(); ++i) {
+            if (values[i] <= values[i - 1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
+@@ 98 1
+class Solution {
+private:
+    bool check(TreeNode* node, TreeNode* low, TreeNode* high) {
+        if (!node) {
+            return true;
+        }
+        if (low && node->val <= low->val) {
+            return false;
+        }
+        if (high && node->val >= high->val) {
+            return false;
+        }
+        return check(node->left, low, node) && check(node->right, node, high);
+    }
+
+public:
+    bool isValidBST(TreeNode* root) {
+        return check(root, nullptr, nullptr);
+    }
+};
+
+@@ 100 0
+class Solution {
+public:
+    bool isSameTree(TreeNode* p, TreeNode* q) {
+        vector<TreeNode*> first = {p};
+        vector<TreeNode*> second = {q};
+        while (!first.empty()) {
+            TreeNode* a = first.back();
+            first.pop_back();
+            TreeNode* b = second.back();
+            second.pop_back();
+            if (!a && !b) {
+                continue;
+            }
+            if (!a || !b || a->val != b->val) {
+                return false;
+            }
+            first.push_back(a->left);
+            second.push_back(b->left);
+            first.push_back(a->right);
+            second.push_back(b->right);
+        }
+        return true;
+    }
+};
+
+@@ 100 1
+class Solution {
+public:
+    bool isSameTree(TreeNode* p, TreeNode* q) {
+        if (!p && !q) {
+            return true;
+        }
+        if (!p || !q || p->val != q->val) {
+            return false;
+        }
+        return isSameTree(p->left, q->left) && isSameTree(p->right, q->right);
+    }
+};
+
+@@ 102 0
+class Solution {
+public:
+    vector<vector<int>> levelOrder(TreeNode* root) {
+        vector<vector<int>> result;
+        function<void(TreeNode*, int)> visit = [&](TreeNode* node, int level) {
+            if (!node) {
+                return;
+            }
+            if (level == (int)result.size()) {
+                result.push_back({});
+            }
+            result[level].push_back(node->val);
+            visit(node->left, level + 1);
+            visit(node->right, level + 1);
+        };
+        visit(root, 0);
+        return result;
+    }
+};
+
+@@ 102 1
+class Solution {
+public:
+    vector<vector<int>> levelOrder(TreeNode* root) {
+        if (!root) {
+            return {};
+        }
+        vector<vector<int>> result;
+        deque<TreeNode*> queue;
+        queue.push_back(root);
+        while (!queue.empty()) {
+            vector<int> level;
+            int count = queue.size();
+            for (int i = 0; i < count; ++i) {
+                TreeNode* node = queue.front();
+                queue.pop_front();
+                level.push_back(node->val);
+                if (node->left) {
+                    queue.push_back(node->left);
+                }
+                if (node->right) {
+                    queue.push_back(node->right);
+                }
+            }
+            result.push_back(level);
+        }
+        return result;
+    }
+};
+
+@@ 104 0
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+        deque<TreeNode*> queue;
+        queue.push_back(root);
+        int depth = 0;
+        while (!queue.empty()) {
+            depth++;
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode* node = queue.front();
+                queue.pop_front();
+                if (node->left) {
+                    queue.push_back(node->left);
+                }
+                if (node->right) {
+                    queue.push_back(node->right);
+                }
+            }
+        }
+        return depth;
+    }
+};
+
+@@ 104 1
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+        return 1 + max(maxDepth(root->left), maxDepth(root->right));
+    }
+};
+
+@@ 105 0
+class Solution {
+public:
+    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
+        if (preorder.empty()) {
+            return nullptr;
+        }
+        TreeNode* root = new TreeNode(preorder[0]);
+        int mid = 0;
+        while (inorder[mid] != preorder[0]) {
+            mid += 1;
+        }
+        vector<int> leftPreorder(preorder.begin() + 1, preorder.begin() + mid + 1);
+        vector<int> leftInorder(inorder.begin(), inorder.begin() + mid);
+        root->left = buildTree(leftPreorder, leftInorder);
+        vector<int> rightPreorder(preorder.begin() + mid + 1, preorder.end());
+        vector<int> rightInorder(inorder.begin() + mid + 1, inorder.end());
+        root->right = buildTree(rightPreorder, rightInorder);
+        return root;
+    }
+};
+
+@@ 105 1
+class Solution {
+public:
+    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
+        unordered_map<int, int> where;
+        for (int i = 0; i < (int)inorder.size(); i++) {
+            where[inorder[i]] = i;
+        }
+        int next = 0;
+        function<TreeNode*(int, int)> build = [&](int low, int high) -> TreeNode* {
+            if (low > high) {
+                return nullptr;
+            }
+            int value = preorder[next];
+            next += 1;
+            TreeNode* node = new TreeNode(value);
+            int mid = where[value];
+            node->left = build(low, mid - 1);
+            node->right = build(mid + 1, high);
+            return node;
+        };
+        return build(0, (int)inorder.size() - 1);
+    }
+};
+
+@@ 110 0
+class Solution {
+private:
+    int height(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        return 1 + max(height(node->left), height(node->right));
+    }
+
+public:
+    bool isBalanced(TreeNode* root) {
+        if (!root) {
+            return true;
+        }
+        if (abs(height(root->left) - height(root->right)) > 1) {
+            return false;
+        }
+        return isBalanced(root->left) && isBalanced(root->right);
+    }
+};
+
+@@ 110 1
+class Solution {
+private:
+    int height(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        int left = height(node->left);
+        if (left == -1) {
+            return -1;
+        }
+        int right = height(node->right);
+        if (right == -1 || abs(left - right) > 1) {
+            return -1;
+        }
+        return 1 + max(left, right);
+    }
+
+public:
+    bool isBalanced(TreeNode* root) {
+        return height(root) != -1;
+    }
+};
+
+@@ 121 0
+class Solution {
+public:
+    int maxProfit(vector<int>& prices) {
+        int best = 0;
+        for (int buy = 0; buy < (int)prices.size(); ++buy) {
+            for (int sell = buy + 1; sell < (int)prices.size(); ++sell) {
+                best = max(best, prices[sell] - prices[buy]);
+            }
+        }
+        return best;
+    }
+};
+
+@@ 121 1
+class Solution {
+public:
+    int maxProfit(vector<int>& prices) {
+        int lowest = prices[0];
+        int best = 0;
+        for (int price : prices) {
+            lowest = min(lowest, price);
+            best = max(best, price - lowest);
+        }
+        return best;
+    }
+};
+
+@@ 124 0
+class Solution {
+private:
+    int down(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        return max(0, node->val + max(down(node->left), down(node->right)));
+    }
+
+public:
+    int maxPathSum(TreeNode* root) {
+        int best = root->val + down(root->left) + down(root->right);
+        if (root->left) {
+            best = max(best, maxPathSum(root->left));
+        }
+        if (root->right) {
+            best = max(best, maxPathSum(root->right));
+        }
+        return best;
+    }
+};
+
+@@ 124 1
+class Solution {
+public:
+    int maxPathSum(TreeNode* root) {
+        int best = root->val;
+        function<int(TreeNode*)> down = [&](TreeNode* node) -> int {
+            if (!node) {
+                return 0;
+            }
+            int left = max(0, down(node->left));
+            int right = max(0, down(node->right));
+            best = max(best, node->val + left + right);
+            return node->val + max(left, right);
+        };
+        down(root);
+        return best;
+    }
+};
+
+@@ 125 0
+class Solution {
+public:
+    bool isPalindrome(string s) {
+        string clean = "";
+        for (char ch : s) {
+            if (isalnum(static_cast<unsigned char>(ch))) {
+                clean += tolower(static_cast<unsigned char>(ch));
+            }
+        }
+        string rev(clean.rbegin(), clean.rend());
+        return clean == rev;
+    }
+};
+
+@@ 125 1
+class Solution {
+public:
+    bool isPalindrome(string s) {
+        int left = 0;
+        int right = (int)s.size() - 1;
+        while (left < right) {
+            while (left < right && !isalnum(static_cast<unsigned char>(s[left]))) {
+                left += 1;
+            }
+            while (left < right && !isalnum(static_cast<unsigned char>(s[right]))) {
+                right -= 1;
+            }
+            if (tolower(static_cast<unsigned char>(s[left])) != tolower(static_cast<unsigned char>(s[right]))) {
+                return false;
+            }
+            left += 1;
+            right -= 1;
+        }
+        return true;
+    }
+};
+
+@@ 127 0
+class Solution {
+public:
+    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
+        unordered_set<string> words(wordList.begin(), wordList.end());
+        std::queue<string> queue;
+        queue.push(beginWord);
+        int steps = 1;
+        while (!queue.empty()) {
+            int size = queue.size();
+            for (int s = 0; s < size; s++) {
+                string word = queue.front();
+                queue.pop();
+                if (word == endWord) {
+                    return steps;
+                }
+                for (int i = 0; i < (int)word.size(); i++) {
+                    for (int k = 0; k < 26; k++) {
+                        string changed = word;
+                        changed[i] = 'a' + k;
+                        if (words.count(changed)) {
+                            words.erase(changed);
+                            queue.push(changed);
+                        }
+                    }
+                }
+            }
+            steps++;
+        }
+        return 0;
+    }
+};
+
+@@ 127 1
+class Solution {
+public:
+    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
+        unordered_set<string> words(wordList.begin(), wordList.end());
+        if (!words.count(endWord)) {
+            return 0;
+        }
+        unordered_set<string> front = {beginWord};
+        unordered_set<string> back = {endWord};
+        words.erase(beginWord);
+        words.erase(endWord);
+        int steps = 1;
+        while (!front.empty() && !back.empty()) {
+            if (front.size() > back.size()) {
+                swap(front, back);
+            }
+            unordered_set<string> following;
+            for (const string& word : front) {
+                for (int i = 0; i < (int)word.size(); i++) {
+                    for (int k = 0; k < 26; k++) {
+                        string changed = word;
+                        changed[i] = 'a' + k;
+                        if (back.count(changed)) {
+                            return steps + 1;
+                        }
+                        if (words.count(changed)) {
+                            words.erase(changed);
+                            following.insert(changed);
+                        }
+                    }
+                }
+            }
+            front = move(following);
+            steps++;
+        }
+        return 0;
+    }
+};
+
+@@ 128 0
+class Solution {
+public:
+    int longestConsecutive(vector<int>& nums) {
+        if (nums.empty()) {
+            return 0;
+        }
+        vector<int> ordered = nums;
+        sort(ordered.begin(), ordered.end());
+        int best = 1;
+        int length = 1;
+        for (int i = 1; i < (int)ordered.size(); ++i) {
+            if (ordered[i] == ordered[i - 1]) {
+                continue;
+            }
+            if (ordered[i] == ordered[i - 1] + 1) {
+                length += 1;
+            } else {
+                length = 1;
+            }
+            best = max(best, length);
+        }
+        return best;
+    }
+};
+
+@@ 128 1
+class Solution {
+public:
+    int longestConsecutive(vector<int>& nums) {
+        unordered_set<int> numbers(nums.begin(), nums.end());
+        int best = 0;
+        for (int x : numbers) {
+            if (numbers.count(x - 1)) {
+                continue;
+            }
+            int end = x;
+            while (numbers.count(end + 1)) {
+                end += 1;
+            }
+            best = max(best, end - x + 1);
+        }
+        return best;
+    }
+};
+
+@@ 131 0
+class Solution {
+public:
+    vector<vector<string>> partition(string s) {
+        vector<vector<string>> result;
+        vector<string> path;
+        function<bool(int, int)> isPalindrome = [&](int left, int right) {
+            while (left < right) {
+                if (s[left] != s[right]) {
+                    return false;
+                }
+                left += 1;
+                right -= 1;
+            }
+            return true;
+        };
+        function<void(int)> build = [&](int start) {
+            if (start == (int)s.size()) {
+                result.push_back(path);
+                return;
+            }
+            for (int end = start; end < (int)s.size(); end++) {
+                if (isPalindrome(start, end)) {
+                    path.push_back(s.substr(start, end - start + 1));
+                    build(end + 1);
+                    path.pop_back();
+                }
+            }
+        };
+        build(0);
+        return result;
+    }
+};
+
+@@ 131 1
+class Solution {
+public:
+    vector<vector<string>> partition(string s) {
+        int n = s.size();
+        vector<vector<bool>> good(n, vector<bool>(n, false));
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = i; j < n; j++) {
+                if (s[i] == s[j] && (j - i < 2 || good[i + 1][j - 1])) {
+                    good[i][j] = true;
+                }
+            }
+        }
+        vector<vector<string>> result;
+        vector<string> path;
+        function<void(int)> build = [&](int start) {
+            if (start == n) {
+                result.push_back(path);
+                return;
+            }
+            for (int end = start; end < n; end++) {
+                if (good[start][end]) {
+                    path.push_back(s.substr(start, end - start + 1));
+                    build(end + 1);
+                    path.pop_back();
+                }
+            }
+        };
+        build(0);
+        return result;
+    }
+};
+
+@@ 133 0
+class Solution {
+public:
+    Node* cloneGraph(Node* node) {
+        if (!node) {
+            return nullptr;
+        }
+        unordered_map<Node*, Node*> copies;
+        copies[node] = new Node(node->val);
+        vector<Node*> order = {node};
+        int i = 0;
+        while (i < (int)order.size()) {
+            for (Node* other : order[i]->neighbors) {
+                if (copies.find(other) == copies.end()) {
+                    copies[other] = new Node(other->val);
+                    order.push_back(other);
+                }
+            }
+            i += 1;
+        }
+        for (Node* original : order) {
+            for (Node* other : original->neighbors) {
+                copies[original]->neighbors.push_back(copies[other]);
+            }
+        }
+        return copies[node];
+    }
+};
+
+@@ 133 1
+class Solution {
+public:
+    Node* cloneGraph(Node* node) {
+        unordered_map<Node*, Node*> copies;
+        function<Node*(Node*)> clone = [&](Node* current) -> Node* {
+            if (copies.find(current) != copies.end()) {
+                return copies[current];
+            }
+            Node* copy = new Node(current->val);
+            copies[current] = copy;
+            for (Node* other : current->neighbors) {
+                copy->neighbors.push_back(clone(other));
+            }
+            return copy;
+        };
+        if (!node) {
+            return nullptr;
+        }
+        return clone(node);
+    }
+};
+
+@@ 136 0
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        unordered_set<int> seen;
+        for (int x : nums) {
+            if (seen.count(x)) {
+                seen.erase(x);
+            } else {
+                seen.insert(x);
+            }
+        }
+        for (int x : seen) {
+            return x;
+        }
+        return 0;
+    }
+};
+
+@@ 136 1
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        int result = 0;
+        for (int x : nums) {
+            result ^= x;
+        }
+        return result;
+    }
+};
+
+@@ 138 0
+class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+        unordered_map<Node*, Node*> copies;
+        Node* node = head;
+        while (node) {
+            copies[node] = new Node(node->val);
+            node = node->next;
+        }
+        node = head;
+        while (node) {
+            if (node->next) {
+                copies[node]->next = copies[node->next];
+            }
+            if (node->random) {
+                copies[node]->random = copies[node->random];
+            }
+            node = node->next;
+        }
+        return head ? copies[head] : nullptr;
+    }
+};
+
+@@ 138 1
+class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+        if (!head) {
+            return nullptr;
+        }
+        Node* node = head;
+        while (node) {
+            Node* copy = new Node(node->val);
+            copy->next = node->next;
+            node->next = copy;
+            node = copy->next;
+        }
+        node = head;
+        while (node) {
+            if (node->random) {
+                node->next->random = node->random->next;
+            }
+            node = node->next->next;
+        }
+        Node* result = head->next;
+        node = head;
+        while (node) {
+            Node* copy = node->next;
+            node->next = copy->next;
+            if (copy->next) {
+                copy->next = copy->next->next;
+            }
+            node = node->next;
+        }
+        return result;
+    }
+};
+
+@@ 139 0
+class Solution {
+public:
+    bool wordBreak(string s, vector<string>& wordDict) {
+        unordered_set<string> words(wordDict.begin(), wordDict.end());
+        function<bool(int)> can = [&](int start) -> bool {
+            if (start == (int)s.size()) {
+                return true;
+            }
+            for (int end = start + 1; end <= (int)s.size(); ++end) {
+                if (words.count(s.substr(start, end - start)) && can(end)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        return can(0);
+    }
+};
+
+@@ 139 1
+class Solution {
+public:
+    bool wordBreak(string s, vector<string>& wordDict) {
+        vector<bool> ok(s.size() + 1, false);
+        ok[0] = true;
+        for (int i = 1; i <= (int)s.size(); ++i) {
+            for (const string& word : wordDict) {
+                int start = i - (int)word.size();
+                if (start >= 0 && ok[start] && s.substr(start, word.size()) == word) {
+                    ok[i] = true;
+                    break;
+                }
+            }
+        }
+        return ok[s.size()];
+    }
+};
+
+@@ 141 0
+class Solution {
+public:
+    bool hasCycle(ListNode* head) {
+        unordered_set<ListNode*> seen;
+        ListNode* node = head;
+        while (node) {
+            if (seen.count(node)) {
+                return true;
+            }
+            seen.insert(node);
+            node = node->next;
+        }
+        return false;
+    }
+};
+
+@@ 141 1
+class Solution {
+public:
+    bool hasCycle(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+            if (slow == fast) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 143 0
+class Solution {
+public:
+    void reorderList(ListNode* head) {
+        vector<ListNode*> nodes;
+        ListNode* node = head;
+        while (node) {
+            nodes.push_back(node);
+            node = node->next;
+        }
+        int left = 0;
+        int right = (int)nodes.size() - 1;
+        while (left < right) {
+            nodes[left]->next = nodes[right];
+            left++;
+            if (left == right) {
+                break;
+            }
+            nodes[right]->next = nodes[left];
+            right--;
+        }
+        nodes[left]->next = nullptr;
+    }
+};
+
+@@ 143 1
+class Solution {
+public:
+    void reorderList(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast->next && fast->next->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        ListNode* second = slow->next;
+        slow->next = nullptr;
+        ListNode* previous = nullptr;
+        while (second) {
+            ListNode* following = second->next;
+            second->next = previous;
+            previous = second;
+            second = following;
+        }
+        ListNode* first = head;
+        second = previous;
+        while (second) {
+            ListNode* next1 = first->next;
+            ListNode* next2 = second->next;
+            first->next = second;
+            second->next = next1;
+            first = next1;
+            second = next2;
+        }
+    }
+};
+
+@@ 146 0
+class LRUCache {
+private:
+    int capacity;
+    unordered_map<int, int> values;
+    unordered_map<int, int> used;
+    int clock;
+
+public:
+    LRUCache(int capacity) {
+        this->capacity = capacity;
+        clock = 0;
+    }
+
+    int get(int key) {
+        if (values.find(key) == values.end()) {
+            return -1;
+        }
+        clock++;
+        used[key] = clock;
+        return values[key];
+    }
+
+    void put(int key, int value) {
+        clock++;
+        if (values.find(key) == values.end() && (int)values.size() == capacity) {
+            optional<int> oldest;
+            for (auto& [k, t] : used) {
+                if (!oldest || t < used[*oldest]) {
+                    oldest = k;
+                }
+            }
+            values.erase(*oldest);
+            used.erase(*oldest);
+        }
+        values[key] = value;
+        used[key] = clock;
+    }
+};
+
+@@ 146 1
+class LRUCache {
+private:
+    struct Node {
+        int key;
+        int value;
+        Node* prev;
+        Node* next;
+        Node(int key, int value) : key(key), value(value), prev(nullptr), next(nullptr) {}
+    };
+
+    int capacity;
+    unordered_map<int, Node*> nodes;
+    Node* head;
+    Node* tail;
+
+    void remove(Node* node) {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+    }
+
+    void append(Node* node) {
+        Node* last = tail->prev;
+        last->next = node;
+        node->prev = last;
+        node->next = tail;
+        tail->prev = node;
+    }
+
+public:
+    LRUCache(int capacity) {
+        this->capacity = capacity;
+        head = new Node(0, 0);
+        tail = new Node(0, 0);
+        head->next = tail;
+        tail->prev = head;
+    }
+
+    int get(int key) {
+        if (nodes.find(key) == nodes.end()) {
+            return -1;
+        }
+        Node* node = nodes[key];
+        remove(node);
+        append(node);
+        return node->value;
+    }
+
+    void put(int key, int value) {
+        if (nodes.find(key) != nodes.end()) {
+            remove(nodes[key]);
+        } else if ((int)nodes.size() == capacity) {
+            Node* oldest = head->next;
+            remove(oldest);
+            nodes.erase(oldest->key);
+        }
+        Node* node = new Node(key, value);
+        nodes[key] = node;
+        append(node);
+    }
+};
+
+@@ 150 0
+class Solution {
+public:
+    int evalRPN(vector<string>& tokens) {
+        vector<string> items = tokens;
+        int i = 0;
+        while (items.size() > 1) {
+            if (items[i] == "+" || items[i] == "-" || items[i] == "*" || items[i] == "/") {
+                int a = stoi(items[i - 2]);
+                int b = stoi(items[i - 1]);
+                int value = 0;
+                if (items[i] == "+") {
+                    value = a + b;
+                } else if (items[i] == "-") {
+                    value = a - b;
+                } else if (items[i] == "*") {
+                    value = a * b;
+                } else {
+                    value = a / b;
+                }
+                items[i - 2] = to_string(value);
+                items.erase(items.begin() + i - 1, items.begin() + i + 1);
+                i -= 1;
+            } else {
+                i += 1;
+            }
+        }
+        return stoi(items[0]);
+    }
+};
+
+@@ 150 1
+class Solution {
+public:
+    int evalRPN(vector<string>& tokens) {
+        vector<int> stack;
+        for (const string& token : tokens) {
+            if (token == "+" || token == "-" || token == "*" || token == "/") {
+                int b = stack.back();
+                stack.pop_back();
+                int a = stack.back();
+                stack.pop_back();
+                if (token == "+") {
+                    stack.push_back(a + b);
+                } else if (token == "-") {
+                    stack.push_back(a - b);
+                } else if (token == "*") {
+                    stack.push_back(a * b);
+                } else {
+                    stack.push_back(a / b);
+                }
+            } else {
+                stack.push_back(stoi(token));
+            }
+        }
+        return stack[0];
+    }
+};
+
+@@ 152 0
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        int best = nums[0];
+        for (int start = 0; start < (int)nums.size(); ++start) {
+            int product = 1;
+            for (int end = start; end < (int)nums.size(); ++end) {
+                product *= nums[end];
+                best = max(best, product);
+            }
+        }
+        return best;
+    }
+};
+
+@@ 152 1
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        int best = nums[0];
+        int high = nums[0];
+        int low = nums[0];
+        for (int i = 1; i < (int)nums.size(); ++i) {
+            int x = nums[i];
+            if (x < 0) {
+                swap(high, low);
+            }
+            high = max(x, high * x);
+            low = min(x, low * x);
+            best = max(best, high);
+        }
+        return best;
+    }
+};
+
+@@ 153 0
+class Solution {
+public:
+    int findMin(vector<int>& nums) {
+        int smallest = nums[0];
+        for (int x : nums) {
+            smallest = min(smallest, x);
+        }
+        return smallest;
+    }
+};
+
+@@ 153 1
+class Solution {
+public:
+    int findMin(vector<int>& nums) {
+        int low = 0;
+        int high = static_cast<int>(nums.size()) - 1;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] > nums[high]) {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        }
+        return nums[low];
+    }
+};
+
+@@ 155 0
+class MinStack {
+private:
+    vector<int> items;
+
+public:
+    MinStack() {
+    }
+
+    void push(int val) {
+        items.push_back(val);
+    }
+
+    void pop() {
+        items.pop_back();
+    }
+
+    int top() {
+        return items.back();
+    }
+
+    int getMin() {
+        int smallest = items[0];
+        for (int x : items) {
+            smallest = min(smallest, x);
+        }
+        return smallest;
+    }
+};
+
+@@ 155 1
+class MinStack {
+private:
+    vector<int> items;
+    vector<int> mins;
+
+public:
+    MinStack() {
+    }
+
+    void push(int val) {
+        items.push_back(val);
+        if (!mins.empty()) {
+            mins.push_back(min(val, mins.back()));
+        } else {
+            mins.push_back(val);
+        }
+    }
+
+    void pop() {
+        items.pop_back();
+        mins.pop_back();
+    }
+
+    int top() {
+        return items.back();
+    }
+
+    int getMin() {
+        return mins.back();
+    }
+};
+
+@@ 167 0
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& numbers, int target) {
+        int n = numbers.size();
+        for (int i = 0; i < n; ++i) {
+            int need = target - numbers[i];
+            int low = i + 1;
+            int high = n - 1;
+            while (low <= high) {
+                int mid = (low + high) / 2;
+                if (numbers[mid] == need) {
+                    return {i + 1, mid + 1};
+                }
+                if (numbers[mid] < need) {
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+        }
+        return {};
+    }
+};
+
+@@ 167 1
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& numbers, int target) {
+        int left = 0;
+        int right = (int)numbers.size() - 1;
+        while (left < right) {
+            int total = numbers[left] + numbers[right];
+            if (total == target) {
+                return {left + 1, right + 1};
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return {};
+    }
+};
+
+@@ 198 0
+class Solution {
+public:
+    int rob(vector<int>& nums) {
+        function<int(int)> best = [&](int i) -> int {
+            if (i >= (int)nums.size()) {
+                return 0;
+            }
+            return max(best(i + 1), nums[i] + best(i + 2));
+        };
+        return best(0);
+    }
+};
+
+@@ 198 1
+class Solution {
+public:
+    int rob(vector<int>& nums) {
+        int skip = 0;
+        int best = 0;
+        for (int x : nums) {
+            tie(skip, best) = make_pair(best, max(best, skip + x));
+        }
+        return best;
+    }
+};
+
+@@ 199 0
+class Solution {
+public:
+    vector<int> rightSideView(TreeNode* root) {
+        if (!root) {
+            return {};
+        }
+        vector<int> result;
+        deque<TreeNode*> queue;
+        queue.push_back(root);
+        while (!queue.empty()) {
+            int value = 0;
+            int count = queue.size();
+            for (int i = 0; i < count; ++i) {
+                TreeNode* node = queue.front();
+                queue.pop_front();
+                value = node->val;
+                if (node->left) {
+                    queue.push_back(node->left);
+                }
+                if (node->right) {
+                    queue.push_back(node->right);
+                }
+            }
+            result.push_back(value);
+        }
+        return result;
+    }
+};
+
+@@ 199 1
+class Solution {
+public:
+    vector<int> rightSideView(TreeNode* root) {
+        vector<int> result;
+        function<void(TreeNode*, int)> visit = [&](TreeNode* node, int level) {
+            if (!node) {
+                return;
+            }
+            if (level == (int)result.size()) {
+                result.push_back(node->val);
+            }
+            visit(node->right, level + 1);
+            visit(node->left, level + 1);
+        };
+        visit(root, 0);
+        return result;
+    }
+};
+
+@@ 200 0
+class Solution {
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        vector<vector<bool>> seen(rows, vector<bool>(cols, false));
+        int count = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == '0' || seen[r][c]) {
+                    continue;
+                }
+                count += 1;
+                seen[r][c] = true;
+                std::queue<pair<int, int>> queue;
+                queue.push({r, c});
+                while (!queue.empty()) {
+                    auto [cr, cc] = queue.front();
+                    queue.pop();
+                    for (auto [nr, nc] : array<pair<int, int>, 4>{{{cr + 1, cc}, {cr - 1, cc}, {cr, cc + 1}, {cr, cc - 1}}}) {
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == '1' && !seen[nr][nc]) {
+                            seen[nr][nc] = true;
+                            queue.push({nr, nc});
+                        }
+                    }
+                }
+            }
+        }
+        return count;
+    }
+};
+
+@@ 200 1
+class Solution {
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        function<void(int, int)> sink = [&](int r, int c) {
+            if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] != '1') {
+                return;
+            }
+            grid[r][c] = '0';
+            sink(r + 1, c);
+            sink(r - 1, c);
+            sink(r, c + 1);
+            sink(r, c - 1);
+        };
+        int count = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == '1') {
+                    count += 1;
+                    sink(r, c);
+                }
+            }
+        }
+        return count;
+    }
+};
+
+@@ 206 0
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        vector<int> values;
+        ListNode* node = head;
+        while (node) {
+            values.push_back(node->val);
+            node = node->next;
+        }
+        node = head;
+        while (node) {
+            node->val = values.back();
+            values.pop_back();
+            node = node->next;
+        }
+        return head;
+    }
+};
+
+@@ 206 1
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        ListNode* previous = nullptr;
+        ListNode* node = head;
+        while (node) {
+            ListNode* following = node->next;
+            node->next = previous;
+            previous = node;
+            node = following;
+        }
+        return previous;
+    }
+};
+
+@@ 207 0
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> graph(numCourses);
+        for (const auto& p : prerequisites) {
+            int course = p[0];
+            int before = p[1];
+            graph[before].push_back(course);
+        }
+        vector<int> state(numCourses, 0);
+        function<bool(int)> hasCycle = [&](int course) {
+            if (state[course] == 1) {
+                return true;
+            }
+            if (state[course] == 2) {
+                return false;
+            }
+            state[course] = 1;
+            for (int following : graph[course]) {
+                if (hasCycle(following)) {
+                    return true;
+                }
+            }
+            state[course] = 2;
+            return false;
+        };
+        for (int course = 0; course < numCourses; course++) {
+            if (hasCycle(course)) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
+@@ 207 1
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> graph(numCourses);
+        vector<int> waiting(numCourses, 0);
+        for (const auto& p : prerequisites) {
+            int course = p[0];
+            int before = p[1];
+            graph[before].push_back(course);
+            waiting[course] += 1;
+        }
+        std::queue<int> queue;
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                queue.push(course);
+            }
+        }
+        int done = 0;
+        while (!queue.empty()) {
+            int course = queue.front();
+            queue.pop();
+            done += 1;
+            for (int following : graph[course]) {
+                waiting[following] -= 1;
+                if (waiting[following] == 0) {
+                    queue.push(following);
+                }
+            }
+        }
+        return done == numCourses;
+    }
+};
+
+@@ 208 0
+class Trie {
+private:
+    unordered_set<string> words;
+
+public:
+    Trie() {}
+
+    void insert(string word) {
+        words.insert(word);
+    }
+
+    bool search(string word) {
+        return words.count(word) > 0;
+    }
+
+    bool startsWith(string prefix) {
+        for (const string& word : words) {
+            if (word.size() >= prefix.size() && word.compare(0, prefix.size(), prefix) == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 208 1
+class Trie {
+private:
+    struct TrieNode {
+        unordered_map<char, TrieNode*> children;
+        bool isWord = false;
+    };
+
+    TrieNode* root;
+
+    TrieNode* walk(const string& text) {
+        TrieNode* node = root;
+        for (char ch : text) {
+            if (node->children.find(ch) == node->children.end()) {
+                return nullptr;
+            }
+            node = node->children[ch];
+        }
+        return node;
+    }
+
+public:
+    Trie() {
+        root = new TrieNode();
+    }
+
+    void insert(string word) {
+        TrieNode* node = root;
+        for (char ch : word) {
+            if (node->children.find(ch) == node->children.end()) {
+                node->children[ch] = new TrieNode();
+            }
+            node = node->children[ch];
+        }
+        node->isWord = true;
+    }
+
+    bool search(string word) {
+        TrieNode* node = walk(word);
+        return node != nullptr && node->isWord;
+    }
+
+    bool startsWith(string prefix) {
+        return walk(prefix) != nullptr;
+    }
+};
+
+@@ 210 0
+class Solution {
+public:
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> graph(numCourses);
+        for (const auto& p : prerequisites) {
+            int course = p[0];
+            int before = p[1];
+            graph[before].push_back(course);
+        }
+        vector<int> state(numCourses, 0);
+        vector<int> order;
+        function<bool(int)> hasCycle = [&](int course) {
+            if (state[course] == 1) {
+                return true;
+            }
+            if (state[course] == 2) {
+                return false;
+            }
+            state[course] = 1;
+            for (int following : graph[course]) {
+                if (hasCycle(following)) {
+                    return true;
+                }
+            }
+            state[course] = 2;
+            order.push_back(course);
+            return false;
+        };
+        for (int course = 0; course < numCourses; course++) {
+            if (hasCycle(course)) {
+                return {};
+            }
+        }
+        reverse(order.begin(), order.end());
+        return order;
+    }
+};
+
+@@ 210 1
+class Solution {
+public:
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> graph(numCourses);
+        vector<int> waiting(numCourses, 0);
+        for (const auto& p : prerequisites) {
+            int course = p[0];
+            int before = p[1];
+            graph[before].push_back(course);
+            waiting[course] += 1;
+        }
+        std::queue<int> queue;
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                queue.push(course);
+            }
+        }
+        vector<int> order;
+        while (!queue.empty()) {
+            int course = queue.front();
+            queue.pop();
+            order.push_back(course);
+            for (int following : graph[course]) {
+                waiting[following] -= 1;
+                if (waiting[following] == 0) {
+                    queue.push(following);
+                }
+            }
+        }
+        return (int)order.size() == numCourses ? order : vector<int>{};
+    }
+};
+
+@@ 211 0
+class WordDictionary {
+private:
+    vector<string> words;
+
+public:
+    WordDictionary() {}
+
+    void addWord(string word) {
+        words.push_back(word);
+    }
+
+    bool search(string word) {
+        for (const string& candidate : words) {
+            if (candidate.size() != word.size()) {
+                continue;
+            }
+            bool matched = true;
+            for (int i = 0; i < (int)word.size(); i++) {
+                if (word[i] != '.' && word[i] != candidate[i]) {
+                    matched = false;
+                    break;
+                }
+            }
+            if (matched) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 211 1
+class WordDictionary {
+private:
+    struct TrieNode {
+        unordered_map<char, TrieNode*> children;
+        bool isWord = false;
+    };
+
+    TrieNode* root;
+
+    bool match(TrieNode* node, const string& word, int i) {
+        if (i == (int)word.size()) {
+            return node->isWord;
+        }
+        if (word[i] == '.') {
+            for (auto& entry : node->children) {
+                if (match(entry.second, word, i + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (node->children.find(word[i]) == node->children.end()) {
+            return false;
+        }
+        return match(node->children[word[i]], word, i + 1);
+    }
+
+public:
+    WordDictionary() {
+        root = new TrieNode();
+    }
+
+    void addWord(string word) {
+        TrieNode* node = root;
+        for (char ch : word) {
+            if (node->children.find(ch) == node->children.end()) {
+                node->children[ch] = new TrieNode();
+            }
+            node = node->children[ch];
+        }
+        node->isWord = true;
+    }
+
+    bool search(string word) {
+        return match(root, word, 0);
+    }
+};
+
+@@ 212 0
+class Solution {
+public:
+    vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {
+        int rows = board.size();
+        int cols = board[0].size();
+        function<bool(int, int, const string&, int)> find = [&](int r, int c, const string& word, int i) {
+            if (i == (int)word.size()) {
+                return true;
+            }
+            if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] != word[i]) {
+                return false;
+            }
+            char saved = board[r][c];
+            board[r][c] = '#';
+            bool found = find(r + 1, c, word, i + 1) || find(r - 1, c, word, i + 1) || find(r, c + 1, word, i + 1) || find(r, c - 1, word, i + 1);
+            board[r][c] = saved;
+            return found;
+        };
+        function<bool(const string&)> onBoard = [&](const string& word) {
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (find(r, c, word, 0)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+        vector<string> result;
+        for (const string& word : words) {
+            if (onBoard(word)) {
+                result.push_back(word);
+            }
+        }
+        return result;
+    }
+};
+
+@@ 212 1
+class Solution {
+private:
+    struct TrieNode {
+        unordered_map<char, TrieNode*> children;
+        string word = "";
+    };
+
+public:
+    vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {
+        TrieNode* root = new TrieNode();
+        for (const string& word : words) {
+            TrieNode* node = root;
+            for (char ch : word) {
+                if (node->children.find(ch) == node->children.end()) {
+                    node->children[ch] = new TrieNode();
+                }
+                node = node->children[ch];
+            }
+            node->word = word;
+        }
+        int rows = board.size();
+        int cols = board[0].size();
+        vector<string> result;
+        function<void(int, int, TrieNode*)> walk = [&](int r, int c, TrieNode* node) {
+            if (r < 0 || r >= rows || c < 0 || c >= cols) {
+                return;
+            }
+            char ch = board[r][c];
+            if (node->children.find(ch) == node->children.end()) {
+                return;
+            }
+            TrieNode* following = node->children[ch];
+            if (following->word != "") {
+                result.push_back(following->word);
+                following->word = "";
+            }
+            board[r][c] = '#';
+            walk(r + 1, c, following);
+            walk(r - 1, c, following);
+            walk(r, c + 1, following);
+            walk(r, c - 1, following);
+            board[r][c] = ch;
+        };
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                walk(r, c, root);
+            }
+        }
+        return result;
+    }
+};
+
+@@ 215 0
+class Solution {
+public:
+    int findKthLargest(vector<int>& nums, int k) {
+        priority_queue<int, vector<int>, greater<int>> heap;
+        for (int x : nums) {
+            heap.push(x);
+            if (static_cast<int>(heap.size()) > k) {
+                heap.pop();
+            }
+        }
+        return heap.top();
+    }
+};
+
+@@ 215 1
+class Solution {
+public:
+    int findKthLargest(vector<int>& nums, int k) {
+        vector<int> items = nums;
+        while (true) {
+            int pivot = items[rand() % items.size()];
+            vector<int> bigger;
+            vector<int> same;
+            vector<int> smaller;
+            for (int x : items) {
+                if (x > pivot) {
+                    bigger.push_back(x);
+                } else if (x == pivot) {
+                    same.push_back(x);
+                } else {
+                    smaller.push_back(x);
+                }
+            }
+            if (k <= static_cast<int>(bigger.size())) {
+                items = move(bigger);
+            } else if (k <= static_cast<int>(bigger.size() + same.size())) {
+                return pivot;
+            } else {
+                k -= static_cast<int>(bigger.size() + same.size());
+                items = move(smaller);
+            }
+        }
+    }
+};
+
+@@ 217 0
+class Solution {
+public:
+    bool containsDuplicate(vector<int>& nums) {
+        vector<int> ordered = nums;
+        sort(ordered.begin(), ordered.end());
+        for (int i = 1; i < (int)ordered.size(); ++i) {
+            if (ordered[i] == ordered[i - 1]) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 217 1
+class Solution {
+public:
+    bool containsDuplicate(vector<int>& nums) {
+        unordered_set<int> seen;
+        for (int x : nums) {
+            if (seen.count(x)) {
+                return true;
+            }
+            seen.insert(x);
+        }
+        return false;
+    }
+};
+
+@@ 226 0
+class Solution {
+public:
+    TreeNode* invertTree(TreeNode* root) {
+        if (!root) {
+            return nullptr;
+        }
+        deque<TreeNode*> queue;
+        queue.push_back(root);
+        while (!queue.empty()) {
+            TreeNode* node = queue.front();
+            queue.pop_front();
+            swap(node->left, node->right);
+            if (node->left) {
+                queue.push_back(node->left);
+            }
+            if (node->right) {
+                queue.push_back(node->right);
+            }
+        }
+        return root;
+    }
+};
+
+@@ 226 1
+class Solution {
+public:
+    TreeNode* invertTree(TreeNode* root) {
+        if (!root) {
+            return nullptr;
+        }
+        TreeNode* left = invertTree(root->left);
+        TreeNode* right = invertTree(root->right);
+        root->left = right;
+        root->right = left;
+        return root;
+    }
+};
+
+@@ 227 0
+class Solution {
+public:
+    int calculate(string s) {
+        vector<int> stack;
+        int number = 0;
+        char op = '+';
+        for (int i = 0; i < (int)s.size(); i++) {
+            char ch = s[i];
+            if (isdigit(ch)) {
+                number = number * 10 + (ch - '0');
+            }
+            if (ch == '+' || ch == '-' || ch == '*' || ch == '/' || i == (int)s.size() - 1) {
+                if (op == '+') {
+                    stack.push_back(number);
+                } else if (op == '-') {
+                    stack.push_back(-number);
+                } else if (op == '*') {
+                    int top = stack.back();
+                    stack.pop_back();
+                    stack.push_back(top * number);
+                } else {
+                    int top = stack.back();
+                    stack.pop_back();
+                    stack.push_back(top / number);
+                }
+                op = ch;
+                number = 0;
+            }
+        }
+        return accumulate(stack.begin(), stack.end(), 0);
+    }
+};
+
+@@ 227 1
+class Solution {
+public:
+    int calculate(string s) {
+        int total = 0;
+        int last = 0;
+        int number = 0;
+        char op = '+';
+        for (int i = 0; i < (int)s.size(); i++) {
+            char ch = s[i];
+            if (isdigit(ch)) {
+                number = number * 10 + (ch - '0');
+            }
+            if (ch == '+' || ch == '-' || ch == '*' || ch == '/' || i == (int)s.size() - 1) {
+                if (op == '+') {
+                    total += last;
+                    last = number;
+                } else if (op == '-') {
+                    total += last;
+                    last = -number;
+                } else if (op == '*') {
+                    last = last * number;
+                } else {
+                    last = last / number;
+                }
+                op = ch;
+                number = 0;
+            }
+        }
+        return total + last;
+    }
+};
+
+@@ 230 0
+class Solution {
+public:
+    int kthSmallest(TreeNode* root, int k) {
+        vector<int> values;
+        function<void(TreeNode*)> visit = [&](TreeNode* node) {
+            if (!node) {
+                return;
+            }
+            visit(node->left);
+            values.push_back(node->val);
+            visit(node->right);
+        };
+        visit(root);
+        return values[k - 1];
+    }
+};
+
+@@ 230 1
+class Solution {
+public:
+    int kthSmallest(TreeNode* root, int k) {
+        vector<TreeNode*> stack;
+        TreeNode* node = root;
+        while (node || !stack.empty()) {
+            while (node) {
+                stack.push_back(node);
+                node = node->left;
+            }
+            node = stack.back();
+            stack.pop_back();
+            k -= 1;
+            if (k == 0) {
+                return node->val;
+            }
+            node = node->right;
+        }
+        return -1;
+    }
+};
+
+@@ 234 0
+class Solution {
+public:
+    bool isPalindrome(ListNode* head) {
+        vector<int> values;
+        ListNode* node = head;
+        while (node) {
+            values.push_back(node->val);
+            node = node->next;
+        }
+        int left = 0;
+        int right = (int)values.size() - 1;
+        while (left < right) {
+            if (values[left] != values[right]) {
+                return false;
+            }
+            left += 1;
+            right -= 1;
+        }
+        return true;
+    }
+};
+
+@@ 234 1
+class Solution {
+public:
+    bool isPalindrome(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        ListNode* previous = nullptr;
+        while (slow) {
+            ListNode* following = slow->next;
+            slow->next = previous;
+            previous = slow;
+            slow = following;
+        }
+        ListNode* left = head;
+        ListNode* right = previous;
+        while (right) {
+            if (left->val != right->val) {
+                return false;
+            }
+            left = left->next;
+            right = right->next;
+        }
+        return true;
+    }
+};
+
+@@ 235 0
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        function<vector<TreeNode*>(TreeNode*)> path = [&](TreeNode* target) {
+            vector<TreeNode*> nodes;
+            TreeNode* node = root;
+            while (node != target) {
+                nodes.push_back(node);
+                if (target->val < node->val) {
+                    node = node->left;
+                } else {
+                    node = node->right;
+                }
+            }
+            nodes.push_back(node);
+            return nodes;
+        };
+        vector<TreeNode*> a = path(p);
+        vector<TreeNode*> b = path(q);
+        TreeNode* answer = root;
+        for (int i = 0; i < (int)min(a.size(), b.size()); ++i) {
+            if (a[i] != b[i]) {
+                break;
+            }
+            answer = a[i];
+        }
+        return answer;
+    }
+};
+
+@@ 235 1
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        TreeNode* node = root;
+        while (node) {
+            if (p->val < node->val && q->val < node->val) {
+                node = node->left;
+            } else if (p->val > node->val && q->val > node->val) {
+                node = node->right;
+            } else {
+                return node;
+            }
+        }
+        return nullptr;
+    }
+};
+
+@@ 236 0
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        unordered_map<TreeNode*, TreeNode*> parent;
+        vector<TreeNode*> stack = {root};
+        while (!stack.empty()) {
+            TreeNode* node = stack.back();
+            stack.pop_back();
+            if (node->left) {
+                parent[node->left] = node;
+                stack.push_back(node->left);
+            }
+            if (node->right) {
+                parent[node->right] = node;
+                stack.push_back(node->right);
+            }
+        }
+        unordered_set<TreeNode*> ancestors;
+        TreeNode* node = p;
+        while (node != root) {
+            ancestors.insert(node);
+            node = parent[node];
+        }
+        ancestors.insert(root);
+        node = q;
+        while (ancestors.find(node) == ancestors.end()) {
+            node = parent[node];
+        }
+        return node;
+    }
+};
+
+@@ 236 1
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        if (!root || root == p || root == q) {
+            return root;
+        }
+        TreeNode* left = lowestCommonAncestor(root->left, p, q);
+        TreeNode* right = lowestCommonAncestor(root->right, p, q);
+        if (left && right) {
+            return root;
+        }
+        return left ? left : right;
+    }
+};
+
+@@ 238 0
+class Solution {
+public:
+    vector<int> productExceptSelf(vector<int>& nums) {
+        vector<int> result;
+        for (int i = 0; i < (int)nums.size(); ++i) {
+            int product = 1;
+            for (int j = 0; j < (int)nums.size(); ++j) {
+                if (j != i) {
+                    product *= nums[j];
+                }
+            }
+            result.push_back(product);
+        }
+        return result;
+    }
+};
+
+@@ 238 1
+class Solution {
+public:
+    vector<int> productExceptSelf(vector<int>& nums) {
+        int n = nums.size();
+        vector<int> result(n, 1);
+        int left = 1;
+        for (int i = 0; i < n; ++i) {
+            result[i] = left;
+            left *= nums[i];
+        }
+        int right = 1;
+        for (int i = n - 1; i >= 0; --i) {
+            result[i] *= right;
+            right *= nums[i];
+        }
+        return result;
+    }
+};
+
+@@ 239 0
+class Solution {
+public:
+    vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+        vector<int> result;
+        int n = nums.size();
+        for (int i = 0; i < n - k + 1; ++i) {
+            int biggest = nums[i];
+            for (int j = i; j < i + k; ++j) {
+                biggest = max(biggest, nums[j]);
+            }
+            result.push_back(biggest);
+        }
+        return result;
+    }
+};
+
+@@ 239 1
+class Solution {
+public:
+    vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+        deque<int> queue;
+        vector<int> result;
+        int n = nums.size();
+        for (int i = 0; i < n; ++i) {
+            while (!queue.empty() && nums[queue.back()] <= nums[i]) {
+                queue.pop_back();
+            }
+            queue.push_back(i);
+            if (queue.front() <= i - k) {
+                queue.pop_front();
+            }
+            if (i >= k - 1) {
+                result.push_back(nums[queue.front()]);
+            }
+        }
+        return result;
+    }
+};
+
+@@ 242 0
+class Solution {
+public:
+    bool isAnagram(string s, string t) {
+        sort(s.begin(), s.end());
+        sort(t.begin(), t.end());
+        return s == t;
+    }
+};
+
+@@ 242 1
+class Solution {
+public:
+    bool isAnagram(string s, string t) {
+        if (s.size() != t.size()) {
+            return false;
+        }
+        vector<int> count(26, 0);
+        for (int i = 0; i < (int)s.size(); ++i) {
+            count[s[i] - 'a'] += 1;
+            count[t[i] - 'a'] -= 1;
+        }
+        for (int c : count) {
+            if (c != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
+@@ 283 0
+class Solution {
+public:
+    void moveZeroes(vector<int>& nums) {
+        vector<int> kept;
+        for (int x : nums) {
+            if (x != 0) {
+                kept.push_back(x);
+            }
+        }
+        for (int i = 0; i < (int)nums.size(); ++i) {
+            if (i < (int)kept.size()) {
+                nums[i] = kept[i];
+            } else {
+                nums[i] = 0;
+            }
+        }
+    }
+};
+
+@@ 283 1
+class Solution {
+public:
+    void moveZeroes(vector<int>& nums) {
+        int slow = 0;
+        for (int fast = 0; fast < (int)nums.size(); ++fast) {
+            if (nums[fast] != 0) {
+                swap(nums[slow], nums[fast]);
+                slow++;
+            }
+        }
+    }
+};
+
+@@ 295 0
+class MedianFinder {
+private:
+    vector<int> items;
+
+public:
+    MedianFinder() {
+    }
+
+    void addNum(int num) {
+        items.push_back(num);
+        int i = static_cast<int>(items.size()) - 1;
+        while (i > 0 && items[i - 1] > items[i]) {
+            swap(items[i - 1], items[i]);
+            i -= 1;
+        }
+    }
+
+    double findMedian() {
+        int n = static_cast<int>(items.size());
+        if (n % 2 == 1) {
+            return items[n / 2] / 1.0;
+        }
+        return (items[n / 2 - 1] + items[n / 2]) / 2.0;
+    }
+};
+
+@@ 295 1
+class MedianFinder {
+private:
+    priority_queue<int> small;
+    priority_queue<int, vector<int>, greater<int>> large;
+
+public:
+    MedianFinder() {
+    }
+
+    void addNum(int num) {
+        small.push(num);
+        large.push(small.top());
+        small.pop();
+        if (large.size() > small.size()) {
+            small.push(large.top());
+            large.pop();
+        }
+    }
+
+    double findMedian() {
+        if (small.size() > large.size()) {
+            return small.top() / 1.0;
+        }
+        return (small.top() + large.top()) / 2.0;
+    }
+};
+
+@@ 297 0
+class Codec {
+public:
+    string serialize(TreeNode* root) {
+        vector<string> out;
+        deque<TreeNode*> queue = {root};
+        while (!queue.empty()) {
+            TreeNode* node = queue.front();
+            queue.pop_front();
+            if (!node) {
+                out.push_back("#");
+                continue;
+            }
+            out.push_back(to_string(node->val));
+            queue.push_back(node->left);
+            queue.push_back(node->right);
+        }
+        string result;
+        for (int i = 0; i < (int)out.size(); i++) {
+            if (i > 0) {
+                result += ",";
+            }
+            result += out[i];
+        }
+        return result;
+    }
+
+    TreeNode* deserialize(string data) {
+        vector<string> items;
+        stringstream ss(data);
+        string item;
+        while (getline(ss, item, ',')) {
+            items.push_back(item);
+        }
+        if (items[0] == "#") {
+            return nullptr;
+        }
+        TreeNode* root = new TreeNode(stoi(items[0]));
+        deque<TreeNode*> queue = {root};
+        int i = 1;
+        while (!queue.empty()) {
+            TreeNode* node = queue.front();
+            queue.pop_front();
+            if (items[i] != "#") {
+                node->left = new TreeNode(stoi(items[i]));
+                queue.push_back(node->left);
+            }
+            if (items[i + 1] != "#") {
+                node->right = new TreeNode(stoi(items[i + 1]));
+                queue.push_back(node->right);
+            }
+            i += 2;
+        }
+        return root;
+    }
+};
+
+@@ 297 1
+class Codec {
+public:
+    string serialize(TreeNode* root) {
+        vector<string> out;
+        function<void(TreeNode*)> write = [&](TreeNode* node) {
+            if (!node) {
+                out.push_back("#");
+                return;
+            }
+            out.push_back(to_string(node->val));
+            write(node->left);
+            write(node->right);
+        };
+        write(root);
+        string result;
+        for (int i = 0; i < (int)out.size(); i++) {
+            if (i > 0) {
+                result += ",";
+            }
+            result += out[i];
+        }
+        return result;
+    }
+
+    TreeNode* deserialize(string data) {
+        vector<string> items;
+        stringstream ss(data);
+        string item;
+        while (getline(ss, item, ',')) {
+            items.push_back(item);
+        }
+        int pos = 0;
+        function<TreeNode*()> read = [&]() -> TreeNode* {
+            string item = items[pos];
+            pos += 1;
+            if (item == "#") {
+                return nullptr;
+            }
+            TreeNode* node = new TreeNode(stoi(item));
+            node->left = read();
+            node->right = read();
+            return node;
+        };
+        return read();
+    }
+};
+
+@@ 300 0
+class Solution {
+public:
+    int lengthOfLIS(vector<int>& nums) {
+        vector<int> length(nums.size(), 1);
+        for (int i = 0; i < (int)nums.size(); ++i) {
+            for (int j = 0; j < i; ++j) {
+                if (nums[j] < nums[i]) {
+                    length[i] = max(length[i], length[j] + 1);
+                }
+            }
+        }
+        return *max_element(length.begin(), length.end());
+    }
+};
+
+@@ 300 1
+class Solution {
+public:
+    int lengthOfLIS(vector<int>& nums) {
+        vector<int> tails;
+        for (int x : nums) {
+            int low = 0;
+            int high = (int)tails.size();
+            while (low < high) {
+                int mid = (low + high) / 2;
+                if (tails[mid] >= x) {
+                    high = mid;
+                } else {
+                    low = mid + 1;
+                }
+            }
+            if (low == (int)tails.size()) {
+                tails.push_back(x);
+            } else {
+                tails[low] = x;
+            }
+        }
+        return (int)tails.size();
+    }
+};
+
+@@ 312 0
+class Solution {
+public:
+    int maxCoins(vector<int>& nums) {
+        if (nums.empty()) {
+            return 0;
+        }
+        int best = 0;
+        for (int i = 0; i < (int)nums.size(); ++i) {
+            int left = i > 0 ? nums[i - 1] : 1;
+            int right = i + 1 < (int)nums.size() ? nums[i + 1] : 1;
+            vector<int> nextNums;
+            nextNums.reserve(nums.size() - 1);
+            nextNums.insert(nextNums.end(), nums.begin(), nums.begin() + i);
+            nextNums.insert(nextNums.end(), nums.begin() + i + 1, nums.end());
+            int coins = left * nums[i] * right + maxCoins(nextNums);
+            best = max(best, coins);
+        }
+        return best;
+    }
+};
+
+@@ 312 1
+class Solution {
+public:
+    int maxCoins(vector<int>& nums) {
+        vector<int> a;
+        a.reserve(nums.size() + 2);
+        a.push_back(1);
+        a.insert(a.end(), nums.begin(), nums.end());
+        a.push_back(1);
+        int n = a.size();
+        vector<vector<int>> best(n, vector<int>(n, 0));
+        for (int width = 2; width < n; ++width) {
+            for (int l = 0; l < n - width; ++l) {
+                int r = l + width;
+                for (int k = l + 1; k < r; ++k) {
+                    best[l][r] = max(best[l][r], best[l][k] + best[k][r] + a[l] * a[k] * a[r]);
+                }
+            }
+        }
+        return best[0][n - 1];
+    }
+};
+
+@@ 322 0
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        int impossible = 1000000000;
+        function<int(int)> fewest = [&](int left) -> int {
+            if (left == 0) {
+                return 0;
+            }
+            int best = impossible;
+            for (int coin : coins) {
+                if (coin <= left) {
+                    best = min(best, 1 + fewest(left - coin));
+                }
+            }
+            return best;
+        };
+        int answer = fewest(amount);
+        return answer < impossible ? answer : -1;
+    }
+};
+
+@@ 322 1
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        int impossible = 1000000000;
+        vector<int> fewest(amount + 1, impossible);
+        fewest[0] = 0;
+        for (int value = 1; value <= amount; ++value) {
+            for (int coin : coins) {
+                if (coin <= value) {
+                    fewest[value] = min(fewest[value], fewest[value - coin] + 1);
+                }
+            }
+        }
+        return fewest[amount] < impossible ? fewest[amount] : -1;
+    }
+};
+
+@@ 329 0
+class Solution {
+public:
+    int longestIncreasingPath(vector<vector<int>>& matrix) {
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+        function<int(int, int)> walk = [&](int r, int c) {
+            int best = 1;
+            pair<int, int> dirs[] = {{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}};
+            for (auto& [nr, nc] : dirs) {
+                if (0 <= nr && nr < rows && 0 <= nc && nc < cols && matrix[nr][nc] > matrix[r][c]) {
+                    best = max(best, 1 + walk(nr, nc));
+                }
+            }
+            return best;
+        };
+        int answer = 0;
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < cols; ++c) {
+                answer = max(answer, walk(r, c));
+            }
+        }
+        return answer;
+    }
+};
+
+@@ 329 1
+class Solution {
+public:
+    int longestIncreasingPath(vector<vector<int>>& matrix) {
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+        vector<vector<int>> memo(rows, vector<int>(cols, 0));
+        function<int(int, int)> walk = [&](int r, int c) {
+            if (memo[r][c] > 0) {
+                return memo[r][c];
+            }
+            int best = 1;
+            pair<int, int> dirs[] = {{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}};
+            for (auto& [nr, nc] : dirs) {
+                if (0 <= nr && nr < rows && 0 <= nc && nc < cols && matrix[nr][nc] > matrix[r][c]) {
+                    best = max(best, 1 + walk(nr, nc));
+                }
+            }
+            memo[r][c] = best;
+            return best;
+        };
+        int answer = 0;
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < cols; ++c) {
+                answer = max(answer, walk(r, c));
+            }
+        }
+        return answer;
+    }
+};
+
+@@ 347 0
+class Solution {
+public:
+    vector<int> topKFrequent(vector<int>& nums, int k) {
+        unordered_map<int, int> count;
+        for (int x : nums) {
+            count[x] += 1;
+        }
+        vector<int> ordered;
+        for (const auto& entry : count) {
+            ordered.push_back(entry.first);
+        }
+        sort(ordered.begin(), ordered.end(), [&](int a, int b) {
+            return count[a] > count[b];
+        });
+        ordered.resize(k);
+        return ordered;
+    }
+};
+
+@@ 347 1
+class Solution {
+public:
+    vector<int> topKFrequent(vector<int>& nums, int k) {
+        unordered_map<int, int> count;
+        for (int x : nums) {
+            count[x] += 1;
+        }
+        vector<vector<int>> buckets(nums.size() + 1);
+        for (const auto& entry : count) {
+            buckets[entry.second].push_back(entry.first);
+        }
+        vector<int> result;
+        for (int c = (int)nums.size(); c >= 1; --c) {
+            for (int x : buckets[c]) {
+                result.push_back(x);
+                if ((int)result.size() == k) {
+                    return result;
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 380 0
+class RandomizedSet {
+private:
+    vector<int> items;
+
+public:
+    RandomizedSet() {
+    }
+
+    bool insert(int val) {
+        if (find(items.begin(), items.end(), val) != items.end()) {
+            return false;
+        }
+        items.push_back(val);
+        return true;
+    }
+
+    bool remove(int val) {
+        auto it = find(items.begin(), items.end(), val);
+        if (it == items.end()) {
+            return false;
+        }
+        items.erase(it);
+        return true;
+    }
+
+    int getRandom() {
+        return items[rand() % items.size()];
+    }
+};
+
+@@ 380 1
+class RandomizedSet {
+private:
+    vector<int> items;
+    unordered_map<int, int> where;
+
+public:
+    RandomizedSet() {
+    }
+
+    bool insert(int val) {
+        if (where.count(val)) {
+            return false;
+        }
+        where[val] = items.size();
+        items.push_back(val);
+        return true;
+    }
+
+    bool remove(int val) {
+        if (!where.count(val)) {
+            return false;
+        }
+        int i = where[val];
+        int last = items.back();
+        items[i] = last;
+        where[last] = i;
+        items.pop_back();
+        where.erase(val);
+        return true;
+    }
+
+    int getRandom() {
+        return items[rand() % items.size()];
+    }
+};
+
+@@ 394 0
+class Solution {
+private:
+    int pos;
+
+    string parse(const string& s) {
+        string text = "";
+        int number = 0;
+        while (pos < (int)s.size()) {
+            char ch = s[pos];
+            pos += 1;
+            if (isdigit(ch)) {
+                number = number * 10 + (ch - '0');
+            } else if (ch == '[') {
+                string sub = parse(s);
+                for (int i = 0; i < number; i++) {
+                    text += sub;
+                }
+                number = 0;
+            } else if (ch == ']') {
+                return text;
+            } else {
+                text += ch;
+            }
+        }
+        return text;
+    }
+
+public:
+    string decodeString(string s) {
+        pos = 0;
+        return parse(s);
+    }
+};
+
+@@ 394 1
+class Solution {
+public:
+    string decodeString(string s) {
+        vector<int> counts;
+        vector<string> texts;
+        string text = "";
+        int number = 0;
+        for (char ch : s) {
+            if (isdigit(ch)) {
+                number = number * 10 + (ch - '0');
+            } else if (ch == '[') {
+                counts.push_back(number);
+                texts.push_back(text);
+                number = 0;
+                text = "";
+            } else if (ch == ']') {
+                int count = counts.back();
+                counts.pop_back();
+                string prev = texts.back();
+                texts.pop_back();
+                string repeated = "";
+                for (int i = 0; i < count; i++) {
+                    repeated += text;
+                }
+                text = prev + repeated;
+            } else {
+                text += ch;
+            }
+        }
+        return text;
+    }
+};
+
+@@ 399 0
+class Solution {
+public:
+    vector<double> calcEquation(vector<vector<string>>& equations, vector<double>& values, vector<vector<string>>& queries) {
+        unordered_map<string, vector<pair<string, double>>> graph;
+        for (int i = 0; i < (int)equations.size(); i++) {
+            const string& a = equations[i][0];
+            const string& b = equations[i][1];
+            graph[a].push_back({b, values[i]});
+            graph[b].push_back({a, 1.0 / values[i]});
+        }
+        vector<double> result;
+        for (const auto& query : queries) {
+            const string& start = query[0];
+            const string& end = query[1];
+            double answer = -1.0;
+            if (graph.count(start) && graph.count(end)) {
+                unordered_set<string> seen = {start};
+                vector<pair<string, double>> stack = {{start, 1.0}};
+                while (!stack.empty()) {
+                    auto [node, ratio] = stack.back();
+                    stack.pop_back();
+                    if (node == end) {
+                        answer = ratio;
+                        break;
+                    }
+                    for (const auto& [other, times] : graph[node]) {
+                        if (!seen.count(other)) {
+                            seen.insert(other);
+                            stack.push_back({other, ratio * times});
+                        }
+                    }
+                }
+            }
+            result.push_back(answer);
+        }
+        return result;
+    }
+};
+
+@@ 399 1
+class Solution {
+public:
+    vector<double> calcEquation(vector<vector<string>>& equations, vector<double>& values, vector<vector<string>>& queries) {
+        unordered_map<string, string> parent;
+        unordered_map<string, double> weight;
+        function<string(const string&)> find = [&](const string& x) {
+            if (parent[x] != x) {
+                string old = parent[x];
+                string root = find(old);
+                weight[x] *= weight[old];
+                parent[x] = root;
+            }
+            return parent[x];
+        };
+        for (int i = 0; i < (int)equations.size(); i++) {
+            const string& a = equations[i][0];
+            const string& b = equations[i][1];
+            for (const string& x : {a, b}) {
+                if (!parent.count(x)) {
+                    parent[x] = x;
+                    weight[x] = 1.0;
+                }
+            }
+            string rootA = find(a);
+            string rootB = find(b);
+            if (rootA != rootB) {
+                parent[rootA] = rootB;
+                weight[rootA] = values[i] * weight[b] / weight[a];
+            }
+        }
+        vector<double> result;
+        for (const auto& query : queries) {
+            const string& a = query[0];
+            const string& b = query[1];
+            if (!parent.count(a) || !parent.count(b) || find(a) != find(b)) {
+                result.push_back(-1.0);
+            } else {
+                result.push_back(weight[a] / weight[b]);
+            }
+        }
+        return result;
+    }
+};
+
+@@ 410 0
+class Solution {
+public:
+    int splitArray(vector<int>& nums, int k) {
+        int n = nums.size();
+        vector<int> prefix(n + 1, 0);
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+        vector<int> best = prefix;
+        for (int part = 2; part <= k; part++) {
+            vector<int> current(n + 1, prefix[n]);
+            for (int i = part; i <= n; i++) {
+                for (int j = part - 1; j < i; j++) {
+                    current[i] = min(current[i], max(best[j], prefix[i] - prefix[j]));
+                }
+            }
+            best = current;
+        }
+        return best[n];
+    }
+};
+
+@@ 410 1
+class Solution {
+public:
+    int splitArray(vector<int>& nums, int k) {
+        int low = *max_element(nums.begin(), nums.end());
+        int high = accumulate(nums.begin(), nums.end(), 0);
+        while (low < high) {
+            int limit = (low + high) / 2;
+            int parts = 1;
+            int total = 0;
+            for (int x : nums) {
+                if (total + x > limit) {
+                    parts += 1;
+                    total = 0;
+                }
+                total += x;
+            }
+            if (parts <= k) {
+                high = limit;
+            } else {
+                low = limit + 1;
+            }
+        }
+        return low;
+    }
+};
+
+@@ 416 0
+class Solution {
+public:
+    bool canPartition(vector<int>& nums) {
+        int total = accumulate(nums.begin(), nums.end(), 0);
+        if (total % 2 == 1) {
+            return false;
+        }
+        function<bool(int, int)> can = [&](int i, int left) -> bool {
+            if (left == 0) {
+                return true;
+            }
+            if (i == (int)nums.size() || left < 0) {
+                return false;
+            }
+            return can(i + 1, left - nums[i]) || can(i + 1, left);
+        };
+        return can(0, total / 2);
+    }
+};
+
+@@ 416 1
+class Solution {
+public:
+    bool canPartition(vector<int>& nums) {
+        int total = accumulate(nums.begin(), nums.end(), 0);
+        if (total % 2 == 1) {
+            return false;
+        }
+        int half = total / 2;
+        vector<bool> can(half + 1, false);
+        can[0] = true;
+        for (int x : nums) {
+            for (int v = half; v >= x; --v) {
+                if (can[v - x]) {
+                    can[v] = true;
+                }
+            }
+        }
+        return can[half];
+    }
+};
+
+@@ 417 0
+class Solution {
+public:
+    vector<vector<int>> pacificAtlantic(vector<vector<int>>& heights) {
+        int rows = heights.size();
+        int cols = heights[0].size();
+        vector<vector<int>> result;
+        int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int sr = 0; sr < rows; sr++) {
+            for (int sc = 0; sc < cols; sc++) {
+                vector<vector<bool>> seen(rows, vector<bool>(cols, false));
+                seen[sr][sc] = true;
+                vector<pair<int, int>> stack = {{sr, sc}};
+                bool pacific = false;
+                bool atlantic = false;
+                while (!stack.empty()) {
+                    auto [r, c] = stack.back();
+                    stack.pop_back();
+                    if (r == 0 || c == 0) {
+                        pacific = true;
+                    }
+                    if (r == rows - 1 || c == cols - 1) {
+                        atlantic = true;
+                    }
+                    for (auto& d : dirs) {
+                        int nr = r + d[0];
+                        int nc = c + d[1];
+                        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !seen[nr][nc] && heights[nr][nc] <= heights[r][c]) {
+                            seen[nr][nc] = true;
+                            stack.push_back({nr, nc});
+                        }
+                    }
+                }
+                if (pacific && atlantic) {
+                    result.push_back({sr, sc});
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 417 1
+class Solution {
+public:
+    vector<vector<int>> pacificAtlantic(vector<vector<int>>& heights) {
+        int rows = heights.size();
+        int cols = heights[0].size();
+        vector<vector<bool>> pacific(rows, vector<bool>(cols, false));
+        vector<vector<bool>> atlantic(rows, vector<bool>(cols, false));
+        int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        function<void(int, int, vector<vector<bool>>&)> climb = [&](int r, int c, vector<vector<bool>>& seen) {
+            seen[r][c] = true;
+            for (auto& d : dirs) {
+                int nr = r + d[0];
+                int nc = c + d[1];
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !seen[nr][nc] && heights[nr][nc] >= heights[r][c]) {
+                    climb(nr, nc, seen);
+                }
+            }
+        };
+        for (int r = 0; r < rows; r++) {
+            if (!pacific[r][0]) {
+                climb(r, 0, pacific);
+            }
+            if (!atlantic[r][cols - 1]) {
+                climb(r, cols - 1, atlantic);
+            }
+        }
+        for (int c = 0; c < cols; c++) {
+            if (!pacific[0][c]) {
+                climb(0, c, pacific);
+            }
+            if (!atlantic[rows - 1][c]) {
+                climb(rows - 1, c, atlantic);
+            }
+        }
+        vector<vector<int>> result;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (pacific[r][c] && atlantic[r][c]) {
+                    result.push_back({r, c});
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 424 0
+class Solution {
+public:
+    int characterReplacement(string s, int k) {
+        int best = 0;
+        int n = s.size();
+        for (int start = 0; start < n; ++start) {
+            vector<int> count(26, 0);
+            int most = 0;
+            for (int end = start; end < n; ++end) {
+                int i = s[end] - 'A';
+                count[i] += 1;
+                most = max(most, count[i]);
+                if (end - start + 1 - most <= k) {
+                    best = max(best, end - start + 1);
+                }
+            }
+        }
+        return best;
+    }
+};
+
+@@ 424 1
+class Solution {
+public:
+    int characterReplacement(string s, int k) {
+        vector<int> count(26, 0);
+        int most = 0;
+        int left = 0;
+        int n = s.size();
+        for (int right = 0; right < n; ++right) {
+            int i = s[right] - 'A';
+            count[i] += 1;
+            most = max(most, count[i]);
+            if (right - left + 1 - most > k) {
+                count[s[left] - 'A'] -= 1;
+                left += 1;
+            }
+        }
+        return n - left;
+    }
+};
+
+@@ 435 0
+class Solution {
+public:
+    int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+        vector<vector<int>> ordered = intervals;
+        sort(ordered.begin(), ordered.end(), [](const vector<int>& a, const vector<int>& b) {
+            return a[0] < b[0];
+        });
+        int n = ordered.size();
+        vector<int> keep(n, 1);
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < i; ++j) {
+                if (ordered[j][1] <= ordered[i][0]) {
+                    keep[i] = max(keep[i], keep[j] + 1);
+                }
+            }
+        }
+        return n - *max_element(keep.begin(), keep.end());
+    }
+};
+
+@@ 435 1
+class Solution {
+public:
+    int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+        vector<vector<int>> ordered = intervals;
+        sort(ordered.begin(), ordered.end(), [](const vector<int>& a, const vector<int>& b) {
+            return a[1] < b[1];
+        });
+        int removed = 0;
+        int end = ordered[0][0];
+        for (const auto& item : ordered) {
+            if (item[0] >= end) {
+                end = item[1];
+            } else {
+                removed += 1;
+            }
+        }
+        return removed;
+    }
+};
+
+@@ 494 0
+class Solution {
+public:
+    int findTargetSumWays(vector<int>& nums, int target) {
+        function<int(int, int)> ways = [&](int i, int total) -> int {
+            if (i == (int)nums.size()) {
+                return total == target ? 1 : 0;
+            }
+            return ways(i + 1, total + nums[i]) + ways(i + 1, total - nums[i]);
+        };
+        return ways(0, 0);
+    }
+};
+
+@@ 494 1
+class Solution {
+public:
+    int findTargetSumWays(vector<int>& nums, int target) {
+        int total = accumulate(nums.begin(), nums.end(), 0);
+        if (abs(target) > total || (total + target) % 2 == 1) {
+            return 0;
+        }
+        int goal = (total + target) / 2;
+        vector<int> ways(goal + 1, 0);
+        ways[0] = 1;
+        for (int x : nums) {
+            for (int v = goal; v >= x; --v) {
+                ways[v] += ways[v - x];
+            }
+        }
+        return ways[goal];
+    }
+};
+
+@@ 543 0
+class Solution {
+private:
+    int depth(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        return 1 + max(depth(node->left), depth(node->right));
+    }
+
+public:
+    int diameterOfBinaryTree(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+        int through = depth(root->left) + depth(root->right);
+        int below = max(diameterOfBinaryTree(root->left), diameterOfBinaryTree(root->right));
+        return max(through, below);
+    }
+};
+
+@@ 543 1
+class Solution {
+private:
+    int best;
+
+    int depth(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        int left = depth(node->left);
+        int right = depth(node->right);
+        best = max(best, left + right);
+        return 1 + max(left, right);
+    }
+
+public:
+    int diameterOfBinaryTree(TreeNode* root) {
+        best = 0;
+        depth(root);
+        return best;
+    }
+};
+
+@@ 560 0
+class Solution {
+public:
+    int subarraySum(vector<int>& nums, int k) {
+        int total = 0;
+        int n = nums.size();
+        for (int start = 0; start < n; ++start) {
+            int running = 0;
+            for (int end = start; end < n; ++end) {
+                running += nums[end];
+                if (running == k) {
+                    total += 1;
+                }
+            }
+        }
+        return total;
+    }
+};
+
+@@ 560 1
+class Solution {
+public:
+    int subarraySum(vector<int>& nums, int k) {
+        unordered_map<int, int> seen = {{0, 1}};
+        int running = 0;
+        int total = 0;
+        for (int x : nums) {
+            running += x;
+            auto it = seen.find(running - k);
+            if (it != seen.end()) {
+                total += it->second;
+            }
+            seen[running] = seen[running] + 1;
+        }
+        return total;
+    }
+};
+
+@@ 567 0
+class Solution {
+public:
+    bool checkInclusion(string s1, string s2) {
+        string target = s1;
+        sort(target.begin(), target.end());
+        int k = s1.size();
+        int n = s2.size();
+        for (int i = 0; i < n - k + 1; ++i) {
+            string sub = s2.substr(i, k);
+            sort(sub.begin(), sub.end());
+            if (sub == target) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 567 1
+class Solution {
+public:
+    bool checkInclusion(string s1, string s2) {
+        int k = s1.size();
+        int n = s2.size();
+        if (k > n) {
+            return false;
+        }
+        vector<int> need(26, 0);
+        for (char ch : s1) {
+            need[ch - 'a'] += 1;
+        }
+        for (int i = 0; i < n; ++i) {
+            need[s2[i] - 'a'] -= 1;
+            if (i >= k) {
+                need[s2[i - k] - 'a'] += 1;
+            }
+            if (i >= k - 1) {
+                bool matched = true;
+                for (int c : need) {
+                    if (c != 0) {
+                        matched = false;
+                        break;
+                    }
+                }
+                if (matched) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+};
+
+@@ 572 0
+class Solution {
+private:
+    bool same(TreeNode* a, TreeNode* b) {
+        if (!a && !b) {
+            return true;
+        }
+        if (!a || !b || a->val != b->val) {
+            return false;
+        }
+        return same(a->left, b->left) && same(a->right, b->right);
+    }
+
+public:
+    bool isSubtree(TreeNode* root, TreeNode* subRoot) {
+        if (!root) {
+            return false;
+        }
+        if (same(root, subRoot)) {
+            return true;
+        }
+        return isSubtree(root->left, subRoot) || isSubtree(root->right, subRoot);
+    }
+};
+
+@@ 572 1
+class Solution {
+private:
+    void write(TreeNode* node, vector<string>& out) {
+        if (!node) {
+            out.push_back("#");
+            return;
+        }
+        out.push_back(to_string(node->val));
+        write(node->left, out);
+        write(node->right, out);
+    }
+
+public:
+    bool isSubtree(TreeNode* root, TreeNode* subRoot) {
+        vector<string> big;
+        vector<string> small;
+        write(root, big);
+        write(subRoot, small);
+        vector<int> fail(small.size(), 0);
+        int k = 0;
+        for (int i = 1; i < (int)small.size(); ++i) {
+            while (k > 0 && small[i] != small[k]) {
+                k = fail[k - 1];
+            }
+            if (small[i] == small[k]) {
+                ++k;
+            }
+            fail[i] = k;
+        }
+        k = 0;
+        for (const string& item : big) {
+            while (k > 0 && item != small[k]) {
+                k = fail[k - 1];
+            }
+            if (item == small[k]) {
+                ++k;
+            }
+            if (k == (int)small.size()) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+@@ 621 0
+class Solution {
+public:
+    int leastInterval(vector<char>& tasks, int n) {
+        vector<int> count(26, 0);
+        for (char t : tasks) {
+            count[t - 'A'] += 1;
+        }
+        int remaining = static_cast<int>(tasks.size());
+        int time = 0;
+        while (remaining > 0) {
+            sort(count.rbegin(), count.rend());
+            for (int i = 0; i <= n; ++i) {
+                if (remaining == 0) {
+                    break;
+                }
+                time += 1;
+                if (i < 26 && count[i] > 0) {
+                    count[i] -= 1;
+                    remaining -= 1;
+                }
+            }
+        }
+        return time;
+    }
+};
+
+@@ 621 1
+class Solution {
+public:
+    int leastInterval(vector<char>& tasks, int n) {
+        vector<int> count(26, 0);
+        for (char t : tasks) {
+            count[t - 'A'] += 1;
+        }
+        int most = *max_element(count.begin(), count.end());
+        int ties = 0;
+        for (int c : count) {
+            if (c == most) {
+                ties += 1;
+            }
+        }
+        return max(static_cast<int>(tasks.size()), (most - 1) * (n + 1) + ties);
+    }
+};
+
+@@ 684 0
+class Solution {
+public:
+    vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+        int n = edges.size();
+        vector<vector<int>> graph(n + 1);
+        for (const auto& edge : edges) {
+            int a = edge[0];
+            int b = edge[1];
+            vector<bool> seen(n + 1, false);
+            seen[a] = true;
+            vector<int> stack = {a};
+            while (!stack.empty()) {
+                int node = stack.back();
+                stack.pop_back();
+                for (int other : graph[node]) {
+                    if (!seen[other]) {
+                        seen[other] = true;
+                        stack.push_back(other);
+                    }
+                }
+            }
+            if (seen[b]) {
+                return {a, b};
+            }
+            graph[a].push_back(b);
+            graph[b].push_back(a);
+        }
+        return {};
+    }
+};
+
+@@ 684 1
+class Solution {
+public:
+    vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+        vector<int> parent(edges.size() + 1);
+        iota(parent.begin(), parent.end(), 0);
+        function<int(int)> find = [&](int x) {
+            while (parent[x] != x) {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            return x;
+        };
+        for (const auto& edge : edges) {
+            int a = edge[0];
+            int b = edge[1];
+            int rootA = find(a);
+            int rootB = find(b);
+            if (rootA == rootB) {
+                return {a, b};
+            }
+            parent[rootA] = rootB;
+        }
+        return {};
+    }
+};
+
+@@ 695 0
+class Solution {
+public:
+    int maxAreaOfIsland(vector<vector<int>>& grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        vector<vector<bool>> seen(rows, vector<bool>(cols, false));
+        int best = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == 0 || seen[r][c]) {
+                    continue;
+                }
+                seen[r][c] = true;
+                std::queue<pair<int, int>> queue;
+                queue.push({r, c});
+                int area = 0;
+                while (!queue.empty()) {
+                    auto [cr, cc] = queue.front();
+                    queue.pop();
+                    area += 1;
+                    for (auto [nr, nc] : array<pair<int, int>, 4>{{{cr + 1, cc}, {cr - 1, cc}, {cr, cc + 1}, {cr, cc - 1}}}) {
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == 1 && !seen[nr][nc]) {
+                            seen[nr][nc] = true;
+                            queue.push({nr, nc});
+                        }
+                    }
+                }
+                best = max(best, area);
+            }
+        }
+        return best;
+    }
+};
+
+@@ 695 1
+class Solution {
+public:
+    int maxAreaOfIsland(vector<vector<int>>& grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        function<int(int, int)> area = [&](int r, int c) {
+            if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] == 0) {
+                return 0;
+            }
+            grid[r][c] = 0;
+            return 1 + area(r + 1, c) + area(r - 1, c) + area(r, c + 1) + area(r, c - 1);
+        };
+        int best = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                best = max(best, area(r, c));
+            }
+        }
+        return best;
+    }
+};
+
+@@ 703 0
+class KthLargest {
+private:
+    int k;
+    vector<int> items;
+
+public:
+    KthLargest(int k, vector<int>& nums) : k(k), items(nums) {}
+
+    int add(int val) {
+        items.push_back(val);
+        sort(items.begin(), items.end());
+        return items[items.size() - k];
+    }
+};
+
+@@ 703 1
+class KthLargest {
+private:
+    int k;
+    priority_queue<int, vector<int>, greater<int>> heap;
+
+public:
+    KthLargest(int k, vector<int>& nums) : k(k) {
+        for (int x : nums) {
+            add(x);
+        }
+    }
+
+    int add(int val) {
+        heap.push(val);
+        if ((int)heap.size() > k) {
+            heap.pop();
+        }
+        return heap.top();
+    }
+};
+
+@@ 704 0
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        for (int i = 0; i < (int)nums.size(); i++) {
+            if (nums[i] == target) {
+                return i;
+            }
+        }
+        return -1;
+    }
+};
+
+@@ 704 1
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        int low = 0;
+        int high = (int)nums.size() - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] == target) {
+                return mid;
+            }
+            if (nums[mid] < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return -1;
+    }
+};
+
+@@ 721 0
+class Solution {
+public:
+    vector<vector<string>> accountsMerge(vector<vector<string>>& accounts) {
+        unordered_map<string, vector<string>> graph;
+        for (const auto& account : accounts) {
+            const string& first = account[1];
+            for (int i = 1; i < (int)account.size(); i++) {
+                const string& email = account[i];
+                graph[first].push_back(email);
+                graph[email].push_back(first);
+            }
+        }
+        unordered_set<string> seen;
+        vector<vector<string>> result;
+        for (const auto& account : accounts) {
+            if (seen.count(account[1])) {
+                continue;
+            }
+            seen.insert(account[1]);
+            vector<string> stack = {account[1]};
+            vector<string> emails;
+            while (!stack.empty()) {
+                string email = stack.back();
+                stack.pop_back();
+                emails.push_back(email);
+                for (const string& other : graph[email]) {
+                    if (!seen.count(other)) {
+                        seen.insert(other);
+                        stack.push_back(other);
+                    }
+                }
+            }
+            sort(emails.begin(), emails.end());
+            vector<string> merged = {account[0]};
+            merged.insert(merged.end(), emails.begin(), emails.end());
+            result.push_back(move(merged));
+        }
+        return result;
+    }
+};
+
+@@ 721 1
+class Solution {
+public:
+    vector<vector<string>> accountsMerge(vector<vector<string>>& accounts) {
+        vector<int> parent(accounts.size());
+        iota(parent.begin(), parent.end(), 0);
+        function<int(int)> find = [&](int x) {
+            while (parent[x] != x) {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            return x;
+        };
+        unordered_map<string, int> owner;
+        for (int i = 0; i < (int)accounts.size(); i++) {
+            for (int j = 1; j < (int)accounts[i].size(); j++) {
+                const string& email = accounts[i][j];
+                if (owner.count(email)) {
+                    parent[find(i)] = find(owner[email]);
+                } else {
+                    owner[email] = i;
+                }
+            }
+        }
+        unordered_map<int, vector<string>> groups;
+        for (const auto& [email, idx] : owner) {
+            int root = find(idx);
+            groups[root].push_back(email);
+        }
+        vector<vector<string>> result;
+        for (auto& [root, emails] : groups) {
+            sort(emails.begin(), emails.end());
+            vector<string> merged = {accounts[root][0]};
+            merged.insert(merged.end(), emails.begin(), emails.end());
+            result.push_back(move(merged));
+        }
+        return result;
+    }
+};
+
+@@ 733 0
+class Solution {
+public:
+    vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc, int color) {
+        int old = image[sr][sc];
+        if (old == color) {
+            return image;
+        }
+        std::queue<pair<int, int>> queue;
+        queue.push({sr, sc});
+        image[sr][sc] = color;
+        while (!queue.empty()) {
+            auto [r, c] = queue.front();
+            queue.pop();
+            for (auto [nr, nc] : array<pair<int, int>, 4>{{{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}}}) {
+                if (0 <= nr && nr < (int)image.size() && 0 <= nc && nc < (int)image[0].size() && image[nr][nc] == old) {
+                    image[nr][nc] = color;
+                    queue.push({nr, nc});
+                }
+            }
+        }
+        return image;
+    }
+};
+
+@@ 733 1
+class Solution {
+public:
+    vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc, int color) {
+        int old = image[sr][sc];
+        function<void(int, int)> paint = [&](int r, int c) {
+            if (r < 0 || r >= (int)image.size() || c < 0 || c >= (int)image[0].size()) {
+                return;
+            }
+            if (image[r][c] != old) {
+                return;
+            }
+            image[r][c] = color;
+            paint(r + 1, c);
+            paint(r - 1, c);
+            paint(r, c + 1);
+            paint(r, c - 1);
+        };
+        if (old != color) {
+            paint(sr, sc);
+        }
+        return image;
+    }
+};
+
+@@ 739 0
+class Solution {
+public:
+    vector<int> dailyTemperatures(vector<int>& temperatures) {
+        int n = temperatures.size();
+        vector<int> result(n, 0);
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (temperatures[j] > temperatures[i]) {
+                    result[i] = j - i;
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 739 1
+class Solution {
+public:
+    vector<int> dailyTemperatures(vector<int>& temperatures) {
+        int n = temperatures.size();
+        vector<int> result(n, 0);
+        vector<int> stack;
+        for (int i = 0; i < n; i++) {
+            while (!stack.empty() && temperatures[stack.back()] < temperatures[i]) {
+                int j = stack.back();
+                stack.pop_back();
+                result[j] = i - j;
+            }
+            stack.push_back(i);
+        }
+        return result;
+    }
+};
+
+@@ 743 0
+class Solution {
+public:
+    int networkDelayTime(vector<vector<int>>& times, int n, int k) {
+        int far = 1e9;
+        vector<int> dist(n + 1, far);
+        dist[k] = 0;
+        for (int i = 0; i < n - 1; i++) {
+            for (const auto& edge : times) {
+                int a = edge[0];
+                int b = edge[1];
+                int w = edge[2];
+                if (dist[a] + w < dist[b]) {
+                    dist[b] = dist[a] + w;
+                }
+            }
+        }
+        int longest = *max_element(dist.begin() + 1, dist.end());
+        return longest < far ? longest : -1;
+    }
+};
+
+@@ 743 1
+class Solution {
+public:
+    int networkDelayTime(vector<vector<int>>& times, int n, int k) {
+        vector<vector<pair<int, int>>> graph(n + 1);
+        for (const auto& edge : times) {
+            graph[edge[0]].push_back({edge[1], edge[2]});
+        }
+        vector<int> dist(n + 1, -1);
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> heap;
+        heap.push({0, k});
+        int reached = 0;
+        int longest = 0;
+        while (!heap.empty()) {
+            auto [d, node] = heap.top();
+            heap.pop();
+            if (dist[node] != -1) {
+                continue;
+            }
+            dist[node] = d;
+            reached++;
+            longest = d;
+            for (const auto& [other, w] : graph[node]) {
+                if (dist[other] == -1) {
+                    heap.push({d + w, other});
+                }
+            }
+        }
+        return reached == n ? longest : -1;
+    }
+};
+
+@@ 767 0
+class Solution {
+public:
+    string reorganizeString(string s) {
+        unordered_map<char, int> count;
+        for (char ch : s) {
+            count[ch] += 1;
+        }
+        priority_queue<pair<int, char>> heap;
+        for (auto& kv : count) {
+            heap.push({kv.second, kv.first});
+        }
+        string result;
+        int heldCount = 0;
+        char heldChar = 0;
+        while (!heap.empty()) {
+            auto [amount, ch] = heap.top();
+            heap.pop();
+            result += ch;
+            if (heldCount > 0) {
+                heap.push({heldCount, heldChar});
+            }
+            heldCount = amount - 1;
+            heldChar = ch;
+        }
+        return result.size() == s.size() ? result : "";
+    }
+};
+
+@@ 767 1
+class Solution {
+public:
+    string reorganizeString(string s) {
+        int n = static_cast<int>(s.size());
+        vector<int> count(26, 0);
+        for (char ch : s) {
+            count[ch - 'a'] += 1;
+        }
+        int top = 0;
+        for (int i = 0; i < 26; ++i) {
+            if (count[i] > count[top]) {
+                top = i;
+            }
+        }
+        if (count[top] > (n + 1) / 2) {
+            return "";
+        }
+        string result(n, ' ');
+        int pos = 0;
+        for (int k = 0; k < 26; ++k) {
+            int i = (top + k) % 26;
+            for (int j = 0; j < count[i]; ++j) {
+                result[pos] = static_cast<char>('a' + i);
+                pos += 2;
+                if (pos >= n) {
+                    pos = 1;
+                }
+            }
+        }
+        return result;
+    }
+};
+
+@@ 778 0
+class Solution {
+public:
+    int swimInWater(vector<vector<int>>& grid) {
+        int n = grid.size();
+        auto reachable = [&](int time) {
+            if (grid[0][0] > time) {
+                return false;
+            }
+            vector<vector<bool>> seen(n, vector<bool>(n, false));
+            seen[0][0] = true;
+            vector<pair<int, int>> stack = {{0, 0}};
+            while (!stack.empty()) {
+                auto [r, c] = stack.back();
+                stack.pop_back();
+                if (r == n - 1 && c == n - 1) {
+                    return true;
+                }
+                pair<int, int> dirs[] = {{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}};
+                for (auto& [nr, nc] : dirs) {
+                    if (0 <= nr && nr < n && 0 <= nc && nc < n && !seen[nr][nc] && grid[nr][nc] <= time) {
+                        seen[nr][nc] = true;
+                        stack.emplace_back(nr, nc);
+                    }
+                }
+            }
+            return false;
+        };
+        int low = 0;
+        int high = n * n - 1;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (reachable(mid)) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+};
+
+@@ 778 1
+class Solution {
+public:
+    int swimInWater(vector<vector<int>>& grid) {
+        int n = grid.size();
+        vector<vector<bool>> seen(n, vector<bool>(n, false));
+        seen[0][0] = true;
+        priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<tuple<int, int, int>>> heap;
+        heap.emplace(grid[0][0], 0, 0);
+        int time = 0;
+        while (!heap.empty()) {
+            auto [height, r, c] = heap.top();
+            heap.pop();
+            time = max(time, height);
+            if (r == n - 1 && c == n - 1) {
+                return time;
+            }
+            pair<int, int> dirs[] = {{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}};
+            for (auto& [nr, nc] : dirs) {
+                if (0 <= nr && nr < n && 0 <= nc && nc < n && !seen[nr][nc]) {
+                    seen[nr][nc] = true;
+                    heap.emplace(grid[nr][nc], nr, nc);
+                }
+            }
+        }
+        return time;
+    }
+};
+
+@@ 787 0
+class Solution {
+public:
+    int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
+        vector<vector<pair<int, int>>> graph(n);
+        for (const auto& flight : flights) {
+            graph[flight[0]].push_back({flight[1], flight[2]});
+        }
+        int far = 1e9;
+        function<int(int, int)> fly = [&](int city, int left) {
+            if (city == dst) {
+                return 0;
+            }
+            if (left == 0) {
+                return far;
+            }
+            int best = far;
+            for (const auto& [other, price] : graph[city]) {
+                best = min(best, price + fly(other, left - 1));
+            }
+            return best;
+        };
+        int answer = fly(src, k + 1);
+        return answer < far ? answer : -1;
+    }
+};
+
+@@ 787 1
+class Solution {
+public:
+    int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
+        int far = 1e9;
+        vector<int> cost(n, far);
+        cost[src] = 0;
+        for (int i = 0; i < k + 1; i++) {
+            vector<int> following = cost;
+            for (const auto& flight : flights) {
+                int a = flight[0];
+                int b = flight[1];
+                int price = flight[2];
+                if (cost[a] < far && cost[a] + price < following[b]) {
+                    following[b] = cost[a] + price;
+                }
+            }
+            cost = move(following);
+        }
+        return cost[dst] < far ? cost[dst] : -1;
+    }
+};
+
+@@ 875 0
+class Solution {
+public:
+    int minEatingSpeed(vector<int>& piles, int h) {
+        int speed = 1;
+        while (true) {
+            long long hours = 0;
+            for (int pile : piles) {
+                hours += (static_cast<long long>(pile) + speed - 1) / speed;
+            }
+            if (hours <= h) {
+                return speed;
+            }
+            speed += 1;
+        }
+    }
+};
+
+@@ 875 1
+class Solution {
+public:
+    int minEatingSpeed(vector<int>& piles, int h) {
+        int low = 1;
+        int high = *max_element(piles.begin(), piles.end());
+        while (low < high) {
+            int speed = (low + high) / 2;
+            long long hours = 0;
+            for (int pile : piles) {
+                hours += (static_cast<long long>(pile) + speed - 1) / speed;
+            }
+            if (hours <= h) {
+                high = speed;
+            } else {
+                low = speed + 1;
+            }
+        }
+        return low;
+    }
+};
+
+@@ 876 0
+class Solution {
+public:
+    ListNode* middleNode(ListNode* head) {
+        int length = 0;
+        ListNode* node = head;
+        while (node) {
+            length += 1;
+            node = node->next;
+        }
+        node = head;
+        for (int step = 0; step < length / 2; ++step) {
+            node = node->next;
+        }
+        return node;
+    }
+};
+
+@@ 876 1
+class Solution {
+public:
+    ListNode* middleNode(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        return slow;
+    }
+};
+
+@@ 973 0
+class Solution {
+public:
+    vector<vector<int>> kClosest(vector<vector<int>>& points, int k) {
+        vector<vector<int>> ordered = points;
+        sort(ordered.begin(), ordered.end(), [](const vector<int>& a, const vector<int>& b) {
+            return a[0] * a[0] + a[1] * a[1] < b[0] * b[0] + b[1] * b[1];
+        });
+        ordered.resize(k);
+        return ordered;
+    }
+};
+
+@@ 973 1
+class Solution {
+public:
+    vector<vector<int>> kClosest(vector<vector<int>>& points, int k) {
+        priority_queue<pair<int, int>> heap;
+        for (int i = 0; i < static_cast<int>(points.size()); ++i) {
+            int x = points[i][0];
+            int y = points[i][1];
+            heap.push({x * x + y * y, i});
+            if (static_cast<int>(heap.size()) > k) {
+                heap.pop();
+            }
+        }
+        vector<vector<int>> result;
+        while (!heap.empty()) {
+            result.push_back(points[heap.top().second]);
+            heap.pop();
+        }
+        return result;
+    }
+};
+
+@@ 981 0
+class TimeMap {
+    unordered_map<string, vector<int>> times;
+    unordered_map<string, vector<string>> values;
+
+public:
+    TimeMap() {
+    }
+
+    void set(string key, string value, int timestamp) {
+        if (times.find(key) == times.end()) {
+            times[key] = {};
+            values[key] = {};
+        }
+        times[key].push_back(timestamp);
+        values[key].push_back(value);
+    }
+
+    string get(string key, int timestamp) {
+        if (this->times.find(key) == this->times.end()) {
+            return "";
+        }
+        const vector<int>& times = this->times[key];
+        for (int i = static_cast<int>(times.size()) - 1; i >= 0; i--) {
+            if (times[i] <= timestamp) {
+                return values[key][i];
+            }
+        }
+        return "";
+    }
+};
+
+@@ 981 1
+class TimeMap {
+    unordered_map<string, vector<int>> times;
+    unordered_map<string, vector<string>> values;
+
+public:
+    TimeMap() {
+    }
+
+    void set(string key, string value, int timestamp) {
+        if (times.find(key) == times.end()) {
+            times[key] = {};
+            values[key] = {};
+        }
+        times[key].push_back(timestamp);
+        values[key].push_back(value);
+    }
+
+    string get(string key, int timestamp) {
+        if (this->times.find(key) == this->times.end()) {
+            return "";
+        }
+        const vector<int>& times = this->times[key];
+        int low = 0;
+        int high = times.size();
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (times[mid] > timestamp) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        if (low == 0) {
+            return "";
+        }
+        return values[key][low - 1];
+    }
+};
+
+@@ 994 0
+class Solution {
+public:
+    int orangesRotting(vector<vector<int>>& grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        int minutes = 0;
+        while (true) {
+            vector<pair<int, int>> spoiled;
+            int fresh = 0;
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (grid[r][c] != 1) {
+                        continue;
+                    }
+                    fresh += 1;
+                    for (auto [nr, nc] : array<pair<int, int>, 4>{{{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}}}) {
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == 2) {
+                            spoiled.push_back({r, c});
+                            break;
+                        }
+                    }
+                }
+            }
+            if (fresh == 0) {
+                return minutes;
+            }
+            if (spoiled.empty()) {
+                return -1;
+            }
+            for (auto [r, c] : spoiled) {
+                grid[r][c] = 2;
+            }
+            minutes += 1;
+        }
+    }
+};
+
+@@ 994 1
+class Solution {
+public:
+    int orangesRotting(vector<vector<int>>& grid) {
+        int rows = grid.size();
+        int cols = grid[0].size();
+        std::queue<pair<int, int>> queue;
+        int fresh = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == 2) {
+                    queue.push({r, c});
+                } else if (grid[r][c] == 1) {
+                    fresh += 1;
+                }
+            }
+        }
+        int minutes = 0;
+        while (!queue.empty() && fresh > 0) {
+            minutes += 1;
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                auto [r, c] = queue.front();
+                queue.pop();
+                for (auto [nr, nc] : array<pair<int, int>, 4>{{{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}}}) {
+                    if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == 1) {
+                        grid[nr][nc] = 2;
+                        fresh -= 1;
+                        queue.push({nr, nc});
+                    }
+                }
+            }
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+};
+
+@@ 1004 0
+class Solution {
+public:
+    int longestOnes(vector<int>& nums, int k) {
+        int best = 0;
+        int n = nums.size();
+        for (int start = 0; start < n; ++start) {
+            int zeros = 0;
+            for (int end = start; end < n; ++end) {
+                if (nums[end] == 0) {
+                    zeros += 1;
+                }
+                if (zeros > k) {
+                    break;
+                }
+                best = max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+};
+
+@@ 1004 1
+class Solution {
+public:
+    int longestOnes(vector<int>& nums, int k) {
+        int left = 0;
+        int zeros = 0;
+        int best = 0;
+        int n = nums.size();
+        for (int right = 0; right < n; ++right) {
+            if (nums[right] == 0) {
+                zeros += 1;
+            }
+            while (zeros > k) {
+                if (nums[left] == 0) {
+                    zeros -= 1;
+                }
+                left += 1;
+            }
+            best = max(best, right - left + 1);
+        }
+        return best;
+    }
+};
+
+@@ 1046 0
+class Solution {
+public:
+    int lastStoneWeight(vector<int>& stones) {
+        vector<int> items = stones;
+        while (items.size() > 1) {
+            sort(items.begin(), items.end());
+            int a = items.back();
+            items.pop_back();
+            int b = items.back();
+            items.pop_back();
+            if (a > b) {
+                items.push_back(a - b);
+            }
+        }
+        return items.empty() ? 0 : items[0];
+    }
+};
+
+@@ 1046 1
+class Solution {
+public:
+    int lastStoneWeight(vector<int>& stones) {
+        priority_queue<int> heap;
+        for (int x : stones) {
+            heap.push(x);
+        }
+        while (heap.size() > 1) {
+            int a = heap.top();
+            heap.pop();
+            int b = heap.top();
+            heap.pop();
+            if (a > b) {
+                heap.push(a - b);
+            }
+        }
+        return heap.empty() ? 0 : heap.top();
+    }
+};
+
+@@ 1143 0
+class Solution {
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        function<int(int, int)> longest = [&](int i, int j) -> int {
+            if (i == (int)text1.size() || j == (int)text2.size()) {
+                return 0;
+            }
+            if (text1[i] == text2[j]) {
+                return 1 + longest(i + 1, j + 1);
+            }
+            return max(longest(i + 1, j), longest(i, j + 1));
+        };
+        return longest(0, 0);
+    }
+};
+
+@@ 1143 1
+class Solution {
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        vector<int> previous(text2.size() + 1, 0);
+        for (int i = 1; i <= (int)text1.size(); ++i) {
+            vector<int> current(text2.size() + 1, 0);
+            for (int j = 1; j <= (int)text2.size(); ++j) {
+                if (text1[i - 1] == text2[j - 1]) {
+                    current[j] = previous[j - 1] + 1;
+                } else {
+                    current[j] = max(previous[j], current[j - 1]);
+                }
+            }
+            previous = move(current);
+        }
+        return previous[text2.size()];
+    }
+};
+
+@@ 1448 0
+class Solution {
+public:
+    int goodNodes(TreeNode* root) {
+        vector<int> path;
+        function<int(TreeNode*)> visit = [&](TreeNode* node) -> int {
+            if (!node) {
+                return 0;
+            }
+            int good = 1;
+            for (int value : path) {
+                if (value > node->val) {
+                    good = 0;
+                }
+            }
+            path.push_back(node->val);
+            good += visit(node->left) + visit(node->right);
+            path.pop_back();
+            return good;
+        };
+        return visit(root);
+    }
+};
+
+@@ 1448 1
+class Solution {
+public:
+    int goodNodes(TreeNode* root) {
+        function<int(TreeNode*, int)> visit = [&](TreeNode* node, int biggest) -> int {
+            if (!node) {
+                return 0;
+            }
+            int good = node->val >= biggest ? 1 : 0;
+            biggest = max(biggest, node->val);
+            return good + visit(node->left, biggest) + visit(node->right, biggest);
+        };
+        return visit(root, root->val);
+    }
+};
+
+@@ 1584 0
+class Solution {
+public:
+    int minCostConnectPoints(vector<vector<int>>& points) {
+        int n = points.size();
+        vector<tuple<int, int, int>> edges;
+        for (int i = 0; i < n; ++i) {
+            for (int j = i + 1; j < n; ++j) {
+                int d = abs(points[i][0] - points[j][0]) + abs(points[i][1] - points[j][1]);
+                edges.emplace_back(d, i, j);
+            }
+        }
+        sort(edges.begin(), edges.end());
+        vector<int> parent(n);
+        iota(parent.begin(), parent.end(), 0);
+        function<int(int)> find = [&](int x) {
+            while (parent[x] != x) {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            return x;
+        };
+        int total = 0;
+        for (auto& [d, i, j] : edges) {
+            int a = find(i);
+            int b = find(j);
+            if (a != b) {
+                parent[a] = b;
+                total += d;
+            }
+        }
+        return total;
+    }
+};
+
+@@ 1584 1
+class Solution {
+public:
+    int minCostConnectPoints(vector<vector<int>>& points) {
+        int n = points.size();
+        vector<int> near(n, 1000000000);
+        vector<bool> joined(n, false);
+        near[0] = 0;
+        int total = 0;
+        for (int step = 0; step < n; ++step) {
+            int best = -1;
+            for (int i = 0; i < n; ++i) {
+                if (!joined[i] && (best == -1 || near[i] < near[best])) {
+                    best = i;
+                }
+            }
+            joined[best] = true;
+            total += near[best];
+            for (int i = 0; i < n; ++i) {
+                if (!joined[i]) {
+                    int d = abs(points[i][0] - points[best][0]) + abs(points[i][1] - points[best][1]);
+                    near[i] = min(near[i], d);
+                }
+            }
+        }
+        return total;
+    }
+};
+

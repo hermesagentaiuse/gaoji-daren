@@ -1,0 +1,927 @@
+@704 search | nums:int[], target:int | int | exact
+= [[-1,0,3,5,9,12],9] -> 4
+= [[-1,0,3,5,9,12],2] -> -1
+= [[5],5] -> 0
+= [[1,3],3] -> 1
+% [sorted(set(L(1,9,-9,9))), R(-9,9)]
+# 從頭找到尾 | n | 1
+一個一個看，找到就回傳位置。沒有用到「已經排好序」這個條件。
+~~~
+def search(self, nums, target):
+    for i in range(len(nums)):
+        if nums[i] == target:
+            return i
+    return -1
+# 二分搜尋 | log n | 1
+每次看中間那個數，就能丟掉一半的範圍。
+- low 和 high 是還可能有答案的範圍，兩端都包含
+- 中間太小就往右，太大就往左
+! 兩端都包含時，迴圈條件要用 <=，不然只剩一個數時會漏看。
+~~~
+def search(self, nums, target):
+    low = 0
+    high = len(nums) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+> Each comparison cuts the search range in half.
+
+@35 searchInsert | nums:int[], target:int | int | exact
+= [[1,3,5,6],5] -> 2
+= [[1,3,5,6],2] -> 1
+= [[1,3,5,6],7] -> 4
+= [[1,3],0] -> 0
+% [sorted(set(L(1,9,-9,9))), R(-10,10)]
+# 找第一個不小於它的 | n | 1
+從頭走，第一個大於或等於目標的位置就是答案，都沒有就放最後。
+~~~
+def searchInsert(self, nums, target):
+    for i in range(len(nums)):
+        if nums[i] >= target:
+            return i
+    return len(nums)
+# 二分找左邊界 | log n | 1
+要找的是「第一個 >= target 的位置」。這個寫法很多題都能直接套用。
+- high 從 n 開始，因為答案可能在最後面
+- 中間的數夠大，答案在它或它左邊，所以 high = mid
+- 不夠大，答案在它右邊，所以 low = mid + 1
+! high = mid 要搭配 low < high，寫成 <= 會停不下來。
+~~~
+def searchInsert(self, nums, target):
+    low = 0
+    high = len(nums)
+    while low < high:
+        mid = (low + high) // 2
+        if nums[mid] >= target:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+> I'm looking for the first position whose value is at least the target.
+
+@74 searchMatrix | matrix:int[][], target:int | bool | exact
+= [[[1,3,5,7],[10,11,16,20],[23,30,34,60]],3] -> true
+= [[[1,3,5,7],[10,11,16,20],[23,30,34,60]],13] -> false
+= [[[1]],1] -> true
+= [[[1],[3]],2] -> false
+% W(lambda c: [[[r*c*2+k*2 for k in range(c)] for r in range(R(1,4))], R(-1,25)], R(1,4))
+# 從右上角走樓梯 | m + n | 1
+站在右上角：太大就往左，太小就往下，每一步都能刪掉一整欄或一整列。
+~~~
+def searchMatrix(self, matrix, target):
+    r = 0
+    c = len(matrix[0]) - 1
+    while r < len(matrix) and c >= 0:
+        if matrix[r][c] == target:
+            return True
+        if matrix[r][c] > target:
+            c -= 1
+        else:
+            r += 1
+    return False
+# 當成一條長陣列二分 | log(m·n) | 1
+下一列的開頭比上一列的結尾大，所以整個矩陣接起來就是一條排好的陣列。
+- 編號從 0 到 m·n−1
+- 第 mid 個在第 mid // cols 列、第 mid % cols 欄
+! 換算時除的是「欄數」，不是列數。
+~~~
+def searchMatrix(self, matrix, target):
+    rows = len(matrix)
+    cols = len(matrix[0])
+    low = 0
+    high = rows * cols - 1
+    while low <= high:
+        mid = (low + high) // 2
+        value = matrix[mid // cols][mid % cols]
+        if value == target:
+            return True
+        if value < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return False
+> The matrix is really one sorted list, so I can map an index to a row and a column.
+
+@153 findMin | nums:int[] | int | exact
+= [[3,4,5,1,2]] -> 1
+= [[4,5,6,7,0,1,2]] -> 0
+= [[11,13,15,17]] -> 11
+= [[2,1]] -> 1
+% W(lambda a: W(lambda k: [a[k:]+a[:k]], R(0,len(a)-1)), sorted(set(L(1,9,-9,9))))
+# 全部看一遍 | n | 1
+直接找最小值，沒有用到「旋轉過的排序陣列」這個條件。
+~~~
+def findMin(self, nums):
+    smallest = nums[0]
+    for x in nums:
+        smallest = min(smallest, x)
+    return smallest
+# 跟最右邊比的二分 | log n | 1
+中間比最右邊大，表示斷點在右半邊；不然最小值就在中間或左邊。
+- nums[mid] > nums[high]：low = mid + 1
+- 其他情況：high = mid，中間自己也可能是答案
+! 要跟右邊比，不要跟左邊比。沒有旋轉時，跟左邊比會判斷錯。
+~~~
+def findMin(self, nums):
+    low = 0
+    high = len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if nums[mid] > nums[high]:
+            low = mid + 1
+        else:
+            high = mid
+    return nums[low]
+> If the middle value is larger than the last one, the minimum must be on the right side.
+
+@33 search | nums:int[], target:int | int | exact
+= [[4,5,6,7,0,1,2],0] -> 4
+= [[4,5,6,7,0,1,2],3] -> -1
+= [[1],0] -> -1
+= [[3,1],1] -> 1
+% W(lambda a: W(lambda k: [a[k:]+a[:k], R(-9,9)], R(0,len(a)-1)), sorted(set(L(1,9,-9,9))))
+# 從頭找到尾 | n | 1
+一個一個比，最簡單，但面試官會請你再快一點。
+~~~
+def search(self, nums, target):
+    for i in range(len(nums)):
+        if nums[i] == target:
+            return i
+    return -1
+# 先判斷哪半邊有排好 | log n | 1
+切成兩半後，至少有一半是正常排序的。看目標在不在那一半，就知道往哪邊走。
+- 左端 <= 中間，表示左半邊有排好
+- 目標在排好的那半邊的範圍裡，就走進去
+- 不在，就走另一邊
+! 判斷左半邊時要用 <=，因為只剩兩個數時 low 和 mid 會是同一個。
+~~~
+def search(self, nums, target):
+    low = 0
+    high = len(nums) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[low] <= nums[mid]:
+            if nums[low] <= target < nums[mid]:
+                high = mid - 1
+            else:
+                low = mid + 1
+        else:
+            if nums[mid] < target <= nums[high]:
+                low = mid + 1
+            else:
+                high = mid - 1
+    return -1
+> At least one half is always sorted, so I check whether the target is inside that half.
+
+@875 minEatingSpeed | piles:int[], h:int | int | exact
+= [[3,6,7,11],8] -> 4
+= [[30,11,23,4,20],5] -> 30
+= [[30,11,23,4,20],6] -> 23
+= [[5],10] -> 1
+% W(lambda a: [a, len(a)+R(0,8)], L(1,5,1,15))
+# 從速度 1 開始試 | n·m | 1
+速度從 1 慢慢加，第一個來得及吃完的就是答案。m 是最大那堆的數量。
+~~~
+def minEatingSpeed(self, piles, h):
+    speed = 1
+    while True:
+        hours = 0
+        for pile in piles:
+            hours += (pile + speed - 1) // speed
+        if hours <= h:
+            return speed
+        speed += 1
+# 對答案做二分 | n log m | 1
+速度夠快就一定來得及，不夠快就一定來不及。這種「一邊行、一邊不行」的答案可以用二分去猜。
+- 範圍是 1 到最大那堆
+- 來得及，就試更慢的
+- 來不及，就要更快
+! 每一堆的時間要無條件進位，(pile + speed - 1) // speed 可以避免小數。
+~~~
+def minEatingSpeed(self, piles, h):
+    low = 1
+    high = max(piles)
+    while low < high:
+        speed = (low + high) // 2
+        hours = 0
+        for pile in piles:
+            hours += (pile + speed - 1) // speed
+        if hours <= h:
+            high = speed
+        else:
+            low = speed + 1
+    return low
+> If a speed works, every faster speed works too, so I can binary search on the answer.
+
+@34 searchRange | nums:int[], target:int | int[] | exact
+= [[5,7,7,8,8,10],8] -> [3,4]
+= [[5,7,7,8,8,10],6] -> [-1,-1]
+= [[],0] -> [-1,-1]
+= [[2,2],2] -> [0,1]
+% [sorted(L(0,9,0,5)), R(-1,6)]
+# 走一遍記頭尾 | n | 1
+第一次看到就記開頭，之後每次看到都更新結尾。
+~~~
+def searchRange(self, nums, target):
+    first = -1
+    last = -1
+    for i in range(len(nums)):
+        if nums[i] == target:
+            if first == -1:
+                first = i
+            last = i
+    return [first, last]
+# 找兩次左邊界 | log n | 1
+寫一個「第一個 >= x 的位置」的函式，用它找 target 和 target + 1，結尾就是後者減一。
+- 開頭＝第一個 >= target
+- 開頭超出範圍或不是 target，就是沒有
+- 結尾＝第一個 >= target + 1，再退一格
+! 不要找到一個之後往兩邊慢慢擴，全部一樣時會退化成 n。
+~~~
+def searchRange(self, nums, target):
+    def lower(x):
+        low = 0
+        high = len(nums)
+        while low < high:
+            mid = (low + high) // 2
+            if nums[mid] >= x:
+                high = mid
+            else:
+                low = mid + 1
+        return low
+    first = lower(target)
+    if first == len(nums) or nums[first] != target:
+        return [-1, -1]
+    return [first, lower(target + 1) - 1]
+> I run the same lower-bound search twice, once for the target and once for target plus one.
+
+@981 class TimeMap | set:string,string,int>void, get:string,int>string | design | exact
+= [["TimeMap"],["set","foo","bar",1],["get","foo",1],["get","foo",3],["set","foo","bar2",4],["get","foo",4],["get","foo",5]] -> [null,null,"bar","bar",null,"bar2","bar2"]
+= [["TimeMap"],["get","a",1],["set","a","x",5],["get","a",4],["get","a",9]] -> [null,"",null,"","x"]
+= [["TimeMap"],["set","k","a",1],["set","k","b",3],["set","k","c",7],["get","k",6],["get","k",7],["get","k",2]] -> [null,null,null,null,"b","c","a"]
+# 存成清單，從後面找 | n | n
+每個鑰匙存一串（時間，值），查詢時從最新的往回找，第一個時間不超過的就是答案。
+~~~
+class TimeMap:
+    def __init__(self):
+        self.times = {}
+        self.values = {}
+
+    def set(self, key, value, timestamp):
+        if key not in self.times:
+            self.times[key] = []
+            self.values[key] = []
+        self.times[key].append(timestamp)
+        self.values[key].append(value)
+
+    def get(self, key, timestamp):
+        if key not in self.times:
+            return ""
+        times = self.times[key]
+        for i in range(len(times) - 1, -1, -1):
+            if times[i] <= timestamp:
+                return self.values[key][i]
+        return ""
+# 清單加二分搜尋 | log n | n
+題目保證時間會越來越大，清單本來就是排好的，所以可以用二分找。
+- 找「第一個比 timestamp 大」的位置
+- 答案是它的前一個
+- 前面沒有東西就回傳空字串
+! 存的時候不必排序，記得跟面試官說出「時間遞增」這個前提。
+~~~
+class TimeMap:
+    def __init__(self):
+        self.times = {}
+        self.values = {}
+
+    def set(self, key, value, timestamp):
+        if key not in self.times:
+            self.times[key] = []
+            self.values[key] = []
+        self.times[key].append(timestamp)
+        self.values[key].append(value)
+
+    def get(self, key, timestamp):
+        if key not in self.times:
+            return ""
+        times = self.times[key]
+        low = 0
+        high = len(times)
+        while low < high:
+            mid = (low + high) // 2
+            if times[mid] > timestamp:
+                high = mid
+            else:
+                low = mid + 1
+        if low == 0:
+            return ""
+        return self.values[key][low - 1]
+> Timestamps always increase, so each list is already sorted and I can binary search it.
+
+@410 splitArray | nums:int[], k:int | int | exact
+= [[7,2,5,10,8],2] -> 18
+= [[1,2,3,4,5],2] -> 9
+= [[1,4,4],3] -> 4
+= [[5],1] -> 5
+% W(lambda a: [a, R(1,len(a))], L(1,8,0,9))
+# 動態規劃 | n²·k | n
+best[i] 是「前 i 個數切成目前段數」時最大段的最小值。每多切一段，就試最後一段從哪裡開始。
+~~~
+def splitArray(self, nums, k):
+    n = len(nums)
+    prefix = [0] * (n + 1)
+    for i in range(n):
+        prefix[i + 1] = prefix[i] + nums[i]
+    best = prefix[:]
+    for part in range(2, k + 1):
+        current = [prefix[n]] * (n + 1)
+        for i in range(part, n + 1):
+            for j in range(part - 1, i):
+                current[i] = min(current[i], max(best[j], prefix[i] - prefix[j]))
+        best = current
+    return best[n]
+# 對答案做二分 | n log s | 1
+猜一個上限，看照這個上限最少要切幾段。上限越大段數越少，所以可以二分。s 是總和。
+- 下限是最大的數，上限是總和
+- 從左往右塞，塞不下就開新的一段
+- 段數不超過 k，就試更小的上限
+! 下限一定要是最大的數，不然那個數自己就塞不進去。
+~~~
+def splitArray(self, nums, k):
+    low = max(nums)
+    high = sum(nums)
+    while low < high:
+        limit = (low + high) // 2
+        parts = 1
+        total = 0
+        for x in nums:
+            if total + x > limit:
+                parts += 1
+                total = 0
+            total += x
+        if parts <= k:
+            high = limit
+        else:
+            low = limit + 1
+    return low
+> I guess a limit and check greedily how many parts it needs.
+
+@4 findMedianSortedArrays | nums1:int[], nums2:int[] | double | exact
+= [[1,3],[2]] -> 2
+= [[1,2],[3,4]] -> 2.5
+= [[],[1]] -> 1
+= [[5,6],[1,2,3]] -> 3
+% [sorted(L(0,6,-9,9)), sorted(L(1,6,-9,9))]
+# 合併到一半 | m + n | 1
+像合併兩個排序陣列一樣往前走，走到中間就停，只要記住最後兩個數。
+~~~
+def findMedianSortedArrays(self, nums1, nums2):
+    total = len(nums1) + len(nums2)
+    i = 0
+    j = 0
+    previous = 0
+    current = 0
+    for _ in range(total // 2 + 1):
+        previous = current
+        if j == len(nums2) or (i < len(nums1) and nums1[i] <= nums2[j]):
+            current = nums1[i]
+            i += 1
+        else:
+            current = nums2[j]
+            j += 1
+    if total % 2 == 1:
+        return current / 1.0
+    return (previous + current) / 2.0
+# 二分切割點 | log min(m, n) | 1
+在兩個陣列各切一刀，讓左邊共有一半的數，而且左邊的都不大於右邊的。切對了，中位數就在刀口旁邊。
+- 只在比較短的陣列上二分，另一刀的位置就跟著決定
+- 左邊的 A 比右邊的 B 大，刀要往左移；反過來往右移
+- 切到邊緣時，用正負無限大代替
+! 一定要在短的陣列上做，不然另一刀可能會跑到負的位置。
+~~~
+def findMedianSortedArrays(self, nums1, nums2):
+    if len(nums1) > len(nums2):
+        nums1, nums2 = nums2, nums1
+    m = len(nums1)
+    n = len(nums2)
+    half = (m + n + 1) // 2
+    low = 0
+    high = m
+    while True:
+        i = (low + high) // 2
+        j = half - i
+        left1 = nums1[i - 1] if i > 0 else -10**9
+        right1 = nums1[i] if i < m else 10**9
+        left2 = nums2[j - 1] if j > 0 else -10**9
+        right2 = nums2[j] if j < n else 10**9
+        if left1 > right2:
+            high = i - 1
+        elif left2 > right1:
+            low = i + 1
+        else:
+            if (m + n) % 2 == 1:
+                return max(left1, left2) / 1.0
+            return (max(left1, left2) + min(right1, right2)) / 2.0
+> I look for a cut where everything on the left is no larger than everything on the right.
+
+@206 reverseList | head:ListNode | ListNode | exact
+= [[1,2,3,4,5]] -> [5,4,3,2,1]
+= [[1,2]] -> [2,1]
+= [[]] -> []
+% [L(0,8,0,9)]
+# 先存值，再倒著填 | n | n
+走一遍把值存起來，再走一遍倒著寫回去。會多用一份空間。
+~~~
+def reverseList(self, head):
+    values = []
+    node = head
+    while node:
+        values.append(node.val)
+        node = node.next
+    node = head
+    while node:
+        node.val = values.pop()
+        node = node.next
+    return head
+# 三個指標，就地反轉 | n | 1
+每走一步，就把箭頭轉過來指向前一個。
+- 先記住下一個，不然會走丟
+- 目前的箭頭指向前一個
+- 兩個指標一起往前
+! 結束時 node 是空的，新的開頭是 previous。
+~~~
+def reverseList(self, head):
+    previous = None
+    node = head
+    while node:
+        following = node.next
+        node.next = previous
+        previous = node
+        node = following
+    return previous
+> I save the next node first, then point the current node back to the previous one.
+
+@21 mergeTwoLists | list1:ListNode, list2:ListNode | ListNode | exact
+= [[1,2,4],[1,3,4]] -> [1,1,2,3,4,4]
+= [[],[]] -> []
+= [[],[0]] -> [0]
+% [sorted(L(0,6,0,9)), sorted(L(0,6,0,9))]
+# 遞迴 | n + m | n + m
+開頭比較小的那個就是答案的開頭，剩下的交給自己處理。會用到遞迴的堆疊空間。
+~~~
+def mergeTwoLists(self, list1, list2):
+    if not list1:
+        return list2
+    if not list2:
+        return list1
+    if list1.val <= list2.val:
+        list1.next = self.mergeTwoLists(list1.next, list2)
+        return list1
+    list2.next = self.mergeTwoLists(list1, list2.next)
+    return list2
+# 假的開頭加尾巴指標 | n + m | 1
+先放一個假的開頭，就不必特別處理第一個節點。每次把比較小的接到尾巴後面。
+- 比較兩邊開頭，接小的
+- 其中一邊用完，另一邊整串接上去
+! 最後回傳 dummy.next，不是 dummy。
+~~~
+def mergeTwoLists(self, list1, list2):
+    dummy = ListNode(0)
+    tail = dummy
+    while list1 and list2:
+        if list1.val <= list2.val:
+            tail.next = list1
+            list1 = list1.next
+        else:
+            tail.next = list2
+            list2 = list2.next
+        tail = tail.next
+    tail.next = list1 if list1 else list2
+    return dummy.next
+> A dummy node saves me from handling the first node as a special case.
+
+@141 hasCycle | head:CycleList | bool | exact
+= [[[3,2,0,-4],1]] -> true
+= [[[1,2],0]] -> true
+= [[[1],-1]] -> false
+= [[[],-1]] -> false
+% W(lambda a: [[a, R(-1,len(a)-1)]], L(0,6,0,9))
+# 記住走過的節點 | n | n
+把走過的節點放進集合，再次遇到就代表有環。
+~~~
+def hasCycle(self, head):
+    seen = set()
+    node = head
+    while node:
+        if node in seen:
+            return True
+        seen.add(node)
+        node = node.next
+    return False
+# 快慢指標 | n | 1
+一個走一步，一個走兩步。有環的話，快的遲早會從後面追上慢的。
+- 快的走到底，就沒有環
+- 兩個碰到，就有環
+! 比的是「同一個節點」，不是值一樣。
+~~~
+def hasCycle(self, head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow == fast:
+            return True
+    return False
+> If there is a cycle, the fast pointer gains one step each time and must catch the slow one.
+
+@876 middleNode | head:ListNode | ListNode | exact
+= [[1,2,3,4,5]] -> [3,4,5]
+= [[1,2,3,4,5,6]] -> [4,5,6]
+= [[1]] -> [1]
+% [L(1,8,0,9)]
+# 先數長度 | n | 1
+走一遍數有幾個，再走一半。
+~~~
+def middleNode(self, head):
+    length = 0
+    node = head
+    while node:
+        length += 1
+        node = node.next
+    node = head
+    for _ in range(length // 2):
+        node = node.next
+    return node
+# 快慢指標 | n | 1
+快的一次走兩步，它到終點時，慢的剛好在中間，只要走一遍。
+- 兩個都從開頭出發
+- 快的走不動就停
+! 節點是偶數個時，這個寫法會停在第二個中間點，正是題目要的。
+~~~
+def middleNode(self, head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+> When the fast pointer reaches the end, the slow one is in the middle.
+
+@234 isPalindrome | head:ListNode | bool | exact
+= [[1,2,2,1]] -> true
+= [[1,2]] -> false
+= [[1,2,1]] -> true
+= [[7]] -> true
+% [L(1,6,0,1)]
+# 抄成陣列再比 | n | n
+值全部抄到陣列，兩端往中間比。
+~~~
+def isPalindrome(self, head):
+    values = []
+    node = head
+    while node:
+        values.append(node.val)
+        node = node.next
+    left = 0
+    right = len(values) - 1
+    while left < right:
+        if values[left] != values[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+# 反轉後半段 | n | 1
+找到中間，把後半段反過來，再跟前半段一個一個比。
+- 快慢指標找中間
+- 反轉後半段
+- 兩邊同時往前走，比值
+! 這會改到原本的串列，面試時可以主動說「比完可以再反轉回來」。
+~~~
+def isPalindrome(self, head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    previous = None
+    while slow:
+        following = slow.next
+        slow.next = previous
+        previous = slow
+        slow = following
+    left = head
+    right = previous
+    while right:
+        if left.val != right.val:
+            return False
+        left = left.next
+        right = right.next
+    return True
+> I reverse the second half in place and compare it with the first half.
+
+@19 removeNthFromEnd | head:ListNode, n:int | ListNode | exact
+= [[1,2,3,4,5],2] -> [1,2,3,5]
+= [[1],1] -> []
+= [[1,2],1] -> [1]
+= [[1,2],2] -> [2]
+% W(lambda a: [a, R(1,len(a))], L(1,7,0,9))
+# 先數長度 | n | 1
+算出總長度，就知道倒數第 n 個是正數第幾個，再走一次去刪。
+~~~
+def removeNthFromEnd(self, head, n):
+    length = 0
+    node = head
+    while node:
+        length += 1
+        node = node.next
+    dummy = ListNode(0)
+    dummy.next = head
+    node = dummy
+    for _ in range(length - n):
+        node = node.next
+    node.next = node.next.next
+    return dummy.next
+# 兩個指標隔 n 步 | n | 1
+前面的先走 n 步，然後一起走。前面的到底時，後面的剛好停在要刪的前一個。
+- 從假的開頭出發，刪第一個也不用特別處理
+- 前面的先走 n 步
+- 一起走到前面的沒有下一個
+! 要停在「要刪的前一個」，才有辦法把箭頭接過去。
+~~~
+def removeNthFromEnd(self, head, n):
+    dummy = ListNode(0)
+    dummy.next = head
+    front = dummy
+    back = dummy
+    for _ in range(n):
+        front = front.next
+    while front.next:
+        front = front.next
+        back = back.next
+    back.next = back.next.next
+    return dummy.next
+> I keep a gap of n nodes between two pointers, so one pass is enough.
+
+@146 class LRUCache | :int, get:int>int, put:int,int>void | design | exact
+= [["LRUCache",2],["put",1,1],["put",2,2],["get",1],["put",3,3],["get",2],["put",4,4],["get",1],["get",3],["get",4]] -> [null,null,null,1,null,-1,null,-1,3,4]
+= [["LRUCache",1],["put",1,1],["put",1,5],["get",1],["put",2,2],["get",1],["get",2]] -> [null,null,null,5,null,-1,2]
+= [["LRUCache",2],["put",1,1],["put",2,2],["put",1,9],["put",3,3],["get",1],["get",2]] -> [null,null,null,null,null,9,-1]
+# 記使用時間，滿了再找最舊 | n | n
+每次用到就更新時間。滿了要丟時，從頭找時間最早的，所以 put 可能是線性的。
+~~~
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.values = {}
+        self.used = {}
+        self.clock = 0
+
+    def get(self, key):
+        if key not in self.values:
+            return -1
+        self.clock += 1
+        self.used[key] = self.clock
+        return self.values[key]
+
+    def put(self, key, value):
+        self.clock += 1
+        if key not in self.values and len(self.values) == self.capacity:
+            oldest = None
+            for k in self.used:
+                if oldest is None or self.used[k] < self.used[oldest]:
+                    oldest = k
+            del self.values[oldest]
+            del self.used[oldest]
+        self.values[key] = value
+        self.used[key] = self.clock
+# 雜湊表加雙向串列 | 1 | n
+雜湊表負責馬上找到節點，雙向串列負責排「誰最近用過」，兩個動作都是常數時間。
+- 頭尾各放一個假節點，就不用處理邊界
+- 用到的節點先拿下來，再接到最尾端
+- 滿了就丟掉最前面那個
+! 節點裡也要存 key，丟掉時才知道要從雜湊表刪哪一個。
+~~~
+class Node:
+    def __init__(self, key, value):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.nodes = {}
+        self.head = Node(0, 0)
+        self.tail = Node(0, 0)
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    def remove(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def append(self, node):
+        last = self.tail.prev
+        last.next = node
+        node.prev = last
+        node.next = self.tail
+        self.tail.prev = node
+
+    def get(self, key):
+        if key not in self.nodes:
+            return -1
+        node = self.nodes[key]
+        self.remove(node)
+        self.append(node)
+        return node.value
+
+    def put(self, key, value):
+        if key in self.nodes:
+            self.remove(self.nodes[key])
+        elif len(self.nodes) == self.capacity:
+            oldest = self.head.next
+            self.remove(oldest)
+            del self.nodes[oldest.key]
+        node = Node(key, value)
+        self.nodes[key] = node
+        self.append(node)
+> The hash map finds a node instantly, and the linked list keeps the order of use.
+
+@143 reorderList | head:ListNode | void | exact
+= [[1,2,3,4]] -> [1,4,2,3]
+= [[1,2,3,4,5]] -> [1,5,2,4,3]
+= [[1]] -> [1]
+% [L(1,8,0,9)]
+# 放進陣列，兩端輪流接 | n | n
+節點全放進陣列，就能從頭尾輪流拿來接。
+~~~
+def reorderList(self, head):
+    nodes = []
+    node = head
+    while node:
+        nodes.append(node)
+        node = node.next
+    left = 0
+    right = len(nodes) - 1
+    while left < right:
+        nodes[left].next = nodes[right]
+        left += 1
+        if left == right:
+            break
+        nodes[right].next = nodes[left]
+        right -= 1
+    nodes[left].next = None
+# 找中間、反轉、交錯 | n | 1
+三個學過的小技巧接在一起，就不必多用空間。
+- 快慢指標找中間，切成兩段
+- 反轉後半段
+- 前半一個、後半一個輪流接
+! 切開時一定要把前半段的尾巴接成空的，不然會變成環。
+~~~
+def reorderList(self, head):
+    slow = head
+    fast = head
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+    second = slow.next
+    slow.next = None
+    previous = None
+    while second:
+        following = second.next
+        second.next = previous
+        previous = second
+        second = following
+    first = head
+    second = previous
+    while second:
+        next1 = first.next
+        next2 = second.next
+        first.next = second
+        second.next = next1
+        first = next1
+        second = next2
+> I split the list in the middle, reverse the second half, and merge the two halves.
+
+@138 copyRandomList | head:RandomList | RandomList | exact
+= [[[7,null],[13,0],[11,4],[10,2],[1,0]]] -> [[7,null],[13,0],[11,4],[10,2],[1,0]]
+= [[[1,1],[2,1]]] -> [[1,1],[2,1]]
+= [[]] -> []
+% W(lambda n: [[[R(0,9), C([None]+list(range(n)))] for _ in range(n)]], R(0,6))
+# 雜湊表對照新舊 | n | n
+第一遍先複製每個節點，記下「舊的對應到哪個新的」；第二遍再照著接箭頭。
+~~~
+def copyRandomList(self, head):
+    copies = {}
+    node = head
+    while node:
+        copies[node] = Node(node.val)
+        node = node.next
+    node = head
+    while node:
+        if node.next:
+            copies[node].next = copies[node.next]
+        if node.random:
+            copies[node].random = copies[node.random]
+        node = node.next
+    return copies[head] if head else None
+# 新節點插在舊節點後面 | n | 1
+把每個複製品放在本尊的正後面，「舊的下一個就是它的複製品」，就不需要雜湊表。
+- 每個舊節點後面插一個複製品
+- 複製品的 random＝舊 random 的下一個
+- 最後把兩條拆開
+! 拆開時要把原本的串列也接回原樣，題目不准改壞它。
+~~~
+def copyRandomList(self, head):
+    if not head:
+        return None
+    node = head
+    while node:
+        copy = Node(node.val)
+        copy.next = node.next
+        node.next = copy
+        node = copy.next
+    node = head
+    while node:
+        if node.random:
+            node.next.random = node.random.next
+        node = node.next.next
+    result = head.next
+    node = head
+    while node:
+        copy = node.next
+        node.next = copy.next
+        if copy.next:
+            copy.next = copy.next.next
+        node = node.next
+    return result
+> I place each copy right after its original, so I can find it without a hash map.
+
+@25 reverseKGroup | head:ListNode, k:int | ListNode | exact
+= [[1,2,3,4,5],2] -> [2,1,4,3,5]
+= [[1,2,3,4,5],3] -> [3,2,1,4,5]
+= [[1],1] -> [1]
+= [[1,2,3,4],4] -> [4,3,2,1]
+% W(lambda a: [a, R(1,len(a))], L(1,8,0,9))
+# 存成陣列，分段反轉 | n | n
+值抄進陣列，每滿 k 個就反過來，再寫回去。
+~~~
+def reverseKGroup(self, head, k):
+    values = []
+    node = head
+    while node:
+        values.append(node.val)
+        node = node.next
+    for start in range(0, len(values) - k + 1, k):
+        left = start
+        right = start + k - 1
+        while left < right:
+            values[left], values[right] = values[right], values[left]
+            left += 1
+            right -= 1
+    node = head
+    i = 0
+    while node:
+        node.val = values[i]
+        i += 1
+        node = node.next
+    return head
+# 一組一組就地反轉 | n | 1
+先確認後面還有 k 個，再反轉這一組，並把它跟前後接好。
+- before 是這一組的前一個節點
+- 找到這組的最後一個；不夠 k 個就結束
+- 反轉時，讓第一個直接接到下一組的開頭
+! 反轉完，原本的第一個會變成最後一個，它就是下一組的 before。
+~~~
+def reverseKGroup(self, head, k):
+    dummy = ListNode(0)
+    dummy.next = head
+    before = dummy
+    while True:
+        last = before
+        for _ in range(k):
+            last = last.next
+            if not last:
+                return dummy.next
+        after = last.next
+        first = before.next
+        previous = after
+        node = first
+        while node != after:
+            following = node.next
+            node.next = previous
+            previous = node
+            node = following
+        before.next = last
+        before = first
+> I first check that k nodes are left, then reverse that group and reconnect both ends.

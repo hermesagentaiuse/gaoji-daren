@@ -1,0 +1,6412 @@
+@@ 1 0
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[i] + nums[j] == target) {
+                    return new int[] {i, j};
+                }
+            }
+        }
+        return new int[0];
+    }
+}
+
+@@ 1 1
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            int x = nums[i];
+            if (seen.containsKey(target - x)) {
+                return new int[] {seen.get(target - x), i};
+            }
+            seen.put(x, i);
+        }
+        return new int[0];
+    }
+}
+
+@@ 3 0
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int best = 0;
+        for (int start = 0; start < s.length(); start++) {
+            Set<Character> seen = new HashSet<>();
+            for (int end = start; end < s.length(); end++) {
+                if (seen.contains(s.charAt(end))) {
+                    break;
+                }
+                seen.add(s.charAt(end));
+                best = Math.max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+}
+
+@@ 3 1
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> last = new HashMap<>();
+        int left = 0;
+        int best = 0;
+        for (int right = 0; right < s.length(); right++) {
+            char ch = s.charAt(right);
+            if (last.containsKey(ch) && last.get(ch) >= left) {
+                left = last.get(ch) + 1;
+            }
+            last.put(ch, right);
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+
+@@ 4 0
+class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        int total = nums1.length + nums2.length;
+        int i = 0;
+        int j = 0;
+        int previous = 0;
+        int current = 0;
+        for (int step = 0; step < total / 2 + 1; step++) {
+            previous = current;
+            if (j == nums2.length || (i < nums1.length && nums1[i] <= nums2[j])) {
+                current = nums1[i];
+                i++;
+            } else {
+                current = nums2[j];
+                j++;
+            }
+        }
+        if (total % 2 == 1) {
+            return current / 1.0;
+        }
+        return (previous + current) / 2.0;
+    }
+}
+
+@@ 4 1
+class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        if (nums1.length > nums2.length) {
+            int[] temp = nums1;
+            nums1 = nums2;
+            nums2 = temp;
+        }
+        int m = nums1.length;
+        int n = nums2.length;
+        int half = (m + n + 1) / 2;
+        int low = 0;
+        int high = m;
+        while (true) {
+            int i = (low + high) / 2;
+            int j = half - i;
+            int left1 = i > 0 ? nums1[i - 1] : -1000000000;
+            int right1 = i < m ? nums1[i] : 1000000000;
+            int left2 = j > 0 ? nums2[j - 1] : -1000000000;
+            int right2 = j < n ? nums2[j] : 1000000000;
+            if (left1 > right2) {
+                high = i - 1;
+            } else if (left2 > right1) {
+                low = i + 1;
+            } else {
+                if ((m + n) % 2 == 1) {
+                    return Math.max(left1, left2) / 1.0;
+                }
+                return (Math.max(left1, left2) + Math.min(right1, right2)) / 2.0;
+            }
+        }
+    }
+}
+
+@@ 5 0
+class Solution {
+    private String s;
+
+    public String longestPalindrome(String s) {
+        this.s = s;
+        String best = "";
+        for (int start = 0; start < s.length(); start++) {
+            for (int end = start; end < s.length(); end++) {
+                if (end - start + 1 > best.length() && isPalindrome(start, end)) {
+                    best = s.substring(start, end + 1);
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean isPalindrome(int left, int right) {
+        while (left < right) {
+            if (s.charAt(left) != s.charAt(right)) {
+                return false;
+            }
+            left += 1;
+            right -= 1;
+        }
+        return true;
+    }
+}
+
+@@ 5 1
+class Solution {
+    public String longestPalindrome(String s) {
+        int bestStart = 0;
+        int bestLen = 0;
+        for (int center = 0; center < s.length(); center++) {
+            for (int extra = 0; extra < 2; extra++) {
+                int left = center;
+                int right = center + extra;
+                while (left >= 0 && right < s.length() && s.charAt(left) == s.charAt(right)) {
+                    left -= 1;
+                    right += 1;
+                }
+                if (right - left - 1 > bestLen) {
+                    bestLen = right - left - 1;
+                    bestStart = left + 1;
+                }
+            }
+        }
+        return s.substring(bestStart, bestStart + bestLen);
+    }
+}
+
+@@ 10 0
+class Solution {
+    private String s;
+    private String p;
+
+    public boolean isMatch(String s, String p) {
+        this.s = s;
+        this.p = p;
+        return match(0, 0);
+    }
+
+    private boolean match(int i, int j) {
+        if (j == p.length()) {
+            return i == s.length();
+        }
+        boolean first = i < s.length() && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');
+        if (j + 1 < p.length() && p.charAt(j + 1) == '*') {
+            return match(i, j + 2) || (first && match(i + 1, j));
+        }
+        return first && match(i + 1, j + 1);
+    }
+}
+
+@@ 10 1
+class Solution {
+    public boolean isMatch(String s, String p) {
+        int m = s.length();
+        int n = p.length();
+        boolean[][] ok = new boolean[m + 1][n + 1];
+        ok[m][n] = true;
+        for (int i = m; i >= 0; i--) {
+            for (int j = n - 1; j >= 0; j--) {
+                boolean first = i < m && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');
+                if (j + 1 < n && p.charAt(j + 1) == '*') {
+                    ok[i][j] = ok[i][j + 2] || (first && ok[i + 1][j]);
+                } else {
+                    ok[i][j] = first && ok[i + 1][j + 1];
+                }
+            }
+        }
+        return ok[0][0];
+    }
+}
+
+@@ 11 0
+class Solution {
+    public int maxArea(int[] height) {
+        int best = 0;
+        for (int i = 0; i < height.length; i++) {
+            for (int j = i + 1; j < height.length; j++) {
+                best = Math.max(best, (j - i) * Math.min(height[i], height[j]));
+            }
+        }
+        return best;
+    }
+}
+
+@@ 11 1
+class Solution {
+    public int maxArea(int[] height) {
+        int left = 0;
+        int right = height.length - 1;
+        int best = 0;
+        while (left < right) {
+            best = Math.max(best, (right - left) * Math.min(height[left], height[right]));
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return best;
+    }
+}
+
+@@ 15 0
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        int[] ordered = Arrays.copyOf(nums, nums.length);
+        Arrays.sort(ordered);
+        int n = ordered.length;
+        Set<String> seen = new HashSet<>();
+        List<List<Integer>> result = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                for (int k = j + 1; k < n; k++) {
+                    if (ordered[i] + ordered[j] + ordered[k] == 0) {
+                        String key = ordered[i] + "," + ordered[j] + "," + ordered[k];
+                        if (!seen.contains(key)) {
+                            seen.add(key);
+                            result.add(Arrays.asList(ordered[i], ordered[j], ordered[k]));
+                        }
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
+
+@@ 15 1
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        int n = nums.length;
+        List<List<Integer>> result = new ArrayList<>();
+        for (int i = 0; i < n - 2; i++) {
+            if (nums[i] > 0) {
+                break;
+            }
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            int left = i + 1;
+            int right = n - 1;
+            while (left < right) {
+                int total = nums[i] + nums[left] + nums[right];
+                if (total < 0) {
+                    left++;
+                } else if (total > 0) {
+                    right--;
+                } else {
+                    result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                    left++;
+                    right--;
+                    while (left < right && nums[left] == nums[left - 1]) {
+                        left++;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
+
+@@ 17 0
+class Solution {
+    public List<String> letterCombinations(String digits) {
+        if (digits.equals("")) {
+            return new ArrayList<>();
+        }
+        String[] letters = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        List<String> result = new ArrayList<>();
+        result.add("");
+        for (char d : digits.toCharArray()) {
+            List<String> following = new ArrayList<>();
+            for (String text : result) {
+                for (char ch : letters[d - '0'].toCharArray()) {
+                    following.add(text + ch);
+                }
+            }
+            result = following;
+        }
+        return result;
+    }
+}
+
+@@ 17 1
+class Solution {
+    private String digits;
+    private String[] letters;
+    private List<String> result;
+    private StringBuilder path;
+
+    public List<String> letterCombinations(String digits) {
+        this.digits = digits;
+        letters = new String[]{"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+        result = new ArrayList<>();
+        path = new StringBuilder();
+        if (digits.length() > 0) {
+            build(0);
+        }
+        return result;
+    }
+
+    private void build(int i) {
+        if (i == digits.length()) {
+            result.add(path.toString());
+            return;
+        }
+        for (char ch : letters[digits.charAt(i) - '0'].toCharArray()) {
+            path.append(ch);
+            build(i + 1);
+            path.deleteCharAt(path.length() - 1);
+        }
+    }
+}
+
+@@ 19 0
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        int length = 0;
+        ListNode node = head;
+        while (node != null) {
+            length++;
+            node = node.next;
+        }
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        node = dummy;
+        for (int step = 0; step < length - n; step++) {
+            node = node.next;
+        }
+        node.next = node.next.next;
+        return dummy.next;
+    }
+}
+
+@@ 19 1
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode front = dummy;
+        ListNode back = dummy;
+        for (int step = 0; step < n; step++) {
+            front = front.next;
+        }
+        while (front.next != null) {
+            front = front.next;
+            back = back.next;
+        }
+        back.next = back.next.next;
+        return dummy.next;
+    }
+}
+
+@@ 20 0
+class Solution {
+    public boolean isValid(String s) {
+        boolean changed = true;
+        while (changed) {
+            int size = s.length();
+            s = s.replace("()", "").replace("[]", "").replace("{}", "");
+            changed = s.length() < size;
+        }
+        return s.equals("");
+    }
+}
+
+@@ 20 1
+class Solution {
+    public boolean isValid(String s) {
+        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char ch : s.toCharArray()) {
+            if (pairs.containsKey(ch)) {
+                if (stack.isEmpty() || !stack.peek().equals(pairs.get(ch))) {
+                    return false;
+                }
+                stack.pop();
+            } else {
+                stack.push(ch);
+            }
+        }
+        return stack.isEmpty();
+    }
+}
+
+@@ 21 0
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        if (list1 == null) {
+            return list2;
+        }
+        if (list2 == null) {
+            return list1;
+        }
+        if (list1.val <= list2.val) {
+            list1.next = mergeTwoLists(list1.next, list2);
+            return list1;
+        }
+        list2.next = mergeTwoLists(list1, list2.next);
+        return list2;
+    }
+}
+
+@@ 21 1
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (list1 != null && list2 != null) {
+            if (list1.val <= list2.val) {
+                tail.next = list1;
+                list1 = list1.next;
+            } else {
+                tail.next = list2;
+                list2 = list2.next;
+            }
+            tail = tail.next;
+        }
+        tail.next = list1 != null ? list1 : list2;
+        return dummy.next;
+    }
+}
+
+@@ 22 0
+class Solution {
+    private int n;
+    private List<String> result;
+
+    public List<String> generateParenthesis(int n) {
+        this.n = n;
+        result = new ArrayList<>();
+        build("");
+        return result;
+    }
+
+    private boolean valid(String text) {
+        int openCount = 0;
+        for (char ch : text.toCharArray()) {
+            if (ch == '(') {
+                openCount++;
+            } else {
+                openCount--;
+            }
+            if (openCount < 0) {
+                return false;
+            }
+        }
+        return openCount == 0;
+    }
+
+    private void build(String text) {
+        if (text.length() == 2 * n) {
+            if (valid(text)) {
+                result.add(text);
+            }
+            return;
+        }
+        build(text + "(");
+        build(text + ")");
+    }
+}
+
+@@ 22 1
+class Solution {
+    private int n;
+    private List<String> result;
+
+    public List<String> generateParenthesis(int n) {
+        this.n = n;
+        result = new ArrayList<>();
+        build("", 0, 0);
+        return result;
+    }
+
+    private void build(String text, int left, int right) {
+        if (text.length() == 2 * n) {
+            result.add(text);
+            return;
+        }
+        if (left < n) {
+            build(text + "(", left + 1, right);
+        }
+        if (right < left) {
+            build(text + ")", left, right + 1);
+        }
+    }
+}
+
+@@ 23 0
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        List<Integer> values = new ArrayList<>();
+        for (ListNode node : lists) {
+            while (node != null) {
+                values.add(node.val);
+                node = node.next;
+            }
+        }
+        Collections.sort(values);
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int value : values) {
+            tail.next = new ListNode(value);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+}
+
+@@ 23 1
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        for (int i = 0; i < lists.length; i++) {
+            if (lists[i] != null) {
+                heap.offer(new int[]{lists[i].val, i});
+            }
+        }
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (!heap.isEmpty()) {
+            int[] top = heap.poll();
+            int value = top[0];
+            int i = top[1];
+            ListNode node = lists[i];
+            tail.next = node;
+            tail = node;
+            lists[i] = node.next;
+            if (lists[i] != null) {
+                heap.offer(new int[]{lists[i].val, i});
+            }
+        }
+        return dummy.next;
+    }
+}
+
+@@ 25 0
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        List<Integer> values = new ArrayList<>();
+        ListNode node = head;
+        while (node != null) {
+            values.add(node.val);
+            node = node.next;
+        }
+        for (int start = 0; start < values.size() - k + 1; start += k) {
+            int left = start;
+            int right = start + k - 1;
+            while (left < right) {
+                int temp = values.get(left);
+                values.set(left, values.get(right));
+                values.set(right, temp);
+                left++;
+                right--;
+            }
+        }
+        node = head;
+        int i = 0;
+        while (node != null) {
+            node.val = values.get(i);
+            i++;
+            node = node.next;
+        }
+        return head;
+    }
+}
+
+@@ 25 1
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode before = dummy;
+        while (true) {
+            ListNode last = before;
+            for (int i = 0; i < k; i++) {
+                last = last.next;
+                if (last == null) {
+                    return dummy.next;
+                }
+            }
+            ListNode after = last.next;
+            ListNode first = before.next;
+            ListNode previous = after;
+            ListNode node = first;
+            while (node != after) {
+                ListNode following = node.next;
+                node.next = previous;
+                previous = node;
+                node = following;
+            }
+            before.next = last;
+            before = first;
+        }
+    }
+}
+
+@@ 33 0
+class Solution {
+    public int search(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] == target) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+
+@@ 33 1
+class Solution {
+    public int search(int[] nums, int target) {
+        int low = 0;
+        int high = nums.length - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] == target) {
+                return mid;
+            }
+            if (nums[low] <= nums[mid]) {
+                if (nums[low] <= target && target < nums[mid]) {
+                    high = mid - 1;
+                } else {
+                    low = mid + 1;
+                }
+            } else {
+                if (nums[mid] < target && target <= nums[high]) {
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+        }
+        return -1;
+    }
+}
+
+@@ 34 0
+class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] == target) {
+                if (first == -1) {
+                    first = i;
+                }
+                last = i;
+            }
+        }
+        return new int[]{first, last};
+    }
+}
+
+@@ 34 1
+class Solution {
+    private int[] nums;
+
+    public int[] searchRange(int[] nums, int target) {
+        this.nums = nums;
+        int first = lower(target);
+        if (first == nums.length || nums[first] != target) {
+            return new int[]{-1, -1};
+        }
+        return new int[]{first, lower(target + 1) - 1};
+    }
+
+    private int lower(int x) {
+        int low = 0;
+        int high = nums.length;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] >= x) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+}
+
+@@ 35 0
+class Solution {
+    public int searchInsert(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] >= target) {
+                return i;
+            }
+        }
+        return nums.length;
+    }
+}
+
+@@ 35 1
+class Solution {
+    public int searchInsert(int[] nums, int target) {
+        int low = 0;
+        int high = nums.length;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] >= target) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+}
+
+@@ 36 0
+class Solution {
+    private boolean unique(char[] cells) {
+        List<Character> digits = new ArrayList<>();
+        for (char c : cells) {
+            if (c != '.') {
+                digits.add(c);
+            }
+        }
+        return digits.size() == new HashSet<>(digits).size();
+    }
+
+    public boolean isValidSudoku(char[][] board) {
+        for (int i = 0; i < 9; i++) {
+            if (!unique(board[i])) {
+                return false;
+            }
+            char[] col = new char[9];
+            for (int r = 0; r < 9; r++) {
+                col[r] = board[r][i];
+            }
+            if (!unique(col)) {
+                return false;
+            }
+            int top = i / 3 * 3;
+            int left = i % 3 * 3;
+            char[] box = new char[9];
+            for (int k = 0; k < 9; k++) {
+                box[k] = board[top + k / 3][left + k % 3];
+            }
+            if (!unique(box)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+@@ 36 1
+class Solution {
+    public boolean isValidSudoku(char[][] board) {
+        boolean[][] rows = new boolean[9][9];
+        boolean[][] cols = new boolean[9][9];
+        boolean[][] boxes = new boolean[9][9];
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (board[r][c] == '.') {
+                    continue;
+                }
+                int d = board[r][c] - '1';
+                int b = r / 3 * 3 + c / 3;
+                if (rows[r][d] || cols[c][d] || boxes[b][d]) {
+                    return false;
+                }
+                rows[r][d] = true;
+                cols[c][d] = true;
+                boxes[b][d] = true;
+            }
+        }
+        return true;
+    }
+}
+
+@@ 39 0
+class Solution {
+    private List<List<Integer>> result;
+    private List<Integer> path;
+    private int[] candidates;
+
+    private void build(int i, int left) {
+        if (left == 0) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        if (i == candidates.length || left < 0) {
+            return;
+        }
+        path.add(candidates[i]);
+        build(i, left - candidates[i]);
+        path.remove(path.size() - 1);
+        build(i + 1, left);
+    }
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        result = new ArrayList<>();
+        path = new ArrayList<>();
+        this.candidates = candidates;
+        build(0, target);
+        return result;
+    }
+}
+
+@@ 39 1
+class Solution {
+    private List<List<Integer>> result;
+    private List<Integer> path;
+    private int[] candidates;
+
+    private void build(int start, int left) {
+        if (left == 0) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = start; i < candidates.length; i++) {
+            if (candidates[i] > left) {
+                break;
+            }
+            path.add(candidates[i]);
+            build(i, left - candidates[i]);
+            path.remove(path.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        Arrays.sort(candidates);
+        result = new ArrayList<>();
+        path = new ArrayList<>();
+        this.candidates = candidates;
+        build(0, target);
+        return result;
+    }
+}
+
+@@ 41 0
+class Solution {
+    public int firstMissingPositive(int[] nums) {
+        Set<Integer> numbers = new HashSet<>();
+        for (int num : nums) {
+            numbers.add(num);
+        }
+        int answer = 1;
+        while (numbers.contains(answer)) {
+            answer += 1;
+        }
+        return answer;
+    }
+}
+
+@@ 41 1
+class Solution {
+    public int firstMissingPositive(int[] nums) {
+        int n = nums.length;
+        for (int i = 0; i < n; i++) {
+            while (1 <= nums[i] && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {
+                int target = nums[i] - 1;
+                int tmp = nums[i];
+                nums[i] = nums[target];
+                nums[target] = tmp;
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            if (nums[i] != i + 1) {
+                return i + 1;
+            }
+        }
+        return n + 1;
+    }
+}
+
+@@ 42 0
+class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        int[] leftMax = new int[n];
+        int[] rightMax = new int[n];
+        leftMax[0] = height[0];
+        for (int i = 1; i < n; i++) {
+            leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+        }
+        rightMax[n - 1] = height[n - 1];
+        for (int i = n - 2; i >= 0; i--) {
+            rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+        }
+        int total = 0;
+        for (int i = 0; i < n; i++) {
+            total += Math.min(leftMax[i], rightMax[i]) - height[i];
+        }
+        return total;
+    }
+}
+
+@@ 42 1
+class Solution {
+    public int trap(int[] height) {
+        int left = 0;
+        int right = height.length - 1;
+        int leftMax = 0;
+        int rightMax = 0;
+        int total = 0;
+        while (left < right) {
+            leftMax = Math.max(leftMax, height[left]);
+            rightMax = Math.max(rightMax, height[right]);
+            if (leftMax < rightMax) {
+                total += leftMax - height[left];
+                left++;
+            } else {
+                total += rightMax - height[right];
+                right--;
+            }
+        }
+        return total;
+    }
+}
+
+@@ 46 0
+class Solution {
+    private List<List<Integer>> result;
+    private List<Integer> path;
+    private boolean[] used;
+    private int[] nums;
+
+    private void build() {
+        if (path.size() == nums.length) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+            used[i] = true;
+            path.add(nums[i]);
+            build();
+            path.remove(path.size() - 1);
+            used[i] = false;
+        }
+    }
+
+    public List<List<Integer>> permute(int[] nums) {
+        result = new ArrayList<>();
+        path = new ArrayList<>();
+        used = new boolean[nums.length];
+        this.nums = nums;
+        build();
+        return result;
+    }
+}
+
+@@ 46 1
+class Solution {
+    private List<List<Integer>> result;
+    private int[] nums;
+
+    private void build(int i) {
+        if (i == nums.length) {
+            List<Integer> copy = new ArrayList<>();
+            for (int x : nums) {
+                copy.add(x);
+            }
+            result.add(copy);
+            return;
+        }
+        for (int j = i; j < nums.length; j++) {
+            int tmp = nums[i];
+            nums[i] = nums[j];
+            nums[j] = tmp;
+            build(i + 1);
+            tmp = nums[i];
+            nums[i] = nums[j];
+            nums[j] = tmp;
+        }
+    }
+
+    public List<List<Integer>> permute(int[] nums) {
+        result = new ArrayList<>();
+        this.nums = nums;
+        build(0);
+        return result;
+    }
+}
+
+@@ 48 0
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        int[][] copy = new int[n][];
+        for (int r = 0; r < n; r++) {
+            copy[r] = Arrays.copyOf(matrix[r], n);
+        }
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < n; c++) {
+                matrix[c][n - 1 - r] = copy[r][c];
+            }
+        }
+    }
+}
+
+@@ 48 1
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        for (int r = 0; r < n; r++) {
+            for (int c = r + 1; c < n; c++) {
+                int tmp = matrix[r][c];
+                matrix[r][c] = matrix[c][r];
+                matrix[c][r] = tmp;
+            }
+        }
+        for (int r = 0; r < n; r++) {
+            int left = 0;
+            int right = n - 1;
+            while (left < right) {
+                int tmp = matrix[r][left];
+                matrix[r][left] = matrix[r][right];
+                matrix[r][right] = tmp;
+                left += 1;
+                right -= 1;
+            }
+        }
+    }
+}
+
+@@ 49 0
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String word : strs) {
+            char[] chars = word.toCharArray();
+            Arrays.sort(chars);
+            String key = new String(chars);
+            if (!groups.containsKey(key)) {
+                groups.put(key, new ArrayList<>());
+            }
+            groups.get(key).add(word);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}
+
+@@ 49 1
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String word : strs) {
+            int[] count = new int[26];
+            for (int i = 0; i < word.length(); i++) {
+                char ch = word.charAt(i);
+                count[ch - 'a'] += 1;
+            }
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 26; i++) {
+                if (i > 0) {
+                    sb.append('#');
+                }
+                sb.append(count[i]);
+            }
+            String key = sb.toString();
+            if (!groups.containsKey(key)) {
+                groups.put(key, new ArrayList<>());
+            }
+            groups.get(key).add(word);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}
+
+@@ 51 0
+class Solution {
+    private int n;
+    private List<List<String>> result;
+    private List<Integer> queens;
+
+    public List<List<String>> solveNQueens(int n) {
+        this.n = n;
+        result = new ArrayList<>();
+        queens = new ArrayList<>();
+        build(0);
+        return result;
+    }
+
+    private boolean safe(int row, int col) {
+        for (int r = 0; r < row; r++) {
+            if (queens.get(r) == col || Math.abs(queens.get(r) - col) == row - r) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void build(int row) {
+        if (row == n) {
+            List<String> board = new ArrayList<>();
+            for (int c : queens) {
+                board.add(".".repeat(c) + "Q" + ".".repeat(n - c - 1));
+            }
+            result.add(board);
+            return;
+        }
+        for (int col = 0; col < n; col++) {
+            if (safe(row, col)) {
+                queens.add(col);
+                build(row + 1);
+                queens.remove(queens.size() - 1);
+            }
+        }
+    }
+}
+
+@@ 51 1
+class Solution {
+    private int n;
+    private List<List<String>> result;
+    private List<Integer> queens;
+    private boolean[] cols;
+    private boolean[] down;
+    private boolean[] up;
+
+    public List<List<String>> solveNQueens(int n) {
+        this.n = n;
+        result = new ArrayList<>();
+        queens = new ArrayList<>();
+        cols = new boolean[n];
+        down = new boolean[2 * n];
+        up = new boolean[2 * n];
+        build(0);
+        return result;
+    }
+
+    private void build(int row) {
+        if (row == n) {
+            List<String> board = new ArrayList<>();
+            for (int c : queens) {
+                board.add(".".repeat(c) + "Q" + ".".repeat(n - c - 1));
+            }
+            result.add(board);
+            return;
+        }
+        for (int col = 0; col < n; col++) {
+            if (cols[col] || down[row - col + n] || up[row + col]) {
+                continue;
+            }
+            cols[col] = down[row - col + n] = up[row + col] = true;
+            queens.add(col);
+            build(row + 1);
+            queens.remove(queens.size() - 1);
+            cols[col] = down[row - col + n] = up[row + col] = false;
+        }
+    }
+}
+
+@@ 53 0
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int best = nums[0];
+        for (int start = 0; start < nums.length; start++) {
+            int total = 0;
+            for (int end = start; end < nums.length; end++) {
+                total += nums[end];
+                best = Math.max(best, total);
+            }
+        }
+        return best;
+    }
+}
+
+@@ 53 1
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int best = nums[0];
+        int current = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            current = Math.max(nums[i], current + nums[i]);
+            best = Math.max(best, current);
+        }
+        return best;
+    }
+}
+
+@@ 54 0
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+        boolean[][] seen = new boolean[rows][cols];
+        int[] dr = {0, 1, 0, -1};
+        int[] dc = {1, 0, -1, 0};
+        int r = 0;
+        int c = 0;
+        int d = 0;
+        List<Integer> result = new ArrayList<>();
+        for (int i = 0; i < rows * cols; i++) {
+            result.add(matrix[r][c]);
+            seen[r][c] = true;
+            int nr = r + dr[d];
+            int nc = c + dc[d];
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || seen[nr][nc]) {
+                d = (d + 1) % 4;
+                nr = r + dr[d];
+                nc = c + dc[d];
+            }
+            r = nr;
+            c = nc;
+        }
+        return result;
+    }
+}
+
+@@ 54 1
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+        int top = 0;
+        int bottom = matrix.length - 1;
+        int left = 0;
+        int right = matrix[0].length - 1;
+        List<Integer> result = new ArrayList<>();
+        while (top <= bottom && left <= right) {
+            for (int c = left; c <= right; c++) {
+                result.add(matrix[top][c]);
+            }
+            top += 1;
+            for (int r = top; r <= bottom; r++) {
+                result.add(matrix[r][right]);
+            }
+            right -= 1;
+            if (top <= bottom) {
+                for (int c = right; c >= left; c--) {
+                    result.add(matrix[bottom][c]);
+                }
+                bottom -= 1;
+            }
+            if (left <= right) {
+                for (int r = bottom; r >= top; r--) {
+                    result.add(matrix[r][left]);
+                }
+                left += 1;
+            }
+        }
+        return result;
+    }
+}
+
+@@ 56 0
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        List<int[]> result = new ArrayList<>();
+        for (int[] interval : intervals) {
+            int start = interval[0];
+            int end = interval[1];
+            List<int[]> kept = new ArrayList<>();
+            for (int[] other : result) {
+                if (other[1] < start || other[0] > end) {
+                    kept.add(other);
+                } else {
+                    start = Math.min(start, other[0]);
+                    end = Math.max(end, other[1]);
+                }
+            }
+            kept.add(new int[]{start, end});
+            result = kept;
+        }
+        return result.toArray(new int[0][]);
+    }
+}
+
+@@ 56 1
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        int[][] ordered = intervals.clone();
+        Arrays.sort(ordered, Comparator.comparingInt(item -> item[0]));
+        List<int[]> result = new ArrayList<>();
+        for (int[] interval : ordered) {
+            int start = interval[0];
+            int end = interval[1];
+            if (!result.isEmpty() && start <= result.get(result.size() - 1)[1]) {
+                result.get(result.size() - 1)[1] = Math.max(result.get(result.size() - 1)[1], end);
+            } else {
+                result.add(new int[]{start, end});
+            }
+        }
+        return result.toArray(new int[0][]);
+    }
+}
+
+@@ 57 0
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        int[][] everything = Arrays.copyOf(intervals, intervals.length + 1);
+        everything[intervals.length] = newInterval;
+        int[][] ordered = everything.clone();
+        Arrays.sort(ordered, Comparator.comparingInt(item -> item[0]));
+        List<int[]> result = new ArrayList<>();
+        for (int[] interval : ordered) {
+            int start = interval[0];
+            int end = interval[1];
+            if (!result.isEmpty() && start <= result.get(result.size() - 1)[1]) {
+                result.get(result.size() - 1)[1] = Math.max(result.get(result.size() - 1)[1], end);
+            } else {
+                result.add(new int[]{start, end});
+            }
+        }
+        return result.toArray(new int[0][]);
+    }
+}
+
+@@ 57 1
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        List<int[]> result = new ArrayList<>();
+        int start = newInterval[0];
+        int end = newInterval[1];
+        int i = 0;
+        int n = intervals.length;
+        while (i < n && intervals[i][1] < start) {
+            result.add(intervals[i]);
+            i++;
+        }
+        while (i < n && intervals[i][0] <= end) {
+            start = Math.min(start, intervals[i][0]);
+            end = Math.max(end, intervals[i][1]);
+            i++;
+        }
+        result.add(new int[]{start, end});
+        while (i < n) {
+            result.add(intervals[i]);
+            i++;
+        }
+        return result.toArray(new int[0][]);
+    }
+}
+
+@@ 62 0
+class Solution {
+    public int uniquePaths(int m, int n) {
+        if (m == 1 || n == 1) {
+            return 1;
+        }
+        return uniquePaths(m - 1, n) + uniquePaths(m, n - 1);
+    }
+}
+
+@@ 62 1
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[] row = new int[n];
+        Arrays.fill(row, 1);
+        for (int i = 0; i < m - 1; i++) {
+            for (int c = 1; c < n; c++) {
+                row[c] += row[c - 1];
+            }
+        }
+        return row[n - 1];
+    }
+}
+
+@@ 70 0
+class Solution {
+    public int climbStairs(int n) {
+        if (n <= 2) {
+            return n;
+        }
+        return climbStairs(n - 1) + climbStairs(n - 2);
+    }
+}
+
+@@ 70 1
+class Solution {
+    public int climbStairs(int n) {
+        int previous = 1;
+        int current = 1;
+        for (int i = 0; i < n - 1; i++) {
+            int next = previous + current;
+            previous = current;
+            current = next;
+        }
+        return current;
+    }
+}
+
+@@ 72 0
+class Solution {
+    private String word1;
+    private String word2;
+
+    public int minDistance(String word1, String word2) {
+        this.word1 = word1;
+        this.word2 = word2;
+        return steps(word1.length(), word2.length());
+    }
+
+    private int steps(int i, int j) {
+        if (i == 0) {
+            return j;
+        }
+        if (j == 0) {
+            return i;
+        }
+        if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
+            return steps(i - 1, j - 1);
+        }
+        return 1 + Math.min(steps(i - 1, j), Math.min(steps(i, j - 1), steps(i - 1, j - 1)));
+    }
+}
+
+@@ 72 1
+class Solution {
+    public int minDistance(String word1, String word2) {
+        int n = word2.length();
+        int[] previous = new int[n + 1];
+        for (int j = 0; j <= n; j++) {
+            previous[j] = j;
+        }
+        for (int i = 1; i <= word1.length(); i++) {
+            int[] current = new int[n + 1];
+            current[0] = i;
+            for (int j = 1; j <= n; j++) {
+                if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
+                    current[j] = previous[j - 1];
+                } else {
+                    current[j] = 1 + Math.min(previous[j], Math.min(current[j - 1], previous[j - 1]));
+                }
+            }
+            previous = current;
+        }
+        return previous[n];
+    }
+}
+
+@@ 74 0
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int r = 0;
+        int c = matrix[0].length - 1;
+        while (r < matrix.length && c >= 0) {
+            if (matrix[r][c] == target) {
+                return true;
+            }
+            if (matrix[r][c] > target) {
+                c -= 1;
+            } else {
+                r += 1;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 74 1
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+        int low = 0;
+        int high = rows * cols - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            int value = matrix[mid / cols][mid % cols];
+            if (value == target) {
+                return true;
+            }
+            if (value < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 76 0
+class Solution {
+    public String minWindow(String s, String t) {
+        String best = "";
+        for (int start = 0; start < s.length(); start++) {
+            Map<Character, Integer> need = new HashMap<>();
+            for (char ch : t.toCharArray()) {
+                need.put(ch, need.getOrDefault(ch, 0) + 1);
+            }
+            int missing = t.length();
+            for (int end = start; end < s.length(); end++) {
+                char ch = s.charAt(end);
+                if (need.containsKey(ch)) {
+                    if (need.get(ch) > 0) {
+                        missing--;
+                    }
+                    need.put(ch, need.get(ch) - 1);
+                }
+                if (missing == 0) {
+                    if (best.equals("") || end - start + 1 < best.length()) {
+                        best = s.substring(start, end + 1);
+                    }
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+}
+
+@@ 76 1
+class Solution {
+    public String minWindow(String s, String t) {
+        Map<Character, Integer> need = new HashMap<>();
+        for (char ch : t.toCharArray()) {
+            need.put(ch, need.getOrDefault(ch, 0) + 1);
+        }
+        int missing = t.length();
+        int left = 0;
+        int bestStart = 0;
+        int bestLen = s.length() + 1;
+        for (int right = 0; right < s.length(); right++) {
+            char ch = s.charAt(right);
+            if (need.containsKey(ch)) {
+                if (need.get(ch) > 0) {
+                    missing--;
+                }
+                need.put(ch, need.get(ch) - 1);
+            }
+            while (missing == 0) {
+                if (right - left + 1 < bestLen) {
+                    bestLen = right - left + 1;
+                    bestStart = left;
+                }
+                char out = s.charAt(left);
+                if (need.containsKey(out)) {
+                    need.put(out, need.get(out) + 1);
+                    if (need.get(out) > 0) {
+                        missing++;
+                    }
+                }
+                left++;
+            }
+        }
+        if (bestLen > s.length()) {
+            return "";
+        }
+        return s.substring(bestStart, bestStart + bestLen);
+    }
+}
+
+@@ 78 0
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> result = new ArrayList<>();
+        result.add(new ArrayList<>());
+        for (int x : nums) {
+            int size = result.size();
+            for (int i = 0; i < size; i++) {
+                List<Integer> next = new ArrayList<>(result.get(i));
+                next.add(x);
+                result.add(next);
+            }
+        }
+        return result;
+    }
+}
+
+@@ 78 1
+class Solution {
+    private List<List<Integer>> result;
+    private List<Integer> path;
+    private int[] nums;
+
+    private void build(int start) {
+        result.add(new ArrayList<>(path));
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);
+            build(i + 1);
+            path.remove(path.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> subsets(int[] nums) {
+        result = new ArrayList<>();
+        path = new ArrayList<>();
+        this.nums = nums;
+        build(0);
+        return result;
+    }
+}
+
+@@ 79 0
+class Solution {
+    private char[][] board;
+    private String word;
+    private int rows;
+    private int cols;
+    private boolean[][] used;
+
+    private boolean find(int r, int c, int i) {
+        if (i == word.length()) {
+            return true;
+        }
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return false;
+        }
+        if (used[r][c] || board[r][c] != word.charAt(i)) {
+            return false;
+        }
+        used[r][c] = true;
+        boolean found = find(r + 1, c, i + 1) || find(r - 1, c, i + 1) || find(r, c + 1, i + 1) || find(r, c - 1, i + 1);
+        used[r][c] = false;
+        return found;
+    }
+
+    public boolean exist(char[][] board, String word) {
+        this.board = board;
+        this.word = word;
+        rows = board.length;
+        cols = board[0].length;
+        used = new boolean[rows][cols];
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (find(r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+@@ 79 1
+class Solution {
+    private char[][] board;
+    private String word;
+    private int rows;
+    private int cols;
+
+    private boolean find(int r, int c, int i) {
+        if (i == word.length()) {
+            return true;
+        }
+        if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] != word.charAt(i)) {
+            return false;
+        }
+        char saved = board[r][c];
+        board[r][c] = '#';
+        boolean found = find(r + 1, c, i + 1) || find(r - 1, c, i + 1) || find(r, c + 1, i + 1) || find(r, c - 1, i + 1);
+        board[r][c] = saved;
+        return found;
+    }
+
+    public boolean exist(char[][] board, String word) {
+        this.board = board;
+        this.word = word;
+        rows = board.length;
+        cols = board[0].length;
+        Map<Character, Integer> count = new HashMap<>();
+        for (char[] row : board) {
+            for (char ch : row) {
+                count.put(ch, count.getOrDefault(ch, 0) + 1);
+            }
+        }
+        for (int i = 0; i < word.length(); i++) {
+            char ch = word.charAt(i);
+            if (count.getOrDefault(ch, 0) == 0) {
+                return false;
+            }
+            count.put(ch, count.get(ch) - 1);
+        }
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (find(r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+@@ 84 0
+class Solution {
+    public int largestRectangleArea(int[] heights) {
+        int best = 0;
+        for (int start = 0; start < heights.length; start++) {
+            int lowest = heights[start];
+            for (int end = start; end < heights.length; end++) {
+                lowest = Math.min(lowest, heights[end]);
+                best = Math.max(best, lowest * (end - start + 1));
+            }
+        }
+        return best;
+    }
+}
+
+@@ 84 1
+class Solution {
+    public int largestRectangleArea(int[] heights) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        int best = 0;
+        int n = heights.length;
+        for (int i = 0; i <= n; i++) {
+            int current = i < n ? heights[i] : 0;
+            while (!stack.isEmpty() && heights[stack.peek()] >= current) {
+                int height = heights[stack.pop()];
+                int left = stack.isEmpty() ? -1 : stack.peek();
+                best = Math.max(best, height * (i - left - 1));
+            }
+            stack.push(i);
+        }
+        return best;
+    }
+}
+
+@@ 91 0
+class Solution {
+    private String s;
+
+    public int numDecodings(String s) {
+        this.s = s;
+        return ways(0);
+    }
+
+    private int ways(int i) {
+        if (i == s.length()) {
+            return 1;
+        }
+        if (s.charAt(i) == '0') {
+            return 0;
+        }
+        int total = ways(i + 1);
+        if (i + 1 < s.length() && Integer.parseInt(s.substring(i, i + 2)) <= 26) {
+            total += ways(i + 2);
+        }
+        return total;
+    }
+}
+
+@@ 91 1
+class Solution {
+    public int numDecodings(String s) {
+        int before = 0;
+        int current = 1;
+        for (int i = 0; i < s.length(); i++) {
+            int total = 0;
+            if (s.charAt(i) != '0') {
+                total += current;
+            }
+            if (i > 0 && Integer.parseInt(s.substring(i - 1, i + 1)) >= 10 && Integer.parseInt(s.substring(i - 1, i + 1)) <= 26) {
+                total += before;
+            }
+            before = current;
+            current = total;
+        }
+        return current;
+    }
+}
+
+@@ 98 0
+class Solution {
+    private List<Integer> values;
+
+    public boolean isValidBST(TreeNode root) {
+        values = new ArrayList<>();
+        visit(root);
+        for (int i = 1; i < values.size(); i++) {
+            if (values.get(i) <= values.get(i - 1)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void visit(TreeNode node) {
+        if (node == null) {
+            return;
+        }
+        visit(node.left);
+        values.add(node.val);
+        visit(node.right);
+    }
+}
+
+@@ 98 1
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return check(root, null, null);
+    }
+
+    private boolean check(TreeNode node, TreeNode low, TreeNode high) {
+        if (node == null) {
+            return true;
+        }
+        if (low != null && node.val <= low.val) {
+            return false;
+        }
+        if (high != null && node.val >= high.val) {
+            return false;
+        }
+        return check(node.left, low, node) && check(node.right, node, high);
+    }
+}
+
+@@ 100 0
+class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        LinkedList<TreeNode> first = new LinkedList<>();
+        first.add(p);
+        LinkedList<TreeNode> second = new LinkedList<>();
+        second.add(q);
+        while (!first.isEmpty()) {
+            TreeNode a = first.removeLast();
+            TreeNode b = second.removeLast();
+            if (a == null && b == null) {
+                continue;
+            }
+            if (a == null || b == null || a.val != b.val) {
+                return false;
+            }
+            first.add(a.left);
+            second.add(b.left);
+            first.add(a.right);
+            second.add(b.right);
+        }
+        return true;
+    }
+}
+
+@@ 100 1
+class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        if (p == null && q == null) {
+            return true;
+        }
+        if (p == null || q == null || p.val != q.val) {
+            return false;
+        }
+        return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+    }
+}
+
+@@ 102 0
+class Solution {
+    private List<List<Integer>> result;
+
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        result = new ArrayList<>();
+        visit(root, 0);
+        return result;
+    }
+
+    private void visit(TreeNode node, int level) {
+        if (node == null) {
+            return;
+        }
+        if (level == result.size()) {
+            result.add(new ArrayList<>());
+        }
+        result.get(level).add(node.val);
+        visit(node.left, level + 1);
+        visit(node.right, level + 1);
+    }
+}
+
+@@ 102 1
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        if (root == null) {
+            return new ArrayList<>();
+        }
+        List<List<Integer>> result = new ArrayList<>();
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            List<Integer> level = new ArrayList<>();
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                level.add(node.val);
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+            result.add(level);
+        }
+        return result;
+    }
+}
+
+@@ 104 0
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        Deque<TreeNode> queue = new ArrayDeque<>();
+        queue.add(root);
+        int depth = 0;
+        while (!queue.isEmpty()) {
+            depth++;
+            for (int i = 0, len = queue.size(); i < len; i++) {
+                TreeNode node = queue.pollFirst();
+                if (node.left != null) {
+                    queue.add(node.left);
+                }
+                if (node.right != null) {
+                    queue.add(node.right);
+                }
+            }
+        }
+        return depth;
+    }
+}
+
+@@ 104 1
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+    }
+}
+
+@@ 105 0
+class Solution {
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        if (preorder.length == 0) {
+            return null;
+        }
+        TreeNode root = new TreeNode(preorder[0]);
+        int mid = 0;
+        while (inorder[mid] != preorder[0]) {
+            mid += 1;
+        }
+        root.left = buildTree(Arrays.copyOfRange(preorder, 1, mid + 1), Arrays.copyOfRange(inorder, 0, mid));
+        root.right = buildTree(Arrays.copyOfRange(preorder, mid + 1, preorder.length), Arrays.copyOfRange(inorder, mid + 1, inorder.length));
+        return root;
+    }
+}
+
+@@ 105 1
+class Solution {
+    private int[] preorder;
+    private Map<Integer, Integer> where;
+    private int next;
+
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        this.preorder = preorder;
+        where = new HashMap<>();
+        for (int i = 0; i < inorder.length; i++) {
+            where.put(inorder[i], i);
+        }
+        next = 0;
+        return build(0, inorder.length - 1);
+    }
+
+    private TreeNode build(int low, int high) {
+        if (low > high) {
+            return null;
+        }
+        int value = preorder[next];
+        next += 1;
+        TreeNode node = new TreeNode(value);
+        int mid = where.get(value);
+        node.left = build(low, mid - 1);
+        node.right = build(mid + 1, high);
+        return node;
+    }
+}
+
+@@ 110 0
+class Solution {
+    public boolean isBalanced(TreeNode root) {
+        if (root == null) {
+            return true;
+        }
+        if (Math.abs(height(root.left) - height(root.right)) > 1) {
+            return false;
+        }
+        return isBalanced(root.left) && isBalanced(root.right);
+    }
+
+    private int height(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        return 1 + Math.max(height(node.left), height(node.right));
+    }
+}
+
+@@ 110 1
+class Solution {
+    public boolean isBalanced(TreeNode root) {
+        return height(root) != -1;
+    }
+
+    private int height(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        int left = height(node.left);
+        if (left == -1) {
+            return -1;
+        }
+        int right = height(node.right);
+        if (right == -1 || Math.abs(left - right) > 1) {
+            return -1;
+        }
+        return 1 + Math.max(left, right);
+    }
+}
+
+@@ 121 0
+class Solution {
+    public int maxProfit(int[] prices) {
+        int best = 0;
+        for (int buy = 0; buy < prices.length; buy++) {
+            for (int sell = buy + 1; sell < prices.length; sell++) {
+                best = Math.max(best, prices[sell] - prices[buy]);
+            }
+        }
+        return best;
+    }
+}
+
+@@ 121 1
+class Solution {
+    public int maxProfit(int[] prices) {
+        int lowest = prices[0];
+        int best = 0;
+        for (int price : prices) {
+            lowest = Math.min(lowest, price);
+            best = Math.max(best, price - lowest);
+        }
+        return best;
+    }
+}
+
+@@ 124 0
+class Solution {
+    public int maxPathSum(TreeNode root) {
+        int best = root.val + down(root.left) + down(root.right);
+        if (root.left != null) {
+            best = Math.max(best, maxPathSum(root.left));
+        }
+        if (root.right != null) {
+            best = Math.max(best, maxPathSum(root.right));
+        }
+        return best;
+    }
+
+    private int down(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        return Math.max(0, node.val + Math.max(down(node.left), down(node.right)));
+    }
+}
+
+@@ 124 1
+class Solution {
+    private int best;
+
+    public int maxPathSum(TreeNode root) {
+        best = root.val;
+        down(root);
+        return best;
+    }
+
+    private int down(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        int left = Math.max(0, down(node.left));
+        int right = Math.max(0, down(node.right));
+        best = Math.max(best, node.val + left + right);
+        return node.val + Math.max(left, right);
+    }
+}
+
+@@ 125 0
+class Solution {
+    public boolean isPalindrome(String s) {
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (Character.isLetterOrDigit(ch)) {
+                clean.append(Character.toLowerCase(ch));
+            }
+        }
+        String forward = clean.toString();
+        String backward = clean.reverse().toString();
+        return forward.equals(backward);
+    }
+}
+
+@@ 125 1
+class Solution {
+    public boolean isPalindrome(String s) {
+        int left = 0;
+        int right = s.length() - 1;
+        while (left < right) {
+            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) {
+                left += 1;
+            }
+            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) {
+                right -= 1;
+            }
+            if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) {
+                return false;
+            }
+            left += 1;
+            right -= 1;
+        }
+        return true;
+    }
+}
+
+@@ 127 0
+class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+        Set<String> words = new HashSet<>(wordList);
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(beginWord);
+        int steps = 1;
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            for (int t = 0; t < size; t++) {
+                String word = queue.pollFirst();
+                if (word.equals(endWord)) {
+                    return steps;
+                }
+                for (int i = 0; i < word.length(); i++) {
+                    for (int k = 0; k < 26; k++) {
+                        String changed = word.substring(0, i) + (char) ('a' + k) + word.substring(i + 1);
+                        if (words.contains(changed)) {
+                            words.remove(changed);
+                            queue.add(changed);
+                        }
+                    }
+                }
+            }
+            steps++;
+        }
+        return 0;
+    }
+}
+
+@@ 127 1
+class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+        Set<String> words = new HashSet<>(wordList);
+        if (!words.contains(endWord)) {
+            return 0;
+        }
+        Set<String> front = new HashSet<>();
+        front.add(beginWord);
+        Set<String> back = new HashSet<>();
+        back.add(endWord);
+        words.remove(beginWord);
+        words.remove(endWord);
+        int steps = 1;
+        while (!front.isEmpty() && !back.isEmpty()) {
+            if (front.size() > back.size()) {
+                Set<String> temp = front;
+                front = back;
+                back = temp;
+            }
+            Set<String> following = new HashSet<>();
+            for (String word : front) {
+                for (int i = 0; i < word.length(); i++) {
+                    for (int k = 0; k < 26; k++) {
+                        String changed = word.substring(0, i) + (char) ('a' + k) + word.substring(i + 1);
+                        if (back.contains(changed)) {
+                            return steps + 1;
+                        }
+                        if (words.contains(changed)) {
+                            words.remove(changed);
+                            following.add(changed);
+                        }
+                    }
+                }
+            }
+            front = following;
+            steps++;
+        }
+        return 0;
+    }
+}
+
+@@ 128 0
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        if (nums.length == 0) {
+            return 0;
+        }
+        int[] ordered = nums.clone();
+        Arrays.sort(ordered);
+        int best = 1;
+        int length = 1;
+        for (int i = 1; i < ordered.length; i++) {
+            if (ordered[i] == ordered[i - 1]) {
+                continue;
+            }
+            if (ordered[i] == ordered[i - 1] + 1) {
+                length += 1;
+            } else {
+                length = 1;
+            }
+            best = Math.max(best, length);
+        }
+        return best;
+    }
+}
+
+@@ 128 1
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        Set<Integer> numbers = new HashSet<>();
+        for (int x : nums) {
+            numbers.add(x);
+        }
+        int best = 0;
+        for (int x : numbers) {
+            if (numbers.contains(x - 1)) {
+                continue;
+            }
+            int end = x;
+            while (numbers.contains(end + 1)) {
+                end += 1;
+            }
+            best = Math.max(best, end - x + 1);
+        }
+        return best;
+    }
+}
+
+@@ 131 0
+class Solution {
+    private String s;
+    private List<List<String>> result;
+    private List<String> path;
+
+    public List<List<String>> partition(String s) {
+        this.s = s;
+        result = new ArrayList<>();
+        path = new ArrayList<>();
+        build(0);
+        return result;
+    }
+
+    private boolean isPalindrome(int left, int right) {
+        while (left < right) {
+            if (s.charAt(left) != s.charAt(right)) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+        return true;
+    }
+
+    private void build(int start) {
+        if (start == s.length()) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        for (int end = start; end < s.length(); end++) {
+            if (isPalindrome(start, end)) {
+                path.add(s.substring(start, end + 1));
+                build(end + 1);
+                path.remove(path.size() - 1);
+            }
+        }
+    }
+}
+
+@@ 131 1
+class Solution {
+    private String s;
+    private int n;
+    private boolean[][] good;
+    private List<List<String>> result;
+    private List<String> path;
+
+    public List<List<String>> partition(String s) {
+        this.s = s;
+        n = s.length();
+        good = new boolean[n][n];
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = i; j < n; j++) {
+                if (s.charAt(i) == s.charAt(j) && (j - i < 2 || good[i + 1][j - 1])) {
+                    good[i][j] = true;
+                }
+            }
+        }
+        result = new ArrayList<>();
+        path = new ArrayList<>();
+        build(0);
+        return result;
+    }
+
+    private void build(int start) {
+        if (start == n) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        for (int end = start; end < n; end++) {
+            if (good[start][end]) {
+                path.add(s.substring(start, end + 1));
+                build(end + 1);
+                path.remove(path.size() - 1);
+            }
+        }
+    }
+}
+
+@@ 133 0
+class Solution {
+    public Node cloneGraph(Node node) {
+        if (node == null) {
+            return null;
+        }
+        Map<Node, Node> copies = new HashMap<>();
+        copies.put(node, new Node(node.val));
+        List<Node> order = new ArrayList<>();
+        order.add(node);
+        int i = 0;
+        while (i < order.size()) {
+            for (Node other : order.get(i).neighbors) {
+                if (!copies.containsKey(other)) {
+                    copies.put(other, new Node(other.val));
+                    order.add(other);
+                }
+            }
+            i++;
+        }
+        for (Node original : order) {
+            for (Node other : original.neighbors) {
+                copies.get(original).neighbors.add(copies.get(other));
+            }
+        }
+        return copies.get(node);
+    }
+}
+
+@@ 133 1
+class Solution {
+    private Map<Node, Node> copies;
+
+    public Node cloneGraph(Node node) {
+        copies = new HashMap<>();
+        if (node == null) {
+            return null;
+        }
+        return clone(node);
+    }
+
+    private Node clone(Node current) {
+        if (copies.containsKey(current)) {
+            return copies.get(current);
+        }
+        Node copy = new Node(current.val);
+        copies.put(current, copy);
+        for (Node other : current.neighbors) {
+            copy.neighbors.add(clone(other));
+        }
+        return copy;
+    }
+}
+
+@@ 136 0
+class Solution {
+    public int singleNumber(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int x : nums) {
+            if (seen.contains(x)) {
+                seen.remove(x);
+            } else {
+                seen.add(x);
+            }
+        }
+        for (int x : seen) {
+            return x;
+        }
+        return 0;
+    }
+}
+
+@@ 136 1
+class Solution {
+    public int singleNumber(int[] nums) {
+        int result = 0;
+        for (int x : nums) {
+            result ^= x;
+        }
+        return result;
+    }
+}
+
+@@ 138 0
+class Solution {
+    public Node copyRandomList(Node head) {
+        Map<Node, Node> copies = new HashMap<>();
+        Node node = head;
+        while (node != null) {
+            copies.put(node, new Node(node.val));
+            node = node.next;
+        }
+        node = head;
+        while (node != null) {
+            if (node.next != null) {
+                copies.get(node).next = copies.get(node.next);
+            }
+            if (node.random != null) {
+                copies.get(node).random = copies.get(node.random);
+            }
+            node = node.next;
+        }
+        return head != null ? copies.get(head) : null;
+    }
+}
+
+@@ 138 1
+class Solution {
+    public Node copyRandomList(Node head) {
+        if (head == null) {
+            return null;
+        }
+        Node node = head;
+        while (node != null) {
+            Node copy = new Node(node.val);
+            copy.next = node.next;
+            node.next = copy;
+            node = copy.next;
+        }
+        node = head;
+        while (node != null) {
+            if (node.random != null) {
+                node.next.random = node.random.next;
+            }
+            node = node.next.next;
+        }
+        Node result = head.next;
+        node = head;
+        while (node != null) {
+            Node copy = node.next;
+            node.next = copy.next;
+            if (copy.next != null) {
+                copy.next = copy.next.next;
+            }
+            node = node.next;
+        }
+        return result;
+    }
+}
+
+@@ 139 0
+class Solution {
+    private String s;
+    private Set<String> words;
+
+    public boolean wordBreak(String s, List<String> wordDict) {
+        this.s = s;
+        this.words = new HashSet<>(wordDict);
+        return can(0);
+    }
+
+    private boolean can(int start) {
+        if (start == s.length()) {
+            return true;
+        }
+        for (int end = start + 1; end <= s.length(); end++) {
+            if (words.contains(s.substring(start, end)) && can(end)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 139 1
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        boolean[] ok = new boolean[s.length() + 1];
+        ok[0] = true;
+        for (int i = 1; i <= s.length(); i++) {
+            for (String word : wordDict) {
+                int start = i - word.length();
+                if (start >= 0 && ok[start] && s.substring(start, i).equals(word)) {
+                    ok[i] = true;
+                    break;
+                }
+            }
+        }
+        return ok[s.length()];
+    }
+}
+
+@@ 141 0
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        Set<ListNode> seen = new HashSet<>();
+        ListNode node = head;
+        while (node != null) {
+            if (seen.contains(node)) {
+                return true;
+            }
+            seen.add(node);
+            node = node.next;
+        }
+        return false;
+    }
+}
+
+@@ 141 1
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 143 0
+class Solution {
+    public void reorderList(ListNode head) {
+        List<ListNode> nodes = new ArrayList<>();
+        ListNode node = head;
+        while (node != null) {
+            nodes.add(node);
+            node = node.next;
+        }
+        int left = 0;
+        int right = nodes.size() - 1;
+        while (left < right) {
+            nodes.get(left).next = nodes.get(right);
+            left++;
+            if (left == right) {
+                break;
+            }
+            nodes.get(right).next = nodes.get(left);
+            right--;
+        }
+        nodes.get(left).next = null;
+    }
+}
+
+@@ 143 1
+class Solution {
+    public void reorderList(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode second = slow.next;
+        slow.next = null;
+        ListNode previous = null;
+        while (second != null) {
+            ListNode following = second.next;
+            second.next = previous;
+            previous = second;
+            second = following;
+        }
+        ListNode first = head;
+        second = previous;
+        while (second != null) {
+            ListNode next1 = first.next;
+            ListNode next2 = second.next;
+            first.next = second;
+            second.next = next1;
+            first = next1;
+            second = next2;
+        }
+    }
+}
+
+@@ 146 0
+class LRUCache {
+    private int capacity;
+    private Map<Integer, Integer> values;
+    private Map<Integer, Integer> used;
+    private int clock;
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.values = new HashMap<>();
+        this.used = new HashMap<>();
+        this.clock = 0;
+    }
+
+    public int get(int key) {
+        if (!values.containsKey(key)) {
+            return -1;
+        }
+        clock++;
+        used.put(key, clock);
+        return values.get(key);
+    }
+
+    public void put(int key, int value) {
+        clock++;
+        if (!values.containsKey(key) && values.size() == capacity) {
+            Integer oldest = null;
+            for (Integer k : used.keySet()) {
+                if (oldest == null || used.get(k) < used.get(oldest)) {
+                    oldest = k;
+                }
+            }
+            values.remove(oldest);
+            used.remove(oldest);
+        }
+        values.put(key, value);
+        used.put(key, clock);
+    }
+}
+
+@@ 146 1
+class LRUCache {
+    private static class Node {
+        int key;
+        int value;
+        Node prev;
+        Node next;
+
+        Node(int key, int value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    private int capacity;
+    private Map<Integer, Node> nodes;
+    private Node head;
+    private Node tail;
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.nodes = new HashMap<>();
+        this.head = new Node(0, 0);
+        this.tail = new Node(0, 0);
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    private void remove(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    private void append(Node node) {
+        Node last = tail.prev;
+        last.next = node;
+        node.prev = last;
+        node.next = tail;
+        tail.prev = node;
+    }
+
+    public int get(int key) {
+        if (!nodes.containsKey(key)) {
+            return -1;
+        }
+        Node node = nodes.get(key);
+        remove(node);
+        append(node);
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        if (nodes.containsKey(key)) {
+            remove(nodes.get(key));
+        } else if (nodes.size() == capacity) {
+            Node oldest = head.next;
+            remove(oldest);
+            nodes.remove(oldest.key);
+        }
+        Node node = new Node(key, value);
+        nodes.put(key, node);
+        append(node);
+    }
+}
+
+@@ 150 0
+class Solution {
+    public int evalRPN(String[] tokens) {
+        List<String> items = new ArrayList<>(Arrays.asList(tokens));
+        int i = 0;
+        while (items.size() > 1) {
+            String item = items.get(i);
+            if (item.equals("+") || item.equals("-") || item.equals("*") || item.equals("/")) {
+                int a = Integer.parseInt(items.get(i - 2));
+                int b = Integer.parseInt(items.get(i - 1));
+                int value;
+                if (item.equals("+")) {
+                    value = a + b;
+                } else if (item.equals("-")) {
+                    value = a - b;
+                } else if (item.equals("*")) {
+                    value = a * b;
+                } else {
+                    value = a / b;
+                }
+                items.set(i - 2, String.valueOf(value));
+                items.remove(i);
+                items.remove(i - 1);
+                i -= 1;
+            } else {
+                i += 1;
+            }
+        }
+        return Integer.parseInt(items.get(0));
+    }
+}
+
+@@ 150 1
+class Solution {
+    public int evalRPN(String[] tokens) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (String token : tokens) {
+            if (token.equals("+") || token.equals("-") || token.equals("*") || token.equals("/")) {
+                int b = stack.pop();
+                int a = stack.pop();
+                if (token.equals("+")) {
+                    stack.push(a + b);
+                } else if (token.equals("-")) {
+                    stack.push(a - b);
+                } else if (token.equals("*")) {
+                    stack.push(a * b);
+                } else {
+                    stack.push(a / b);
+                }
+            } else {
+                stack.push(Integer.parseInt(token));
+            }
+        }
+        return stack.peek();
+    }
+}
+
+@@ 152 0
+class Solution {
+    public int maxProduct(int[] nums) {
+        int best = nums[0];
+        for (int start = 0; start < nums.length; start++) {
+            int product = 1;
+            for (int end = start; end < nums.length; end++) {
+                product *= nums[end];
+                best = Math.max(best, product);
+            }
+        }
+        return best;
+    }
+}
+
+@@ 152 1
+class Solution {
+    public int maxProduct(int[] nums) {
+        int best = nums[0];
+        int high = nums[0];
+        int low = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            int x = nums[i];
+            if (x < 0) {
+                int temp = high;
+                high = low;
+                low = temp;
+            }
+            high = Math.max(x, high * x);
+            low = Math.min(x, low * x);
+            best = Math.max(best, high);
+        }
+        return best;
+    }
+}
+
+@@ 153 0
+class Solution {
+    public int findMin(int[] nums) {
+        int smallest = nums[0];
+        for (int x : nums) {
+            smallest = Math.min(smallest, x);
+        }
+        return smallest;
+    }
+}
+
+@@ 153 1
+class Solution {
+    public int findMin(int[] nums) {
+        int low = 0;
+        int high = nums.length - 1;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] > nums[high]) {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        }
+        return nums[low];
+    }
+}
+
+@@ 155 0
+class MinStack {
+    private List<Integer> items;
+
+    public MinStack() {
+        this.items = new ArrayList<>();
+    }
+
+    public void push(int val) {
+        this.items.add(val);
+    }
+
+    public void pop() {
+        this.items.remove(this.items.size() - 1);
+    }
+
+    public int top() {
+        return this.items.get(this.items.size() - 1);
+    }
+
+    public int getMin() {
+        int smallest = this.items.get(0);
+        for (int x : this.items) {
+            smallest = Math.min(smallest, x);
+        }
+        return smallest;
+    }
+}
+
+@@ 155 1
+class MinStack {
+    private List<Integer> items;
+    private List<Integer> mins;
+
+    public MinStack() {
+        this.items = new ArrayList<>();
+        this.mins = new ArrayList<>();
+    }
+
+    public void push(int val) {
+        this.items.add(val);
+        if (!this.mins.isEmpty()) {
+            this.mins.add(Math.min(val, this.mins.get(this.mins.size() - 1)));
+        } else {
+            this.mins.add(val);
+        }
+    }
+
+    public void pop() {
+        this.items.remove(this.items.size() - 1);
+        this.mins.remove(this.mins.size() - 1);
+    }
+
+    public int top() {
+        return this.items.get(this.items.size() - 1);
+    }
+
+    public int getMin() {
+        return this.mins.get(this.mins.size() - 1);
+    }
+}
+
+@@ 167 0
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        int n = numbers.length;
+        for (int i = 0; i < n; i++) {
+            int need = target - numbers[i];
+            int low = i + 1;
+            int high = n - 1;
+            while (low <= high) {
+                int mid = (low + high) / 2;
+                if (numbers[mid] == need) {
+                    return new int[]{i + 1, mid + 1};
+                }
+                if (numbers[mid] < need) {
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+        }
+        return new int[0];
+    }
+}
+
+@@ 167 1
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        int left = 0;
+        int right = numbers.length - 1;
+        while (left < right) {
+            int total = numbers[left] + numbers[right];
+            if (total == target) {
+                return new int[]{left + 1, right + 1};
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return new int[0];
+    }
+}
+
+@@ 198 0
+class Solution {
+    private int[] nums;
+
+    public int rob(int[] nums) {
+        this.nums = nums;
+        return best(0);
+    }
+
+    private int best(int i) {
+        if (i >= nums.length) {
+            return 0;
+        }
+        return Math.max(best(i + 1), nums[i] + best(i + 2));
+    }
+}
+
+@@ 198 1
+class Solution {
+    public int rob(int[] nums) {
+        int skip = 0;
+        int best = 0;
+        for (int x : nums) {
+            int nextBest = Math.max(best, skip + x);
+            skip = best;
+            best = nextBest;
+        }
+        return best;
+    }
+}
+
+@@ 199 0
+class Solution {
+    public List<Integer> rightSideView(TreeNode root) {
+        if (root == null) {
+            return new ArrayList<>();
+        }
+        List<Integer> result = new ArrayList<>();
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            int value = 0;
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                value = node.val;
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+            result.add(value);
+        }
+        return result;
+    }
+}
+
+@@ 199 1
+class Solution {
+    private List<Integer> result;
+
+    public List<Integer> rightSideView(TreeNode root) {
+        result = new ArrayList<>();
+        visit(root, 0);
+        return result;
+    }
+
+    private void visit(TreeNode node, int level) {
+        if (node == null) {
+            return;
+        }
+        if (level == result.size()) {
+            result.add(node.val);
+        }
+        visit(node.right, level + 1);
+        visit(node.left, level + 1);
+    }
+}
+
+@@ 200 0
+class Solution {
+    public int numIslands(char[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+        boolean[][] seen = new boolean[rows][cols];
+        int count = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == '0' || seen[r][c]) {
+                    continue;
+                }
+                count++;
+                seen[r][c] = true;
+                Deque<int[]> queue = new ArrayDeque<>();
+                queue.add(new int[]{r, c});
+                while (!queue.isEmpty()) {
+                    int[] curr = queue.poll();
+                    int cr = curr[0];
+                    int cc = curr[1];
+                    for (int[] next : new int[][]{{cr + 1, cc}, {cr - 1, cc}, {cr, cc + 1}, {cr, cc - 1}}) {
+                        int nr = next[0];
+                        int nc = next[1];
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == '1' && !seen[nr][nc]) {
+                            seen[nr][nc] = true;
+                            queue.add(new int[]{nr, nc});
+                        }
+                    }
+                }
+            }
+        }
+        return count;
+    }
+}
+
+@@ 200 1
+class Solution {
+    private int rows;
+    private int cols;
+    private char[][] grid;
+
+    public int numIslands(char[][] grid) {
+        rows = grid.length;
+        cols = grid[0].length;
+        this.grid = grid;
+        int count = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == '1') {
+                    count++;
+                    sink(r, c);
+                }
+            }
+        }
+        return count;
+    }
+
+    private void sink(int r, int c) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] != '1') {
+            return;
+        }
+        grid[r][c] = '0';
+        sink(r + 1, c);
+        sink(r - 1, c);
+        sink(r, c + 1);
+        sink(r, c - 1);
+    }
+}
+
+@@ 206 0
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        List<Integer> values = new ArrayList<>();
+        ListNode node = head;
+        while (node != null) {
+            values.add(node.val);
+            node = node.next;
+        }
+        node = head;
+        while (node != null) {
+            node.val = values.remove(values.size() - 1);
+            node = node.next;
+        }
+        return head;
+    }
+}
+
+@@ 206 1
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode previous = null;
+        ListNode node = head;
+        while (node != null) {
+            ListNode following = node.next;
+            node.next = previous;
+            previous = node;
+            node = following;
+        }
+        return previous;
+    }
+}
+
+@@ 207 0
+class Solution {
+    private List<List<Integer>> graph;
+    private int[] state;
+
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        graph = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int[] pair : prerequisites) {
+            int course = pair[0];
+            int before = pair[1];
+            graph.get(before).add(course);
+        }
+        state = new int[numCourses];
+        for (int course = 0; course < numCourses; course++) {
+            if (hasCycle(course)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean hasCycle(int course) {
+        if (state[course] == 1) {
+            return true;
+        }
+        if (state[course] == 2) {
+            return false;
+        }
+        state[course] = 1;
+        for (int following : graph.get(course)) {
+            if (hasCycle(following)) {
+                return true;
+            }
+        }
+        state[course] = 2;
+        return false;
+    }
+}
+
+@@ 207 1
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) {
+            graph.add(new ArrayList<>());
+        }
+        int[] waiting = new int[numCourses];
+        for (int[] pair : prerequisites) {
+            int course = pair[0];
+            int before = pair[1];
+            graph.get(before).add(course);
+            waiting[course]++;
+        }
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                queue.add(course);
+            }
+        }
+        int done = 0;
+        while (!queue.isEmpty()) {
+            int course = queue.poll();
+            done++;
+            for (int following : graph.get(course)) {
+                waiting[following]--;
+                if (waiting[following] == 0) {
+                    queue.add(following);
+                }
+            }
+        }
+        return done == numCourses;
+    }
+}
+
+@@ 208 0
+class Trie {
+    private Set<String> words;
+
+    public Trie() {
+        words = new HashSet<>();
+    }
+
+    public void insert(String word) {
+        words.add(word);
+    }
+
+    public boolean search(String word) {
+        return words.contains(word);
+    }
+
+    public boolean startsWith(String prefix) {
+        for (String word : words) {
+            if (word.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 208 1
+class Trie {
+    private static class TrieNode {
+        Map<Character, TrieNode> children = new HashMap<>();
+        boolean isWord = false;
+    }
+
+    private TrieNode root;
+
+    public Trie() {
+        root = new TrieNode();
+    }
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (char ch : word.toCharArray()) {
+            if (!node.children.containsKey(ch)) {
+                node.children.put(ch, new TrieNode());
+            }
+            node = node.children.get(ch);
+        }
+        node.isWord = true;
+    }
+
+    private TrieNode walk(String text) {
+        TrieNode node = root;
+        for (char ch : text.toCharArray()) {
+            if (!node.children.containsKey(ch)) {
+                return null;
+            }
+            node = node.children.get(ch);
+        }
+        return node;
+    }
+
+    public boolean search(String word) {
+        TrieNode node = walk(word);
+        return node != null && node.isWord;
+    }
+
+    public boolean startsWith(String prefix) {
+        return walk(prefix) != null;
+    }
+}
+
+@@ 210 0
+class Solution {
+    private List<List<Integer>> graph;
+    private int[] state;
+    private List<Integer> order;
+
+    public int[] findOrder(int numCourses, int[][] prerequisites) {
+        graph = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int[] pair : prerequisites) {
+            int course = pair[0];
+            int before = pair[1];
+            graph.get(before).add(course);
+        }
+        state = new int[numCourses];
+        order = new ArrayList<>();
+        for (int course = 0; course < numCourses; course++) {
+            if (hasCycle(course)) {
+                return new int[0];
+            }
+        }
+        Collections.reverse(order);
+        int[] result = new int[order.size()];
+        for (int i = 0; i < order.size(); i++) {
+            result[i] = order.get(i);
+        }
+        return result;
+    }
+
+    private boolean hasCycle(int course) {
+        if (state[course] == 1) {
+            return true;
+        }
+        if (state[course] == 2) {
+            return false;
+        }
+        state[course] = 1;
+        for (int following : graph.get(course)) {
+            if (hasCycle(following)) {
+                return true;
+            }
+        }
+        state[course] = 2;
+        order.add(course);
+        return false;
+    }
+}
+
+@@ 210 1
+class Solution {
+    public int[] findOrder(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) {
+            graph.add(new ArrayList<>());
+        }
+        int[] waiting = new int[numCourses];
+        for (int[] pair : prerequisites) {
+            int course = pair[0];
+            int before = pair[1];
+            graph.get(before).add(course);
+            waiting[course]++;
+        }
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                queue.add(course);
+            }
+        }
+        List<Integer> order = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            int course = queue.poll();
+            order.add(course);
+            for (int following : graph.get(course)) {
+                waiting[following]--;
+                if (waiting[following] == 0) {
+                    queue.add(following);
+                }
+            }
+        }
+        if (order.size() != numCourses) {
+            return new int[0];
+        }
+        int[] result = new int[order.size()];
+        for (int i = 0; i < order.size(); i++) {
+            result[i] = order.get(i);
+        }
+        return result;
+    }
+}
+
+@@ 211 0
+class WordDictionary {
+    private List<String> words;
+
+    public WordDictionary() {
+        words = new ArrayList<>();
+    }
+
+    public void addWord(String word) {
+        words.add(word);
+    }
+
+    public boolean search(String word) {
+        for (String candidate : words) {
+            if (candidate.length() != word.length()) {
+                continue;
+            }
+            boolean matched = true;
+            for (int i = 0; i < word.length(); i++) {
+                if (word.charAt(i) != '.' && word.charAt(i) != candidate.charAt(i)) {
+                    matched = false;
+                    break;
+                }
+            }
+            if (matched) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 211 1
+class WordDictionary {
+    private static class TrieNode {
+        Map<Character, TrieNode> children = new HashMap<>();
+        boolean isWord = false;
+    }
+
+    private TrieNode root;
+
+    public WordDictionary() {
+        root = new TrieNode();
+    }
+
+    public void addWord(String word) {
+        TrieNode node = root;
+        for (char ch : word.toCharArray()) {
+            if (!node.children.containsKey(ch)) {
+                node.children.put(ch, new TrieNode());
+            }
+            node = node.children.get(ch);
+        }
+        node.isWord = true;
+    }
+
+    public boolean search(String word) {
+        return match(root, word, 0);
+    }
+
+    private boolean match(TrieNode node, String word, int i) {
+        if (i == word.length()) {
+            return node.isWord;
+        }
+        if (word.charAt(i) == '.') {
+            for (TrieNode child : node.children.values()) {
+                if (match(child, word, i + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (!node.children.containsKey(word.charAt(i))) {
+            return false;
+        }
+        return match(node.children.get(word.charAt(i)), word, i + 1);
+    }
+}
+
+@@ 212 0
+class Solution {
+    private char[][] board;
+    private int rows;
+    private int cols;
+
+    public List<String> findWords(char[][] board, String[] words) {
+        this.board = board;
+        rows = board.length;
+        cols = board[0].length;
+        List<String> result = new ArrayList<>();
+        for (String word : words) {
+            if (onBoard(word)) {
+                result.add(word);
+            }
+        }
+        return result;
+    }
+
+    private boolean find(int r, int c, String word, int i) {
+        if (i == word.length()) {
+            return true;
+        }
+        if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] != word.charAt(i)) {
+            return false;
+        }
+        char saved = board[r][c];
+        board[r][c] = '#';
+        boolean found = find(r + 1, c, word, i + 1) || find(r - 1, c, word, i + 1) || find(r, c + 1, word, i + 1) || find(r, c - 1, word, i + 1);
+        board[r][c] = saved;
+        return found;
+    }
+
+    private boolean onBoard(String word) {
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (find(r, c, word, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+@@ 212 1
+class Solution {
+    private static class TrieNode {
+        Map<Character, TrieNode> children = new HashMap<>();
+        String word = "";
+    }
+
+    private char[][] board;
+    private int rows;
+    private int cols;
+    private List<String> result;
+
+    public List<String> findWords(char[][] board, String[] words) {
+        TrieNode root = new TrieNode();
+        for (String word : words) {
+            TrieNode node = root;
+            for (char ch : word.toCharArray()) {
+                if (!node.children.containsKey(ch)) {
+                    node.children.put(ch, new TrieNode());
+                }
+                node = node.children.get(ch);
+            }
+            node.word = word;
+        }
+        this.board = board;
+        rows = board.length;
+        cols = board[0].length;
+        result = new ArrayList<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                walk(r, c, root);
+            }
+        }
+        return result;
+    }
+
+    private void walk(int r, int c, TrieNode node) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return;
+        }
+        char ch = board[r][c];
+        if (!node.children.containsKey(ch)) {
+            return;
+        }
+        TrieNode following = node.children.get(ch);
+        if (!following.word.equals("")) {
+            result.add(following.word);
+            following.word = "";
+        }
+        board[r][c] = '#';
+        walk(r + 1, c, following);
+        walk(r - 1, c, following);
+        walk(r, c + 1, following);
+        walk(r, c - 1, following);
+        board[r][c] = ch;
+    }
+}
+
+@@ 215 0
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int x : nums) {
+            heap.offer(x);
+            if (heap.size() > k) {
+                heap.poll();
+            }
+        }
+        return heap.peek();
+    }
+}
+
+@@ 215 1
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        List<Integer> items = new ArrayList<>();
+        for (int x : nums) {
+            items.add(x);
+        }
+        Random random = new Random();
+        while (true) {
+            int pivot = items.get(random.nextInt(items.size()));
+            List<Integer> bigger = new ArrayList<>();
+            List<Integer> same = new ArrayList<>();
+            List<Integer> smaller = new ArrayList<>();
+            for (int x : items) {
+                if (x > pivot) {
+                    bigger.add(x);
+                } else if (x == pivot) {
+                    same.add(x);
+                } else {
+                    smaller.add(x);
+                }
+            }
+            if (k <= bigger.size()) {
+                items = bigger;
+            } else if (k <= bigger.size() + same.size()) {
+                return pivot;
+            } else {
+                k -= bigger.size() + same.size();
+                items = smaller;
+            }
+        }
+    }
+}
+
+@@ 217 0
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        int[] ordered = nums.clone();
+        Arrays.sort(ordered);
+        for (int i = 1; i < ordered.length; i++) {
+            if (ordered[i] == ordered[i - 1]) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 217 1
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int x : nums) {
+            if (seen.contains(x)) {
+                return true;
+            }
+            seen.add(x);
+        }
+        return false;
+    }
+}
+
+@@ 226 0
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) {
+            return null;
+        }
+        Deque<TreeNode> queue = new ArrayDeque<>();
+        queue.add(root);
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.pollFirst();
+            TreeNode temp = node.left;
+            node.left = node.right;
+            node.right = temp;
+            if (node.left != null) {
+                queue.add(node.left);
+            }
+            if (node.right != null) {
+                queue.add(node.right);
+            }
+        }
+        return root;
+    }
+}
+
+@@ 226 1
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) {
+            return null;
+        }
+        TreeNode left = invertTree(root.left);
+        TreeNode right = invertTree(root.right);
+        root.left = right;
+        root.right = left;
+        return root;
+    }
+}
+
+@@ 227 0
+class Solution {
+    public int calculate(String s) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        int number = 0;
+        char op = '+';
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (Character.isDigit(ch)) {
+                number = number * 10 + (ch - '0');
+            }
+            if (ch == '+' || ch == '-' || ch == '*' || ch == '/' || i == s.length() - 1) {
+                if (op == '+') {
+                    stack.push(number);
+                } else if (op == '-') {
+                    stack.push(-number);
+                } else if (op == '*') {
+                    stack.push(stack.pop() * number);
+                } else {
+                    stack.push(stack.pop() / number);
+                }
+                op = ch;
+                number = 0;
+            }
+        }
+        int sum = 0;
+        for (int val : stack) {
+            sum += val;
+        }
+        return sum;
+    }
+}
+
+@@ 227 1
+class Solution {
+    public int calculate(String s) {
+        int total = 0;
+        int last = 0;
+        int number = 0;
+        char op = '+';
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (Character.isDigit(ch)) {
+                number = number * 10 + (ch - '0');
+            }
+            if (ch == '+' || ch == '-' || ch == '*' || ch == '/' || i == s.length() - 1) {
+                if (op == '+') {
+                    total += last;
+                    last = number;
+                } else if (op == '-') {
+                    total += last;
+                    last = -number;
+                } else if (op == '*') {
+                    last = last * number;
+                } else {
+                    last = last / number;
+                }
+                op = ch;
+                number = 0;
+            }
+        }
+        return total + last;
+    }
+}
+
+@@ 230 0
+class Solution {
+    private List<Integer> values;
+
+    public int kthSmallest(TreeNode root, int k) {
+        values = new ArrayList<>();
+        visit(root);
+        return values.get(k - 1);
+    }
+
+    private void visit(TreeNode node) {
+        if (node == null) {
+            return;
+        }
+        visit(node.left);
+        values.add(node.val);
+        visit(node.right);
+    }
+}
+
+@@ 230 1
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        TreeNode node = root;
+        while (node != null || !stack.isEmpty()) {
+            while (node != null) {
+                stack.push(node);
+                node = node.left;
+            }
+            node = stack.pop();
+            k -= 1;
+            if (k == 0) {
+                return node.val;
+            }
+            node = node.right;
+        }
+        return -1;
+    }
+}
+
+@@ 234 0
+class Solution {
+    public boolean isPalindrome(ListNode head) {
+        List<Integer> values = new ArrayList<>();
+        ListNode node = head;
+        while (node != null) {
+            values.add(node.val);
+            node = node.next;
+        }
+        int left = 0;
+        int right = values.size() - 1;
+        while (left < right) {
+            if (!values.get(left).equals(values.get(right))) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+        return true;
+    }
+}
+
+@@ 234 1
+class Solution {
+    public boolean isPalindrome(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode previous = null;
+        while (slow != null) {
+            ListNode following = slow.next;
+            slow.next = previous;
+            previous = slow;
+            slow = following;
+        }
+        ListNode left = head;
+        ListNode right = previous;
+        while (right != null) {
+            if (left.val != right.val) {
+                return false;
+            }
+            left = left.next;
+            right = right.next;
+        }
+        return true;
+    }
+}
+
+@@ 235 0
+class Solution {
+    private TreeNode root;
+
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        this.root = root;
+        List<TreeNode> a = path(p);
+        List<TreeNode> b = path(q);
+        TreeNode answer = root;
+        int limit = Math.min(a.size(), b.size());
+        for (int i = 0; i < limit; i++) {
+            if (a.get(i) != b.get(i)) {
+                break;
+            }
+            answer = a.get(i);
+        }
+        return answer;
+    }
+
+    private List<TreeNode> path(TreeNode target) {
+        List<TreeNode> nodes = new ArrayList<>();
+        TreeNode node = root;
+        while (node != target) {
+            nodes.add(node);
+            if (target.val < node.val) {
+                node = node.left;
+            } else {
+                node = node.right;
+            }
+        }
+        nodes.add(node);
+        return nodes;
+    }
+}
+
+@@ 235 1
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        TreeNode node = root;
+        while (node != null) {
+            if (p.val < node.val && q.val < node.val) {
+                node = node.left;
+            } else if (p.val > node.val && q.val > node.val) {
+                node = node.right;
+            } else {
+                return node;
+            }
+        }
+        return null;
+    }
+}
+
+@@ 236 0
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        Map<TreeNode, TreeNode> parent = new HashMap<>();
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            TreeNode node = stack.pop();
+            if (node.left != null) {
+                parent.put(node.left, node);
+                stack.push(node.left);
+            }
+            if (node.right != null) {
+                parent.put(node.right, node);
+                stack.push(node.right);
+            }
+        }
+        Set<TreeNode> ancestors = new HashSet<>();
+        TreeNode node = p;
+        while (node != root) {
+            ancestors.add(node);
+            node = parent.get(node);
+        }
+        ancestors.add(root);
+        node = q;
+        while (!ancestors.contains(node)) {
+            node = parent.get(node);
+        }
+        return node;
+    }
+}
+
+@@ 236 1
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) {
+            return root;
+        }
+        TreeNode left = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+        if (left != null && right != null) {
+            return root;
+        }
+        return left != null ? left : right;
+    }
+}
+
+@@ 238 0
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int[] result = new int[nums.length];
+        for (int i = 0; i < nums.length; i++) {
+            int product = 1;
+            for (int j = 0; j < nums.length; j++) {
+                if (j != i) {
+                    product *= nums[j];
+                }
+            }
+            result[i] = product;
+        }
+        return result;
+    }
+}
+
+@@ 238 1
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] result = new int[n];
+        Arrays.fill(result, 1);
+        int left = 1;
+        for (int i = 0; i < n; i++) {
+            result[i] = left;
+            left *= nums[i];
+        }
+        int right = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            result[i] *= right;
+            right *= nums[i];
+        }
+        return result;
+    }
+}
+
+@@ 239 0
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int[] result = new int[nums.length - k + 1];
+        for (int i = 0; i <= nums.length - k; i++) {
+            int biggest = nums[i];
+            for (int j = i; j < i + k; j++) {
+                biggest = Math.max(biggest, nums[j]);
+            }
+            result[i] = biggest;
+        }
+        return result;
+    }
+}
+
+@@ 239 1
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        Deque<Integer> queue = new ArrayDeque<>();
+        int[] result = new int[nums.length - k + 1];
+        for (int i = 0; i < nums.length; i++) {
+            while (!queue.isEmpty() && nums[queue.peekLast()] <= nums[i]) {
+                queue.pollLast();
+            }
+            queue.offerLast(i);
+            if (queue.peekFirst() <= i - k) {
+                queue.pollFirst();
+            }
+            if (i >= k - 1) {
+                result[i - k + 1] = nums[queue.peekFirst()];
+            }
+        }
+        return result;
+    }
+}
+
+@@ 242 0
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        char[] sChars = s.toCharArray();
+        char[] tChars = t.toCharArray();
+        Arrays.sort(sChars);
+        Arrays.sort(tChars);
+        return Arrays.equals(sChars, tChars);
+    }
+}
+
+@@ 242 1
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) {
+            return false;
+        }
+        int[] count = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            count[s.charAt(i) - 'a'] += 1;
+            count[t.charAt(i) - 'a'] -= 1;
+        }
+        for (int c : count) {
+            if (c != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+@@ 283 0
+class Solution {
+    public void moveZeroes(int[] nums) {
+        List<Integer> kept = new ArrayList<>();
+        for (int x : nums) {
+            if (x != 0) {
+                kept.add(x);
+            }
+        }
+        for (int i = 0; i < nums.length; i++) {
+            if (i < kept.size()) {
+                nums[i] = kept.get(i);
+            } else {
+                nums[i] = 0;
+            }
+        }
+    }
+}
+
+@@ 283 1
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int slow = 0;
+        for (int fast = 0; fast < nums.length; fast++) {
+            if (nums[fast] != 0) {
+                int temp = nums[slow];
+                nums[slow] = nums[fast];
+                nums[fast] = temp;
+                slow++;
+            }
+        }
+    }
+}
+
+@@ 295 0
+class MedianFinder {
+    private List<Integer> items;
+
+    public MedianFinder() {
+        items = new ArrayList<>();
+    }
+
+    public void addNum(int num) {
+        items.add(num);
+        int i = items.size() - 1;
+        while (i > 0 && items.get(i - 1) > items.get(i)) {
+            int temp = items.get(i - 1);
+            items.set(i - 1, items.get(i));
+            items.set(i, temp);
+            i--;
+        }
+    }
+
+    public double findMedian() {
+        int n = items.size();
+        if (n % 2 == 1) {
+            return items.get(n / 2) / 1.0;
+        }
+        return (items.get(n / 2 - 1) + items.get(n / 2)) / 2.0;
+    }
+}
+
+@@ 295 1
+class MedianFinder {
+    private PriorityQueue<Integer> small;
+    private PriorityQueue<Integer> large;
+
+    public MedianFinder() {
+        small = new PriorityQueue<>(Collections.reverseOrder());
+        large = new PriorityQueue<>();
+    }
+
+    public void addNum(int num) {
+        small.offer(num);
+        large.offer(small.poll());
+        if (large.size() > small.size()) {
+            small.offer(large.poll());
+        }
+    }
+
+    public double findMedian() {
+        if (small.size() > large.size()) {
+            return small.peek() / 1.0;
+        }
+        return (small.peek() + large.peek()) / 2.0;
+    }
+}
+
+@@ 297 0
+public class Codec {
+    public String serialize(TreeNode root) {
+        List<String> out = new ArrayList<>();
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+            if (node == null) {
+                out.add("#");
+                continue;
+            }
+            out.add(String.valueOf(node.val));
+            queue.offer(node.left);
+            queue.offer(node.right);
+        }
+        return String.join(",", out);
+    }
+
+    public TreeNode deserialize(String data) {
+        String[] items = data.split(",");
+        if (items[0].equals("#")) {
+            return null;
+        }
+        TreeNode root = new TreeNode(Integer.parseInt(items[0]));
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+        int i = 1;
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+            if (!items[i].equals("#")) {
+                node.left = new TreeNode(Integer.parseInt(items[i]));
+                queue.offer(node.left);
+            }
+            if (!items[i + 1].equals("#")) {
+                node.right = new TreeNode(Integer.parseInt(items[i + 1]));
+                queue.offer(node.right);
+            }
+            i += 2;
+        }
+        return root;
+    }
+}
+
+@@ 297 1
+public class Codec {
+    private List<String> out;
+    private String[] items;
+    private int pos;
+
+    public String serialize(TreeNode root) {
+        out = new ArrayList<>();
+        write(root);
+        return String.join(",", out);
+    }
+
+    private void write(TreeNode node) {
+        if (node == null) {
+            out.add("#");
+            return;
+        }
+        out.add(String.valueOf(node.val));
+        write(node.left);
+        write(node.right);
+    }
+
+    public TreeNode deserialize(String data) {
+        items = data.split(",");
+        pos = 0;
+        return read();
+    }
+
+    private TreeNode read() {
+        String item = items[pos];
+        pos += 1;
+        if (item.equals("#")) {
+            return null;
+        }
+        TreeNode node = new TreeNode(Integer.parseInt(item));
+        node.left = read();
+        node.right = read();
+        return node;
+    }
+}
+
+@@ 300 0
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        int[] length = new int[nums.length];
+        Arrays.fill(length, 1);
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = 0; j < i; j++) {
+                if (nums[j] < nums[i]) {
+                    length[i] = Math.max(length[i], length[j] + 1);
+                }
+            }
+        }
+        int best = length[0];
+        for (int value : length) {
+            best = Math.max(best, value);
+        }
+        return best;
+    }
+}
+
+@@ 300 1
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        List<Integer> tails = new ArrayList<>();
+        for (int x : nums) {
+            int low = 0;
+            int high = tails.size();
+            while (low < high) {
+                int mid = (low + high) / 2;
+                if (tails.get(mid) >= x) {
+                    high = mid;
+                } else {
+                    low = mid + 1;
+                }
+            }
+            if (low == tails.size()) {
+                tails.add(x);
+            } else {
+                tails.set(low, x);
+            }
+        }
+        return tails.size();
+    }
+}
+
+@@ 312 0
+class Solution {
+    public int maxCoins(int[] nums) {
+        if (nums.length == 0) {
+            return 0;
+        }
+        int best = 0;
+        for (int i = 0; i < nums.length; i++) {
+            int left = i > 0 ? nums[i - 1] : 1;
+            int right = i + 1 < nums.length ? nums[i + 1] : 1;
+            int[] rest = new int[nums.length - 1];
+            System.arraycopy(nums, 0, rest, 0, i);
+            System.arraycopy(nums, i + 1, rest, i, nums.length - i - 1);
+            int coins = left * nums[i] * right + maxCoins(rest);
+            best = Math.max(best, coins);
+        }
+        return best;
+    }
+}
+
+@@ 312 1
+class Solution {
+    public int maxCoins(int[] nums) {
+        int[] a = new int[nums.length + 2];
+        a[0] = 1;
+        System.arraycopy(nums, 0, a, 1, nums.length);
+        a[nums.length + 1] = 1;
+        int n = a.length;
+        int[][] best = new int[n][n];
+        for (int width = 2; width < n; width++) {
+            for (int l = 0; l < n - width; l++) {
+                int r = l + width;
+                for (int k = l + 1; k < r; k++) {
+                    best[l][r] = Math.max(best[l][r], best[l][k] + best[k][r] + a[l] * a[k] * a[r]);
+                }
+            }
+        }
+        return best[0][n - 1];
+    }
+}
+
+@@ 322 0
+class Solution {
+    private int[] coins;
+    private int impossible;
+
+    public int coinChange(int[] coins, int amount) {
+        this.coins = coins;
+        this.impossible = 1_000_000_000;
+        int answer = fewest(amount);
+        return answer < impossible ? answer : -1;
+    }
+
+    private int fewest(int left) {
+        if (left == 0) {
+            return 0;
+        }
+        int best = impossible;
+        for (int coin : coins) {
+            if (coin <= left) {
+                best = Math.min(best, 1 + fewest(left - coin));
+            }
+        }
+        return best;
+    }
+}
+
+@@ 322 1
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int impossible = 1_000_000_000;
+        int[] fewest = new int[amount + 1];
+        Arrays.fill(fewest, impossible);
+        fewest[0] = 0;
+        for (int value = 1; value <= amount; value++) {
+            for (int coin : coins) {
+                if (coin <= value) {
+                    fewest[value] = Math.min(fewest[value], fewest[value - coin] + 1);
+                }
+            }
+        }
+        return fewest[amount] < impossible ? fewest[amount] : -1;
+    }
+}
+
+@@ 329 0
+class Solution {
+    private int[][] matrix;
+    private int rows;
+    private int cols;
+
+    private int walk(int r, int c) {
+        int best = 1;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] dir : dirs) {
+            int nr = r + dir[0];
+            int nc = c + dir[1];
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && matrix[nr][nc] > matrix[r][c]) {
+                best = Math.max(best, 1 + walk(nr, nc));
+            }
+        }
+        return best;
+    }
+
+    public int longestIncreasingPath(int[][] matrix) {
+        this.matrix = matrix;
+        rows = matrix.length;
+        cols = matrix[0].length;
+        int answer = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                answer = Math.max(answer, walk(r, c));
+            }
+        }
+        return answer;
+    }
+}
+
+@@ 329 1
+class Solution {
+    private int[][] matrix;
+    private int rows;
+    private int cols;
+    private int[][] memo;
+
+    private int walk(int r, int c) {
+        if (memo[r][c] > 0) {
+            return memo[r][c];
+        }
+        int best = 1;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] dir : dirs) {
+            int nr = r + dir[0];
+            int nc = c + dir[1];
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && matrix[nr][nc] > matrix[r][c]) {
+                best = Math.max(best, 1 + walk(nr, nc));
+            }
+        }
+        memo[r][c] = best;
+        return best;
+    }
+
+    public int longestIncreasingPath(int[][] matrix) {
+        this.matrix = matrix;
+        rows = matrix.length;
+        cols = matrix[0].length;
+        memo = new int[rows][cols];
+        int answer = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                answer = Math.max(answer, walk(r, c));
+            }
+        }
+        return answer;
+    }
+}
+
+@@ 347 0
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int x : nums) {
+            count.put(x, count.getOrDefault(x, 0) + 1);
+        }
+        List<Integer> ordered = new ArrayList<>(count.keySet());
+        ordered.sort((a, b) -> Integer.compare(count.get(b), count.get(a)));
+        int[] result = new int[k];
+        for (int i = 0; i < k; i++) {
+            result[i] = ordered.get(i);
+        }
+        return result;
+    }
+}
+
+@@ 347 1
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int x : nums) {
+            count.put(x, count.getOrDefault(x, 0) + 1);
+        }
+        List<List<Integer>> buckets = new ArrayList<>();
+        for (int i = 0; i <= nums.length; i++) {
+            buckets.add(new ArrayList<>());
+        }
+        for (int x : count.keySet()) {
+            buckets.get(count.get(x)).add(x);
+        }
+        int[] result = new int[k];
+        int index = 0;
+        for (int c = nums.length; c > 0; c--) {
+            for (int x : buckets.get(c)) {
+                result[index++] = x;
+                if (index == k) {
+                    return result;
+                }
+            }
+        }
+        return result;
+    }
+}
+
+@@ 380 0
+class RandomizedSet {
+    private List<Integer> items;
+    private Random random;
+
+    public RandomizedSet() {
+        this.items = new ArrayList<>();
+        this.random = new Random();
+    }
+
+    public boolean insert(int val) {
+        if (items.contains(val)) {
+            return false;
+        }
+        items.add(val);
+        return true;
+    }
+
+    public boolean remove(int val) {
+        if (!items.contains(val)) {
+            return false;
+        }
+        items.remove(Integer.valueOf(val));
+        return true;
+    }
+
+    public int getRandom() {
+        return items.get(random.nextInt(items.size()));
+    }
+}
+
+@@ 380 1
+class RandomizedSet {
+    private List<Integer> items;
+    private Map<Integer, Integer> where;
+    private Random random;
+
+    public RandomizedSet() {
+        this.items = new ArrayList<>();
+        this.where = new HashMap<>();
+        this.random = new Random();
+    }
+
+    public boolean insert(int val) {
+        if (where.containsKey(val)) {
+            return false;
+        }
+        where.put(val, items.size());
+        items.add(val);
+        return true;
+    }
+
+    public boolean remove(int val) {
+        if (!where.containsKey(val)) {
+            return false;
+        }
+        int i = where.get(val);
+        int last = items.get(items.size() - 1);
+        items.set(i, last);
+        where.put(last, i);
+        items.remove(items.size() - 1);
+        where.remove(val);
+        return true;
+    }
+
+    public int getRandom() {
+        return items.get(random.nextInt(items.size()));
+    }
+}
+
+@@ 394 0
+class Solution {
+    private int pos;
+    private String s;
+
+    public String decodeString(String s) {
+        this.pos = 0;
+        this.s = s;
+        return parse();
+    }
+
+    private String parse() {
+        StringBuilder text = new StringBuilder();
+        int number = 0;
+        while (pos < s.length()) {
+            char ch = s.charAt(pos);
+            pos += 1;
+            if (Character.isDigit(ch)) {
+                number = number * 10 + (ch - '0');
+            } else if (ch == '[') {
+                text.append(parse().repeat(number));
+                number = 0;
+            } else if (ch == ']') {
+                return text.toString();
+            } else {
+                text.append(ch);
+            }
+        }
+        return text.toString();
+    }
+}
+
+@@ 394 1
+class Solution {
+    public String decodeString(String s) {
+        Deque<Integer> counts = new ArrayDeque<>();
+        Deque<StringBuilder> texts = new ArrayDeque<>();
+        StringBuilder text = new StringBuilder();
+        int number = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (Character.isDigit(ch)) {
+                number = number * 10 + (ch - '0');
+            } else if (ch == '[') {
+                counts.push(number);
+                texts.push(text);
+                number = 0;
+                text = new StringBuilder();
+            } else if (ch == ']') {
+                text = texts.pop().append(text.toString().repeat(counts.pop()));
+            } else {
+                text.append(ch);
+            }
+        }
+        return text.toString();
+    }
+}
+
+@@ 399 0
+class Solution {
+    private static class Pair {
+        String node;
+        double value;
+
+        Pair(String node, double value) {
+            this.node = node;
+            this.value = value;
+        }
+    }
+
+    public double[] calcEquation(List<List<String>> equations, double[] values, List<List<String>> queries) {
+        Map<String, List<Pair>> graph = new HashMap<>();
+        for (int i = 0; i < equations.size(); i++) {
+            String a = equations.get(i).get(0);
+            String b = equations.get(i).get(1);
+            if (!graph.containsKey(a)) {
+                graph.put(a, new ArrayList<>());
+            }
+            if (!graph.containsKey(b)) {
+                graph.put(b, new ArrayList<>());
+            }
+            graph.get(a).add(new Pair(b, values[i]));
+            graph.get(b).add(new Pair(a, 1.0 / values[i]));
+        }
+        double[] result = new double[queries.size()];
+        for (int i = 0; i < queries.size(); i++) {
+            String start = queries.get(i).get(0);
+            String end = queries.get(i).get(1);
+            double answer = -1.0;
+            if (graph.containsKey(start) && graph.containsKey(end)) {
+                Set<String> seen = new HashSet<>();
+                seen.add(start);
+                Deque<Pair> stack = new ArrayDeque<>();
+                stack.push(new Pair(start, 1.0));
+                while (!stack.isEmpty()) {
+                    Pair cur = stack.pop();
+                    String node = cur.node;
+                    double ratio = cur.value;
+                    if (node.equals(end)) {
+                        answer = ratio;
+                        break;
+                    }
+                    for (Pair edge : graph.get(node)) {
+                        String other = edge.node;
+                        double times = edge.value;
+                        if (!seen.contains(other)) {
+                            seen.add(other);
+                            stack.push(new Pair(other, ratio * times));
+                        }
+                    }
+                }
+            }
+            result[i] = answer;
+        }
+        return result;
+    }
+}
+
+@@ 399 1
+class Solution {
+    private Map<String, String> parent;
+    private Map<String, Double> weight;
+
+    public double[] calcEquation(List<List<String>> equations, double[] values, List<List<String>> queries) {
+        parent = new HashMap<>();
+        weight = new HashMap<>();
+        for (int i = 0; i < equations.size(); i++) {
+            String a = equations.get(i).get(0);
+            String b = equations.get(i).get(1);
+            String[] pair = {a, b};
+            for (String x : pair) {
+                if (!parent.containsKey(x)) {
+                    parent.put(x, x);
+                    weight.put(x, 1.0);
+                }
+            }
+            String rootA = find(a);
+            String rootB = find(b);
+            if (!rootA.equals(rootB)) {
+                parent.put(rootA, rootB);
+                weight.put(rootA, values[i] * weight.get(b) / weight.get(a));
+            }
+        }
+        double[] result = new double[queries.size()];
+        for (int i = 0; i < queries.size(); i++) {
+            String a = queries.get(i).get(0);
+            String b = queries.get(i).get(1);
+            if (!parent.containsKey(a) || !parent.containsKey(b) || !find(a).equals(find(b))) {
+                result[i] = -1.0;
+            } else {
+                result[i] = weight.get(a) / weight.get(b);
+            }
+        }
+        return result;
+    }
+
+    private String find(String x) {
+        if (!parent.get(x).equals(x)) {
+            String old = parent.get(x);
+            String root = find(old);
+            weight.put(x, weight.get(x) * weight.get(old));
+            parent.put(x, root);
+        }
+        return parent.get(x);
+    }
+}
+
+@@ 410 0
+class Solution {
+    public int splitArray(int[] nums, int k) {
+        int n = nums.length;
+        int[] prefix = new int[n + 1];
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+        int[] best = prefix.clone();
+        for (int part = 2; part <= k; part++) {
+            int[] current = new int[n + 1];
+            Arrays.fill(current, prefix[n]);
+            for (int i = part; i <= n; i++) {
+                for (int j = part - 1; j < i; j++) {
+                    current[i] = Math.min(current[i], Math.max(best[j], prefix[i] - prefix[j]));
+                }
+            }
+            best = current;
+        }
+        return best[n];
+    }
+}
+
+@@ 410 1
+class Solution {
+    public int splitArray(int[] nums, int k) {
+        int low = nums[0];
+        int high = 0;
+        for (int x : nums) {
+            low = Math.max(low, x);
+            high += x;
+        }
+        while (low < high) {
+            int limit = (low + high) / 2;
+            int parts = 1;
+            int total = 0;
+            for (int x : nums) {
+                if (total + x > limit) {
+                    parts += 1;
+                    total = 0;
+                }
+                total += x;
+            }
+            if (parts <= k) {
+                high = limit;
+            } else {
+                low = limit + 1;
+            }
+        }
+        return low;
+    }
+}
+
+@@ 416 0
+class Solution {
+    private int[] nums;
+
+    public boolean canPartition(int[] nums) {
+        this.nums = nums;
+        int total = 0;
+        for (int x : nums) {
+            total += x;
+        }
+        if (total % 2 == 1) {
+            return false;
+        }
+        return can(0, total / 2);
+    }
+
+    private boolean can(int i, int left) {
+        if (left == 0) {
+            return true;
+        }
+        if (i == nums.length || left < 0) {
+            return false;
+        }
+        return can(i + 1, left - nums[i]) || can(i + 1, left);
+    }
+}
+
+@@ 416 1
+class Solution {
+    public boolean canPartition(int[] nums) {
+        int total = 0;
+        for (int x : nums) {
+            total += x;
+        }
+        if (total % 2 == 1) {
+            return false;
+        }
+        int half = total / 2;
+        boolean[] can = new boolean[half + 1];
+        can[0] = true;
+        for (int x : nums) {
+            for (int v = half; v >= x; v--) {
+                if (can[v - x]) {
+                    can[v] = true;
+                }
+            }
+        }
+        return can[half];
+    }
+}
+
+@@ 417 0
+class Solution {
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+        int rows = heights.length;
+        int cols = heights[0].length;
+        List<List<Integer>> result = new ArrayList<>();
+        for (int sr = 0; sr < rows; sr++) {
+            for (int sc = 0; sc < cols; sc++) {
+                boolean[][] seen = new boolean[rows][cols];
+                seen[sr][sc] = true;
+                Deque<int[]> stack = new ArrayDeque<>();
+                stack.push(new int[]{sr, sc});
+                boolean pacific = false;
+                boolean atlantic = false;
+                while (!stack.isEmpty()) {
+                    int[] cur = stack.pop();
+                    int r = cur[0];
+                    int c = cur[1];
+                    if (r == 0 || c == 0) {
+                        pacific = true;
+                    }
+                    if (r == rows - 1 || c == cols - 1) {
+                        atlantic = true;
+                    }
+                    int[][] dirs = {{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}};
+                    for (int[] dir : dirs) {
+                        int nr = dir[0];
+                        int nc = dir[1];
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && !seen[nr][nc] && heights[nr][nc] <= heights[r][c]) {
+                            seen[nr][nc] = true;
+                            stack.push(new int[]{nr, nc});
+                        }
+                    }
+                }
+                if (pacific && atlantic) {
+                    result.add(Arrays.asList(sr, sc));
+                }
+            }
+        }
+        return result;
+    }
+}
+
+@@ 417 1
+class Solution {
+    private int rows;
+    private int cols;
+    private int[][] heights;
+
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+        this.rows = heights.length;
+        this.cols = heights[0].length;
+        this.heights = heights;
+        boolean[][] pacific = new boolean[rows][cols];
+        boolean[][] atlantic = new boolean[rows][cols];
+        for (int r = 0; r < rows; r++) {
+            if (!pacific[r][0]) {
+                climb(r, 0, pacific);
+            }
+            if (!atlantic[r][cols - 1]) {
+                climb(r, cols - 1, atlantic);
+            }
+        }
+        for (int c = 0; c < cols; c++) {
+            if (!pacific[0][c]) {
+                climb(0, c, pacific);
+            }
+            if (!atlantic[rows - 1][c]) {
+                climb(rows - 1, c, atlantic);
+            }
+        }
+        List<List<Integer>> result = new ArrayList<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (pacific[r][c] && atlantic[r][c]) {
+                    result.add(Arrays.asList(r, c));
+                }
+            }
+        }
+        return result;
+    }
+
+    private void climb(int r, int c, boolean[][] seen) {
+        seen[r][c] = true;
+        int[][] dirs = {{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}};
+        for (int[] dir : dirs) {
+            int nr = dir[0];
+            int nc = dir[1];
+            if (0 <= nr && nr < rows && 0 <= nc && nc < cols && !seen[nr][nc] && heights[nr][nc] >= heights[r][c]) {
+                climb(nr, nc, seen);
+            }
+        }
+    }
+}
+
+@@ 424 0
+class Solution {
+    public int characterReplacement(String s, int k) {
+        int best = 0;
+        for (int start = 0; start < s.length(); start++) {
+            int[] count = new int[26];
+            int most = 0;
+            for (int end = start; end < s.length(); end++) {
+                int i = s.charAt(end) - 'A';
+                count[i]++;
+                most = Math.max(most, count[i]);
+                if (end - start + 1 - most <= k) {
+                    best = Math.max(best, end - start + 1);
+                }
+            }
+        }
+        return best;
+    }
+}
+
+@@ 424 1
+class Solution {
+    public int characterReplacement(String s, int k) {
+        int[] count = new int[26];
+        int most = 0;
+        int left = 0;
+        for (int right = 0; right < s.length(); right++) {
+            int i = s.charAt(right) - 'A';
+            count[i]++;
+            most = Math.max(most, count[i]);
+            if (right - left + 1 - most > k) {
+                count[s.charAt(left) - 'A']--;
+                left++;
+            }
+        }
+        return s.length() - left;
+    }
+}
+
+@@ 435 0
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        int[][] ordered = intervals.clone();
+        Arrays.sort(ordered, Comparator.comparingInt(item -> item[0]));
+        int n = ordered.length;
+        int[] keep = new int[n];
+        Arrays.fill(keep, 1);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                if (ordered[j][1] <= ordered[i][0]) {
+                    keep[i] = Math.max(keep[i], keep[j] + 1);
+                }
+            }
+        }
+        int best = 0;
+        for (int value : keep) {
+            best = Math.max(best, value);
+        }
+        return n - best;
+    }
+}
+
+@@ 435 1
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        int[][] ordered = intervals.clone();
+        Arrays.sort(ordered, Comparator.comparingInt(item -> item[1]));
+        int removed = 0;
+        int end = ordered[0][0];
+        for (int[] item : ordered) {
+            if (item[0] >= end) {
+                end = item[1];
+            } else {
+                removed++;
+            }
+        }
+        return removed;
+    }
+}
+
+@@ 494 0
+class Solution {
+    private int[] nums;
+    private int target;
+
+    public int findTargetSumWays(int[] nums, int target) {
+        this.nums = nums;
+        this.target = target;
+        return ways(0, 0);
+    }
+
+    private int ways(int i, int total) {
+        if (i == nums.length) {
+            return total == target ? 1 : 0;
+        }
+        return ways(i + 1, total + nums[i]) + ways(i + 1, total - nums[i]);
+    }
+}
+
+@@ 494 1
+class Solution {
+    public int findTargetSumWays(int[] nums, int target) {
+        int total = 0;
+        for (int x : nums) {
+            total += x;
+        }
+        if (Math.abs(target) > total || (total + target) % 2 == 1) {
+            return 0;
+        }
+        int goal = (total + target) / 2;
+        int[] ways = new int[goal + 1];
+        ways[0] = 1;
+        for (int x : nums) {
+            for (int v = goal; v >= x; v--) {
+                ways[v] += ways[v - x];
+            }
+        }
+        return ways[goal];
+    }
+}
+
+@@ 543 0
+class Solution {
+    public int diameterOfBinaryTree(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        int through = depth(root.left) + depth(root.right);
+        int below = Math.max(diameterOfBinaryTree(root.left), diameterOfBinaryTree(root.right));
+        return Math.max(through, below);
+    }
+
+    private int depth(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        return 1 + Math.max(depth(node.left), depth(node.right));
+    }
+}
+
+@@ 543 1
+class Solution {
+    private int best;
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        best = 0;
+        depth(root);
+        return best;
+    }
+
+    private int depth(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        int left = depth(node.left);
+        int right = depth(node.right);
+        best = Math.max(best, left + right);
+        return 1 + Math.max(left, right);
+    }
+}
+
+@@ 560 0
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        int total = 0;
+        for (int start = 0; start < nums.length; start++) {
+            int running = 0;
+            for (int end = start; end < nums.length; end++) {
+                running += nums[end];
+                if (running == k) {
+                    total += 1;
+                }
+            }
+        }
+        return total;
+    }
+}
+
+@@ 560 1
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        seen.put(0, 1);
+        int running = 0;
+        int total = 0;
+        for (int x : nums) {
+            running += x;
+            total += seen.getOrDefault(running - k, 0);
+            seen.put(running, seen.getOrDefault(running, 0) + 1);
+        }
+        return total;
+    }
+}
+
+@@ 567 0
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+        char[] target = s1.toCharArray();
+        Arrays.sort(target);
+        int k = s1.length();
+        for (int i = 0; i <= s2.length() - k; i++) {
+            char[] sub = s2.substring(i, i + k).toCharArray();
+            Arrays.sort(sub);
+            if (Arrays.equals(sub, target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+@@ 567 1
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+        int k = s1.length();
+        if (k > s2.length()) {
+            return false;
+        }
+        int[] need = new int[26];
+        for (char ch : s1.toCharArray()) {
+            need[ch - 'a']++;
+        }
+        for (int i = 0; i < s2.length(); i++) {
+            need[s2.charAt(i) - 'a']--;
+            if (i >= k) {
+                need[s2.charAt(i - k) - 'a']++;
+            }
+            if (i >= k - 1) {
+                boolean matched = true;
+                for (int c : need) {
+                    if (c != 0) {
+                        matched = false;
+                        break;
+                    }
+                }
+                if (matched) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+@@ 572 0
+class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        if (root == null) {
+            return false;
+        }
+        if (same(root, subRoot)) {
+            return true;
+        }
+        return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+    }
+
+    private boolean same(TreeNode a, TreeNode b) {
+        if (a == null && b == null) {
+            return true;
+        }
+        if (a == null || b == null || a.val != b.val) {
+            return false;
+        }
+        return same(a.left, b.left) && same(a.right, b.right);
+    }
+}
+
+@@ 572 1
+class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        List<String> big = new ArrayList<>();
+        List<String> small = new ArrayList<>();
+        write(root, big);
+        write(subRoot, small);
+        int[] fail = new int[small.size()];
+        int k = 0;
+        for (int i = 1; i < small.size(); i++) {
+            while (k > 0 && !small.get(i).equals(small.get(k))) {
+                k = fail[k - 1];
+            }
+            if (small.get(i).equals(small.get(k))) {
+                k++;
+            }
+            fail[i] = k;
+        }
+        k = 0;
+        for (String item : big) {
+            while (k > 0 && !item.equals(small.get(k))) {
+                k = fail[k - 1];
+            }
+            if (item.equals(small.get(k))) {
+                k++;
+            }
+            if (k == small.size()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void write(TreeNode node, List<String> out) {
+        if (node == null) {
+            out.add("#");
+            return;
+        }
+        out.add(String.valueOf(node.val));
+        write(node.left, out);
+        write(node.right, out);
+    }
+}
+
+@@ 621 0
+class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        Integer[] count = new Integer[26];
+        Arrays.fill(count, 0);
+        for (char t : tasks) {
+            count[t - 'A']++;
+        }
+        int remaining = tasks.length;
+        int time = 0;
+        while (remaining > 0) {
+            Arrays.sort(count, Collections.reverseOrder());
+            for (int i = 0; i < n + 1; i++) {
+                if (remaining == 0) {
+                    break;
+                }
+                time++;
+                if (i < 26 && count[i] > 0) {
+                    count[i]--;
+                    remaining--;
+                }
+            }
+        }
+        return time;
+    }
+}
+
+@@ 621 1
+class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        int[] count = new int[26];
+        for (char t : tasks) {
+            count[t - 'A']++;
+        }
+        int most = 0;
+        for (int c : count) {
+            if (c > most) {
+                most = c;
+            }
+        }
+        int ties = 0;
+        for (int c : count) {
+            if (c == most) {
+                ties++;
+            }
+        }
+        return Math.max(tasks.length, (most - 1) * (n + 1) + ties);
+    }
+}
+
+@@ 684 0
+class Solution {
+    public int[] findRedundantConnection(int[][] edges) {
+        int n = edges.length;
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int[] edge : edges) {
+            int a = edge[0];
+            int b = edge[1];
+            boolean[] seen = new boolean[n + 1];
+            seen[a] = true;
+            Deque<Integer> stack = new ArrayDeque<>();
+            stack.push(a);
+            while (!stack.isEmpty()) {
+                int node = stack.pop();
+                for (int other : graph.get(node)) {
+                    if (!seen[other]) {
+                        seen[other] = true;
+                        stack.push(other);
+                    }
+                }
+            }
+            if (seen[b]) {
+                return new int[]{a, b};
+            }
+            graph.get(a).add(b);
+            graph.get(b).add(a);
+        }
+        return new int[0];
+    }
+}
+
+@@ 684 1
+class Solution {
+    private int[] parent;
+
+    public int[] findRedundantConnection(int[][] edges) {
+        parent = new int[edges.length + 1];
+        for (int i = 0; i < parent.length; i++) {
+            parent[i] = i;
+        }
+        for (int[] edge : edges) {
+            int a = edge[0];
+            int b = edge[1];
+            int rootA = find(a);
+            int rootB = find(b);
+            if (rootA == rootB) {
+                return new int[]{a, b};
+            }
+            parent[rootA] = rootB;
+        }
+        return new int[0];
+    }
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+}
+
+@@ 695 0
+class Solution {
+    public int maxAreaOfIsland(int[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+        boolean[][] seen = new boolean[rows][cols];
+        int best = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == 0 || seen[r][c]) {
+                    continue;
+                }
+                seen[r][c] = true;
+                Deque<int[]> queue = new ArrayDeque<>();
+                queue.add(new int[]{r, c});
+                int area = 0;
+                while (!queue.isEmpty()) {
+                    int[] curr = queue.poll();
+                    int cr = curr[0];
+                    int cc = curr[1];
+                    area++;
+                    for (int[] next : new int[][]{{cr + 1, cc}, {cr - 1, cc}, {cr, cc + 1}, {cr, cc - 1}}) {
+                        int nr = next[0];
+                        int nc = next[1];
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == 1 && !seen[nr][nc]) {
+                            seen[nr][nc] = true;
+                            queue.add(new int[]{nr, nc});
+                        }
+                    }
+                }
+                best = Math.max(best, area);
+            }
+        }
+        return best;
+    }
+}
+
+@@ 695 1
+class Solution {
+    private int rows;
+    private int cols;
+    private int[][] grid;
+
+    public int maxAreaOfIsland(int[][] grid) {
+        rows = grid.length;
+        cols = grid[0].length;
+        this.grid = grid;
+        int best = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                best = Math.max(best, area(r, c));
+            }
+        }
+        return best;
+    }
+
+    private int area(int r, int c) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] == 0) {
+            return 0;
+        }
+        grid[r][c] = 0;
+        return 1 + area(r + 1, c) + area(r - 1, c) + area(r, c + 1) + area(r, c - 1);
+    }
+}
+
+@@ 703 0
+class KthLargest {
+    private int k;
+    private List<Integer> items;
+
+    public KthLargest(int k, int[] nums) {
+        this.k = k;
+        this.items = new ArrayList<>();
+        for (int num : nums) {
+            this.items.add(num);
+        }
+    }
+
+    public int add(int val) {
+        items.add(val);
+        Collections.sort(items);
+        return items.get(items.size() - k);
+    }
+}
+
+@@ 703 1
+class KthLargest {
+    private int k;
+    private PriorityQueue<Integer> heap;
+
+    public KthLargest(int k, int[] nums) {
+        this.k = k;
+        this.heap = new PriorityQueue<>();
+        for (int x : nums) {
+            add(x);
+        }
+    }
+
+    public int add(int val) {
+        heap.offer(val);
+        if (heap.size() > k) {
+            heap.poll();
+        }
+        return heap.peek();
+    }
+}
+
+@@ 704 0
+class Solution {
+    public int search(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] == target) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+
+@@ 704 1
+class Solution {
+    public int search(int[] nums, int target) {
+        int low = 0;
+        int high = nums.length - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (nums[mid] == target) {
+                return mid;
+            }
+            if (nums[mid] < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return -1;
+    }
+}
+
+@@ 721 0
+class Solution {
+    public List<List<String>> accountsMerge(List<List<String>> accounts) {
+        Map<String, List<String>> graph = new HashMap<>();
+        for (List<String> account : accounts) {
+            String first = account.get(1);
+            for (int i = 1; i < account.size(); i++) {
+                String email = account.get(i);
+                if (!graph.containsKey(email)) {
+                    graph.put(email, new ArrayList<>());
+                }
+                graph.get(first).add(email);
+                graph.get(email).add(first);
+            }
+        }
+        Set<String> seen = new HashSet<>();
+        List<List<String>> result = new ArrayList<>();
+        for (List<String> account : accounts) {
+            if (seen.contains(account.get(1))) {
+                continue;
+            }
+            seen.add(account.get(1));
+            Deque<String> stack = new ArrayDeque<>();
+            stack.push(account.get(1));
+            List<String> emails = new ArrayList<>();
+            while (!stack.isEmpty()) {
+                String email = stack.pop();
+                emails.add(email);
+                for (String other : graph.get(email)) {
+                    if (!seen.contains(other)) {
+                        seen.add(other);
+                        stack.push(other);
+                    }
+                }
+            }
+            Collections.sort(emails);
+            List<String> merged = new ArrayList<>();
+            merged.add(account.get(0));
+            merged.addAll(emails);
+            result.add(merged);
+        }
+        return result;
+    }
+}
+
+@@ 721 1
+class Solution {
+    private int[] parent;
+
+    public List<List<String>> accountsMerge(List<List<String>> accounts) {
+        parent = new int[accounts.size()];
+        for (int i = 0; i < parent.length; i++) {
+            parent[i] = i;
+        }
+        Map<String, Integer> owner = new HashMap<>();
+        for (int i = 0; i < accounts.size(); i++) {
+            List<String> account = accounts.get(i);
+            for (int j = 1; j < account.size(); j++) {
+                String email = account.get(j);
+                if (owner.containsKey(email)) {
+                    parent[find(i)] = find(owner.get(email));
+                } else {
+                    owner.put(email, i);
+                }
+            }
+        }
+        Map<Integer, List<String>> groups = new HashMap<>();
+        for (String email : owner.keySet()) {
+            int root = find(owner.get(email));
+            if (!groups.containsKey(root)) {
+                groups.put(root, new ArrayList<>());
+            }
+            groups.get(root).add(email);
+        }
+        List<List<String>> result = new ArrayList<>();
+        for (int root : groups.keySet()) {
+            List<String> emails = groups.get(root);
+            Collections.sort(emails);
+            List<String> merged = new ArrayList<>();
+            merged.add(accounts.get(root).get(0));
+            merged.addAll(emails);
+            result.add(merged);
+        }
+        return result;
+    }
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+}
+
+@@ 733 0
+class Solution {
+    public int[][] floodFill(int[][] image, int sr, int sc, int color) {
+        int old = image[sr][sc];
+        if (old == color) {
+            return image;
+        }
+        Deque<int[]> queue = new ArrayDeque<>();
+        queue.add(new int[]{sr, sc});
+        image[sr][sc] = color;
+        while (!queue.isEmpty()) {
+            int[] cell = queue.poll();
+            int r = cell[0];
+            int c = cell[1];
+            for (int[] next : new int[][]{{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}}) {
+                int nr = next[0];
+                int nc = next[1];
+                if (0 <= nr && nr < image.length && 0 <= nc && nc < image[0].length && image[nr][nc] == old) {
+                    image[nr][nc] = color;
+                    queue.add(new int[]{nr, nc});
+                }
+            }
+        }
+        return image;
+    }
+}
+
+@@ 733 1
+class Solution {
+    private int[][] image;
+    private int old;
+    private int color;
+
+    public int[][] floodFill(int[][] image, int sr, int sc, int color) {
+        this.image = image;
+        this.old = image[sr][sc];
+        this.color = color;
+        if (old != color) {
+            paint(sr, sc);
+        }
+        return image;
+    }
+
+    private void paint(int r, int c) {
+        if (r < 0 || r >= image.length || c < 0 || c >= image[0].length) {
+            return;
+        }
+        if (image[r][c] != old) {
+            return;
+        }
+        image[r][c] = color;
+        paint(r + 1, c);
+        paint(r - 1, c);
+        paint(r, c + 1);
+        paint(r, c - 1);
+    }
+}
+
+@@ 739 0
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] result = new int[n];
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (temperatures[j] > temperatures[i]) {
+                    result[i] = j - i;
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+}
+
+@@ 739 1
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] result = new int[n];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && temperatures[stack.peek()] < temperatures[i]) {
+                int j = stack.pop();
+                result[j] = i - j;
+            }
+            stack.push(i);
+        }
+        return result;
+    }
+}
+
+@@ 743 0
+class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        int far = 1000000000;
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, far);
+        dist[k] = 0;
+        for (int i = 0; i < n - 1; i++) {
+            for (int[] time : times) {
+                int a = time[0];
+                int b = time[1];
+                int w = time[2];
+                if (dist[a] + w < dist[b]) {
+                    dist[b] = dist[a] + w;
+                }
+            }
+        }
+        int longest = 0;
+        for (int i = 1; i <= n; i++) {
+            longest = Math.max(longest, dist[i]);
+        }
+        return longest < far ? longest : -1;
+    }
+}
+
+@@ 743 1
+class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        List<List<int[]>> graph = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int[] time : times) {
+            int a = time[0];
+            int b = time[1];
+            int w = time[2];
+            graph.get(a).add(new int[]{b, w});
+        }
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, -1);
+        PriorityQueue<int[]> heap = new PriorityQueue<>((x, y) -> Integer.compare(x[0], y[0]));
+        heap.add(new int[]{0, k});
+        int reached = 0;
+        int longest = 0;
+        while (!heap.isEmpty()) {
+            int[] cur = heap.poll();
+            int d = cur[0];
+            int node = cur[1];
+            if (dist[node] != -1) {
+                continue;
+            }
+            dist[node] = d;
+            reached++;
+            longest = d;
+            for (int[] edge : graph.get(node)) {
+                int other = edge[0];
+                int w = edge[1];
+                if (dist[other] == -1) {
+                    heap.add(new int[]{d + w, other});
+                }
+            }
+        }
+        return reached == n ? longest : -1;
+    }
+}
+
+@@ 767 0
+class Solution {
+    public String reorganizeString(String s) {
+        Map<Character, Integer> count = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            count.put(ch, count.getOrDefault(ch, 0) + 1);
+        }
+        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        for (char ch : count.keySet()) {
+            heap.offer(new int[]{-count.get(ch), ch});
+        }
+        StringBuilder result = new StringBuilder();
+        int heldCount = 0;
+        char heldChar = 0;
+        while (!heap.isEmpty()) {
+            int[] top = heap.poll();
+            int amount = top[0];
+            char ch = (char) top[1];
+            result.append(ch);
+            if (heldCount < 0) {
+                heap.offer(new int[]{heldCount, heldChar});
+            }
+            heldCount = amount + 1;
+            heldChar = ch;
+        }
+        return result.length() == s.length() ? result.toString() : "";
+    }
+}
+
+@@ 767 1
+class Solution {
+    public String reorganizeString(String s) {
+        int n = s.length();
+        int[] count = new int[26];
+        for (int i = 0; i < n; i++) {
+            count[s.charAt(i) - 'a']++;
+        }
+        int top = 0;
+        for (int i = 0; i < 26; i++) {
+            if (count[i] > count[top]) {
+                top = i;
+            }
+        }
+        if (count[top] > (n + 1) / 2) {
+            return "";
+        }
+        char[] result = new char[n];
+        int pos = 0;
+        for (int k = 0; k < 26; k++) {
+            int i = (top + k) % 26;
+            for (int c = 0; c < count[i]; c++) {
+                result[pos] = (char) ('a' + i);
+                pos += 2;
+                if (pos >= n) {
+                    pos = 1;
+                }
+            }
+        }
+        return new String(result);
+    }
+}
+
+@@ 778 0
+class Solution {
+    private int[][] grid;
+    private int n;
+
+    private boolean reachable(int time) {
+        if (grid[0][0] > time) {
+            return false;
+        }
+        boolean[][] seen = new boolean[n][n];
+        seen[0][0] = true;
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[] {0, 0});
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!stack.isEmpty()) {
+            int[] cur = stack.pop();
+            int r = cur[0];
+            int c = cur[1];
+            if (r == n - 1 && c == n - 1) {
+                return true;
+            }
+            for (int[] dir : dirs) {
+                int nr = r + dir[0];
+                int nc = c + dir[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && !seen[nr][nc] && grid[nr][nc] <= time) {
+                    seen[nr][nc] = true;
+                    stack.push(new int[] {nr, nc});
+                }
+            }
+        }
+        return false;
+    }
+
+    public int swimInWater(int[][] grid) {
+        this.grid = grid;
+        n = grid.length;
+        int low = 0;
+        int high = n * n - 1;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (reachable(mid)) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+}
+
+@@ 778 1
+class Solution {
+    public int swimInWater(int[][] grid) {
+        int n = grid.length;
+        boolean[][] seen = new boolean[n][n];
+        seen[0][0] = true;
+        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        heap.offer(new int[] {grid[0][0], 0, 0});
+        int time = 0;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!heap.isEmpty()) {
+            int[] cur = heap.poll();
+            int height = cur[0];
+            int r = cur[1];
+            int c = cur[2];
+            time = Math.max(time, height);
+            if (r == n - 1 && c == n - 1) {
+                return time;
+            }
+            for (int[] dir : dirs) {
+                int nr = r + dir[0];
+                int nc = c + dir[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && !seen[nr][nc]) {
+                    seen[nr][nc] = true;
+                    heap.offer(new int[] {grid[nr][nc], nr, nc});
+                }
+            }
+        }
+        return time;
+    }
+}
+
+@@ 787 0
+class Solution {
+    private List<List<int[]>> graph;
+    private int dst;
+    private int far;
+
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        graph = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int[] flight : flights) {
+            int a = flight[0];
+            int b = flight[1];
+            int price = flight[2];
+            graph.get(a).add(new int[]{b, price});
+        }
+        this.dst = dst;
+        this.far = 1000000000;
+        int answer = fly(src, k + 1);
+        return answer < far ? answer : -1;
+    }
+
+    private int fly(int city, int left) {
+        if (city == dst) {
+            return 0;
+        }
+        if (left == 0) {
+            return far;
+        }
+        int best = far;
+        for (int[] edge : graph.get(city)) {
+            int other = edge[0];
+            int price = edge[1];
+            best = Math.min(best, price + fly(other, left - 1));
+        }
+        return best;
+    }
+}
+
+@@ 787 1
+class Solution {
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        int far = 1000000000;
+        int[] cost = new int[n];
+        Arrays.fill(cost, far);
+        cost[src] = 0;
+        for (int i = 0; i < k + 1; i++) {
+            int[] following = Arrays.copyOf(cost, n);
+            for (int[] flight : flights) {
+                int a = flight[0];
+                int b = flight[1];
+                int price = flight[2];
+                if (cost[a] < far && cost[a] + price < following[b]) {
+                    following[b] = cost[a] + price;
+                }
+            }
+            cost = following;
+        }
+        return cost[dst] < far ? cost[dst] : -1;
+    }
+}
+
+@@ 875 0
+class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int speed = 1;
+        while (true) {
+            long hours = 0;
+            for (int pile : piles) {
+                hours += (pile + speed - 1) / speed;
+            }
+            if (hours <= h) {
+                return speed;
+            }
+            speed += 1;
+        }
+    }
+}
+
+@@ 875 1
+class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int low = 1;
+        int high = piles[0];
+        for (int pile : piles) {
+            high = Math.max(high, pile);
+        }
+        while (low < high) {
+            int speed = (low + high) / 2;
+            long hours = 0;
+            for (int pile : piles) {
+                hours += (pile + speed - 1) / speed;
+            }
+            if (hours <= h) {
+                high = speed;
+            } else {
+                low = speed + 1;
+            }
+        }
+        return low;
+    }
+}
+
+@@ 876 0
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        int length = 0;
+        ListNode node = head;
+        while (node != null) {
+            length++;
+            node = node.next;
+        }
+        node = head;
+        for (int step = 0; step < length / 2; step++) {
+            node = node.next;
+        }
+        return node;
+    }
+}
+
+@@ 876 1
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
+    }
+}
+
+@@ 973 0
+class Solution {
+    public int[][] kClosest(int[][] points, int k) {
+        int[][] ordered = Arrays.copyOf(points, points.length);
+        Arrays.sort(ordered, (a, b) -> Integer.compare(a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1]));
+        return Arrays.copyOf(ordered, k);
+    }
+}
+
+@@ 973 1
+class Solution {
+    public int[][] kClosest(int[][] points, int k) {
+        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        for (int i = 0; i < points.length; i++) {
+            int x = points[i][0];
+            int y = points[i][1];
+            heap.offer(new int[]{-(x * x + y * y), i});
+            if (heap.size() > k) {
+                heap.poll();
+            }
+        }
+        int[][] result = new int[heap.size()][];
+        int idx = 0;
+        for (int[] item : heap) {
+            result[idx++] = points[item[1]];
+        }
+        return result;
+    }
+}
+
+@@ 981 0
+class TimeMap {
+    private Map<String, List<Integer>> times;
+    private Map<String, List<String>> values;
+
+    public TimeMap() {
+        times = new HashMap<>();
+        values = new HashMap<>();
+    }
+
+    public void set(String key, String value, int timestamp) {
+        if (!times.containsKey(key)) {
+            times.put(key, new ArrayList<>());
+            values.put(key, new ArrayList<>());
+        }
+        times.get(key).add(timestamp);
+        values.get(key).add(value);
+    }
+
+    public String get(String key, int timestamp) {
+        if (!times.containsKey(key)) {
+            return "";
+        }
+        List<Integer> times = this.times.get(key);
+        for (int i = times.size() - 1; i >= 0; i--) {
+            if (times.get(i) <= timestamp) {
+                return values.get(key).get(i);
+            }
+        }
+        return "";
+    }
+}
+
+@@ 981 1
+class TimeMap {
+    private Map<String, List<Integer>> times;
+    private Map<String, List<String>> values;
+
+    public TimeMap() {
+        times = new HashMap<>();
+        values = new HashMap<>();
+    }
+
+    public void set(String key, String value, int timestamp) {
+        if (!times.containsKey(key)) {
+            times.put(key, new ArrayList<>());
+            values.put(key, new ArrayList<>());
+        }
+        times.get(key).add(timestamp);
+        values.get(key).add(value);
+    }
+
+    public String get(String key, int timestamp) {
+        if (!times.containsKey(key)) {
+            return "";
+        }
+        List<Integer> times = this.times.get(key);
+        int low = 0;
+        int high = times.size();
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (times.get(mid) > timestamp) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        if (low == 0) {
+            return "";
+        }
+        return values.get(key).get(low - 1);
+    }
+}
+
+@@ 994 0
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+        int minutes = 0;
+        while (true) {
+            List<int[]> spoiled = new ArrayList<>();
+            int fresh = 0;
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (grid[r][c] != 1) {
+                        continue;
+                    }
+                    fresh++;
+                    for (int[] next : new int[][]{{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}}) {
+                        int nr = next[0];
+                        int nc = next[1];
+                        if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == 2) {
+                            spoiled.add(new int[]{r, c});
+                            break;
+                        }
+                    }
+                }
+            }
+            if (fresh == 0) {
+                return minutes;
+            }
+            if (spoiled.isEmpty()) {
+                return -1;
+            }
+            for (int[] cell : spoiled) {
+                grid[cell[0]][cell[1]] = 2;
+            }
+            minutes++;
+        }
+    }
+}
+
+@@ 994 1
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+        Deque<int[]> queue = new ArrayDeque<>();
+        int fresh = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == 2) {
+                    queue.add(new int[]{r, c});
+                } else if (grid[r][c] == 1) {
+                    fresh++;
+                }
+            }
+        }
+        int minutes = 0;
+        while (!queue.isEmpty() && fresh > 0) {
+            minutes++;
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                int[] cell = queue.poll();
+                int r = cell[0];
+                int c = cell[1];
+                for (int[] next : new int[][]{{r + 1, c}, {r - 1, c}, {r, c + 1}, {r, c - 1}}) {
+                    int nr = next[0];
+                    int nc = next[1];
+                    if (0 <= nr && nr < rows && 0 <= nc && nc < cols && grid[nr][nc] == 1) {
+                        grid[nr][nc] = 2;
+                        fresh--;
+                        queue.add(new int[]{nr, nc});
+                    }
+                }
+            }
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+}
+
+@@ 1004 0
+class Solution {
+    public int longestOnes(int[] nums, int k) {
+        int best = 0;
+        for (int start = 0; start < nums.length; start++) {
+            int zeros = 0;
+            for (int end = start; end < nums.length; end++) {
+                if (nums[end] == 0) {
+                    zeros++;
+                }
+                if (zeros > k) {
+                    break;
+                }
+                best = Math.max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+}
+
+@@ 1004 1
+class Solution {
+    public int longestOnes(int[] nums, int k) {
+        int left = 0;
+        int zeros = 0;
+        int best = 0;
+        for (int right = 0; right < nums.length; right++) {
+            if (nums[right] == 0) {
+                zeros++;
+            }
+            while (zeros > k) {
+                if (nums[left] == 0) {
+                    zeros--;
+                }
+                left++;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+
+@@ 1046 0
+class Solution {
+    public int lastStoneWeight(int[] stones) {
+        List<Integer> items = new ArrayList<>();
+        for (int stone : stones) {
+            items.add(stone);
+        }
+        while (items.size() > 1) {
+            Collections.sort(items);
+            int a = items.remove(items.size() - 1);
+            int b = items.remove(items.size() - 1);
+            if (a > b) {
+                items.add(a - b);
+            }
+        }
+        return items.isEmpty() ? 0 : items.get(0);
+    }
+}
+
+@@ 1046 1
+class Solution {
+    public int lastStoneWeight(int[] stones) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int x : stones) {
+            heap.offer(-x);
+        }
+        while (heap.size() > 1) {
+            int a = -heap.poll();
+            int b = -heap.poll();
+            if (a > b) {
+                heap.offer(-(a - b));
+            }
+        }
+        return heap.isEmpty() ? 0 : -heap.peek();
+    }
+}
+
+@@ 1143 0
+class Solution {
+    private String text1;
+    private String text2;
+
+    public int longestCommonSubsequence(String text1, String text2) {
+        this.text1 = text1;
+        this.text2 = text2;
+        return longest(0, 0);
+    }
+
+    private int longest(int i, int j) {
+        if (i == text1.length() || j == text2.length()) {
+            return 0;
+        }
+        if (text1.charAt(i) == text2.charAt(j)) {
+            return 1 + longest(i + 1, j + 1);
+        }
+        return Math.max(longest(i + 1, j), longest(i, j + 1));
+    }
+}
+
+@@ 1143 1
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        int[] previous = new int[text2.length() + 1];
+        for (int i = 1; i <= text1.length(); i++) {
+            int[] current = new int[text2.length() + 1];
+            for (int j = 1; j <= text2.length(); j++) {
+                if (text1.charAt(i - 1) == text2.charAt(j - 1)) {
+                    current[j] = previous[j - 1] + 1;
+                } else {
+                    current[j] = Math.max(previous[j], current[j - 1]);
+                }
+            }
+            previous = current;
+        }
+        return previous[text2.length()];
+    }
+}
+
+@@ 1448 0
+class Solution {
+    private List<Integer> path;
+
+    public int goodNodes(TreeNode root) {
+        path = new ArrayList<>();
+        return visit(root);
+    }
+
+    private int visit(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        int good = 1;
+        for (int value : path) {
+            if (value > node.val) {
+                good = 0;
+            }
+        }
+        path.add(node.val);
+        good += visit(node.left) + visit(node.right);
+        path.remove(path.size() - 1);
+        return good;
+    }
+}
+
+@@ 1448 1
+class Solution {
+    public int goodNodes(TreeNode root) {
+        return visit(root, root.val);
+    }
+
+    private int visit(TreeNode node, int biggest) {
+        if (node == null) {
+            return 0;
+        }
+        int good = node.val >= biggest ? 1 : 0;
+        biggest = Math.max(biggest, node.val);
+        return good + visit(node.left, biggest) + visit(node.right, biggest);
+    }
+}
+
+@@ 1584 0
+class Solution {
+    private int[] parent;
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    public int minCostConnectPoints(int[][] points) {
+        int n = points.length;
+        List<int[]> edges = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int d = Math.abs(points[i][0] - points[j][0]) + Math.abs(points[i][1] - points[j][1]);
+                edges.add(new int[] {d, i, j});
+            }
+        }
+        edges.sort((x, y) -> Integer.compare(x[0], y[0]));
+        parent = new int[n];
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+        }
+        int total = 0;
+        for (int[] edge : edges) {
+            int d = edge[0];
+            int i = edge[1];
+            int j = edge[2];
+            int a = find(i);
+            int b = find(j);
+            if (a != b) {
+                parent[a] = b;
+                total += d;
+            }
+        }
+        return total;
+    }
+}
+
+@@ 1584 1
+class Solution {
+    public int minCostConnectPoints(int[][] points) {
+        int n = points.length;
+        int[] near = new int[n];
+        Arrays.fill(near, 1000000000);
+        boolean[] joined = new boolean[n];
+        near[0] = 0;
+        int total = 0;
+        for (int step = 0; step < n; step++) {
+            int best = -1;
+            for (int i = 0; i < n; i++) {
+                if (!joined[i] && (best == -1 || near[i] < near[best])) {
+                    best = i;
+                }
+            }
+            joined[best] = true;
+            total += near[best];
+            for (int i = 0; i < n; i++) {
+                if (!joined[i]) {
+                    int d = Math.abs(points[i][0] - points[best][0]) + Math.abs(points[i][1] - points[best][1]);
+                    near[i] = Math.min(near[i], d);
+                }
+            }
+        }
+        return total;
+    }
+}
+

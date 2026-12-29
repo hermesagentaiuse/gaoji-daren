@@ -276,13 +276,13 @@
 
   // ---- 養成系統：檔案在 grow/，在這裡載入就不必改每天會被排程更新的 index.html ----
   const GROW_PAGES = ["career", "leetcode", "english", "interview"];
-  const GROW_VERSION = "20261229a";
+  const GROW_VERSION = "20261229b";
   function loadGrow() {
     const css = document.createElement("link");
     css.rel = "stylesheet";
     css.href = "grow/grow.css?v=" + GROW_VERSION;
     document.head.appendChild(css);
-    const files = ["core", "data-leetcode", "data-english", "data-interview", "room", "ui"];
+    const files = ["core", "data-leetcode", "data-english", "data-interview", "room", "lab", "ui"];
     files.forEach(function (name, i) {
       const s = document.createElement("script");
       s.src = "grow/" + name + ".js?v=" + GROW_VERSION;

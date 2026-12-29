@@ -119,6 +119,38 @@
 .g-card blockquote, .g-prob blockquote { border-left: 3px solid var(--accent); padding: 4px 14px; margin-top: 12px; white-space: pre-wrap; }
 .g-card blockquote small { display: block; color: var(--ink-soft); }
 
+.g-prob { scroll-margin-top: calc(var(--header-h) + 12px); }
+.g-plain { list-style: none; margin-top: 10px; }
+.g-lab { border-block: 1px solid var(--line); padding: 14px 0 18px; display: grid; gap: 12px; min-width: 0; }
+.g-lab > *, .g-way > * { min-width: 0; }
+.g-asked b { display: block; font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+.g-labbar { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: center; }
+.g-labbar .g-tabs { margin: 0; }
+.g-lab .g-tabs [aria-pressed=true] { background: var(--ink); color: #fff; }
+.g-lab select { font: inherit; font-size: 16px; min-height: 44px; border: 1px solid #cfc6b4; border-radius: 10px; padding: 6px 10px; background: #fff; color: var(--ink); }
+.g-lab .g-row { margin-top: 0; }
+.g-lab button:disabled { opacity: .6; cursor: default; }
+.g-lab :focus-visible { outline: 3px solid #c79a3f; outline-offset: 2px; }
+.g-editor { display: grid; gap: 4px; font-weight: 500; }
+.g-prob .g-editor textarea, .g-code { font: 400 15px/1.6 Consolas, "SF Mono", Menlo, "Courier New", monospace; tab-size: 4; background: #23282f; color: #f3efe6; border-radius: 10px; padding: 14px 16px; border: 0; overflow: auto; }
+.g-prob .g-editor textarea { min-height: 260px; resize: vertical; white-space: pre; caret-color: #fff; }
+.g-code { max-height: 560px; }
+.g-code code { font: inherit; white-space: pre; }
+.g-way { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.g-way h4 { font: 700 18px/1.4 "Noto Serif TC", serif; letter-spacing: 1px; }
+.g-way ol { padding-left: 24px; }
+.g-way .g-box { margin: 0; }
+.g-cost { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.g-cost div { display: flex; gap: 8px; }
+.g-cost dt { color: var(--ink-soft); }
+.g-cost dd { font-weight: 700; }
+.g-saying { display: grid; gap: 6px; border-left: 3px solid var(--accent); padding-left: 14px; }
+.g-saying span { font-size: 17px; }
+.g-result { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+.g-result.good { background: #e4efe4; }
+.g-result.bad { background: #f9e9e5; }
+.g-result pre { font: 400 14px/1.6 Consolas, "SF Mono", Menlo, "Courier New", monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border-radius: 8px; padding: 8px 12px; }
+
 .g-article p { font-size: 18px; line-height: 1.85; margin-top: 10px; }
 .g-vocab { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
 .g-vocab div { background: #fbf9f4; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
@@ -158,6 +190,8 @@
   .g-prob-head em { grid-column: 2 / -1; text-align: left; min-width: 0; }
   .g-prob-head em:empty { display: none; }
   .g-prob-body { padding: 4px 14px 16px; }
+  .g-code { font-size: 13px; padding: 12px; }
+  .g-prob .g-editor textarea { font-size: 16px; padding: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .g-pop { animation: g-pop .6s ease-out; }

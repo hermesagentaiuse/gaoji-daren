@@ -1,0 +1,1334 @@
+@78 subsets | nums:int[] | int[][] | setset
+= [[1,2,3]] -> [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+= [[0]] -> [[],[0]]
+% [sorted(set(L(1,5,-5,5)))]
+# 一個一個加進去 | n·2ⁿ | n·2ⁿ
+從空集合開始，每多一個數，就把現有的每一組都複製一份並加上它。
+~~~
+def subsets(self, nums):
+    result = [[]]
+    for x in nums:
+        size = len(result)
+        for i in range(size):
+            result.append(result[i] + [x])
+    return result
+# 回溯 | n·2ⁿ | n
+每一步決定「接下來要選誰」，選完往下走，回來再把它拿掉。除了答案本身，只用到一條路的空間。
+- 每走到一個狀態就記下來
+- 從 start 開始選，避免順序不同的重複
+- 選、往下、拿掉
+! 放進答案時要複製一份，不然後面的修改會影響到它。
+~~~
+def subsets(self, nums):
+    result = []
+    path = []
+    def build(start):
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            build(i + 1)
+            path.pop()
+    build(0)
+    return result
+> I choose a number, explore, and then undo the choice before trying the next one.
+
+@46 permute | nums:int[] | int[][] | set
+= [[1,2,3]] -> [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+= [[0,1]] -> [[0,1],[1,0]]
+= [[1]] -> [[1]]
+% [sorted(set(L(1,4,-5,5)))]
+# 用一張表記用過誰 | n·n! | n
+每個位置都試一遍還沒用過的數，用完再放回去。
+~~~
+def permute(self, nums):
+    result = []
+    path = []
+    used = [False] * len(nums)
+    def build():
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            build()
+            path.pop()
+            used[i] = False
+    build()
+    return result
+# 直接在陣列裡交換 | n·n! | n
+第 i 格輪流換成後面的每個數，就不需要另外的表和路徑。答案本來就有 n! 種，時間沒辦法更少。
+- 前 i 格已經決定好
+- 把後面每個數輪流換到第 i 格
+- 往下走完，再換回來
+! 換過去之後一定要換回來，順序才不會亂掉。
+~~~
+def permute(self, nums):
+    result = []
+    def build(i):
+        if i == len(nums):
+            result.append(nums[:])
+            return
+        for j in range(i, len(nums)):
+            nums[i], nums[j] = nums[j], nums[i]
+            build(i + 1)
+            nums[i], nums[j] = nums[j], nums[i]
+    build(0)
+    return result
+> There are n factorial answers, so I focus on using as little extra memory as possible.
+
+@39 combinationSum | candidates:int[], target:int | int[][] | setset
+= [[2,3,6,7],7] -> [[2,2,3],[7]]
+= [[2,3,5],8] -> [[2,2,2,2],[2,3,3],[3,5]]
+= [[2],1] -> []
+% [sorted(set(L(1,4,2,7))), R(1,12)]
+# 每個數選或不選 | 指數 | target
+站在每個數前面有兩條路：再拿一次，或是換下一個。
+~~~
+def combinationSum(self, candidates, target):
+    result = []
+    path = []
+    def build(i, left):
+        if left == 0:
+            result.append(path[:])
+            return
+        if i == len(candidates) or left < 0:
+            return
+        path.append(candidates[i])
+        build(i, left - candidates[i])
+        path.pop()
+        build(i + 1, left)
+    build(0, target)
+    return result
+# 排序後提早停 | 指數 | target
+先排序，一旦目前的數太大，後面的只會更大，可以整段跳過。最差還是指數，但實際少走很多。
+- 從 i 開始選，同一個數可以重複選
+- 目前的數比剩下的大，就 break
+! 往下走時傳 i 不是 i + 1，才能重複使用同一個數。
+~~~
+def combinationSum(self, candidates, target):
+    candidates.sort()
+    result = []
+    path = []
+    def build(start, left):
+        if left == 0:
+            result.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] > left:
+                break
+            path.append(candidates[i])
+            build(i, left - candidates[i])
+            path.pop()
+    build(0, target)
+    return result
+> After sorting, I can stop the loop as soon as one candidate is too large.
+
+@79 exist | board:char[][], word:string | bool | exact
+= [[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"ABCCED"] -> true
+= [[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"ABCB"] -> false
+= [[["A"]],"A"] -> true
+= [[["A","A"]],"AAA"] -> false
+% [[[C("AB") for _ in range(3)] for _ in range(R(1,3))], S(1,5,"AB")]
+# 另外記走過的格子 | m·n·3ᴸ | m·n
+從每一格開始試，四個方向找下一個字母，用一張表記這條路走過哪裡。L 是單字長度。
+~~~
+def exist(self, board, word):
+    rows = len(board)
+    cols = len(board[0])
+    used = [[False] * cols for _ in range(rows)]
+    def find(r, c, i):
+        if i == len(word):
+            return True
+        if r < 0 or r >= rows or c < 0 or c >= cols:
+            return False
+        if used[r][c] or board[r][c] != word[i]:
+            return False
+        used[r][c] = True
+        found = find(r + 1, c, i + 1) or find(r - 1, c, i + 1) or find(r, c + 1, i + 1) or find(r, c - 1, i + 1)
+        used[r][c] = False
+        return found
+    for r in range(rows):
+        for c in range(cols):
+            if find(r, c, 0):
+                return True
+    return False
+# 直接在板子上做記號 | m·n·3ᴸ | L
+走過的格子暫時改成 #，回來再改回去，不需要另外的表。再先檢查字母夠不夠，明顯不可能的馬上結束。
+- 先數板子上的字母夠不夠用
+- 走進去改成 #，離開時還原
+! 不管找到沒有都要還原，不然會影響下一個起點。
+~~~
+def exist(self, board, word):
+    rows = len(board)
+    cols = len(board[0])
+    count = {}
+    for row in board:
+        for ch in row:
+            count[ch] = count.get(ch, 0) + 1
+    for ch in word:
+        if count.get(ch, 0) == 0:
+            return False
+        count[ch] -= 1
+    def find(r, c, i):
+        if i == len(word):
+            return True
+        if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] != word[i]:
+            return False
+        saved = board[r][c]
+        board[r][c] = "#"
+        found = find(r + 1, c, i + 1) or find(r - 1, c, i + 1) or find(r, c + 1, i + 1) or find(r, c - 1, i + 1)
+        board[r][c] = saved
+        return found
+    for r in range(rows):
+        for c in range(cols):
+            if find(r, c, 0):
+                return True
+    return False
+> I mark the cell on the board itself and restore it when I backtrack.
+
+@17 letterCombinations | digits:string | string[] | set
+= ["23"] -> ["ad","ae","af","bd","be","bf","cd","ce","cf"]
+= [""] -> []
+= ["7"] -> ["p","q","r","s"]
+% [S(0,3,"23456789")]
+# 一位一位接上去 | n·4ⁿ | n·4ⁿ
+手上先有一個空字串，每多一個數字，就把每一組都接上它的每個字母。
+~~~
+def letterCombinations(self, digits):
+    if digits == "":
+        return []
+    letters = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]
+    result = [""]
+    for d in digits:
+        following = []
+        for text in result:
+            for ch in letters[int(d)]:
+                following.append(text + ch)
+        result = following
+    return result
+# 回溯 | n·4ⁿ | n
+一次只組一個答案，走到底就記下來。除了答案以外，只用到 n 的空間。
+- 第 i 個數字，輪流試它的每個字母
+- 長度夠了就放進答案
+! 空字串要回傳空陣列，不是裝著一個空字串的陣列。
+~~~
+def letterCombinations(self, digits):
+    letters = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]
+    result = []
+    path = []
+    def build(i):
+        if i == len(digits):
+            result.append("".join(path))
+            return
+        for ch in letters[int(digits[i])]:
+            path.append(ch)
+            build(i + 1)
+            path.pop()
+    if len(digits) > 0:
+        build(0)
+    return result
+> Each digit adds one level to the search tree, with three or four branches.
+
+@22 generateParenthesis | n:int | string[] | set
+= [3] -> ["((()))","(()())","(())()","()(())","()()()"]
+= [1] -> ["()"]
+= [2] -> ["(())","()()"]
+% [R(1,5)]
+# 全部產生再檢查 | n·4ⁿ | n
+產生所有長度 2n 的字串，再留下合法的。大部分都是白做工。
+~~~
+def generateParenthesis(self, n):
+    result = []
+    def valid(text):
+        open_count = 0
+        for ch in text:
+            if ch == "(":
+                open_count += 1
+            else:
+                open_count -= 1
+            if open_count < 0:
+                return False
+        return open_count == 0
+    def build(text):
+        if len(text) == 2 * n:
+            if valid(text):
+                result.append(text)
+            return
+        build(text + "(")
+        build(text + ")")
+    build("")
+    return result
+# 只走合法的路 | 4ⁿ / √n | n
+邊放邊確認規則，走得到底的一定合法，不必再檢查。
+- 左括號還沒用完，就能放左括號
+- 右括號比左括號少，才能放右括號
+! 第二條規則是比「已經放的左右數量」，不是跟 n 比。
+~~~
+def generateParenthesis(self, n):
+    result = []
+    def build(text, left, right):
+        if len(text) == 2 * n:
+            result.append(text)
+            return
+        if left < n:
+            build(text + "(", left + 1, right)
+        if right < left:
+            build(text + ")", left, right + 1)
+    build("", 0, 0)
+    return result
+> I only add a closing bracket when there is an open one to match, so every result is valid.
+
+@131 partition | s:string | string[][] | set
+= ["aab"] -> [["a","a","b"],["aa","b"]]
+= ["a"] -> [["a"]]
+= ["aba"] -> [["a","b","a"],["aba"]]
+% [S(1,6,"ab")]
+# 每次切之前都檢查 | n·2ⁿ | n
+從開頭切一段，是回文就繼續切剩下的。同一段會被重複檢查。
+~~~
+def partition(self, s):
+    result = []
+    path = []
+    def is_palindrome(left, right):
+        while left < right:
+            if s[left] != s[right]:
+                return False
+            left += 1
+            right -= 1
+        return True
+    def build(start):
+        if start == len(s):
+            result.append(path[:])
+            return
+        for end in range(start, len(s)):
+            if is_palindrome(start, end):
+                path.append(s[start:end + 1])
+                build(end + 1)
+                path.pop()
+    build(0)
+    return result
+# 先算好哪些段是回文 | n·2ⁿ | n²
+先用一張表記住每一段是不是回文，切的時候直接查。答案可能有 2ⁿ 種，省下的是重複檢查。
+- 頭尾相同，而且中間那段是回文，整段就是回文
+- 由後往前算，中間那段才會先算好
+- 切的時候查表
+! 長度 2 以內不必看中間，要另外處理。
+~~~
+def partition(self, s):
+    n = len(s)
+    good = [[False] * n for _ in range(n)]
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            if s[i] == s[j] and (j - i < 2 or good[i + 1][j - 1]):
+                good[i][j] = True
+    result = []
+    path = []
+    def build(start):
+        if start == n:
+            result.append(path[:])
+            return
+        for end in range(start, n):
+            if good[start][end]:
+                path.append(s[start:end + 1])
+                build(end + 1)
+                path.pop()
+    build(0)
+    return result
+> I precompute which substrings are palindromes, so each check takes constant time.
+
+@51 solveNQueens | n:int | string[][] | set
+= [4] -> [[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]
+= [1] -> [["Q"]]
+= [2] -> []
+% [R(1,6)]
+# 每次放都往上檢查 | n·n! | n
+一列放一個皇后，放之前跟上面每一個比：有沒有同欄或同斜線。
+~~~
+def solveNQueens(self, n):
+    result = []
+    queens = []
+    def safe(row, col):
+        for r in range(row):
+            if queens[r] == col or abs(queens[r] - col) == row - r:
+                return False
+        return True
+    def build(row):
+        if row == n:
+            result.append(["." * c + "Q" + "." * (n - c - 1) for c in queens])
+            return
+        for col in range(n):
+            if safe(row, col):
+                queens.append(col)
+                build(row + 1)
+                queens.pop()
+    build(0)
+    return result
+# 三張表馬上查 | n! | n
+欄和兩種斜線各用一張表記「有人了沒」，檢查只要一步。
+- 同一條右下斜線，列 − 欄 會一樣
+- 同一條左下斜線，列 + 欄 會一樣
+- 放下去就標記，回來就取消
+! 列 − 欄 可能是負的，加上 n 才能當陣列的位置。
+~~~
+def solveNQueens(self, n):
+    result = []
+    queens = []
+    cols = [False] * n
+    down = [False] * (2 * n)
+    up = [False] * (2 * n)
+    def build(row):
+        if row == n:
+            result.append(["." * c + "Q" + "." * (n - c - 1) for c in queens])
+            return
+        for col in range(n):
+            if cols[col] or down[row - col + n] or up[row + col]:
+                continue
+            cols[col] = down[row - col + n] = up[row + col] = True
+            queens.append(col)
+            build(row + 1)
+            queens.pop()
+            cols[col] = down[row - col + n] = up[row + col] = False
+    build(0)
+    return result
+> Cells on the same diagonal share the same row minus column or row plus column.
+
+@208 class Trie | insert:string>void, search:string>bool, startsWith:string>bool | design | exact
+= [["Trie"],["insert","apple"],["search","apple"],["search","app"],["startsWith","app"],["insert","app"],["search","app"]] -> [null,null,true,false,true,null,true]
+= [["Trie"],["search","a"],["startsWith","a"],["insert","ab"],["startsWith","b"]] -> [null,false,false,null,false]
+# 全部存起來一個一個比 | 單字數·L | 單字數·L
+單字放進集合，查完整單字很快，但查開頭時要把每個單字都看一遍。
+~~~
+class Trie:
+    def __init__(self):
+        self.words = set()
+
+    def insert(self, word):
+        self.words.add(word)
+
+    def search(self, word):
+        return word in self.words
+
+    def startsWith(self, prefix):
+        for word in self.words:
+            if word.startswith(prefix):
+                return True
+        return False
+# 字典樹 | L | 總字母數
+每個節點代表一個開頭，往下的每條線是一個字母。查什麼都只跟單字長度有關，跟存了多少字無關。
+- 新增：沒有路就開路，最後標記「這裡是單字結尾」
+- 查單字：走得完，而且有結尾標記
+- 查開頭：走得完就好
+! app 和 apple 的差別就在結尾標記，少了它 search 會答錯。
+~~~
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_word = True
+
+    def walk(self, text):
+        node = self.root
+        for ch in text:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+
+    def search(self, word):
+        node = self.walk(word)
+        return node is not None and node.is_word
+
+    def startsWith(self, prefix):
+        return self.walk(prefix) is not None
+> Words that start the same way share the same path in the tree.
+
+@211 class WordDictionary | addWord:string>void, search:string>bool | design | exact
+= [["WordDictionary"],["addWord","bad"],["addWord","dad"],["addWord","mad"],["search","pad"],["search","bad"],["search",".ad"],["search","b.."]] -> [null,null,null,null,false,true,true,true]
+= [["WordDictionary"],["search","a"],["addWord","a"],["search","."],["search",".."],["search","a"]] -> [null,false,null,true,false,true]
+# 每個單字都比一次 | 單字數·L | 單字數·L
+長度相同的單字拿出來，一個字母一個字母比，遇到點就當作符合。
+~~~
+class WordDictionary:
+    def __init__(self):
+        self.words = []
+
+    def addWord(self, word):
+        self.words.append(word)
+
+    def search(self, word):
+        for candidate in self.words:
+            if len(candidate) != len(word):
+                continue
+            matched = True
+            for i in range(len(word)):
+                if word[i] != "." and word[i] != candidate[i]:
+                    matched = False
+                    break
+            if matched:
+                return True
+        return False
+# 字典樹加遞迴 | L | 總字母數
+一般字母就照著路走；遇到點，就把每一條路都試一次。
+- 走完整個字，看有沒有結尾標記
+- 是點：任何一條路成功就算成功
+- 是字母：只走那一條
+! 上面的時間是沒有點的情況。每多一個點就要多試最多 26 條路，全部是點時最慢，面試時要主動說。
+~~~
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+class WordDictionary:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def addWord(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_word = True
+
+    def search(self, word):
+        return self.match(self.root, word, 0)
+
+    def match(self, node, word, i):
+        if i == len(word):
+            return node.is_word
+        if word[i] == ".":
+            for child in node.children.values():
+                if self.match(child, word, i + 1):
+                    return True
+            return False
+        if word[i] not in node.children:
+            return False
+        return self.match(node.children[word[i]], word, i + 1)
+> A dot can match any letter, so at that point I try every child.
+
+@212 findWords | board:char[][], words:string[] | string[] | set
+= [[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]],["oath","pea","eat","rain"]] -> ["eat","oath"]
+= [[["a","b"],["c","d"]],["abcb"]] -> []
+= [[["a","a"]],["a","aa","aaa"]] -> ["a","aa"]
+% [[[C("ab") for _ in range(3)] for _ in range(2)], sorted(set(S(1,4,"ab") for _ in range(4)))]
+# 每個單字各找一次 | 單字數·m·n·3ᴸ | L
+把「單字搜尋」那題對每個單字都做一遍。
+~~~
+def findWords(self, board, words):
+    rows = len(board)
+    cols = len(board[0])
+    def find(r, c, word, i):
+        if i == len(word):
+            return True
+        if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] != word[i]:
+            return False
+        saved = board[r][c]
+        board[r][c] = "#"
+        found = find(r + 1, c, word, i + 1) or find(r - 1, c, word, i + 1) or find(r, c + 1, word, i + 1) or find(r, c - 1, word, i + 1)
+        board[r][c] = saved
+        return found
+    def on_board(word):
+        for r in range(rows):
+            for c in range(cols):
+                if find(r, c, word, 0):
+                    return True
+        return False
+    result = []
+    for word in words:
+        if on_board(word):
+            result.append(word)
+    return result
+# 全部單字放進字典樹一起找 | m·n·3ᴸ | 總字母數
+把所有單字放進字典樹，在板子上走的時候同時跟著樹走，樹上沒路就馬上回頭。
+- 單字結尾的節點直接存整個單字
+- 找到就記下來，並清掉避免重複
+- 走過的格子暫時改成 #
+! 找到單字後不能停，因為它可能是另一個更長單字的開頭。
+~~~
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.word = ""
+
+class Solution:
+    def findWords(self, board, words):
+        root = TrieNode()
+        for word in words:
+            node = root
+            for ch in word:
+                if ch not in node.children:
+                    node.children[ch] = TrieNode()
+                node = node.children[ch]
+            node.word = word
+        rows = len(board)
+        cols = len(board[0])
+        result = []
+        def walk(r, c, node):
+            if r < 0 or r >= rows or c < 0 or c >= cols:
+                return
+            ch = board[r][c]
+            if ch not in node.children:
+                return
+            following = node.children[ch]
+            if following.word != "":
+                result.append(following.word)
+                following.word = ""
+            board[r][c] = "#"
+            walk(r + 1, c, following)
+            walk(r - 1, c, following)
+            walk(r, c + 1, following)
+            walk(r, c - 1, following)
+            board[r][c] = ch
+        for r in range(rows):
+            for c in range(cols):
+                walk(r, c, root)
+        return result
+> With a trie, one walk over the board searches for all the words at once.
+
+@70 climbStairs | n:int | int | exact
+= [2] -> 2
+= [3] -> 3
+= [1] -> 1
+= [10] -> 89
+% [R(1,15)]
+# 直接遞迴 | 2ⁿ | n
+最後一步不是走一階就是走兩階，把兩種加起來。同樣的題目會被重算很多次。
+~~~
+def climbStairs(self, n):
+    if n <= 2:
+        return n
+    return self.climbStairs(n - 1) + self.climbStairs(n - 2)
+# 只記前兩個 | n | 1
+從小的往上算，每次只需要前兩個答案。
+- 從 1 和 1 開始
+- 每次往前推一步
+! 面試時先說遞迴，再指出重複計算，最後改成這個，過程比答案重要。
+~~~
+def climbStairs(self, n):
+    previous = 1
+    current = 1
+    for _ in range(n - 1):
+        previous, current = current, previous + current
+    return current
+> The number of ways to reach a step is the sum of the previous two steps.
+
+@53 maxSubArray | nums:int[] | int | exact
+= [[-2,1,-3,4,-1,2,1,-5,4]] -> 6
+= [[1]] -> 1
+= [[-3,-1,-2]] -> -1
+% [L(1,9,-9,9)]
+# 每個起點往右加 | n² | 1
+固定起點，往右一直加，記最大的和。
+~~~
+def maxSubArray(self, nums):
+    best = nums[0]
+    for start in range(len(nums)):
+        total = 0
+        for end in range(start, len(nums)):
+            total += nums[end]
+            best = max(best, total)
+    return best
+# 前面是負的就丟掉 | n | 1
+走到每個數時只問一件事：前面那段加進來有沒有幫助？沒有就從自己重新開始。
+- current 是「以這個數結尾」的最大和
+- 接上前面，或自己重新開始，選大的
+! best 要從第一個數開始，不能從 0，因為可能全部是負數。
+~~~
+def maxSubArray(self, nums):
+    best = nums[0]
+    current = nums[0]
+    for i in range(1, len(nums)):
+        current = max(nums[i], current + nums[i])
+        best = max(best, current)
+    return best
+> If the running sum is negative, it can only hurt, so I start again from here.
+
+@198 rob | nums:int[] | int | exact
+= [[1,2,3,1]] -> 4
+= [[2,7,9,3,1]] -> 12
+= [[2,1,1,2]] -> 4
+= [[5]] -> 5
+% [L(1,10,0,9)]
+# 遞迴，搶或不搶 | 2ⁿ | n
+每一間有兩個選擇：搶這間就跳過下一間，或是不搶。
+~~~
+def rob(self, nums):
+    def best(i):
+        if i >= len(nums):
+            return 0
+        return max(best(i + 1), nums[i] + best(i + 2))
+    return best(0)
+# 只記前兩個答案 | n | 1
+到第 i 間為止的最大值，不是「跟上一間一樣」，就是「上上間加這間」。
+- skip 是到上上間為止的最大值
+- best 是到上一間為止的最大值
+! 不是隔一間搶一間那麼簡單，像 2, 1, 1, 2 要連續跳過兩間。
+~~~
+def rob(self, nums):
+    skip = 0
+    best = 0
+    for x in nums:
+        skip, best = best, max(best, skip + x)
+    return best
+> At each house I either skip it, or rob it and add the best result from two houses back.
+
+@322 coinChange | coins:int[], amount:int | int | exact
+= [[1,2,5],11] -> 3
+= [[2],3] -> -1
+= [[1],0] -> 0
+= [[1,3,4],6] -> 2
+% [sorted(set(L(1,3,1,7))), R(0,12)]
+# 遞迴試每種硬幣 | 指數 | amount
+最後一枚可能是任何一種，每種都試，取最少的。
+~~~
+def coinChange(self, coins, amount):
+    impossible = 10**9
+    def fewest(left):
+        if left == 0:
+            return 0
+        best = impossible
+        for coin in coins:
+            if coin <= left:
+                best = min(best, 1 + fewest(left - coin))
+        return best
+    answer = fewest(amount)
+    return answer if answer < impossible else -1
+# 從 0 元慢慢算上去 | 硬幣數·amount | amount
+算出每個金額最少要幾枚，大的金額用小的金額的答案。
+- 0 元需要 0 枚
+- 每個金額，試每一種硬幣當最後一枚
+- 湊不出來的維持很大的數
+! 不能每次都先拿最大的，例如用 1、3、4 湊 6，拿兩個 3 才最少。
+~~~
+def coinChange(self, coins, amount):
+    impossible = 10**9
+    fewest = [impossible] * (amount + 1)
+    fewest[0] = 0
+    for value in range(1, amount + 1):
+        for coin in coins:
+            if coin <= value:
+                fewest[value] = min(fewest[value], fewest[value - coin] + 1)
+    return fewest[amount] if fewest[amount] < impossible else -1
+> I build the answer from smaller amounts, trying each coin as the last one.
+
+@300 lengthOfLIS | nums:int[] | int | exact
+= [[10,9,2,5,3,7,101,18]] -> 4
+= [[0,1,0,3,2,3]] -> 4
+= [[7,7,7]] -> 1
+% [L(1,10,-9,9)]
+# 看前面每一個 | n² | n
+以每個數結尾的最長長度，就是前面比它小的數裡最長的再加一。
+~~~
+def lengthOfLIS(self, nums):
+    length = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                length[i] = max(length[i], length[j] + 1)
+    return max(length)
+# 記每種長度最小的結尾 | n log n | n
+同樣長度的遞增序列，結尾越小越好接。tails[k] 記長度 k+1 的最小結尾，它一定是排好的，所以能二分。
+- 找第一個 >= 目前數的位置
+- 找到就換成更小的
+- 都比較小，就接到最後，長度加一
+! tails 裡的內容不一定是真正的答案序列，只有長度是對的。
+~~~
+def lengthOfLIS(self, nums):
+    tails = []
+    for x in nums:
+        low = 0
+        high = len(tails)
+        while low < high:
+            mid = (low + high) // 2
+            if tails[mid] >= x:
+                high = mid
+            else:
+                low = mid + 1
+        if low == len(tails):
+            tails.append(x)
+        else:
+            tails[low] = x
+    return len(tails)
+> For each length I keep the smallest possible ending, and that list stays sorted.
+
+@139 wordBreak | s:string, wordDict:string[] | bool | exact
+= ["leetcode",["leet","code"]] -> true
+= ["applepenapple",["apple","pen"]] -> true
+= ["catsandog",["cats","dog","sand","and","cat"]] -> false
+% [S(1,8,"ab"), sorted(set(S(1,3,"ab") for _ in range(R(1,3))))]
+# 遞迴試每個開頭 | 2ⁿ | n
+切一個在字典裡的開頭，剩下的再問一次。同樣的剩餘部分會被重複問。
+~~~
+def wordBreak(self, s, wordDict):
+    words = set(wordDict)
+    def can(start):
+        if start == len(s):
+            return True
+        for end in range(start + 1, len(s) + 1):
+            if s[start:end] in words and can(end):
+                return True
+        return False
+    return can(0)
+# 記住每個位置切不切得到 | n·單字數·L | n
+ok[i] 表示前 i 個字能不能切好。看每個單字能不能當最後一段。L 是單字長度。
+- ok[0] 是 true，空字串不用切
+- 某個單字剛好結束在 i，而且它前面切得好，ok[i] 就是 true
+! 單字可以重複使用，所以每個位置都要試全部的單字。
+~~~
+def wordBreak(self, s, wordDict):
+    ok = [False] * (len(s) + 1)
+    ok[0] = True
+    for i in range(1, len(s) + 1):
+        for word in wordDict:
+            start = i - len(word)
+            if start >= 0 and ok[start] and s[start:i] == word:
+                ok[i] = True
+                break
+    return ok[len(s)]
+> A prefix works if it ends with a word and the part before that word also works.
+
+@1143 longestCommonSubsequence | text1:string, text2:string | int | exact
+= ["abcde","ace"] -> 3
+= ["abc","abc"] -> 3
+= ["abc","def"] -> 0
+% [S(1,7,"abc"), S(1,7,"abc")]
+# 遞迴 | 2^(m+n) | m + n
+開頭一樣就一起拿掉，不一樣就試著丟掉其中一邊的開頭。
+~~~
+def longestCommonSubsequence(self, text1, text2):
+    def longest(i, j):
+        if i == len(text1) or j == len(text2):
+            return 0
+        if text1[i] == text2[j]:
+            return 1 + longest(i + 1, j + 1)
+        return max(longest(i + 1, j), longest(i, j + 1))
+    return longest(0, 0)
+# 一列一列填表 | m·n | n
+每一格是兩個開頭之間的答案。只會用到上一列，所以留兩列就好。
+- 字母一樣：左上角加一
+- 不一樣：上面和左邊取大的
+! 表格要多一列一欄放 0，代表空字串，就不用特別處理邊界。
+~~~
+def longestCommonSubsequence(self, text1, text2):
+    previous = [0] * (len(text2) + 1)
+    for i in range(1, len(text1) + 1):
+        current = [0] * (len(text2) + 1)
+        for j in range(1, len(text2) + 1):
+            if text1[i - 1] == text2[j - 1]:
+                current[j] = previous[j - 1] + 1
+            else:
+                current[j] = max(previous[j], current[j - 1])
+        previous = current
+    return previous[len(text2)]
+> Each cell only needs the row above, so I keep two rows instead of the full table.
+
+@62 uniquePaths | m:int, n:int | int | exact
+= [3,7] -> 28
+= [3,2] -> 3
+= [1,1] -> 1
+% [R(1,7), R(1,7)]
+# 遞迴 | 2^(m+n) | m + n
+走到這格的方法數，等於從上面來的加上從左邊來的。
+~~~
+def uniquePaths(self, m, n):
+    if m == 1 or n == 1:
+        return 1
+    return self.uniquePaths(m - 1, n) + self.uniquePaths(m, n - 1)
+# 一列就夠的表格 | m·n | n
+只留一列，從左往右更新：原本的值是上面來的，左邊剛更新的是左邊來的，加起來就好。
+- 第一列全部是 1
+- 之後每一列，row[c] 加上 row[c − 1]
+! 也可以用組合數直接算，但大部分面試官想看的是這個推導。
+~~~
+def uniquePaths(self, m, n):
+    row = [1] * n
+    for _ in range(m - 1):
+        for c in range(1, n):
+            row[c] += row[c - 1]
+    return row[n - 1]
+> The number of paths to a cell is the sum of the cell above and the cell on the left.
+
+@5 longestPalindrome | s:string | string | samelen
+= ["babad"] -> "bab"
+= ["cbbd"] -> "bb"
+= ["a"] -> "a"
+= ["ac"] -> "a"
+% [S(1,8,"abc")]
+# 每一段都檢查 | n³ | 1
+每一段都看是不是回文，留下最長的。
+~~~
+def longestPalindrome(self, s):
+    def is_palindrome(left, right):
+        while left < right:
+            if s[left] != s[right]:
+                return False
+            left += 1
+            right -= 1
+        return True
+    best = ""
+    for start in range(len(s)):
+        for end in range(start, len(s)):
+            if end - start + 1 > len(best) and is_palindrome(start, end):
+                best = s[start:end + 1]
+    return best
+# 從中間往外擴 | n² | 1
+回文都有中心。把每個位置當中心往兩邊擴，擴到不一樣為止。
+- 中心可能是一個字（奇數長）
+- 也可能在兩個字中間（偶數長）
+- 記最長那段的開頭和長度
+! 有線性時間的演算法（Manacher），知道名字就好，面試通常不會要求寫。
+~~~
+def longestPalindrome(self, s):
+    best_start = 0
+    best_len = 0
+    for center in range(len(s)):
+        for extra in range(2):
+            left = center
+            right = center + extra
+            while left >= 0 and right < len(s) and s[left] == s[right]:
+                left -= 1
+                right += 1
+            if right - left - 1 > best_len:
+                best_len = right - left - 1
+                best_start = left + 1
+    return s[best_start:best_start + best_len]
+> Every palindrome has a center, so I expand from each possible center.
+
+@91 numDecodings | s:string | int | exact
+= ["12"] -> 2
+= ["226"] -> 3
+= ["06"] -> 0
+= ["10"] -> 1
+% [S(1,7,"0126")]
+# 遞迴，切一位或兩位 | 2ⁿ | n
+從開頭切一位或兩位，合法就繼續往下數。
+~~~
+def numDecodings(self, s):
+    def ways(i):
+        if i == len(s):
+            return 1
+        if s[i] == "0":
+            return 0
+        total = ways(i + 1)
+        if i + 1 < len(s) and int(s[i:i + 2]) <= 26:
+            total += ways(i + 2)
+        return total
+    return ways(0)
+# 只記前兩個答案 | n | 1
+跟爬樓梯很像，只是有條件：這一位不是 0 才能單獨切，兩位在 10 到 26 之間才能一起切。
+- current 是到目前為止的方法數
+- 能單獨切，加上前一個的答案
+- 能兩位一起切，加上前前一個的答案
+! 0 不能單獨用，所有難的測資都在考這件事。
+~~~
+def numDecodings(self, s):
+    before = 0
+    current = 1
+    for i in range(len(s)):
+        total = 0
+        if s[i] != "0":
+            total += current
+        if i > 0 and 10 <= int(s[i - 1:i + 1]) <= 26:
+            total += before
+        before = current
+        current = total
+    return current
+> It's like climbing stairs, but each step is only allowed when the digits are valid.
+
+@152 maxProduct | nums:int[] | int | exact
+= [[2,3,-2,4]] -> 6
+= [[-2,0,-1]] -> 0
+= [[-2,3,-4]] -> 24
+= [[-2]] -> -2
+% [L(1,8,-4,4)]
+# 每個起點往右乘 | n² | 1
+固定起點往右一直乘，記最大的。
+~~~
+def maxProduct(self, nums):
+    best = nums[0]
+    for start in range(len(nums)):
+        product = 1
+        for end in range(start, len(nums)):
+            product *= nums[end]
+            best = max(best, product)
+    return best
+# 同時記最大和最小 | n | 1
+負數乘負數會變正，所以目前最小的那個，下一步可能變成最大的，兩個都要記。
+- 遇到負數，先把最大和最小對調
+- 各自選「接上去」或「重新開始」
+! 只記最大值會漏掉像 −2, 3, −4 這種情況。
+~~~
+def maxProduct(self, nums):
+    best = nums[0]
+    high = nums[0]
+    low = nums[0]
+    for i in range(1, len(nums)):
+        x = nums[i]
+        if x < 0:
+            high, low = low, high
+        high = max(x, high * x)
+        low = min(x, low * x)
+        best = max(best, high)
+    return best
+> A negative number can turn the smallest product into the largest, so I track both.
+
+@416 canPartition | nums:int[] | bool | exact
+= [[1,5,11,5]] -> true
+= [[1,2,3,5]] -> false
+= [[2,2]] -> true
+= [[3]] -> false
+% [L(1,8,1,9)]
+# 遞迴，放或不放 | 2ⁿ | n
+問題等於「能不能挑出一些數，加起來剛好是總和的一半」。每個數都試放和不放。
+~~~
+def canPartition(self, nums):
+    total = sum(nums)
+    if total % 2 == 1:
+        return False
+    def can(i, left):
+        if left == 0:
+            return True
+        if i == len(nums) or left < 0:
+            return False
+        return can(i + 1, left - nums[i]) or can(i + 1, left)
+    return can(0, total // 2)
+# 記住湊得出哪些和 | n·總和 | 總和
+用一個陣列記「這個和湊不湊得出來」，每多一個數就更新一次。
+- 總和是奇數就不可能
+- can[0] 是 true
+- 由大到小更新 can[v] = can[v] 或 can[v − x]
+! 一定要由大到小更新，由小到大會把同一個數用兩次。
+~~~
+def canPartition(self, nums):
+    total = sum(nums)
+    if total % 2 == 1:
+        return False
+    half = total // 2
+    can = [False] * (half + 1)
+    can[0] = True
+    for x in nums:
+        for v in range(half, x - 1, -1):
+            if can[v - x]:
+                can[v] = True
+    return can[half]
+> I only need to know whether some numbers add up to half of the total.
+
+@494 findTargetSumWays | nums:int[], target:int | int | exact
+= [[1,1,1,1,1],3] -> 5
+= [[1],1] -> 1
+= [[1],2] -> 0
+= [[0,0,1],1] -> 4
+% [L(1,8,0,4), R(-6,6)]
+# 每個數都試加和減 | 2ⁿ | n
+每個數有加和減兩種，全部試完，數有幾種剛好等於目標。
+~~~
+def findTargetSumWays(self, nums, target):
+    def ways(i, total):
+        if i == len(nums):
+            return 1 if total == target else 0
+        return ways(i + 1, total + nums[i]) + ways(i + 1, total - nums[i])
+    return ways(0, 0)
+# 變成挑數字的問題 | n·總和 | 總和
+選「加」的那些數，總和一定是（全部總和 + 目標）÷ 2，所以變成「有幾種挑法湊出這個和」。
+- 不是偶數，或目標太大，就是 0 種
+- ways[v] 是湊出 v 的方法數，由大到小更新
+! 目標可能是負的，先檢查絕對值有沒有超過總和。
+~~~
+def findTargetSumWays(self, nums, target):
+    total = sum(nums)
+    if abs(target) > total or (total + target) % 2 == 1:
+        return 0
+    goal = (total + target) // 2
+    ways = [0] * (goal + 1)
+    ways[0] = 1
+    for x in nums:
+        for v in range(goal, x - 1, -1):
+            ways[v] += ways[v - x]
+    return ways[goal]
+> The numbers with a plus sign must add up to a fixed value, so I count those subsets.
+
+@72 minDistance | word1:string, word2:string | int | exact
+= ["horse","ros"] -> 3
+= ["intention","execution"] -> 5
+= ["","ab"] -> 2
+% [S(0,5,"abc"), S(0,5,"abc")]
+# 遞迴 | 3^(m+n) | m + n
+從結尾比：一樣就跳過，不一樣就試刪除、插入、取代三種，取最少的。
+~~~
+def minDistance(self, word1, word2):
+    def steps(i, j):
+        if i == 0:
+            return j
+        if j == 0:
+            return i
+        if word1[i - 1] == word2[j - 1]:
+            return steps(i - 1, j - 1)
+        return 1 + min(steps(i - 1, j), steps(i, j - 1), steps(i - 1, j - 1))
+    return steps(len(word1), len(word2))
+# 兩列就夠的表格 | m·n | n
+每一格是「前 i 個字變成前 j 個字」的最少步數，只需要上一列。
+- 第一列是 0、1、2…，全部靠插入
+- 字母一樣：直接拿左上角
+- 不一樣：上（刪）、左（插入）、左上（取代）取最小再加一
+! 先說清楚三個方向各代表哪個動作，再開始寫，比較不會亂。
+~~~
+def minDistance(self, word1, word2):
+    n = len(word2)
+    previous = list(range(n + 1))
+    for i in range(1, len(word1) + 1):
+        current = [i] + [0] * n
+        for j in range(1, n + 1):
+            if word1[i - 1] == word2[j - 1]:
+                current[j] = previous[j - 1]
+            else:
+                current[j] = 1 + min(previous[j], current[j - 1], previous[j - 1])
+        previous = current
+    return previous[n]
+> Each cell is the cheapest way to turn one prefix into the other.
+
+@10 isMatch | s:string, p:string | bool | exact
+= ["aa","a"] -> false
+= ["aa","a*"] -> true
+= ["ab",".*"] -> true
+= ["aab","c*a*b"] -> true
+= ["","a*"] -> true
+% [S(0,5,"ab"), "".join(C(["a","b",".","a*","b*",".*"]) for _ in range(R(1,4)))]
+# 遞迴 | 指數 | s + p 的長度
+看樣式的下一個是不是星號：是的話，可以跳過這一組，或用掉一個字再留著它。
+~~~
+def isMatch(self, s, p):
+    def match(i, j):
+        if j == len(p):
+            return i == len(s)
+        first = i < len(s) and (p[j] == s[i] or p[j] == ".")
+        if j + 1 < len(p) and p[j + 1] == "*":
+            return match(i, j + 2) or (first and match(i + 1, j))
+        return first and match(i + 1, j + 1)
+    return match(0, 0)
+# 從後面往前填表 | m·n | m·n
+同樣的遞迴規則，改成填表格，每一組位置只算一次。
+- ok[i][j]：從 s 的第 i 個、p 的第 j 個開始，能不能全部對上
+- 兩邊都用完是 true
+- 從後面往前填，需要的答案都已經算好
+! 星號管的是它「前面那個字」，所以要看 j + 1 是不是星號。
+~~~
+def isMatch(self, s, p):
+    m = len(s)
+    n = len(p)
+    ok = [[False] * (n + 1) for _ in range(m + 1)]
+    ok[m][n] = True
+    for i in range(m, -1, -1):
+        for j in range(n - 1, -1, -1):
+            first = i < m and (p[j] == s[i] or p[j] == ".")
+            if j + 1 < n and p[j + 1] == "*":
+                ok[i][j] = ok[i][j + 2] or (first and ok[i + 1][j])
+            else:
+                ok[i][j] = first and ok[i + 1][j + 1]
+    return ok[0][0]
+> With a star, I either skip that pair or use one character and stay on the star.
+
+@312 maxCoins | nums:int[] | int | exact
+= [[3,1,5,8]] -> 167
+= [[1,5]] -> 10
+= [[7]] -> 7
+% [L(1,6,0,8)]
+# 每次試著先戳一個 | n! | n
+每一步都試所有還在的氣球，戳掉之後再處理剩下的。
+~~~
+def maxCoins(self, nums):
+    if not nums:
+        return 0
+    best = 0
+    for i in range(len(nums)):
+        left = nums[i - 1] if i > 0 else 1
+        right = nums[i + 1] if i + 1 < len(nums) else 1
+        coins = left * nums[i] * right + self.maxCoins(nums[:i] + nums[i + 1:])
+        best = max(best, coins)
+    return best
+# 改想「最後才戳誰」 | n³ | n²
+先戳誰會讓鄰居一直變，很難處理。改成決定這一段最後戳誰，它的鄰居就是固定的兩端。
+- 兩端各補一個 1
+- best[l][r]：把 l 和 r 之間（不含兩端）全部戳完的最大值
+- 選 k 最後戳：左段＋右段＋ a[l]·a[k]·a[r]
+! 要從短的區間算到長的區間，不能照一般的列順序填。
+~~~
+def maxCoins(self, nums):
+    a = [1] + nums + [1]
+    n = len(a)
+    best = [[0] * n for _ in range(n)]
+    for width in range(2, n):
+        for l in range(n - width):
+            r = l + width
+            for k in range(l + 1, r):
+                best[l][r] = max(best[l][r], best[l][k] + best[k][r] + a[l] * a[k] * a[r])
+    return best[0][n - 1]
+> I choose which balloon to burst last, because then its neighbors are already fixed.
+
+@136 singleNumber | nums:int[] | int | exact
+= [[2,2,1]] -> 1
+= [[4,1,2,1,2]] -> 4
+= [[-7]] -> -7
+% W(lambda a: [sorted(a + a[1:], key=lambda _: R(0,99))], sorted(set(L(1,5,-9,9)), key=lambda _: R(0,99)))
+# 集合，成對就抵銷 | n | n
+沒看過就放進集合，看過就拿掉，最後剩下的就是答案。
+~~~
+def singleNumber(self, nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            seen.remove(x)
+        else:
+            seen.add(x)
+    for x in seen:
+        return x
+    return 0
+# 全部 XOR 起來 | n | 1
+一樣的數 XOR 會變 0，任何數 XOR 0 還是自己，所以成對的都會消失。
+- 從 0 開始，全部 XOR 起來
+- 剩下的就是答案
+! XOR 不在乎順序，所以成對的數不必站在一起。
+~~~
+def singleNumber(self, nums):
+    result = 0
+    for x in nums:
+        result ^= x
+    return result
+> Equal numbers cancel out under XOR, so only the single one is left.
+
+@56 merge | intervals:int[][] | int[][] | set
+= [[[1,3],[2,6],[8,10],[15,18]]] -> [[1,6],[8,10],[15,18]]
+= [[[1,4],[4,5]]] -> [[1,5]]
+= [[[1,4],[2,3]]] -> [[1,4]]
+= [[[4,7],[1,4]]] -> [[1,7]]
+% [[W(lambda a: [a, a+R(0,4)], R(0,12)) for _ in range(R(1,6))]]
+# 一直合併到不能再合 | n² | n
+每拿到一段，就跟已經有的全部比，碰得到就合在一起。
+~~~
+def merge(self, intervals):
+    result = []
+    for start, end in intervals:
+        kept = []
+        for other in result:
+            if other[1] < start or other[0] > end:
+                kept.append(other)
+            else:
+                start = min(start, other[0])
+                end = max(end, other[1])
+        kept.append([start, end])
+        result = kept
+    return result
+# 照開頭排序 | n log n | n
+排好之後，能合併的一定是相鄰的，只要跟答案的最後一段比。
+- 照開頭排序
+- 開頭在最後一段裡面，就延長它的結尾
+- 不然就新增一段
+! 延長時要取 max，因為新的一段可能整個被包在裡面。
+~~~
+def merge(self, intervals):
+    ordered = sorted(intervals, key=lambda item: item[0])
+    result = []
+    for start, end in ordered:
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(result[-1][1], end)
+        else:
+            result.append([start, end])
+    return result
+> Once they're sorted by start, an interval can only overlap with the last merged one.
+
+@57 insert | intervals:int[][], newInterval:int[] | int[][] | exact
+= [[[1,3],[6,9]],[2,5]] -> [[1,5],[6,9]]
+= [[[1,2],[3,5],[6,7],[8,10],[12,16]],[4,8]] -> [[1,2],[3,10],[12,16]]
+= [[],[5,7]] -> [[5,7]]
+= [[[1,5]],[6,8]] -> [[1,5],[6,8]]
+% [[[a,a+R(0,2)] for a in range(0,16,4) if R(0,1)], W(lambda a: [a,a+R(0,7)], R(0,14))]
+# 放進去，再整個合併 | n log n | n
+直接加進去，排序，再用上一題的合併。沒用到「原本已經排好」。
+~~~
+def insert(self, intervals, newInterval):
+    everything = intervals + [newInterval]
+    ordered = sorted(everything, key=lambda item: item[0])
+    result = []
+    for start, end in ordered:
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(result[-1][1], end)
+        else:
+            result.append([start, end])
+    return result
+# 走一遍，分三段 | n | n
+原本就排好了，走一遍就能分成：前面不碰到的、中間要合併的、後面不碰到的。
+- 結尾在新的開頭之前：直接放
+- 有重疊：併進新的那段
+- 剩下的直接放
+! 剛好碰到也算重疊，所以比較要用 <=。
+~~~
+def insert(self, intervals, newInterval):
+    result = []
+    start = newInterval[0]
+    end = newInterval[1]
+    i = 0
+    n = len(intervals)
+    while i < n and intervals[i][1] < start:
+        result.append(intervals[i])
+        i += 1
+    while i < n and intervals[i][0] <= end:
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    result.append([start, end])
+    while i < n:
+        result.append(intervals[i])
+        i += 1
+    return result
+> The list is already sorted, so one pass is enough: before, overlapping, and after.
+
+@435 eraseOverlapIntervals | intervals:int[][] | int | exact
+= [[[1,2],[2,3],[3,4],[1,3]]] -> 1
+= [[[1,2],[1,2],[1,2]]] -> 2
+= [[[1,2],[2,3]]] -> 0
+= [[[1,100],[11,22],[1,11],[2,12]]] -> 2
+% [[W(lambda a: [a, a+R(1,4)], R(0,8)) for _ in range(R(1,7))]]
+# 動態規劃，最多留幾段 | n² | n
+照開頭排序，算出以每一段結尾時最多能留幾段，總數減掉它就是要刪的。
+~~~
+def eraseOverlapIntervals(self, intervals):
+    ordered = sorted(intervals, key=lambda item: item[0])
+    n = len(ordered)
+    keep = [1] * n
+    for i in range(n):
+        for j in range(i):
+            if ordered[j][1] <= ordered[i][0]:
+                keep[i] = max(keep[i], keep[j] + 1)
+    return n - max(keep)
+# 照結尾排序，早結束的先留 | n log n | n
+越早結束的，留給後面的空間越多，所以永遠先留最早結束的。
+- 照結尾排序
+- 開頭不早於目前的結尾就留下
+- 不然就刪掉
+! 要照「結尾」排，照開頭排會被一個很長的區間騙到。這題剛好碰到不算重疊。
+~~~
+def eraseOverlapIntervals(self, intervals):
+    ordered = sorted(intervals, key=lambda item: item[1])
+    removed = 0
+    end = ordered[0][0]
+    for item in ordered:
+        if item[0] >= end:
+            end = item[1]
+        else:
+            removed += 1
+    return removed
+> I always keep the interval that ends first, because it leaves the most room for the rest.

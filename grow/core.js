@@ -173,6 +173,22 @@
   }
 
   // ---- 今天要做什麼 ----
+  // 做過 3 題以上，而且至少四成卡過（看提示、看解答、複習忘記）的題型，最多兩個
+  function weakTopics(events, cat) {
+    const stuck = {}, solved = {}, by = {};
+    events.forEach(function (e) {
+      if (!cat.lc[e.id] || (e.k !== "lc" && e.k !== "rv")) return;
+      if (e.k === "lc") solved[e.id] = true;
+      if (e.k === "lc" ? e.how && e.how !== "self" : !e.ok) stuck[e.id] = true;
+    });
+    Object.keys(solved).forEach(function (id) {
+      const t = cat.lc[id].topic, x = by[t] = by[t] || { topic: t, solved: 0, stuck: 0 };
+      x.solved++;
+      if (stuck[id]) x.stuck++;
+    });
+    return Object.values(by).filter(function (x) { return x.solved >= 3 && x.stuck / x.solved >= 0.4; })
+      .sort(function (a, b) { return b.stuck / b.solved - a.stuck / a.solved || b.solved - a.solved; }).slice(0, 2);
+  }
   function dueReviews(s, cat, today) {
     return Object.keys(s.lc).filter(function (id) { return s.lc[id].due && s.lc[id].due <= today; })
       .sort(function (a, b) { return s.lc[a].due < s.lc[b].due ? -1 : s.lc[a].due > s.lc[b].due ? 1 : cat.lc[a].num - cat.lc[b].num; });
@@ -286,6 +302,6 @@
     XP: XP, MIN: MIN, REVIEW_STEPS: REVIEW_STEPS, RETELL_AFTER: RETELL_AFTER, LEVEL_XP: LEVEL_XP, RANKS: RANKS,
     isoLocal: isoLocal, addDays: addDays, diffDays: diffDays, weekday: weekday, weekStart: weekStart, isDate: isDate, activeDays: activeDays,
     defaults: defaults, fold: fold, level: level, catalog: catalog, remaining: remaining, weekPlan: weekPlan,
-    dueReviews: dueReviews, nextEnglish: nextEnglish, todayTasks: todayTasks, clean: clean, merge: merge, newId: newId,
+    weakTopics: weakTopics, dueReviews: dueReviews, nextEnglish: nextEnglish, todayTasks: todayTasks, clean: clean, merge: merge, newId: newId,
   };
 })(typeof window !== "undefined" ? window : globalThis);

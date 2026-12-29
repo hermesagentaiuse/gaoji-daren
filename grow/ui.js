@@ -1,6 +1,7 @@
 // 養成系統的畫面：首頁養成區、#/career 計畫、#/leetcode、#/english、#/interview
 (function () {
-  const C = window.GROW_CORE, LC = window.GROW_LEETCODE, EN = window.GROW_ENGLISH, IV = window.GROW_INTERVIEW, ROOM = window.GROW_ROOM;
+  const C = window.GROW_CORE, LC = window.GROW_LEETCODE, EN = window.GROW_ENGLISH, IV = window.GROW_INTERVIEW, ROOM = window.GROW_ROOM, LAB = window.GROW_LAB;
+  const VERSION = new URL(document.currentScript.src).searchParams.get("v");
   const cat = C.catalog(LC.list, EN.list, IV.list);
   const KEY = "gaoji-daren-grow", BACKUP_KEY = "gaoji-daren-grow-backup";
   const DIFF = { E: "簡單", M: "中等", H: "困難" };
@@ -55,6 +56,23 @@
   const head = function (title, sub, back) {
     return '<div class="page-head">' + (back ? '<a class="back-link" href="' + back[0] + '">← ' + esc(back[1]) + "</a>" : "") + "<h2>" + title + '</h2><p class="page-sub">' + sub + "</p></div>";
   };
+  function speak(text, rate) {
+    if (!window.speechSynthesis) { toast("這個瀏覽器不能朗讀。"); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().find(function (x) { return /^en[-_]US/.test(x.lang); });
+    u.lang = "en-US";
+    u.rate = rate || 1;
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+  const BACKUP_DAYS = 14;
+  function backupNote(d) {
+    if (state.events.length < 20) return "";
+    let last = null;
+    try { last = localStorage.getItem(BACKUP_KEY); } catch (e) { return ""; }
+    if (last && C.diffDays(last, d) < BACKUP_DAYS) return "";
+    return '<p class="g-note">' + (last ? "上次備份是 " + md(last) : "進度還沒備份過") + '，清掉瀏覽器資料就會不見。<a class="g-link" href="#/career">去備份</a></p>';
+  }
   const warn = function () { return storageOk ? "" : '<p class="g-note g-warn">這個瀏覽器現在不能存檔，關掉分頁紀錄就會消失。</p>'; };
   const taskInfo = function (t) {
     if (t.kind === "lc") { const p = cat.lc[t.id]; return { icon: "💻", label: "LeetCode 新題", title: p.num + ". " + p.title, href: "#/leetcode/" + t.id, min: C.MIN.lc }; }
@@ -115,7 +133,7 @@
       (day.rest && !day.n ? '<p class="g-box">今天休息。不扣分，明天再來。 <button type="button" data-act="unrest">還是想做</button></p>' :
         showSmall ? '<div class="g-box"><b>那就做一件 2 分鐘的：</b><p class="g-small">' + esc(small) + '</p><div class="g-row"><button type="button" class="g-main" data-act="small">做完了</button><button type="button" data-act="swap">換一件</button><button type="button" data-act="rest">今天休息</button></div></div>' :
           '<div class="g-row"><button type="button" data-act="tired">今天沒力氣</button><a class="g-link" href="#/career">看整個計畫</a></div>') +
-      warn() + "</div></div>" +
+      warn() + backupNote(d) + "</div></div>" +
       '<div class="g-level"><div><strong>等級 ' + L.n + "　" + L.rank + "</strong><span>" + s.xp + " 分</span></div>" + bar(L.into, L.need) +
       "<p>" + (next ? "再 " + (next[0] - s.xp) + " 分，得到" + next[2] : "房間都齊了，再 " + (L.need - L.into) + " 分升下一級") + "。分數只加不扣。</p></div>" +
       '<div class="g-two"><div><h3>三條技能線</h3><ul class="g-lines">' + lines(s).map(function (x) { return '<li><a href="' + x[4] + '"><span>' + x[0] + " " + x[1] + "</span>" + bar(x[2], x[3]) + "<b>" + x[2] + " / " + x[3] + "</b></a></li>"; }).join("") + "</ul></div>" +
@@ -203,9 +221,9 @@
       const status = r ? (isDue ? "該複習了" : r.due ? "下次複習 " + md(r.due) : "學會了") : "";
       let html = '<li id="' + p.id + '" class="g-prob' + (r ? " done" : "") + (isOpen ? " open" : "") + '"><a class="g-prob-head" href="#/leetcode' + (isOpen ? "" : "/" + p.id) + '"><b>' + p.num + '</b><span>' + esc(p.title) + '</span><i class="g-d' + p.diff + '">' + DIFF[p.diff] + "</i><em" + (isDue ? ' class="due"' : "") + ">" + status + "</em></a>";
       if (isOpen) {
-        html += '<div class="g-prob-body"><div class="g-row"><a class="btn" target="_blank" rel="noopener" href="' + p.url + '">到 LeetCode 作答 ↗</a><details><summary>卡住了，看提示</summary><p>' + esc(p.hint) + "</p></details></div>";
+        html += '<div class="g-prob-body"><div class="g-row"><a class="btn" target="_blank" rel="noopener" href="' + p.url + '">到 LeetCode 作答 ↗</a><details><summary>卡住了，看提示</summary><p>' + esc(p.hint) + '</p></details></div><div id="g-lab" class="g-lab"></div>';
         if (!r) {
-          html += '<form id="g-lc"><fieldset><legend>怎麼做出來的</legend><div class="g-row">' + Object.keys(HOW).map(function (h, i) { return '<label class="g-pick"><input type="radio" name="how" value="' + h + '"' + (i ? "" : " checked") + ">" + HOW[h] + "</label>"; }).join("") + '</div></fieldset><label>用英文寫一兩句解法（選填，＋5 分，面試時就是這樣講）<textarea name="say" rows="3" maxlength="2000" placeholder="I used a hash map to …"></textarea></label><button class="g-main">做完了，記下來</button></form>';
+          html += '<form id="g-lc"><fieldset><legend>怎麼做出來的</legend><div class="g-row">' + Object.keys(HOW).map(function (h, i) { return '<label class="g-pick"><input type="radio" name="how" value="' + h + '"' + ((LAB.seen(p.id) ? h === "answer" : !i) ? " checked" : "") + ">" + HOW[h] + "</label>"; }).join("") + '</div></fieldset><label>用英文寫一兩句解法（選填，＋5 分，面試時就是這樣講）<textarea name="say" rows="3" maxlength="2000" placeholder="I used a hash map to …"></textarea></label><button class="g-main">做完了，記下來</button></form>';
         } else {
           const e = state.events.find(function (x) { return x.k === "lc" && x.id === p.id; });
           html += '<p class="g-note">' + md(r.d) + " 完成，" + HOW[r.how || "self"] + "。</p>" + (e && e.say ? '<blockquote lang="en">' + esc(e.say) + "</blockquote>" : "");
@@ -218,10 +236,13 @@
       return html + "</li>";
     };
     const list = LC.list.filter(function (p) { return p.tier === lcTier; });
+    const weak = C.weakTopics(state.events, cat);
+    const topicName = function (id) { return LC.topics.find(function (t) { return t.id === id; }).name; };
     const solved = function (l) { return l.filter(function (p) { return s.lc[p.id]; }).length; };
     const tab = function (id, name) { const l = LC.list.filter(function (p) { return p.tier === id; }); return '<button type="button" data-tier="' + id + '" aria-pressed="' + (lcTier === id) + '">' + name + " " + solved(l) + "/" + l.length + "</button>"; };
     box.innerHTML = '<div class="page">' + head("💻 LeetCode 刷題", "做完按一下，系統會在第 3、14、45 天提醒你複習。") + warn() +
       (due.length ? '<section class="g-card"><h3>該複習的 ' + due.length + ' 題</h3><ul class="g-tasks">' + due.slice(0, 6).map(function (id) { const p = cat.lc[id]; return '<li><a href="#/leetcode/' + id + '"><span class="g-ico">🔁</span><span>' + p.num + ". " + esc(p.title) + "</span><em>複習</em></a></li>"; }).join("") + "</ul>" + (due.length > 6 ? '<p class="g-note">先做這幾題，剩下的明天再說。</p>' : "") + "</section>" : "") +
+      (weak.length ? '<section class="g-card"><h3>最近比較卡的題型</h3><ul class="g-plain">' + weak.map(function (w) { return "<li><b>" + topicName(w.topic) + "</b>：做過 " + w.solved + " 題，" + w.stuck + " 題看過提示、解答或複習時忘了</li>"; }).join("") + '</ul><p class="g-note">複習時先挑這幾類，把解法用自己的話講一遍。</p></section>' : "") +
       '<div class="g-tabs">' + tab("core", "必做") + tab("sprint", "衝 Google") + "</div>" +
       LC.topics.map(function (t) {
         const l = list.filter(function (p) { return p.topic === t.id; });
@@ -236,7 +257,21 @@
       if (t.dataset.rv) record("rv", open.id, { ok: t.dataset.rv === "1" });
       if (t.dataset.undo) undo(t.dataset.undo);
     };
-    const form = document.getElementById("g-lc");
+    const form = document.getElementById("g-lc"), lab = document.getElementById("g-lab");
+    if (lab) LAB.mount(lab, open, {
+      version: VERSION, toast: toast, speak: speak,
+      onSeen: function () { const f = document.getElementById("g-lc"); if (f) f.how.value = "answer"; },
+      onPass: function (at) {
+        const f = document.getElementById("g-lc");
+        if (!f) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "g-main";
+        b.textContent = "把這題記成完成";
+        b.onclick = function (e) { e.stopPropagation(); f.scrollIntoView({ block: "center" }); f.say.focus({ preventScroll: true }); };
+        at.appendChild(b);
+      },
+    });
     if (form) form.onsubmit = function (e) {
       e.preventDefault();
       const say = form.say.value.trim();
@@ -380,13 +415,8 @@
       const b = e.target.closest("button");
       if (b && b.dataset.undo) undo(b.dataset.undo);
       if (!b || b.dataset.say === undefined) return;
-      if (!window.speechSynthesis) { toast("這個瀏覽器不能朗讀。"); return; }
-      speechSynthesis.cancel();
-      if (b.dataset.say === "0") return;
-      const u = new SpeechSynthesisUtterance(l.text), v = speechSynthesis.getVoices().find(function (x) { return /^en[-_]US/.test(x.lang); });
-      u.lang = "en-US"; u.rate = +b.dataset.say;
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
+      if (b.dataset.say === "0") { if (window.speechSynthesis) speechSynthesis.cancel(); return; }
+      speak(l.text, +b.dataset.say);
     };
   }
 
@@ -432,12 +462,8 @@
       const b = e.target.closest("button");
       if (b && b.dataset.undo) undo(b.dataset.undo);
       if (!b || !b.dataset.say) return;
-      if (!window.speechSynthesis) { toast("這個瀏覽器不能朗讀。"); return; }
-      speechSynthesis.cancel();
       const shown = box.querySelectorAll(".g-prompts li:not([hidden])");
-      const u = new SpeechSynthesisUtterance(shown.length ? shown[shown.length - 1].textContent : q.prompts[0]);
-      u.lang = "en-US";
-      speechSynthesis.speak(u);
+      speak(shown.length ? shown[shown.length - 1].textContent : q.prompts[0]);
     };
   }
 
@@ -459,7 +485,7 @@
       box.appendChild(wrap);
       show(wrap, function () { PAGES[name](wrap, id); });
       const target = name === "leetcode" && id && document.getElementById(id);
-      if (target) target.scrollIntoView({ block: "center" });
+      if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
     },
   };
 })();

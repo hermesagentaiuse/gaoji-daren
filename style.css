@@ -558,6 +558,9 @@ body {
 /* ---------- 手機 ---------- */
 @media (max-width: 860px) {
   .menu-toggle { display: block; }
+  .brand { min-width: 0; }
+  .brand > :last-child { min-width: 0; }
+  .tagline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .layout { flex-direction: column; }
   .sidebar {
     position: fixed;
