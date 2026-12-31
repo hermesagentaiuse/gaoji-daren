@@ -1,5 +1,5 @@
 {
- "updated_at": 1798714294,
+ "updated_at": 1798747219,
  "restaurants": [
   {
    "id": 10,
@@ -720,7 +720,7 @@
    "signature": [],
    "price_min": 1400,
    "price_max": 2000,
-   "business_status": "CLOSED_TEMPORARILY",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/Ad89mV4zGTs9Bmwc7?g_st=ipc",
@@ -2346,7 +2346,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
-   "business_status": "CLOSED_TEMPORARILY",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/eTY9A2H1zeUV57NS6",
@@ -4233,33 +4233,6 @@
    ]
   },
   {
-   "id": 183,
-   "name": "大順口食堂(蚵腸麵線）",
-   "city": "桃園市",
-   "district": "平鎮區",
-   "address": "324桃園市平鎮區湧豐里南豐路8號",
-   "lat": 24.9002747,
-   "lng": 121.2106154,
-   "place_id": "ChIJna72fo8iaDQRmKsXl3f4OMw",
-   "cuisines": [
-    "銅板小吃"
-   ],
-   "signature": [
-    "蚵仔麵線",
-    "大腸麵線"
-   ],
-   "price_min": 1,
-   "price_max": 200,
-   "business_status": "OPERATIONAL",
-   "sources": [
-    {
-     "url": "https://maps.app.goo.gl/cmNeb7U7nqxzgKQF6?g_st=ic",
-     "label": "",
-     "evidence": "Google Maps 店家連結：324, Taoyuan City, Pingzhen District, Yongfeng Village, Nanfeng Rd, 8號大順口食堂(蚵腸麵線）"
-    }
-   ]
-  },
-  {
    "id": 184,
    "name": "逸匯 Yi Social 全日餐廳（臺北洲際酒店）",
    "city": "台北市",
@@ -5708,7 +5681,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://www.threads.com/share/_uEnxm-nZ",
@@ -5734,7 +5707,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5760,7 +5733,7 @@
    ],
    "price_min": null,
    "price_max": null,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5786,7 +5759,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5814,7 +5787,7 @@
    ],
    "price_min": 140,
    "price_max": 220,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5840,7 +5813,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5868,7 +5841,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5895,7 +5868,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5925,7 +5898,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5949,7 +5922,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -5973,7 +5946,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6000,7 +5973,7 @@
    ],
    "price_min": null,
    "price_max": null,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6030,7 +6003,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6054,7 +6027,7 @@
    "signature": [],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "https://maps.app.goo.gl/THpDkZw4EM9Lus419?g_st=ic",
@@ -6084,7 +6057,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6114,7 +6087,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6143,7 +6116,7 @@
    ],
    "price_min": 600,
    "price_max": 600,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6172,7 +6145,7 @@
    ],
    "price_min": 600,
    "price_max": 1200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6201,7 +6174,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6228,7 +6201,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6255,7 +6228,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6281,7 +6254,7 @@
    ],
    "price_min": null,
    "price_max": null,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6310,7 +6283,7 @@
    ],
    "price_min": 400,
    "price_max": 600,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6339,7 +6312,7 @@
    ],
    "price_min": 200,
    "price_max": 400,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
@@ -6368,7 +6341,7 @@
    ],
    "price_min": 1,
    "price_max": 200,
-   "business_status": "",
+   "business_status": "OPERATIONAL",
    "sources": [
     {
      "url": "",
