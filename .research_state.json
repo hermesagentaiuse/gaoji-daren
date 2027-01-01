@@ -60,7 +60,8 @@
   "reliability-map-ua-mappo-2026",
   "contract-shielding-safe-marl-2026",
   "dual-timescale-uav-comms-2026",
-  "wand-wind-navigation-2026"
+  "wand-wind-navigation-2026",
+  "comm-free-predictive-safety-2026"
  ],
- "last_run": "2026-12-31"
+ "last_run": "2027-01-01"
 }

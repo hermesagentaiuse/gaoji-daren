@@ -11487,6 +11487,274 @@
     "限制與警惕（對你論文最有用的部分）：風剖面全部空間均一、不模擬障礙尾流／回流（作者自列未來工作）；實飛僅室內風扇場景、20 次試飛；明說「無延遲補償、無濾波」——這三點正好是你「延遲受限多機 MARL」與「風場保真度」章節的切入點與可引用缺口。",
     "閱讀路徑建議：今天只讀兩段——§III-A 式 (6)–(8)＋Fig. 2（擾動加速度定義＋TCN 因果結構）與 Table II＋§IV-B 末段（反向側風實驗）；其餘是主線的工程實作。明天接 kaushal-turbulent-vio 時，用「顯式估計 vs 隱性穩健」這個座標讀會快很多。"
    ]
+  },
+  {
+   "pid": "comm-free-predictive-safety-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "Predictive Safety Filtering for Communication-Free Learning-Based Nonlinear Multi-Agent Systems",
+   "arxiv_id": "2612.07311",
+   "year": 2026,
+   "venue": "arXiv 2026-12（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "針對有限感測下非線性多代理系統的學習式控制，提出「免通訊」預測安全濾波器：每個代理各自求解一個局部預測最佳化問題、計算一條可行的應變軌跡（contingency trajectory），來認證或修改自身政策建議的控制輸入；只要所有代理遵循共同的安全集更新與應變執行規則，此機制即保證遞迴可行（recursive feasibility）與碰撞避免，且與政策品質無關。全程不需要代理之間交換控制輸入、參考狀態或預測軌跡。",
+   "builds_on": [
+    "cbf-theory",
+    "contract-shielding-safe-marl-2026"
+   ],
+   "influenced": [],
+   "why_for_reader": "正好站在你兩條主軸的交會點——「安全×通訊約束」：contract-shielding-safe-marl-2026 還花通訊預算做兩階段護欄，這篇更進一步——安全保證完全不需要代理間通訊，每個代理用局部預測最佳化獨立認證／修改輸入，遞迴可行與碰撞避免和政策品質脫鉤。對你的延遲受限多 UAV 場景，這是「通訊完全不可靠時安全層能多保守」的極端參考點，與 CBF 安全盾、契約護欄三條路線直接可比。",
+   "verified": true,
+   "easy_read": [
+    {
+     "sec": "🎯 目標",
+     "body": "先想一個生活場景：一個倉庫裡有二十幾台無人搬運車（AGV）同時跑，每台車有自己的任務目標，但通道就那麼寬。你沒有跟隊友對話的對講機（或者對講機收訊很差），每一台車只能靠車上的感測器看到「附近幾公尺內」有哪幾台車、哪些貨架。問題來了：讓每台車自己用學習式控制器（神經網路看地圖決定往哪開）規劃路徑，它們常常會「撞」——因為每台車都只顧自己最快到達目標，沒人保證兩台車的下一步不會走到同一格。傳統安全做法是「安全濾波器」：在學習控制器前面加一層檢查，把危險的動作擋下來或改掉。但傳統安全濾波器多半假設「大家互相講得到話」——要即時拿到所有鄰居的完整狀態與意圖，車一多、通訊一差，這層檢查就爆掉（算不動、或收不到資料）。這篇論文（Lübeck 大學，2026 年 12 月）要解的就是這個極端版本：「完全不對講」——每台車不傳任何控制指令、不傳參考狀態、不傳預測軌跡給鄰居，只靠「自己感測到的鄰居當前狀態」＋「一套大家事先約好的共同規則」，就要同時保證兩件事：(1) 不撞車（碰撞避免），(2) 安全檢查永遠算得出解（遞迴可行）。而且這個保證「跟學習控制器品質無關」——哪怕神經網路學得很爛、亂給指令，安全層還是擋得住。這正是你通訊延遲／延遲受限多機場景的鏡子：當通訊不可靠到「等於沒有」時，安全還能保得住嗎？"
+    },
+    {
+     "sec": "🔑 方法核心",
+     "body": "三個零件、三個比喻。第一，「煞車泡泡」（生成集）：每台車依自己現在的速度與狀態，算出一個「假設我現在開始煞車、最多還會衝多遠」的安全泡泡半徑——速度越快、泡泡越大。白話：就像你騎車時知道「以現在車速煞車需要幾公尺」，把這段距離畫成一個圈。這個圈術語叫生成集，半徑公式把車身＋一個採樣週期的加速＋後續煞車距離都算進去。第二，「瓜分地板」（活躍集＋分離超平面）：光有自己的泡泡不夠，兩台車的泡泡不能重疊，否則還是會撞。怎麼在不講電話的情況下讓兩台車「約好各站各的」？用一條「中線」——兩台車各自從自己感測到的鄰居狀態，用同一套幾何公式算出一條虛擬中線（分離超平面），各自待在中線自己這一側。像兩個路口互不相識的駕駛，靠「靠右行」這個共同規則各自靠邊，不用對話也不會對撞。這套中線規則就是「事先約好的共同規則」（離線設計好、寫進每台車的規則裡），不是線上通訊。第三，「預演一條安全備用路徑」（應變憑證＋預測最佳化）：每台車把學習控制器給的指令當成「提案」，然後在自己的安全泡泡裡，用模型預測控制（MPC，一種「往後推演幾步、挑一個可行方案」的最佳化）算一條「應變軌跡」——一條從當前狀態出發、最終停在安全equilibrium（安全煞停點）的可行路徑，而且這條路徑的「尾巴」要剛好接得上下一步的安全泡泡（術語叫尾部包含，確保明天這條路徑還可行）。最佳化的目標不是「飛得最快」，而是「盡量不要更動學習控制器的提案」（最小化干預）——像副駕：只有駕駛的動作真的危險時才接手微調，沒事就讓駕駛自己開。關鍵設計：學習控制器提案只出現在最佳化的「目標函數」，不出現在「可行條件」裡——所以不管提案多爛，安全層永遠算得出解，保證不會因為學習器搞砸而讓安全檢查當機。這就是「跟控制器品質無關」 guarantees 的來源。"
+    },
+    {
+     "sec": "🛠️ 實際跑起來",
+     "body": "實驗場景是一個 30 公尺×30 公尺的倉庫，擺 14 個長方貨架，20 到 25 台機器人，起點與目標隨機分派（要避開初始就重疊）。每台的動態用「單輪車模型」（一種簡化機器人模型：只能往前開＋原地轉，像一台不能倒車的方向盤車）：位置＋航向＋速度當狀態，加速度＋角速度當輸入。物理限制：速度 0 到 1.1 m/s、加速度 -2.5 到 1.5 m/s²、角速度不超過 1.8 rad/s，車身半徑 0.35 公尺，每 0.15 秒更新一次指令（不允許倒退、但可原地轉）。到達目標的標準是「位置誤差 < 0.25 公尺」，不要求對準航向；到達後就煞停、變成一個新的固定障礙物擋住後面的車。每集最長 300 個更新週期（45 秒）。學習控制器用 Soft Actor-Critic（SAC，一種強調探索的演算法）：兩個 128 個神經元的隱藏層、學習率 3×10⁻⁴、折扣係數 0.99、批量 256、探索係數 0.05，在 20 個平行環境裡訓練。觀測 93 維：自己的狀態＋目標、3 個運動歷史、感測半徑內 16 個幾何距離量測、最多 6 台最近鄰居（不足的用遮罩補齊）、以及沿預先算好的最短路徑（Dijkstra，像 GPS 規劃路線）的 3 個前方路徑點（距離 0.7、1.5、3 公尺）。獎勵函數：每步獎勵 = 2×(縮短的路徑距離) - 0.5×採樣週期 + 50×(首次到達) - 10×(撞機器人) - 10×(撞靜止障礙)。安全濾波器這邊：應變視horizon 設 5 步，最佳化用 CasADi（一個最佳化建模工具）＋IPOPT（求解器），最多迭代 100 次、求解器 CPU 時間上限 0.1 秒——也就是說「安全檢查」每一步只準花 0.1 秒，這是即時性的硬限制。感測半徑 3.5 公尺，而且設計上特別要求「感測半徑 ≥ 2×最大泡泡半徑」：最大泡泡半徑 0.757 公尺，2×0.757 = 1.514 < 3.5，這條不等式保證「只要兩台車的泡泡會重疊，它們一定互相看得見」——所以不會出現「看不到的車突然闖進我的安全泡泡」這種漏網之魚。"
+    },
+    {
+     "sec": "📊 實驗",
+     "body": "數字全部從全文擷取。Filtered（有安全濾波器）跟 Unfiltered（沒有）兩套 RL 各用 5 個獨立隨機種子訓練，環境設定＋訓練預算完全相同，每套收集 300 萬個機器人轉移；評測時凍結最終政策，在同一組 100 個「訓練時沒用過的」隨機場景上確定性執行。Table 1（5 次訓練的平均±標準差）：「Individual robot arrival 個人到達率」Filtered 99.37±0.26%、Unfiltered 99.94±0.05%；「Collision-free individual arrival 無碰撞個人到達」Filtered 99.37±0.26%、Unfiltered 83.21±4.82%；「Fleet completion without any collision 整隊零碰撞完成率」Filtered 89.20±3.35%、Unfiltered 12.20±7.60%；「Mean arrival time 平均到達時間」Filtered 11.32±0.05 秒、Unfiltered 10.58±0.09 秒；「Training wall-clock time 訓練wall-clock時間」Filtered 5.41±0.12 小時、Unfiltered 1.72±0.01 小時。白話解讀：個人到達率兩邊都很高（99% 以上），但「整隊一台都不撞」的完成率，Filtered 是 89.20%、Unfiltered 只有 12.20%——差了 7 個百分點多，這就是安全濾波器最戲劇性的貢獻。而且訓練期＋評測期全程「零機器人對機器人、零機器人對障礙碰撞」，印證了理論 guarantee。代價也很清楚：到達時間從 10.58 拉到 11.32 秒（慢 0.74 秒，因為濾波器常常要求「等讓一下」），訓練時間從 1.72 拉到 5.41 小時（因為每步都要解 0.1 秒的 NLP）。作者很誠實地補了一句：Filtered 的「整隊完成率」 deficit（89.20% 而不是 100%）反映的是「有車沒到達」（超時或卡住），不是「碰撞」——安全 guarantee 不保證「每台車都到達」也不保證「沒有 deadlock（大家互卡住）」，這兩點不在 guarantee 範圍內，是未來的工作。"
+    },
+    {
+     "sec": "🔗 跟你論文的關聯",
+     "body": "你的論文場景：多 UAV、通訊延遲、抗風、MAPPO baseline，以及你正在讀的安全／CBF 線（cbf-theory、contract-shielding-safe-marl-2026、reliability-map-ua-mappo-2026）。這篇給你四樣東西。一、「免通訊安全」的極端對照組：你的 MARL 主線是「共享更多資訊來換取協作」，這篇是「完全不對講、只靠共同規則＋本地感測也能保安全」。兩者構成一個光譜的兩端——你的延遲感知線在光譜中間（通訊有延遲但還能用），這篇在「通訊等於零」的極端。審稿人若問「你的通訊方案在延遲大到不行時還安全嗎」，這篇就是最佳引用：它證明「安全不必然依賴通訊」。二、與你 CBF／shielding 線的直接對照：你讀過的 contract-shielding-safe-marl-2026 用「契約＋CBF（控制屏障函數）」在 RL 上包安全層，這篇用「MPC 預測最佳化」包安全層。兩條路都叫 safety filter，但機制不同：CBF 是「解一個 feasibility 問題、要求控制輸入讓屏障函數導數為負」（即時、幾何）；這篇是「往後推演 5 步、解一個帶終端平衡＋尾部包含的 NLP」（有預測、有備用路徑）。你的論文可以把兩者並列成「reactive shielding（CBF）vs proactive predictive filter（MPC）」兩類，講清楚取捨。三、抗風的缺口（也是你的機會）：這篇的 Assumption 1 白紙黑字寫「exact dynamics、no model mismatch、no measurement noise、no external disturbances」——也就是「假設沒有風」。你的抗風線（wind-aware-ppo-2026、GustPilot、WAND）正好補這一塊：把「風擾動估計」接進這篇的「免通訊安全濾波器」，是一個現成的、可寫進論文 future work 的研究缺口。四、延遲的鏡子：這篇每步只準解 0.1 秒 NLP（求解器 CPU 時間上限），在你的多機場景裡，若把這台車上機、還要跟隊友算共同中線，「0.1 秒夠不夠＋中線規則在延遲下還一不一致」正是你 delay-aware MARL 線可以填的缺口。"
+    },
+    {
+     "sec": "🧭 之後的路線",
+     "body": "今天不用翻原文。想複習只看兩段：(1) §3.2–3.4 的「應變憑證＋尾部包含＋式 (28) 的最佳化」——看懂「提案只進目標函數、不進可行條件」這一句話，整篇「跟控制器品質無關」guarantee 就通了，這是全文的鑰匙。(2) Table 1 與 §5.4 末段——「89.20% vs 12.20% 整隊零碰撞完成率」＋「作者坦白 deficit 是沒到達不是碰撞、deadlock 不在 guarantee 裡」，這是全文最誠實也最好引用的數字。明天為什麼會更容易：同階段的下一篇（when-to-act-comm-eff-2026）講的是「何時該通訊／通訊效率」——帶著今天這篇「完全不需要通訊也能保安全」的極端座標過去，你會一眼看出「通訊頻寬該花在刀口上」這條線跟「免通訊安全」的取捨關系，讀整個 stage③ 都會快一截。費曼第一題先想著：為什麼「學習控制器的提案只出現在目標函數、不出現在可行條件」就能保證「不管提案多爛、安全濾波器永遠算得出解」？如果反過來把提案塞進可行條件，會壞在哪？"
+    }
+   ],
+   "study_kit": {
+    "source_verified": {
+     "method": "arXiv PDF 全文下載 + pypdf 逐頁文字擷取，read_file 分段從頭讀到尾",
+     "read_at": "2027-01-01",
+     "note": "已完整讀過全文 7 頁、767 行、34,606 字元：PAGE 1 標題頁＋摘要＋§1 引言，PAGE 2–3 §2 問題設定＋§3 方法（式 1–31、假設 1–3、引理 6），PAGE 4 §4 系統理論分析（定理 7＋證明），PAGE 5–6 §5 模擬研究（§5.1 倉庫環境、§5.2 SAC 控制器與獎勵式 39、§5.3 濾波器實作、§5.4 結果＋Table 1），PAGE 7 §6 結論＋參考文獻 [1]–[22] 最後一行。含 Table 1 全部數字與 Fig. 1 圖說。",
+     "pages": 7,
+     "chars": 34606
+    },
+    "pre_read_questions": [
+     "這篇的核心主張是「免通訊也能保安全」。你猜它靠什麼取代「鄰居間即時通訊」？是「事先約好的共同規則」還是「某個隱藏的中心協調者」？這個替代方案在哪些情況下會失敗？",
+     "安全濾波器的最佳化目標函數是「最小化對學習控制器提案的干預」。你猜為什麼不把「到達目標」也放進目標函數？如果把任務目標塞進安全濾波器的目標，會威脅到哪個 guarantee？",
+     "論文說 guarantee「跟學習控制器品質無關」。你猜這個 guarantee 的數學來源是哪個設計——是「提案只進目標函數、不進可行條件」，還是「尾部包含」，還是兩者都有？拿掉其中一個會壞在哪？"
+    ],
+    "pass1_five_c": {
+     "category": "理論／控制類（math.OC）：非線性多系統的多代理安全濾波器；MPC 預測最佳化＋共同安全集更新＋SAC 學習控制器。arXiv:2612.07311v1（2026-12-04），Lübeck 大學電氣與醫學工程研究所（Studt、Schildbach）。",
+     "context": "延伸三條線：(1) 安全濾波器／shielding（Wabersich & Zeilinger 2021 的 predictive safety filter、ElSayed-Aly 2021 的 safe MARL via shielding、El Yamani 2026 的 predictive shielding）；(2) 免通訊／分散式碰撞避免（van den Berg 2011 的 ORCA/RVO reciprocal collision avoidance、Wang 2017 的 barrier certificates）；(3) 多代理安全集建構（作者自己的 Schildbach 2026 CMC、Studt & Schildbach 2026a/b）。直接接連你讀過的 cbf-theory 與 contract-shielding-safe-marl-2026（CBF-based shielding）——這篇的差異化是「用 MPC 預測最佳化取代 CBF 屏障、用共同安全集更新取代鄰居通訊」。",
+     "correctness": "自洽且可驗證：(i) 定理 7 的_recursive feasibility＋碰撞避免證明有明確假設（假設 1 exact dynamics、假設 2 共同規則、假設 3 可重建生成集、假設 5 初始可行）＋引理 6（安全集更新相容性）支撐，證明骨架是「構造 shifted candidate＋尾部包含＋歸納」；(ii) 感測條件 Rs ≥ 2Rmax（3.5 ≥ 2×0.757）白紙黑字給出不等式，保證「泡泡重疊必被感測」；(iii) 實驗有 5 seeds、3M transitions、100 個保留場景、mean±std 回報。限制（作者自認＋我補充）：假設 1 明確排除 model mismatch／量測噪聲／external disturbances（即無風、無感測誤差）；不保證 task completion 與 deadlock avoidance；僅 simulation、無實機。",
+     "contributions": "(i) 首個「免通訊」的 MPC-based predictive safety filter，用於 learning-based 控制的非線性多系統，同時 guarantee 遞迴可行＋碰撞避免；(ii) 把既有的安全集更新規則（分離超平面＋bootstrap 約束）整合進預測輸入認證，只需本地量測的鄰居當前狀態、不需交換輸入／參考／未來計劃；(iii) 在 stated 假設下的遞迴可行＋安全性分析，獨立於 learned policy 品質；(iv) 非線性 unicycle 動態的倉庫導航研究，相同獎勵設定下比較 filtered vs unfiltered RL。",
+     "clarity": "結構緊湊：§1 引言（三條線＋contributions）→§2 問題設定（動態、碰撞定義、感測鄰域、假設 1–2、目標）→§3 方法（§3.1 生成集／活躍集、§3.2 應變憑證、§3.3 感測下安全集更新、§3.4 本地安全濾波器最佳化式 28、§3.5 復現執行＋fallback）→§4 系統理論（假設 5、引理 6、定理 7＋證明）→§5 模擬（倉庫、SAC、濾波器實作、結果 Table 1）→§6 結論。圖與式對應緊湊，關鍵假設與不等式全部明列。"
+    },
+    "pass2_sections": [
+     {
+      "sec": "Abstract＋§1 Introduction（含 contributions）",
+      "read": true,
+      "key": "問題：RL 優化累積獎勵但不保證硬安全約束；安全濾波器把「性能決策（policy）」與「安全認證（filter）」分開。多代理裡安全認證被「獨立選擇的輸入之間的耦合」 complicated：中心化認證需要即時 joint state/action 資訊＋計算量隨 joint 系統維度 grow，在通訊頻寬／可靠度受限時效能爆掉。既有免通訊做法：reciprocal velocity 碰撞避免（ORCA/RVO）或 decentralized shielding，兩者都不用「帶 explicit 非線性動態的 online receding-horizon 最佳化」。decentralized barrier-based 濾波器（Wang 2017）把 nominal 輸入透過 local 安全約束修改，但「分散約束不保證 joint feasibility」——dense 配置下 simultaneous barrier 約束可能不相容→local 最佳化 infeasible。本文主張：首個 MPC-based predictive safety filter，在有限本地感測＋無 online 鄰居通訊下同時 guarantee 遞迴可行＋碰撞避免（需所有-agent 遵循 prescribed 共同規則集）。"
+     },
+     {
+      "sec": "§2 Problem Formulation（動態、碰撞、感測、假設 1–2、目標）",
+      "read": true,
+      "key": "M 個 agent、離散-time 非線性動態 xi(t+) = fi(xi(t), ui(t))。位置 pi(t)、佔據區域 Bi(t) = B(pi(t), ri)（車身半徑 ri）。無碰撞：Bi(t) ⊆ Wfree、Bi(t) ∩ Bj(t) = ∅ ⇔ ‖pi - pj‖ > ri + rj。每個 agent：自己狀態＋量測感測半徑 Rs 內的鄰居，感測鄰域 Ni(t) = {j : ‖pj - pi‖ ≤ Rs}。無 online 鄰居通訊（不交換輸入、參考、預測軌跡）。學習控制器 uL_i(t) = π_θi(o_i(t))，不假設滿足安全，提案交給 local 安全濾波器處理。假設 1（exact dynamics 與量測）：動態 exact、自己＋Ni(t) 內所有 agent 的當前狀態無誤差量測，無 model mismatch／量測噪聲／external disturbances。假設 2（共同規則集）：所有-agent 在共同採樣 instant、遵循離線約好的共同安全規則，用本地資訊實作、無 online 通訊，不要求相同 policy／參考／objective。目標：把提案 uL_i 映射到施加輸入 u_i，從 admissible 初始配置出發，closed loop 在所有後續 instant 滿足動態＋安全（式 2、4–5），獨立於提案。干預 measure 用 ‖u_i - uL_i‖²_Wi，濾波器最小化這個偏差同時認證 admissible 未來 continuation。遞迴可行：一個 instant 可行蘊含下一個 instant 可行。task completion／convergence 不是安全要求，性能歸 policy 負責。"
+     },
+     {
+      "sec": "§3.1 Generated Active Safe Sets（生成集／活躍集）",
+      "read": true,
+      "key": "安全認證用位置空間的 local 區域，區分「狀態依賴的生成集」Gi(t) = Γi(xi(t)) 與「活躍集」Si(t)（Studt & Schildbach 2026b）。生成集提供「往安全 equilibrium 做可行 fallback 機動」的區域。假設 3（locally reconstructable 生成集）：映射 Γj 與參數對所有-agent known，agent i 可從量測的 xj(t) 重建 Ni(t) 內所有 j 的 Gj(t)。活躍集 Si(t) ⊆ Gi(t) 考慮與鄰居的交互；鄰居可重建 Si(t) 的 outer representation 而不需知道 exact 幾何。pairwise disjoint 活躍集提供幾何 separation（每個 agent 的車身待在自己的活躍集裡）。"
+     },
+     {
+      "sec": "§3.2 Contingency Certificate（應變憑證）",
+      "read": true,
+      "key": "應變計畫 Xc_i(t) = (xc_i,(k|t))_{k=0}^{Nc}、Uc_i(t) = (uc_i,(k|t))_{k=0}^{Nc-1}。初始條件 xc_i,(0|t) = xi(t)（量測狀態），Follow 動態。預測車身必須待在活躍集＋無障礙 workspace：B(pc_i,(k|t), ri) ⊆ Si(t) ∩ Wfree。計畫終止於 admissible equilibrium (x̄c, ūc)：xc_i,(Nc|t) = x̄c、x̄c = fi(x̄c, ūc)，終端狀態可無限維持。尾部包含（tail inclusion）：剩餘預測車身位置要contained 在「每個預測狀態生成的集合」裡：B(pc_i,(ℓ|t), ri) ⊆ Γi(xc_i,(k|t))（k ≤ ℓ）——確保剩餘應變機動 contained 在「下一個預測狀態生成的區域」→enable 保留 feasible shifted 計畫。"
+     },
+     {
+      "sec": "§3.3 Safe Set Update Under Limited Sensing（感測下安全集更新）",
+      "read": true,
+      "key": "每個 agent 重建當前感測到的鄰居生成集、維持 local separation 或 bootstrap 約束。Pairwise 分離超平面：若 Gi、Gj 為 disjoint compact convex 集，let 分離 unit 方向 nij（從 Gi 到 Gj），aij = max_{p∈Gi} nij^T p、dij = min_{p∈Gj} nij^T p，分離邊界 bij = (aij+dij)/2，half-plane Hnew_ij = {p : nij^T p < bij}。兩個 agent 用共同 deterministic 構造→half-plane 在同一條分離邊界的兩側。生成集 disjoint 時更新 stored 分離器，否則保留舊的。有限感測＋新發現鄰居：生成集滿足 Gi(t) ⊆ B(pi(t), Rmax)；感測條件 Rs ≥ 2Rmax→感測範圍外的 agent 生成集 disjoint。鄰居可能在時刻 t 首次被發現時生成集已重疊 Gi(t)；若無分離器可用，用先前生成集做 bootstrap 約束：Bij := Gi(t-)、Bji := Gj(t-)（發現前 disjoint），每個 agent 只存自己的 bootstrap 約束。活躍集：Nov_i(t) = {j ∈ Ni(t) : Gi ∩ Gj ≠ ∅}，split 成 Nsep_i（有 valid stored 分離器）與 Nboot_i（有 valid bootstrap 約束），Si(t) := Gi(t) ∩ ∩_{j∈Nsep} Hij(t) ∩ ∩_{j∈Nboot} Bij。"
+     },
+     {
+      "sec": "§3.4 Local Safety Filter Optimization（本地安全濾波器最佳化，式 28–29）",
+      "read": true,
+      "key": "Fi(t) = 所有滿足「初始條件、動態、狀態／輸入約束、車身包含（式 15）、終端 equilibrium、尾部包含（式 17）」的應變憑證 ζi = (Xc, Uc, x̄c, ūc) 的集合。agent i 求解：minimize ‖uc_i,(0|t) - uL_i(t)‖²_Wi，subject to ζi(t) ∈ Fi(t)（式 28）。施加輸入 ui(t) = uc,*(0|t)（式 29）。關鍵：學習提案只出現在 objective、不出現在 feasible set Fi(t)→改變 policy 或提案永遠不能讓 feasible 濾波器問題 infeasible；若存在 feasible 憑證使 uc_i,(0|t) = uL_i(t)，最優 objective 值為零、提案被保留。只最佳化應變軌跡；終端 equilibrium 按 admissibility 選、不按接近 task 參考。性能 decisions 委派給學習 policy。Remark 4（convergence）：可加 Lyapunov-type descent 約束強制收斂到終端 equilibrium（若 time-invariant），但這對安全／遞迴可行不是必須的，也不蘊含收斂到 task 參考。"
+     },
+     {
+      "sec": "§3.5 Receding Horizon Execution and Fallback（復現執行＋fallback）",
+      "read": true,
+      "key": "每個採樣 instant，所有-agent 更新活躍集、評估本地 policy、獨立求解式 (28)。認證的第一個輸入同時施加，剩餘應變計畫保留。施加第一個輸入後，t+ 的候選序列 = shift 剩餘輸入＋append 終端 equilibrium 輸入（式 30–31）。Nc = 1 時 shifted 序列只剩終端 equilibrium 輸入。exact 動態下 shifted 狀態序列從量測的 successor 狀態出發；終端 equilibrium enable 超出原 horizon 的 continuation。若無新認證解，用 retained feasible 候選。global optimality 對「最小干預」重要、但對「安全」不是必須的——any feasible 憑證都可接受。"
+     },
+     {
+      "sec": "§4 System-Theoretic Analysis（假設 5、引理 6、定理 7）",
+      "read": true,
+      "key": "假設 5（初始可行＋separation）：t=0 時 Fi(0) ≠ ∅ 對所有 i；生成集 pairwise disjoint、活躍集初始化 Si(0) = Gi(0)；初始感測 pair 的分離器按式 (21) 初始化。這是 sufficien 初始化，不要求生成集在運行期間保持 disjoint。引理 6（安全集更新相容性）：在 compact convex 生成集滿足式 (23)、感測條件 (24)、假設 2/3/5 下，更新式 (27) 滿足 Si(t) ⊆ Gi(t)、Si(t) ∩ Sj(t) = ∅（i≠j），且 t+ 時所有 active separation/bootstrap 約束 contain Si(t)。定理 7（遞迴可行＋安全）：在假設 1＋引理 6 條件下，若每個 agent 施加 feasible 應變憑證的第一個輸入並保留剩餘計畫，則 Fi(t) ≠ ∅ 對所有 i、t，closed loop 在每個採樣 instant 滿足式 (2) 與 (4)–(5)，獨立於 learning-based 提案。證明骨架：構造 shifted 候選 ζ̃i(t+)＋保留終端 equilibrium→exact 動態 ⇒ xi(t+) = xc_i,(1|t)→初始條件／動態／約束／靜態安全／終端 equilibrium 都保留→尾部包含在預測 stage 1 給 Ti,0(X̃c(t+)) ⊆ Si(t) ∩ Gi(t+)→active 約束 contain Si(t)（引理 6）⇒ Ti,0 ⊆ Si(t+)→歸納 establish 遞迴可行→Bi(t) ⊆ Si(t) ∩ Wfree、Si ∩ Sj = ∅ ⇒ 碰撞避免。提案 uL_i 不進任何 feasibility 條件。"
+     },
+     {
+      "sec": "§5.1–5.3 Warehouse Environment＋SAC Controller＋Filter Implementation",
+      "read": true,
+      "key": "倉庫：30 m×30 m、14 個長方貨架、20–25 台機器人、隨機 collision-free 初始位置＋個人目標（Fig. 1）。unicycle 動態：ṗx = vi cos ψi、ṗy = vi sin ψi、ψ̇ = ωi、v̇ = ai；xi = [px, py, ψ, vi]^T、ui = [ai, ωi]^T；輸入 hold 在 Ts = 0.15 s。物理限制：0 ≤ vi ≤ 1.1 m/s、-2.5 ≤ ai ≤ 1.5 m/s²、|ωi| ≤ 1.8 rad/s；車身半徑 ri = 0.35 m；不允許倒退但可原地轉。到達目標：位置誤差 < 0.25 m、無航向要求；到達後煞停、變成固定障礙；每集 ≤ 300 個 interval（45 s）。SAC 控制器（Haarnoja 2018）：20 個平行環境、actor＋critic 各 2 個隱藏層×128 units、lr 3×10⁻⁴、γ 0.99、batch 256、entropy 0.05。93 維觀測：自我狀態＋目標、3 個運動歷史特徵、Rs 內 16 個幾何距離量測、最多 6 台最近鄰居（masked padding）、沿 Dijkstra 預計算路徑的 3 個前方路徑點（0.7、1.5、3 m）。獎勵式 (39)：ρi = 2(Di - Di+) - 0.5Ts + 50gi - 10crob_i - 10cstat_i（Di = 剩餘靜態地圖路徑距離、gi = 首次到達、crob/cstat = 每步機器人／靜止障礙碰撞）。濾波器實作：應變視 horizon Nc = 5；生成集 Gi = B(pi, Ri)，Ri 含車身＋1 個採樣週期加速＋後續煞車；v+ = min{vi + amax·Ts, vmax}、Ri = ri + [vi + v+]/2·Ts + (v+)²/(2|amin|)，amax = 1.5、amin = -2.5；最大半徑 Rmax = 0.757 m，滿足 2Rmax < Rs = 3.5 m；權重 Wi = diag(|amin|⁻², ω⁻²max)；NLP 用 CasADi＋IPOPT、最多 100 次迭代、求解器 CPU 時間上限 0.1 s。Filtered 與 unfiltered 分開訓練，相同觀測／獎勵／訓練設定。"
+     },
+     {
+      "sec": "§5.4 Results＋Table 1＋§6 Conclusions",
+      "read": true,
+      "key": "Filtered 與 unfiltered RL 各用 5 個獨立種子訓練，相同環境設定＋訓練預算，每套收集 3M 機器人轉移；評測凍結最終政策、在同一組 100 個「訓練未用過」隨機場景上確定性執行；Table 1 = 5 次訓練 mean±std。結果（Table 1）：Individual robot arrival 99.37±0.26% vs 99.94±0.05%；Collision-free individual arrival 99.37±0.26% vs 83.21±4.82%；Fleet completion without any collision 89.20±3.35% vs 12.20±7.60%；Mean arrival time 11.32±0.05 s vs 10.58±0.09 s；Training wall-clock time 5.41±0.12 h vs 1.72±0.01 h。訓練期＋評測期全程零機器人對機器人、零機器人對障礙碰撞，印證給定假設下的安全 guarantee。作者誠實補述：filtered 的 fleet-completion deficit（89.20% 而非 100%）反映「沒到達」、不是「碰撞」——安全 guarantee 不保證 goal convergence 與 freedom from deadlocks；filtering 拉高到達時間（10.58→11.32 s）與訓練時間（1.72→5.41 h），到達時間只含 completed tasks。結論：首個 MPC-based predictive safety filter，在有限感測＋無 online 鄰居通訊下同時 guarantee 碰撞避免＋遞迴可行，獨立於 policy 品質、不交換鄰居輸入或未來計畫；task completion 與 deadlock avoidance 仍在 guarantee 之外，未來工作指向 model uncertainty 與 imperfect sensing。"
+     }
+    ],
+    "glossary": [
+     {
+      "term": "安全濾波器（safety filter）",
+      "why": "包在學習控制器外面的一層「檢查＋適度修改」：policy 提案一個動作，濾波器檢查它安不安全，危險就改掉或擋下。像副駕教練：學員（policy）開車，教練只在快撞時接手微調、沒事就讓學員自己開。這篇的差異是「免通訊」＋「用 MPC 預測」。你的多機場景裡，每架 UAV 的 MAPPO baseline 前面都可以接一個同款安全濾波器——問題是它的「檢查」要不要跟隊友討論，這篇給了你「不用討論」的版本。"
+     },
+     {
+      "term": "模型預測控制／預測安全濾波器（MPC / predictive safety filter）",
+      "why": "「往後推演幾步、挑一個可行方案」的最佳化（Wabersich & Zeilinger 2021 把它用在安全濾波器）。像下棋：不是看目前這一步，而是算「往後 5 步我會怎麼走、哪條路最安全」。這篇用 MPC 算「應變軌跡」，與你讀過的 CBF（contract-shielding-safe-marl-2026）是兩條不同的安全路：CBF 是即時幾何（屏障函數導數為負），MPC 是有預測、有備用路徑。你的論文可把兩者並列成 reactive vs proactive 兩類。"
+     },
+     {
+      "term": "免通訊（communication-free）",
+      "why": "不傳任何控制輸入、參考狀態、預測軌跡給鄰居，只靠「自己感測到的鄰居當前狀態」＋「事先約好的共同規則」。像四個路口互不相識的駕駛，靠「靠右行」這個共同規則各自靠邊，不用對講機也不會對撞。這是你「通訊延遲／延遲受限」線的極端對照組：當通訊差到等於沒有，這篇證明安全還能保得住——審稿人問「你的通訊方案在延遲大到不行時還安全嗎」，這篇是最佳引用。"
+     },
+     {
+      "term": "應變軌跡／應變憑證（contingency trajectory / certificate）",
+      "why": "一條「從當前狀態出發、最終停在安全煞停點」的可行備用路徑，而且這條路徑的尾巴要剛好接得上下一步的安全泡泡（尾部包含）。像緊急車道：不管現在開多快，都留一條「隨時可退、退得回去」的安全路。這篇的 guarantee 就建在「應變憑證永遠算得出解」上。你的延遲敏感場景可借用這個概念：每步保留一條「即使隊友資訊延遲 200 ms、我自己仍有退路」的備用軌跡。"
+     },
+     {
+      "term": "遞迴可行（recursive feasibility）",
+      "why": "「今天的安全方案，往後移一步後明天還可行」→用歸納法保證「永遠可行」。像一條安全鏈：只要每環都扣得上下一環，整條鏈就永不斷。這篇定理 7 的核心。對你的論文：任何「帶安全 guarantee 的 MARL」都要回答「保證在動態、延遲、干擾下還守得住嗎」，遞迴可行就是那個「守得住」的數學語言。"
+     },
+     {
+      "term": "生成集／活躍集（generated set / active safe set）",
+      "why": "生成集 Gi = 「依當前狀態算出的安全泡泡」（速度越快、泡泡越大，含煞車距離）；活躍集 Si = 「自己的泡泡 ∩ 鄰居分給我的半邊」，是實際活動的安全區域。像你的個人停車位：生成集是「你的車＋煞車距離畫出的圈」，活躍集是「這個圈被鄰居的中線切完後、你真正能停的那塊」。你的多機 formation 控制可借用「每個 agent 一個動態安全泡泡＋兩兩中線」的幾何語言來定義「不撞的隊形邊界」。"
+     },
+     {
+      "term": "分離超平面／bootstrap 約束（separating hyperplane / bootstrap constraint）",
+      "why": "兩台車的泡泡重疊時，用同一套幾何公式算出一條「中線」（分離超平面），各自待在自己這側，不用對話就「約好」各站各的。首次發現鄰居、還來不及算中線時，用「發現前各自的泡泡」當臨時約束（bootstrap）。像第一次看到陌生車，先憑「它剛才在哪」抓一個大概的安全距離。你的延遲受限 MARL 裡「鄰居資訊延遲到、中線規則還一致嗎」正是可以填的缺口——這篇的 bootstrap 概念就是「延遲下的臨時安全約束」。"
+     },
+     {
+      "term": "尾部包含（tail inclusion）",
+      "why": "應變軌跡的「尾巴」要含在「下一步狀態生成的安全泡泡」裡，確保明天這條路徑還可。像接力棒的交棒區：每一棒都要剛好落在下一棒的接棒區，不然掉棒（不可行）。這是定理 7 遞迴可行證明的技術關鍵。你的論文若要做「帶 guarantee 的延遲感知 MARL」，尾部包含是「保證在一步延遲後還可行」的可借數學骨架。"
+     },
+     {
+      "term": "單輪車模型（unicycle model）",
+      "why": "一種簡化機器人動態：只能往前開＋原地轉（像一台不能倒車的方向盤車），狀態是位置＋航向＋速度、輸入是加速度＋角速度。很多 UAV／AGV 論文用當 simplification。你的多 UAV 場景若用 2D 平面簡化，單輪車模型是比「全 3D 六自由度」輕很多、又保留「航向＋速度耦合」的常用選擇——適合作為你模擬的 baseline 動態。"
+     },
+     {
+      "term": "SAC（Soft Actor-Critic）",
+      "why": "一種強調探索的 RL 演算法（Haarnoja 2018），用 entropy 正則鼓勵 policy 多嘗試。像一個「愛探索的學生」：不只追最高分、還刻意試不同解法。這篇用 SAC 當「被保護的學習控制器」。你的 MAPPO baseline 是 on-policy、多代理版本；SAC 是 off-policy、單代理——兩者都是「可被安全濾波器包住的 policy」，這篇給了你「任何 policy 都能包」的 guarantee 框架，包含 MAPPO 在內。"
+     },
+     {
+      "term": "Dijkstra 路徑＋全局路徑引導（global path guidance）",
+      "why": "預先在靜態地圖上算最短路徑（Dijkstra，像 GPS 規劃路線），再把「前方 3 個路徑點」喂給 policy 當引導。像給新手司機開了導航：policy 不用自己從零學「往哪走」，只需學「怎麼安全地沿導航走」。這篇的觀測含路徑引導（Kästner 2021），但安全濾波器「看所有感測到的鄰居＋障礙、不管 policy 的固定觀測大小」——這給了你一個設計原則：安全層用的資訊可以比 policy 多。"
+     }
+    ],
+    "feynman_test": [
+     "用一句話說明：為什麼「學習控制器的提案只出現在目標函數、不出現在可行條件」就能保證「不管提案多爛、安全濾波器永遠算得出解」？如果把提案塞進可行條件（當作約束），會威脅到哪個 guarantee、壞在哪？",
+     "這篇的 Assumption 1 白紙黑字排除 external disturbances（無風）。你的抗風線（WAND／GustPilot／wind-aware-ppo-2026）專門處理風擾動。如果把「風擾動估計」接進這篇的免通訊安全濾波器，哪些 guarantee 還守得住、哪些會破？你會先改假設 1 還是改濾波器的預測模型？",
+     "Table 1 裡 filtered 的「整隊零碰撞完成率」只有 89.20%（不是 100%），作者說 deficit 是「沒到達」不是「碰撞」。用「安全 guarantee 不保證 task completion 與 deadlock avoidance」的觀點，解釋為什麼一個「保證不撞」的系統仍然可能讓整隊完不成任務——deadlock 在這裡是怎麼發生的？"
+    ],
+    "integration": "連回你的論文（強風／延遲受限多 UAV MARL、MAPPO baseline、安全／CBF 線）：這篇補上四塊。(1) 承先：接你已讀的 cbf-theory 與 contract-shielding-safe-marl-2026（CBF-based reactive shielding）——前兩者用屏障函數即時保安全，這篇用 MPC 預測最佳化＋尾部包含保「遞迴可行」，構成「reactive shielding（CBF）vs proactive predictive filter（MPC）」的完整對照；你的安全章節可拿這三篇當文獻骨架，講清楚兩條路的取捨。(2) 免通訊的極端對照組：你的 MARL 主線是「共享更多資訊換協作」、延遲感知線在「通訊有延遲但還能用」的中段，這篇在「通訊等於零」的極端——審稿人問「通訊差到不行時還安全嗎」，這篇是最佳引用，證明「安全不必然依賴通訊」。(3) 抗風的缺口＝你的機會：假設 1 明確排除 external disturbances（無風、無感測誤差），你的抗風線（WAND 顯式估計擾動加速度、GustPilot INDI 拒斥、wind-aware-ppo-2026 GRU 估風）正好補這一塊——「把風擾動估計接進免通訊安全濾波器」是現成、可寫進 future work 的研究缺口。(4) 延遲的鏡子：濾波器每步只準解 0.1 秒 NLP（CasADi＋IPOPT、上限 0.1 s），你的多機場景若把這台車上機、還要跟隊友算共同中線，「0.1 秒夠不夠＋中線規則在延遲下還一致嗎」正是你 delay-aware MARL 線可以填的缺口；這篇的 bootstrap 約束（延遲下的臨時安全約束）是可直接借用的概念。",
+    "checklist": [
+     "能否用一句話講出「免通訊安全」的三支柱：本地感測的鄰居當前狀態＋離線約好的共同規則（分離超平面／bootstrap）＋MPC 算的應變軌跡（尾部包含）——以及為什麼這三者合起來能取代「鄰居間即時通訊」？",
+     "能否寫出式 (28) 的最佳化目標（minimize ‖uc,(0|t) - uL(t)‖²_Wi、subject to 憑證 ∈ Fi(t)），並解釋「提案只進目標函數、不進可行條件」為什麼就保證了「跟控制器品質無關」的 guarantee？",
+     "能否解釋感測不等式 Rs ≥ 2Rmax（3.5 ≥ 2×0.757 m）的作用：為什麼這條不等式保證「只要兩台的泡泡會重疊、它們一定互相看得見」，從而沒有「看不見的車闖進安全泡泡」的漏網之魚？",
+     "能否用 Table 1 的數字講「安全濾波器值不值得」的故事：個人到達率 99.37% vs 99.94%（幾乎持平）、整隊零碰撞完成率 89.20% vs 12.20%（差 7 個百分點多）、代價是到達時間 10.58→11.32 s 與訓練時間 1.72→5.41 h——這組 trade-off 對你的多機論文說明了什麼？",
+     "能否說出這篇的三個 guarantee 邊界（作者自認）：不保證 task completion、不保證 freedom from deadlocks、假設 1 排除 model mismatch／量測噪聲／external disturbances（即無風）——以及這三點各自對應你論文裡的哪條線（任務完成／deadlock／抗風）？"
+    ],
+    "my_notes": ""
+   },
+   "reading_notes": [
+    "【已完整讀過全文】arXiv PDF 7 頁、34,606 字元、767 行，從 PAGE 1 標題頁讀到 PAGE 7 參考文獻 [22] 最後一行；含 Table 1 全部數字與 Fig. 1 圖說，正文 §1–§6 與 22 條參考文獻。",
+    "核心貢獻：首個「免通訊」的 MPC-based predictive safety filter，用於 learning-based 控制的非線性多系統——每個 agent 用本地感測的鄰居當前狀態＋離線約好的共同規則（分離超平面／bootstrap 約束），獨立求解一個「最小化對提案干預、帶終端平衡＋尾部包含」的 NLP（式 28），在假設 1（exact dynamics、無干擾）下同時 guarantee 遞迴可行＋碰撞避免，獨立於 learned policy 品質、不交換任何輸入／參考／預測軌跡。",
+    "關鍵數字（全部從全文擷取）：倉庫 30×30 m、14 貨架、20–25 台機器人；unicycle、Ts = 0.15 s、vi ≤ 1.1 m/s、ri = 0.35 m；SAC（2×128、lr 3e-4、γ 0.99、batch 256、entropy 0.05、20 平行環境、93 維觀測）；濾波器 Nc = 5、Rmax = 0.757 m、Rs = 3.5 m（Rs ≥ 2Rmax）、CasADi＋IPOPT 上限 0.1 s；5 seeds、3M transitions、100 保留場景。Table 1：個人到達 99.37±0.26% vs 99.94±0.05%；整隊零碰撞完成 89.20±3.35% vs 12.20±7.60%；到達時間 11.32±0.05 vs 10.58±0.09 s；訓練時間 5.41±0.12 vs 1.72±0.01 h；全程零碰撞。",
+    "理論骨架：假設 1（exact dynamics 無干擾）＋假設 2（共同規則）＋假設 3（可重建生成集）＋假設 5（初始可行）→引理 6（安全集更新相容）→定理 7（遞迴可行＋碰撞避免，歸納證明：構造 shifted 候選＋尾部包含）。關鍵設計「提案只進目標函數、不進可行條件」是「跟控制器品質無關」guarantee 的數學來源。",
+    "限制與警惕（對你論文最有用的部分）：假設 1 白紙黑字排除 external disturbances（無風、無感測誤差）——這正是你抗風線（WAND／GustPilot）的切入缺口；不保證 task completion 與 deadlock avoidance（89.20% 的 deficit 是「沒到達」不是「碰撞」）；僅 simulation、無實機；每步 0.1 s NLP 上限在機上多機＋延遲下夠不夠是開放問題。這三點各自對應你論文的抗風／deadlock／延遲線。",
+    "閱讀路徑建議：今天只讀兩段——§3.2–3.4（應變憑證＋尾部包含＋式 28，看懂「提案只進目標函數」這句話）與 Table 1＋§5.4 末段（89.20% vs 12.20% ＋作者坦白 deficit）。明天接 when-to-act-comm-eff-2026（何時該通訊／通訊效率）時，用「免通訊安全 vs 通訊效率」這個坐標讀會快很多——一個是「完全不需通訊也保安全」的極端，一個是「通訊頻該花在刀口上」的優化，兩者構成 stage③ 的對照軸。"
+   ]
+  },
+  {
+   "pid": "when-to-act-comm-eff-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "Learning When to Act: Communication-Efficient Reinforcement Learning via Run-Time Assurance",
+   "arxiv_id": "2605.12561",
+   "year": 2026,
+   "venue": "arXiv 2026-05（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "安全 RL 通常問「做什麼」，這篇問「何時需要行動」：單一政策在逐點 Lyapunov 安全盾下，同時學習控制輸入與具通訊效率的時機決策。run-time assurance（RTA）層用一步超前的 Lyapunov 預測與預計算的 CARE 型 LQR 備援覆蓋政策，提供比「只在期望上保證安全」的受限 MDP 更嚴格的保證。在倒立擺、cart-pole、平面四軸上，學習式政策的平均取樣間隔（MSI）分別比 Lyapunov 觸發基線高 1.91×、1.45×、3.51×；相同平均速率下固定 LQR 控制器在三系統都不穩定——證明「稀疏是安全的」來自自適應時機而非較低平均速率。消融顯示移除 RTA 盾使 MSI 下降 1.27–1.84×；偏好條件化延伸以 2/11 訓練算力從單一模型恢復完整的安全-通訊權衡前緣；12 狀態 3D 四軸案例研究對 ±30% 質量變化與擾動呈平穩降級。",
+   "builds_on": [
+    "dacom",
+    "contract-shielding-safe-marl-2026"
+   ],
+   "influenced": [],
+   "why_for_reader": "直接對上你「通訊預算×安全」的工程層：把「何時通訊／何時行動」變成與控制一起學習的時機決策，Lyapunov 盾＋LQR 備援是比「期望安全」更嚴格的運行時安全保證。MSI（取樣間隔）指標與單一權重 w_c 的穩定性-通訊權衡轉盤，可直接移植到你的延遲受限多 UAV 訓練；3D 四軸案例與 ±30% 質量穩健性也更貼近你的機體。",
+   "verified": true
+  },
+  {
+   "pid": "hier-comm-hicomma-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "HiComm: Hierarchical Communication for Multi-agent Reinforcement Learning",
+   "arxiv_id": "2606.29126",
+   "year": 2026,
+   "venue": "arXiv 2026-06（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "合作式 MARL 常靠通訊緩解部分可觀察性，但既有協定多把訊息當作「與其所摘要的觀測結構脫鉤的平坦稠密向量」，忽略了觀測天然具有的層級結構（群組與實體）。HiComm 是可插拔通訊模組，把訊息建立在發送者的層級觀測上：接收者驅動——接收者發出查詢，層級經三階段解析（先選群組、再選發送者、再選該群組內的實體），回傳對應的特徵切片作為訊息，把通訊從「無結構向量傳輸」轉成「在發送者觀測層級上的結構化資訊檢索」。以 Straight-Through Gumbel-Softmax 做可微離散選擇、搭配輕量共享投影設計，可掛接到標準 MARL 流程。實驗顯示 HiComm 匹配或超越代表性學習式通訊基線，同時把每接收者每 episode 的通訊量減少最多 23×。",
+   "builds_on": [
+    "commnet",
+    "dial"
+   ],
+   "influenced": [],
+   "why_for_reader": "你通訊感知線的新座標：commnet/dial 等學習式通訊協定傳平坦稠密向量，HiComm 則指出觀測天然有層級結構（群組→實體），通訊應該「結構化檢索」而非「向量傳輸」——接收者發查詢、三階段解析回傳對應特徵切片，通訊量最多省 23× 還匹配或超越基線。對你的頻寬受限多 UAV 場景，「傳什麼、怎麼組織」是比「要不要傳」更根本的設計模板。",
+   "verified": true
+  },
+  {
+   "pid": "cma-mappo-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "CMA-MAPPO: Integrating Covariance Matrix Adaptation Evolution Strategy with Multi-Agent Proximal Policy Optimization for enhanced exploration in sparse-reward environments",
+   "arxiv_id": "2612.14101",
+   "year": 2026,
+   "venue": "arXiv 2026-12（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "把 MAPPO 與 CMA-ES 結合，改善稀疏獎勵動態環境中的探索。內圈 PPO 迴路訓練共享政策（代理身分嵌入＋局部與聯合狀態 critic，CTDE）；外圈 CMA-ES 迴路週期性地適配代理初始狀態的分布。訓練時 70% 初始狀態取自預設任務分布、30% 取自課程式分布；評測只用預設分布。在六個 3D 動態最佳化基準（另有最高 100 維實驗）與 MAPPO、IPPO、MAPPO-RND、ALP-GMM、GoExplore-Restart、MERL、CMA-ES、Differential Evolution 八個基線比較，CMA-MAPPO 得到最佳整體平均排名（1.000）；Friedman 檢定顯示演算法間有差異（p < 0.001），個別基準上對演化基線有顯著優勢。",
+   "builds_on": [
+    "mappo"
+   ],
+   "influenced": [],
+   "why_for_reader": "你 MAPPO 基線的直接補強：當獎勵稀疏、環境動態時，純 MAPPO 探索容易停滯，CMA-MAPPO 用外圈 CMA-ES 適配「初始狀態分布」，讓內圈 PPO 有一個持續供給可探索起點的課程——不改 CTDE 架構、70/30 取樣比例是可重現配方。如果你的多 UAV 任務是稀疏獎勵（例如只在碰撞時給罰、完成目標給獎勵），這是低風險、可先試的外掛式改進。",
+   "verified": true
+  },
+  {
+   "pid": "distill-safety-filters-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "Distilling Safety Filters for Filter-free Multi-agent RL",
+   "arxiv_id": "2611.19190",
+   "year": 2026,
+   "venue": "arXiv 2026-11（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "CBF 安全濾波器能防碰撞，但在多機器人團隊中濾波器變成「約束數隨團隊規模二次增長的集中式最佳化」，且濾波器掩蓋了不安全動作的代價（被 actor-critic 高估）、並讓近碰撞狀態進不了訓練資料。論文把濾波器的安全內建到 RL 政策，並檢視無濾器部署行為：只用「已執行安全動作」做 implicit Q-learning，並在合成近碰撞狀態把濾波器蒸餾進政策。證明蒸餾損失約束政策的約束違反程度（進而約束代理能越過安全邊界多遠），錯誤不會累積；當蒸餾狀態覆蓋部署狀態時，損失還約束每一步的碰撞機率。無濾器、只用局部觀測下，政策在 1,800 個多代理測試 episode 零碰撞；三代理政策零樣本轉移到二十代理團隊（每代理計算量固定）並在最多八代理下維持無碰撞；在最多五台同時飛行的 Crazyflie 四軸上實測。",
+   "builds_on": [
+    "cbf-theory",
+    "filtered-rl-drone"
+   ],
+   "influenced": [],
+   "why_for_reader": "cbf-theory 與 contract-shielding 的自然延續：CBF 濾器安全但不易擴展（約束隨團隊規模二次增長），這篇把濾器「蒸餾」進政策，部署時不需要濾器、每個代理只算局部。1,800 episode 零碰撞、3→20 代理零樣本轉移、Crazyflie 實飛，都直接對照你的多 UAV 系統；「蒸餾損失約束約束違反」的理論給你的通訊受限政策一個可引用的安全論證。",
+   "verified": true
+  },
+  {
+   "pid": "fsc-ppo-orca-safe-nav-2026",
+   "topic": "MARL 基礎與通訊感知",
+   "title": "FSC-PPO: Multi-Agent Reinforcement Learning on ORCA Feasible Velocity Sets for Safe Navigation",
+   "arxiv_id": "2612.05478",
+   "year": 2026,
+   "venue": "arXiv 2026-12（venue 待確認）",
+   "level": "前沿",
+   "core_contribution": "倉儲移動機器人、無人機群、自駕車隊等多代理系統須只用局部感測就協同避讓碰撞並抵達目標；但既有安全 RL 不是靠啟發式獎勵塑形、期望代價約束、或學習式屏障函數（安全難以嚴格驗證），就是對政策輸出做事後投影（引入梯度混疊與熵正則失真）。FSC-PPO（可行集座標 PPO）：每個代理線上建構可行速度集，用 gauge 映射在固定 latent 取樣空間與可行速度集內部建立雙射，集合退化或為空時呼叫回退機制；政策直接在可行速度集內取樣與訓練，安全由集合建構從結構上保證。理論分析建立映射前後的問題等價性、推出可線上檢查的安全準則、並界定受限政策類的次優差距。實驗顯示 FSC-PPO 達到高安全同時有優異的樣本效率與任務完成度，並零樣本泛化到明顯更大的團隊。",
+   "builds_on": [
+    "filtered-rl-drone",
+    "ppo"
+   ],
+   "influenced": [],
+   "why_for_reader": "「結構性安全」路線是獎勵塑形與 CBF 盾之外的第三條路：不是事後罰碰撞，而是把政策的取樣空間直接限制在 ORCA 可行速度集內，安全由構造保證而非靠學習。對你的多 UAV 避讓，這「在可行集內取樣」的想法能減少對獎勵調參的依賴；零樣本泛化到更大團隊也是你機群規模實驗的參考點。",
+   "verified": true
   }
  ],
  "roadmap": [
@@ -11533,7 +11801,11 @@
     "slim-bandwidth-decoupling-2026",
     "reliability-map-ua-mappo-2026",
     "contract-shielding-safe-marl-2026",
-    "dual-timescale-uav-comms-2026"
+    "dual-timescale-uav-comms-2026",
+    "comm-free-predictive-safety-2026",
+    "when-to-act-comm-eff-2026",
+    "hier-comm-hicomma-2026",
+    "cma-mappo-2026"
    ]
   },
   {
@@ -11548,7 +11820,9 @@
     "filtered-rl-drone",
     "kctss-search",
     "safe-hetero-comm",
-    "falcon-masac"
+    "falcon-masac",
+    "distill-safety-filters-2026",
+    "fsc-ppo-orca-safe-nav-2026"
    ]
   },
   {
@@ -11602,5 +11876,5 @@
    ]
   }
  ],
- "updated": "2026-12-28"
+ "updated": "2026-12-31"
 }
