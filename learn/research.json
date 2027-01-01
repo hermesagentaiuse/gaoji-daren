@@ -11687,7 +11687,178 @@
    ],
    "influenced": [],
    "why_for_reader": "直接對上你「通訊預算×安全」的工程層：把「何時通訊／何時行動」變成與控制一起學習的時機決策，Lyapunov 盾＋LQR 備援是比「期望安全」更嚴格的運行時安全保證。MSI（取樣間隔）指標與單一權重 w_c 的穩定性-通訊權衡轉盤，可直接移植到你的延遲受限多 UAV 訓練；3D 四軸案例與 ±30% 質量穩健性也更貼近你的機體。",
-   "verified": true
+   "verified": true,
+   "easy_read": [
+    {
+     "sec": "🎯 目標",
+     "body": "先想一個生活場景：你騎著一個獨輪平衡車，風一直在吹。最笨的騎法是「每秒鐘修正一次方向」——不管車有多穩，你都 constantly 出手。問題是：風小、車穩的時候，你其實可以 3 秒才扶一次車手；風大、車快倒的時候，你才需要每 0.05 秒摸一下車手。傳統做法（控制理論裡的「自觸發控制 STC」，白話講就是『算一個安全煞車線，越線就出手』）已經能做到「該出手時才出手」，但它是用一套死規則算出來的，遇到複雜系統就太保守——明明可以 3 秒才扶，它卻 0.2 秒就要扶一次。這篇論文要問的不是「機器人該怎麼做」，而是「什麼時候需要做」：讓學習式 RL（從錯誤中練習的 AI，像訓狗——做對給零食、做錯嘖一聲）自己學會「現在很穩，我 0.4 秒後再說」，同時外面套一層「保鏢」（RTA，Run-Time Assurance：一個永遠不會出錯的備援控制器，像副駕的備用煞車），確保保鏢永遠擋得住最糟的情況。核心成果：在三個測試系統上，學習式策略的「平均出手間隔」（MSI，Mean Inter-Sample Interval：兩次動作之間平均隔多久，數字越大＝越省通訊）比經典安全規則高 1.91 倍、1.45 倍、3.51 倍；而且證明「稀疏是安全的」靠的是「自適應時機」，不是「平均動作變慢」——把固定控制器硬掰成同樣的平均速率，三個系統全部翻車。"
+    },
+    {
+     "sec": "🔑 方法核心",
+     "body": "三個零件、三個比喻。第一，「單一政策同時學兩件事」：一般 RL 只學「動作多大」，這篇讓同一個網路每次輸出兩個數字——「施力的方向與大小」＋「下一次出手的間隔 τ」。動作空間就是一張選單：8 種間隔 × 21 種出力 = 168 個組合（倒立擺），讓模型自己挑。第二，「保鏢 RTA」：每個決策點，保鏢用「一步超前預測」（像開車時預估「如果我現在放開方向盤 0.4 秒，車會不會已經偏離車道」）檢查安全線；一旦預測越線，保鏢直接覆蓋 RL 的輸出，改用預先算好的 LQR 備援（一個保證穩定、但保守的老舊控制器，像自動緊急煞車），並把間隔砍回最小值 τmin。第三，「計時器與能量指標」：用 Lyapunov 函數（一個 always  decreasing 的能量分數：系統狀態離開平衡點越遠分數越高，像汽車油表——只要油表一直下降，車就越來越接近停穩）當安全度量；_reward_ 裡有一項「通訊獎勵」，鼓勵模型挑長間隔，權重 wc 就是「省電vs安全」的旋鈕：wc 轉越大，模型越敢拖long出手。這三件合起來，跟「只在平均上保證安全」的軟約束方法（Lagrangian：像罰款——違規才罰錢，但沒擋下違規動作）本質不同：RTA 是「硬覆蓋」，違規動作根本不會被執行，所以硬違規率恆為零。"
+    },
+    {
+     "sec": "🛠️實際跑起來",
+     "body": "四個環境、兩套演算法、一個省算力技巧。環境：倒立擺（2 狀態）、CartPole 推車（4 狀態）、平面四軸（6 狀態）、3D 四軸（12 狀態，當延伸案例）。演算法：低維用 DQN（離散動作學習器，像「從選單點餐」）、高維 3D 四軸因動作組合多達 5,000 種（每個動作不到 0.5 個訓練樣本，點餐點不完）改用 SAC（連續動作學習器，像「直接轉瓦斯旋鈕」）；訓練 100 萬～400 萬步，用 Stable-Baselines3，單張 RTX 4090。兩個關鍵設定：(1) 「best-model checkpoint」——每步平均獎勵的peak存檔，因為高 wc 下最終模型會因為衝過頭（RTA 一直介入）而劣化，尖峰要另外存檔，這是全文最重要的工程細節；(2) 「偏好條件化」（preference-conditioned）：不用訓 11 個 wc 各一次的模型，而是訓練時每集隨機抽一個 wc 塞進觀察值（像一個廚師同時練 11 種咸度，點菜時說「要偏鹹」他就調整），一個 200 萬步的單一模型就能重現整條「安全-通訊」權衡前緣，只差 1–8%，算力只要 2/11。另外觀測值裡特別放了「上一集保鏢有沒有出手」的旗標，讓模型知道哪些間隔曾被擋下。"
+    },
+    {
+     "sec": "📊實驗",
+     "body": "贏在哪、用數字說話。(1) 主結果：DQN 最佳檢查點的 MSI——倒立擺 0.397 秒（τmax 的 96%以上）、CartPole 0.308 秒（96%）、四軸 0.281 秒（88%）；比經典 Lyapunov-STC 基線（0.202/0.212/0.080 秒）高 1.91×/1.45×/3.51×。(2) 致命對照 B2：把固定 LQR 控制器硬設成同樣的平均間隔（0.397/0.317/0.290 秒），三個系統全部不穩定（平均只活 1.1–2.4 秒）——證明「稀疏安全」來自「靠近不穩定流形時快采、靠近平衡時慢采」的自適應，不是平均速率低就安全。(3) 消融：拿掉 RTA 保鏢，MSI 掉 1.27–1.84 倍（倒立擺 0.385→0.266、CartPole 0.308→0.167、四軸 0.281→0.222），姿態誤差范數翻倍以上——保鏢不是裝飾，是讓模型敢學長間隔的「地形限制」。(4) 對比軟約束 Lagrangian-DQN：MSI 低 21–52%，最佳檢查點硬違規率高達 35.40%（四軸），最終模型更糟（倒立擺 43.49%）——「罰款式安全」擋不住。(5) 3D 四軸案例：SAC 在 wc=48 達到 MSI 0.302 秒（τmax 的 94%）、RTA 0%，而經典 STC 被釘在 τmin=0.04 秒、B2 固定控制器在 0.39±0.14 秒內 crashes（撐不到兩次更新）；RL-STC 的角速率范數 0.190 vs 基線 7.23，差 38 倍。(6) 穩健性：±30% 質量變化下 3D 四軸完全無感（MSI 與 RTA 不變）；±40% 質量域隨機化後，倒立擺在 0.7× 質量的 RTA 介入從 30.48% 降到 0%。演算法無關性：SAC 在所有環境所有權重都 0% RTA、無崩潰；反觀 PPO 在倒立擺要麼縮回 τmin、要麼跟保鏢抗爭（最佳 MSI 僅 0.09 秒 vs DQN 0.397）。"
+    },
+    {
+     "sec": "🔗跟你論文的關聯",
+     "body": "這篇直接補上你論文裡「通訊預算×安全」那一格，而且補的是你之前讀的那幾篇沒給的東西。你讀過的 DACOM、BVME、contract-shielding 都在處理「傳什麼、跟誰傳」，這篇處理「什麼時候需要動／什麼時候需要傳」——把你的延遲受限多 UAV 場景裡「每架無人機的控制更新間隔」變成一個可學習的決策變數，而不是固定週期。三個可直接移植的點：(1) MSI 這個指標本身——「每單位操作時間的控制更新次數」就是通訊效率的operations層度量，比「封包數」更貼近你的論文敘事；(2) 單一權重 wc 的權衡旋鈕＋偏好條件化訓練：你的多 UAV 場景若要掃「安全vs通訊」前緣，用一個 pref-conditioned 模型取代 N 個 wc 模型，算力省 5.5 倍；(3) 「硬覆蓋 vs 軟罰款」的實證差距（0% vs 最高 35% 硬違規）——這正是你抗風線（WAND、GustPilot）一直在找的「訓練時不保證、部署時才踩線」問題的答案：把安全寫進訓練迴路的地形，而不是寫進罰款。注意它的限制對你很重要：整個框架 scoped 在「已知平衡點附近 stabilize」，你的導航／追蹤任務不在這個scope裡；而且 3D 四軸那組 formally 的 certificate 其實失效（τmin 處 ZOH 離散化譜半徑 1.19>1），只是訓練時塑形仍然有效——這正是你論文裡可以「接」的縫：把它的 RTA 盾換成 CBF（你讀過 cbf-theory）或殘差學習，extensions 章節自己也點了這兩條路。"
+    },
+    {
+     "sec": "🧭之後的路線",
+     "body": "今天不用翻原文。只讀兩段：第一段是 §2.3 Run-Time Assurance 那一頁（第 3 頁）——看式 (2)(3) 和 Proposition 1，明白「保鏢怎麼用一步預測＋LQR 備援覆蓋政策」，這是全文的地基，10 分鐘讀得完；第二段是 §5.3 Baseline Comparisons（第 6 頁）的 B2 段落——「固定速率 LQR 在同樣平均間隔下三個系統全翻車」這段實驗，是你報告裡「為什麼自適應時機是必要的」最強的一發子彈，兩句話就能引用。明天為什麼會更簡單：讀完這兩段，你會發現整篇論文的其餘部分只是同一個結構的重複——「環境參數表（Table 5）→ wc 掃描 → best-checkpoint 取尖峰 → 消融拿掉盾」。到時候你看附錄 H 的 11 組掃描表會像看同一張表印 11 次，真正的新資訊只在「每個環境的 wc 尖峰位置不同」這件事。另外提醒：這篇的「平衡點 stabilize」scope 跟你論文的導航任務有一段距離，讀的時候把「它的 guarantee 邊界」畫出來，你的創新點（把時機決策擴張到非平衡任務＋抗風擾動下的盾）就長在一條清楚的縫上。"
+    }
+   ],
+   "study_kit": {
+    "source_verified": {
+     "method": "arXiv PDF 全文下載 + 逐頁文字擷取，read_file 分段從頭讀到尾（27 頁全部讀完，含附錄 A–M 全部證明、參數表與掃描表）",
+     "read_at": "2027-01-01",
+     "note": "已完整讀過全文 27 頁、95,284 字元、1,675 行：PAGE 1 標題頁＋摘要＋§1 引言，PAGE 2–3 圖說與 §2 問題設定（STC、RTA、Proposition 1），PAGE 3–4 §3 方法（CARE-Lyapunov、reward、DQN/偏好條件化），PAGE 5–7 §5 結果（主表、B1/B2/B3 基線、消融 A/B、Lagrangian 對比），PAGE 8–9 §5.6 穩健性＋§6 3D 四軸案例＋§7 限制＋§8 結論，PAGE 10–11 參考文獻，PAGE 12–15 附錄 A 證明＋B 環境參數，PAGE 15–16 附錄 C–G 超參數/多_seed方法/消融B/Lagrangian 明細，PAGE 16–21 附錄 H 全部 wc 掃描表（Tables 10–19），PAGE 21–25 附錄 I–J Q3D 消融/穩健性表（Tables 20–27），PAGE 26–27 附錄 K/M 訓練曲線與代表性軌跡圖（Figures 4–6）",
+     "pages": 27,
+     "chars": 95284
+    },
+    "pre_read_questions": [
+     "標題說「Run-Time Assurance」——你猜這層保鏢跟一般 shielding（Alshiekh 2018 那種「安全濾波器只修改動作」）最大的差別在哪？提示：這篇保鏢除了覆蓋動作，還覆蓋了「下一次出手的間隔」本身，且保鏢用的備援控制器是「預先算好」的 LQR 而非另一個學習器。為什麼「預先算好」這件事對「保證」至關重要？",
+     "論文聲稱硬覆蓋（hard override）比 Lagrangian 軟罰款「更嚴格的安全保證」，並用實驗佐證（0% vs 最高 35% 硬違規）。你猜為什麼軟罰款會產生「預測層違規」與「實際執行違規」之間的落差？一個一步超前預測說「這步會違規」，但罰款式訓練下模型還是執行了該動作的話，會發生什麼事？",
+     "基線 B2（固定 LQR 控制器設成與 RL 相同的平均間隔）在全部三個系統上不穩定。在「平均速率相同」的情況下，你猜 RL 策略靠什麼細部的行為差異獲勝——是「動作輸出不同」還是「時間分佈不同」？提示：想想倒立擺的不穩定時間常數 √(2l/3g) ≈ 0.258 秒跟 τmatch=0.397 秒的關係。"
+    ],
+    "pass1_five_c": {
+     "category": "理論／應用混合型（cs.LG）：安全 RL × 自觸發控制（STC）× 運行時保證（RTA）。核心是「同時學習控制輸入與取樣間隔」的joint RL  formul，配硬 Lyapunov 安全盾；跨離散（DQN）與連續（SAC）演算法驗證，含 12 狀態 3D 四軸案例研究。",
+     "context": "三條血緣：(1) 控制理論的自觸發/事件觸發控制（Heemels/Tabuada/Anta 一系：用 Lyapunov 或模型規則決定下次取樣時間，保證強但對非線性高維系統保守）；(2) Shielded RL / run-time assurance（Alshiekh 2018、Seto 的 Simplex 架構、Hobbs 2023——在學習控制器外加一層形式化保證的備援）；(3) 受限 MDP/安全 RL（Altman CMDP、Lagrangian 方法——只在期望上約束）。本篇的定位：取 STC 的「時機決策」問題＋shielded RL 的「硬覆蓋」機制，塞進一個 jointly 學習 (u, τ) 的 RL 框架，並用 CARE-Lyapunov reward 讓它跨環境移植。",
+     "correctness": "整體自洽且可驗證，但有兩個作者自己白紙黑字標出的邊界：(i) Proposition 1 的 Lyapunov 遞減保證只在「Mdisc ⪰ 0」的三個低維環境成立（Table 4 數值驗證 λmin>0），3D 四軸在選定 τmin=0.04s 處譜半徑 1.19>1，certificate 明確失效，作者把它「故意保留」當作 probe empirical reach 的案例；(ii) 全部保證 scoped 在已知平衡點 stabilize，非線性部分靠 Corollary A.4 的保守半徑 r*（CartPole 只有 0.009，作者承認這是全局二次bound 的產物、實際吸引域大得多）。B2 不穩定有明確力學解釋（不穩定模態時間常數 < τmatch），不是評測 artifact——1.3× 質量下 B2 反而成功，印證了這個因果。",
+     "contributions": "(1) joint RL formul：同一政策同時輸出控制輸入 u_k 與取樣間隔 τ_k，盾作用在「時機決策」本身而非固定步長的動作；單一權重 wc 掃出完整穩定-通訊前緣。(2) CARE 導出的 Lyapunov reward 跨 SISO/MIMO 環境免重設計移植。(3) 系統性實證：1.45–3.51× MSI 增益、RTA 消融（移除掉 1.27–1.84×）、Lagrangian 對比（21–52% 更低 MSI、最高 35% 硬違規）、偏好條件化 2/11 算力還原前緣、SAC 演算法無關。(4) 12 狀態 3D 四軸案例：MSI=0.302s（94% τmax）、0% RTA，經典 STC 釘在 τmin、B2 兩次更新內 crashes——測試 certificate 失效區的empirical reach。",
+     "clarity": "結構清晰但資訊密度高：§2 問題設定（scope/STC/RTA/Prop 1）→§3 方法（CARE/reward/DQN）→§4 環境→§5 結果（主表+基線+消融+Lagrangian+穩健性）→§6 高維案例→§7 限制。寫作上最 Helpful 的是「每個數字都有對照基線」與「附錄給全部 11 組 wc 掃描表」；最需要注意的閱讀陷阱是「best-model checkpoint vs final model」的區別——高 wc 下 final model 會劣化，全部尖峰數字都來自 checkpoint，引用時不能混。"
+    },
+    "pass2_sections": [
+     {
+      "sec": "Abstract＋§1 Introduction（含 contributions）",
+      "read": true,
+      "key": "核心提問反轉：安全 RL 問「做什麼」，這篇問「何時需要行動」。固定速率控制在每個 timestep 都執行、不管狀態是否有意義地變化，在安全關鍵資訊物理系統裡浪費感測/計算/頻寬。經典 STC/ETC 有強保證但對非線性高維系統保守；既有 learning-based 方法要麼沒形式安全保證、要麼靠模型學習、要麼無硬時機-安全機制。本框架：discrete-time STC、model-free、預計算 LQR 備援、逐點（pointwise）Lyapunov 遞減硬覆蓋——比「只在期望上約束」的 Lagrangian 構造上更強。MSI 大＝通訊稀疏；episode 是時間受限（50s）非步數受限，所以 MSI 直接減少每 episode 的決策次數。關鍵實證：Lagrangian-DQN 用同一 predicate 只拿到 21–52% 更低 MSI 且最佳檢查點累積最高 35% 硬違規。"
+     },
+     {
+      "sec": "§2 Problem Formulation（scope、STC、RTA、Proposition 1）",
+      "read": true,
+      "key": "Scope 三條件：有效局部線性化、正定二次 Lyapunov 函數、一步預測準確——「已知平衡點 stabilize」全部滿足。STC：t_{k+1}=t_k+τ_k，τ∈{τmin,2τmin,…,Nτmin}，N=8 全實驗一致；MSI 是 n=5 的因果滑動平均，初始 τmin；目標是 max MSI subject to 閉環穩定。RTA 式 (2)：一步超前預測 q̂_{k+1}=q_k+τ_k q̇_k+½τ²_k q̈_lin；|q̂_{k+1}|>θRTA 或位置越界→式 (3) 覆蓋：u←clip(−Kx_k)、τ←τmin。θRTA 嚴格小於 LQR 飽和角 θsat=umax/|Kθ|，確保備援保留全部權限——RL 的責任不是保證安全，而是在 RTA 定義的安全集內最大化性能。Proposition 1：ZOH 離散化閉環轉移矩陣 M(τ)、備援命令分量未飽和時，x_{k+1}=M(τmin)x_k 且 V 遞減 ⟺ Mdisc=P−MᵀPM ⪰ 0（數值驗證 Table 4 三個低維環境通過、Quadrotor3D 不通過）。"
+     },
+     {
+      "sec": "§3 Method（CARE-Lyapunov、Proposition 2、action/reward、DQN 訓練）",
+      "read": true,
+      "key": "CARE（式 5）解出 V=xᵀPx、K=R⁻¹BᵀP、λ=λmin(Q+KᵀRK,P) 比標準估計更緊；Vscale=tr(P)/n 正規化。Proposition 2：對任何 x_k≠0 存在 τ*(x_k)>0 使 V 遞減；緊環域上存在與狀態無關的 uniform τ+（Corollary A.3），τmin 經 Mdisc≻0 數值驗證 ≤ τ+。動作空間：SISO A=T×U（倒立擺 8×21=168、CartPole 328、平面四軸 792）；觀測含 MSI_k 與上一-step RTA 旗標 b_k（讓通訊獎勵能歸因）。Reward 式 (6) 四項：stability 二值項（V(x_{k+1})≤V(x_k)e^{−λτ_k}，近原點 guards V<¼Vscale 免罰殘餘震盪）＋分級項 1−V/Vscale＋wc×((MSI−τmin)/(τmax−τmin))² 通訊項＋100×rsafe（RTA 覆蓋旗標）；終止違規 −1000。wc 掃描 {0.25,…,16}。DQN 256→128→128、1M steps、SB3、best-checkpoint 用「每步平均獎勵 peak」（時間受限 episode 下每步 reward 才是解耦指標）。偏好條件化：wc 每集uniform 抽樣、log-normalized ŵc 進觀測，2M steps 單模型在 2/11 算力下 1–8% 誤差還原前緣。"
+     },
+     {
+      "sec": "§4 Environments＋§5.1 DQN 主結果",
+      "read": true,
+      "key": "四環境：倒立擺（2,1；安全邊界最窄 θsat−θRTA=1.9°）、CartPole（4,1；12° 終止角、Vscale≈56.6 稀釋分級穩定項）、平面四軸（6,2；耦合 hovering、靠傾斜間接控制水平，3.51× 最大增益）、Quadrotor3D（12,4；5,000 動作排除 DQN、故意選在 certificate 失效區）。∆t=0.001s。Table 1 最佳檢查點 MSI：DQN 0.397±0.001(wc=10)/0.308±0.014(wc=16)/0.281±0.018(wc=16)；SAC 0.379/0.258/0.312；Pref-DQN 0.393/0.316/0.266；經典 STC 0.202/0.212/0.080。SAC 全環境全權重 0% RTA、無高 wc 崩潰→DQN 崩潰是離散優化器性質非框架性質。PPO 在倒立擺崩潰（最佳 MSI≈0.09s vs DQN 0.397）：要嘛縮回 τmin、要嘛跟盾抗爭；−100/−1000 稀疏懲罰對 off-policy replay 方法較友好。"
+     },
+     {
+      "sec": "§5.2–5.3 跨環境分析＋基線對比（B1/B2/B3）",
+      "read": true,
+      "key": "三個模式：(1) 高 wc 加速 MSI 探索、低 wc 收斂 τmin；中高 wc 全部贏經典 STC。(2) 高 wc optimizer 會衝過 admissibility→持續 RTA 介入＋reward 劣化，best-checkpoint 抓尖峰；canonical wc=8（倒立擺）/16（CartPole、四軸）。(3) final-model 劣化取決於 plant 幾何：CartPole 大 Vscale＋12° 終止角→非單調。B1 固定 LQR@τmin＝永遠穩定、從不省通訊（安全地板）。B2 固定 LQR@τmatch（0.397/0.317/0.290s）＝三系統全部不穩定（episode 1.1–2.4s）：各 plant 不穩定模態時間常數短於 τmatch（倒立擺杆動力學 √(2l/3g)≈0.258s），固定 ZOH 閉環發散——「自適應時機、不是較低平均速率」才是稀疏安全的原因：RL 靠近不穩定流形時快采、靠近平衡時拉長。B3 經典 Lyapunov-STC：貪心挑最大 τ 滿足 V(x̃(τ))≤V(x_k)e^{−λτ}，穩定但 MSI 低 1.91×/1.45×/3.51×；四軸差距最大因 ˙θ 耦合把觸發釘在 τmin 附近。RL 發現「平均而言長間隔安全」即使瞬時線性化預測越線。Table 2 註明：RL-STC 的 Pi 范數比較大（如四軸 P4=5.664）是長間隔軌跡的excursion 更大，全部 episode 跑完整 50s，不是不穩定。"
+     },
+     {
+      "sec": "§5.4 消融＋§5.5 Lagrangian 對比",
+      "read": true,
+      "key": "消融 A（移除 RTA 盾與懲罰，wc=8/16/16，3 seeds）：MSI 掉 1.27–1.84×（0.385→0.266±0.041、0.308→0.167±0.042、0.281→0.222±0.023）；狀態范數大幅劣化（CartPole P1: 2.95→5.81；四軸 P1: 2.33→6.99、P3 劣化 2.30×）。Lyapunov reward 單獨不能取代盾：盾在訓練時塑造可行策略空間＋部署時提供硬安全地板。Figure 3 幾何證據：有盾政策佔緊湊高reward區域、步數少 1.27–1.84×；無盾政策visit 更寬區域、per-step reward 更低。消融 B（固定 τ@τmatch、只學控制）：倒立擺 RTA 在 80.6% 步觸發→退化為 LQR@τmin（MSI 0.118 vs 0.396）；CartPole 因 τmatch=τmax 打平；四軸讓掉 4.3% MSI——(u_k,τ_k) 聯合優化不可分離。Lagrangian-DQN（λt 對偶上升、budget ε=0.01）：MSI 低 21–52%（0.304/0.149/0.188 vs 0.385/0.308/0.281）；最佳檢查點硬違規 7.95%/0%/35.40%，final model 劣化至 43.49±48.55%/0.26%/59.35%。關鍵機制差異：predicate 觸發時 RL-STC 覆蓋動作（Hard Viol.=0 by construction）、Lagrangian 只軟罰→預測事件 propagate 成實際違規。"
+     },
+     {
+      "sec": "§5.6 穩健性＋§6 3D 四軸案例研究",
+      "read": true,
+      "key": "§5.6：±30% 質量＋常數/週期/脈衝擾動（K、P、RTA 閾值固定 nominal）。經典 STC 在 0.7× 質量下於倒立擺/CartPole 直接失敗（實際動態快於 nominal 預測的穩定極限）；RL-STC 全尺度穩定、以 MSI 換安全（0.7× CartPole MSI 掉 37% 至 0.201s、RTA 13.91%，1.3× 完全恢復）；±40% 域隨機化消除倒立擺敏感性（0.7× RTA 30.48%→0%）。擾動下 RTA 介入隨振幅單調成長、每個 episode 安全完成（盾吸收政策吃不消的部分）；四軸對推力通道擾動結構性解耦（角度盾監控傾斜、推力擾動打高度通道），MSI 變化 ≤0.002s。§6：Q3D 5,000 動作→SAC、2M steps、wc 掃到 64。τmin=0.04s 處 ZOH 譜半徑 1.19（τc≈0.037s）→ certificate 不 extending；故意測試「僅訓練時塑形」是否有效。結果：wc=48 best-checkpoint MSI=0.302s（94.3% τmax、0% RTA、P3(φ)≈0.04–0.05）；wc≤16 與 wc≥40 兩階段動態；Pref-SAC 單模型（4M steps）達 0.239s（per-wc SAC 的 79%）、RTA≤0.01%。基線：經典 STC 釘死 τmin（12 狀態下一一步觸發最大化保守）；B2@0.302s 在 0.39±0.14s crashes（不到兩次更新）——自適應時機是前提的最戲劇性確認。RL-STC 7.5× 長間隔、P4(p)=0.190 vs 7.23。消融：無 RTA 維持 MSI≈0.310 但姿態范數翻倍（0.044→0.085）。Lagrangian-SAC 收斂到 0.311–0.312s、零硬違規（熵正則把政策推離約束）——但無 pointwise certificate 且無分析延伸路徑。穩健性：±30% 質量零劣化；七種推力擾動條件（常數至 1.0N、週期至 1.5N@2Hz、脈衝至 2.0N）MSI 恆 0.302s、0% RTA。"
+     },
+     {
+      "sec": "§7 Limitations＋§8 Conclusion",
+      "read": true,
+      "key": "三個限制白紙黑字：(1) 一步超前線性化預測在遠離操作點時變保守→MSI 天花板與高 wc DQN 崩潰的直接機制；learned residual dynamics 可抬天花板不破硬地板。(2) scope 限於已知平衡點 stabilize；追蹤/導航/操作與純黑箱動態在scope外。(3) CBF 是自然延伸但需要不同備援構造；超過 12 狀態、接觸豐富動態、真實平台是主要future work。Conclusion 三發現：(i) 經典基線失敗（B2 全不穩定＋Q3D 兩次更新內 crash；B3 留 1.45–3.51× gap＋Q3D 釘 τmin）；(ii) Mdisc⪰0 的環境硬覆蓋由構造保證 Lyapunov 遞減安全（vs Lagrangian 21–52% 更低 MSI＋最高 35% 硬違規）；(iii) 消融確認盾的必要性與 (u,τ) 不可分離。"
+     },
+     {
+      "sec": "附錄 A（證明）＋B（環境參數）＋C–G（超參數/方法/消融明細）",
+      "read": true,
+      "key": "Prop 1 證明：ZOH 積分 x_{k+1}=M(τmin)x_k，V 遞減 ⟺ Mdisc⪰0；Remark 1 誠實標注：Prop 1 不直接蘊含 |q_{k+1}|<θRTA 逐點滿足（二次型遞減允許單一分量瞬時增長），且對非線性 plant 的 ZOH 不單獨保證——Corollary A.4 用連續反饋＋保守球 B(r*) 補。Prop 2 證明：d∆V/dτ|₀=−xᵀMQx<0＋連續性→τ*(x_k)>0；Cor A.3 uniform τ+；Cor A.4 非線性殘差界 ‖δ(x)‖≤Lδ‖x‖²→r*=λmin(MQ)/[2λmax(P)Lδ]（CartPole/四軸 r*=0.009，Remark 3 承認是全局bound 的保守產物）。Table 4：λmin(MQ)/λmax(P)/Lδ/r*/θRTA/θsat/λmin(Mdisc) 全環境數值（Q3D 的 Mdisc 欄是「–」）。Table 5 環境參數：τmin 0.04–0.05s、τmax 0.32–0.40s、|A| 168–5,000、Vscale 5.05–56.6。超參數：DQN lr 1e−3、γ0.99、ε 1.0→0.05；SAC lr 3e−4、τ_soft 0.005；算力：i9-13900KF＋RTX 4090，11 並行 wc 掃描低維 DQN 約 1h、SAC 6–7h、Q3D SAC 13–15h。多-seed 方法：3 seeds {0,1,2}、ddof=1、per-episode 100 次確定性評估。Lagrangian 明細：λ 投影對偶上升、ε=0.01、αλ=0.01。消融 B 明細（Table 8）與 Pref-DQN 三環境討論（L.3）。"
+     },
+     {
+      "sec": "附錄 H–M（掃描表/穩健性表/訓練曲線/軌跡圖）",
+      "read": true,
+      "key": "Tables 10–12：DQN 三環境完整 wc 掃描（final vs best-checkpoint 雙欄）；倒立擺 wc=10/16 並列 peak 0.397±0.001、CartPole 單調 0.146→0.308、四軸 final 在 wc=16 有 12.23% RTA 而 best 只有 1.96%。Tables 13–15：SAC 掃描——倒立擺 wc=6 即近峰（0.317→best 0.379）、CartPole best 0.258 未及 DQN 0.308（1M steps 下 SAC 收斂穩但峰值低）、四軸 SAC best 0.312 反超 DQN 0.281 且 0% RTA。Tables 16–18：Pref-DQN 掃描（倒立擺 best 0.393 差 1%；CartPole ≥wc10 plateau 0.313–0.316；四軸 best 0.102→0.266 單調、final 高 wc RTA 11–16%→checkpoint 選擇對四軸特別重要）。Table 19 PPO：最佳 MSI 0.0897s、高 wc RTA 45–80%。Tables 20–21 Q3D SAC/Pref-SAC 掃描：wc≤16 near τmin、wc≥40 飽和 τmax 0% RTA 的兩階段動態。Tables 22–25：Q3D 基線/消融/Lagrangian/質量/擾動全表（B2 fail 0.39±0.14s；無 RTA P3(φ) 0.044→0.085；Lagrangian-SAC 0.311–0.312s 零違規；DR 後 Q3D 0.276s 恆定）。Tables 26–27：三環境質量/擾動全表——倒立擺 0.5Nm 常數力矩→RTA 88.54%、MSI 崩到 τmin；四軸擾動下 MSI 變化 ≤0.002s。Figures 4–6：訓練曲線（高 wc 的 MSI peak→reward collapse 直接motivate checkpoint 策略）與代表性軌跡（四軸子圖：RL 長間隔 vs 經典 trigger 貼 τmin 的 dramatically 對比）。"
+     }
+    ],
+    "glossary": [
+     {
+      "term": "自觸發控制（Self-Triggered Control, STC）",
+      "why": "控制器的下一次更新時間由「自己算」決定：每個決策點觀測狀態、選一個間隔 τ，到點前都不動作。像煮水餃——不是每 10 秒撈一次（固定週期），而是看水滾程度決定下次幾秒後再看。你的多 UAV 論文裡「每架無人機的控制更新節律」就是這個變數。"
+     },
+     {
+      "term": "運行時保證（Run-Time Assurance, RTA）",
+      "why": "包在學習政策外面的「保鏢層」：每個決策點用一步預測檢查安全，越線就覆蓋成預先算好的備援控制器。跟一般 shielding 的差別：這篇連「下次出手間隔」都一起覆蓋（τ←τmin），且備援是預計算 LQR 而非另一個學習器，所以覆蓋動作本身可證安全。對應你論文裡「部署時安全」那一格。"
+     },
+     {
+      "term": "平均取樣間隔（MSI, Mean Inter-Sample Interval）",
+      "why": "兩次控制更新之間的平均間隔（本文用 n=5 滑動平均），越大＝越省通訊/感測/計算。這是全文的operations級指標：episode 是 50 秒固定時長，MSI 大→決策次數少→頻寬省。你的論文若要報「通訊效率」，這比「封包數」更貼近控制語境，可直接借用。"
+     },
+     {
+      "term": "Lyapunov 函數（V(x)=xᵀPx）",
+      "why": "一個「能量分數」：狀態偏離平衡點越遠分數越高，只要每次更新後分數下降，系統就會收斂。像汽車油表——指針一路下降就保證車會停穩。這篇用 CARE 解出的 P 當油表，reward 的穩定項就是「油表有沒有降」。"
+     },
+     {
+      "term": "CARE（連續時間代數 Riccati 方程）",
+      "why": "解 LQR 最優控制器的固定方程，順帶給出 Lyapunov 函數的 P 矩陣。像「一次解兩用」：同一個 P 既當油表（安全度量）又當備援控制器的設計圖。本文的賣點之一是這個reward「免重設計」跨 SISO/MIMO 移植——你的多 UAV 若用同一 Lyapunov 構造，也能沿用。"
+     },
+     {
+      "term": "ZOH（零階保持，Zero-Order Hold）",
+      "why": "兩次更新之間控制輸入保持不變（像定速巡航：設一個油門後就不動，直到下次修正）。所有「一步預測」都是在 ZOH 假設下算的；B2 的失敗正是「ZOH＋固定長間隔」讓不穩定模態發散——你的延遲感知工作裡，通訊延遲本質上也是一種 ZOH 拉長。"
+     },
+     {
+      "term": "LQR 備援控制器（backup controller）",
+      "why": "預先算好的「老實但保守」控制器：增益 K 已知、穩定性可證，但不會探索、性能平庸。像副駕的備用煞車——不智能但保證踩得住。本文讓 RL 在「備援定義的安全集內」盡情發揮；消融顯示拿掉它 MSI 掉 1.27–1.84×，證明「有備援在，主駕駛才敢開快」。"
+     },
+     {
+      "term": "硬覆蓋 vs 軟罰款（hard override vs Lagrangian penalty）",
+      "why": "兩種「安全寫進訓練」的路：硬覆蓋是「違規動作根本不會被執行」（盾直接改寫輸出），軟罰款是「執行但扣分」。實證差距：硬覆蓋 0% 硬違規（by construction）vs 軟罰款最佳檢查點 35.40%、final model 59.35%。你的抗風線論文要選邊時，這是決定性的一組數字。"
+     },
+     {
+      "term": "偏好條件化（preference-conditioned learning）",
+      "why": "訓練時把「權重 wc」當輸入餵給模型（每集隨機抽一個），一個模型學完整條前緣；部署時固定 wc 即可。像一個廚師同時練 11 種咸度，點菜時說「偏鹹」他就調整——不用請 11 個廚師。本文用 2/11 算力還原前緣（誤差 1–8%），你的多目標（安全×通訊×能耗）訓練直接可借。"
+     },
+     {
+      "term": "best-model checkpoint（最佳檢查點）",
+      "why": "不取訓練最後的模型，而是取「每步平均獎勵 peak」時的存檔。為什麼重要：高 wc 下最終模型會衝過安全邊界、被盾反覆打回而劣化，尖峰只在訓練中段出現。本文所有漂亮數字都來自 checkpoint——引用時若混用 final model 會差很多（如四軸 wc=16：best RTA 1.96% vs final 12.23%）。"
+     },
+     {
+      "term": "域隨機化（Domain Randomization, DR）",
+      "why": "訓練時每集 randomly 抽物理參數（本文：質量 Uniform[0.6,1.4]×），逼政策學會對不確定性保守。效果：倒立擺 0.7× 質量的 RTA 介入從 30.48% 降到 0%、名義性能幾乎無損。你讀過的 sim-to-real 線（domain-randomization 那篇）在本文的應用實例——抗風/抗質量變化可直接照搬這個配方。"
+     },
+     {
+      "term": "一步超前預測（one-step-ahead prediction）",
+      "why": "盾的核心算式：假設「現在這個動作保持 τ 秒」，用線性化模型外推下一步狀態，看會不會越線（式 2：q̂=q+τq̇+½τ²q̈）。像開車時預估「放開方向盤 0.4 秒會偏多少」。限制：遠離操作點時線性化不準→盾變保守→MSI 天花板；作者點的解方是 learned residual dynamics。"
+     }
+    ],
+    "feynman_test": [
+     "用一句話說明：為什麼「固定 LQR 控制器設成與 RL 相同的平均間隔」會全部翻車，而 RL 不會？（提示：不穩定模態時間常數 vs τmatch；RL 靠「靠近不穩定流形快采、靠近平衡慢采」的自適應，而不是平均速率低。）",
+     "這篇的 Proposition 1 只保證「備援介入時 V 遞減」，Remark 1 又承認它不直接蘊含逐點 |q|<θRTA 滿足、也不單獨保證非線性 plant 上的 ZOH 安全。那「硬覆蓋＝零硬違規」這個保證到底靠什麼成立？說清楚「構造性保證（覆蓋後不執行違規動作）」與「Lyapunov 保證（能量下降）」各覆蓋了哪一段。",
+     "3D 四軸案例裡 τmin=0.04s 處 ZOH 譜半徑 1.19>1，Proposition 1 的 certificate 明確失效，但 SAC 政策仍然 0% RTA、MSI 0.302s。這算「安全」嗎？用「訓練時塑形 vs 部署時認證」兩條線解釋這個案例到底證明了什麼、沒證明什麼——並由此說明你的論文若把盾換成 CBF 或殘差學習，需要補哪一段。"
+    ],
+    "integration": "連回你的論文（強風/延遲受限多 UAV MARL、MAPPO baseline、安全/CBF 線）：這篇補上四塊。(1) 指標層：MSI（平均取樣間隔）是「每單位操作時間的控制更新數」，比封包數更貼近你的「通訊預算」敘事，可直接當你的延遲感知環境的 efficiency metric。(2) 方法層：把「何時行動/何時通訊」變成與控制 jointly 學習的離散決策（τ 進動作空間），與你讀過的 DACOM（延遲感知通訊）、contract-shielding（安全契約）形成三角：那兩篇處理「傳什麼/跟誰傳＋安全約束」，這篇處理「什麼時候需要動」——你的貢獻縫在「非平衡任務＋多機拓撲」的時機決策。(3) 保證層：硬覆蓋（0% 硬違規 by construction）vs 軟罰款（最高 35%）的實證對照，是你抗風線選「安全寫進訓練地形而非罰款函數」的直接彈藥；但注意它的 certificate 只在 Mdisc⪰0 的平衡點 stabilize 成立，你的導航任務需要 CBF 型備援（§7 自己點了這條 extensions 路）。(4) 訓練層：偏好條件化（2/11 算力還原前緣）＋best-checkpoint 策略＋±40% DR 配方，可直接移植到你的多目標訓練迴路。承先：dacom（延遲感知通訊）→ contract-shielding（安全契約 MARL）→ 這篇（時機決策＋硬盾）；啟後：comm-free-predictive-safety-2026（免通訊的預測安全濾波器）與 wand-wind-navigation-2026（抗風導航）可以把「時機盾」接到「非平衡任務」。",
+    "checklist": [
+     "能否用一句話講出「稀疏為什麼安全」的實驗證據鏈：B2 固定 LQR@相同平均間隔→三系統全不穩定（episode 1.1–2.4s）→證明安全來自自適應時機（靠近不穩定流形快采）而非低平均速率。",
+     "能否寫出 RTA 的兩步：一步超前預測 |q̂_{k+1}|>θRTA（式 2，含 τ 的一階/二階項）→覆蓋 u←clip(−Kx_k)、τ←τmin（式 3），並解釋 θRTA<θsat 為什麼確保備援不飽和。",
+     "能否解釋 reward 四項（式 6）各是什麼、為什麼用「每步平均獎勵」而非「總回合獎勵」選 checkpoint（時間受限 episode 下 MSI 大→步數少，總獎勵會懲罰長間隔）。",
+     "能否報告三組關鍵數字：主結果 MSI 增益（1.91×/1.45×/3.51×）、消融掉盾的代價（1.27–1.84×＋范數翻倍）、Lagrangian 對照（21–52% 更低 MSI＋最高 35.40% 硬違規），並標明哪些是 3-seed、哪些是 single-seed。",
+     "能否說清楚 3D 四軸案例的「certificate 失效」意義：τmin=0.04s 處譜半徑 1.19>1、Prop 1 不成立，但訓練時塑形仍產生 0% RTA/0.302s 的政策——這是 empirical reach 的展示，不是 formally 保證；你的論文接 CBF/殘差學習時要補的就是這段認證。"
+    ],
+    "my_notes": ""
+   },
+   "reading_notes": [
+    "【已完整讀過全文】arXiv 2605.12561 PDF 27 頁、95,284 字元、1,675 行，從 PAGE 1 標題頁讀到 PAGE 27 附錄 Figure 6 圖說，含附錄 A–M 全部證明、環境參數表（Tables 4–5）、超參數（Tables 6–7）、完整 wc 掃描（Tables 10–21）、穩健性表（Tables 22–27）與訓練曲線/軌跡圖（Figures 4–6）。",
+    "核心提問反轉：安全 RL 問「做什麼」，這篇問「何時需要行動」。單一政策 jointly 學 (u_k, τ_k)，RTA 盾用一步超前線性化預測＋預計算 CARE-LQR 備援做硬覆蓋（連 τ 都覆蓋回 τmin），給出逐點 Lyapunov 遞減保證——比只在期望上約束的 Lagrangian/CMDP 構造性更強（0% vs 最高 35.40% 硬違規）。",
+    "最有引用價值的一組實驗：B2 固定 LQR@相同平均間隔在三系統全部不穩定（episode 1.1–2.4s；3D 四軸 0.39±0.14s crashes）——「自適應時機、不是較低平均速率」才是稀疏安全的原因。搭配主結果（MSI 增益 1.91×/1.45×/3.51×；Q3D 0.302s=94% τmax、經典 STC 釘在 τmin）構成完整論證鏈。",
+    "工程上最關鍵的兩個細節：(1) best-model checkpoint（每步平均獎勵 peak 存檔）——高 wc 下 final model 會衝過安全邊界被盾反覆打回而劣化，所有尖峰數字來自 checkpoint；(2) 偏好條件化訓練——wc 進觀測值、單模型 2/11 算力還原前緣（誤差 1–8%），多目標訓練可直接借用。",
+    "誠實邊界（引用時必標）：全部保證 scoped 在已知平衡點 stabilize；Prop 1 只在 Mdisc⪰0 的三個低維環境成立，Quadrotor3D 在 τmin=0.04s 處譜半徑 1.19>1、certificate 失效（作者故意保留當 empirical probe）；Prop 1 也不直接蘊含逐點 |q|<θRTA（Remark 1）。限制章節自己點了兩條延伸路：learned residual dynamics 抬 MSI 天花板、CBF 型備援。",
+    "對你論文的直接動作：把「時機決策」定位成 DACOM/contract-shielding 之後的第三塊拼圖；用 MSI 當通訊效率指標；抗風線的安全設計選「硬盾寫進訓練地形」而非軟罰款（本文 0% vs 35% 是決定性證據）；Pref-conditioned＋DR±40%＋best-checkpoint 三個訓練配方列入你的實驗清單。注意 scope 縫：你的導航/追蹤任務不在 stabilize scope 裡，這正是你創新的位置。"
+   ]
   },
   {
    "pid": "hier-comm-hicomma-2026",
